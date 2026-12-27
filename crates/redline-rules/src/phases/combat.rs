@@ -9,6 +9,7 @@ use dzygar_core::EntityId;
 use dzygar_core::rng::{PURP_FRONT_COMBAT, substream};
 use dzygar_flow::{MergeOutcome, TickCtx};
 
+use crate::airnav;
 use crate::ids::FrontKind;
 use crate::occupation::{OCC_INITIAL_CONTROL_BPS, OCC_INITIAL_RESISTANCE_BPS};
 use crate::war::{
@@ -76,11 +77,14 @@ pub fn eval(world: &World, front: u32, cx: &TickCtx) -> CombatPatch {
 pub fn merge(world: &mut World, patches: Vec<CombatPatch>, _cx: &TickCtx) -> MergeOutcome {
     debug_assert!(patches.windows(2).all(|w| w[0].front < w[1].front));
     let mut captures: Vec<(u32, u32)> = Vec::new(); // (state_b, attacker)
+    let mut pool_pairs: Vec<(u32, u32)> = Vec::new(); // (attacker country, defender country)
     let mut signals = 0u32;
     {
         let f = &mut world.fronts;
         for p in patches {
             let s = p.front as usize;
+            let old_supply_a = f.supply_a[s].0;
+            let old_supply_b = f.supply_b[s].0;
             f.strength_a[s] = f.strength_a[s]
                 .saturating_add(p.strength_a_delta)
                 .clamp(STRENGTH_MIN, STRENGTH_MAX);
@@ -99,12 +103,61 @@ pub fn merge(world: &mut World, patches: Vec<CombatPatch>, _cx: &TickCtx) -> Mer
             f.reserves_b[s] = f.reserves_b[s]
                 .saturating_add(p.reserves_b_delta)
                 .clamp(0, RESERVE_MAX);
-            if p.broken && f.status[s] == 0 {
+            let was_active = f.status[s] == 0;
+            if p.broken && was_active {
                 f.status[s] = 1;
+                f.wake.clear(p.front);
                 captures.push((f.state_b[s], f.a[s]));
                 signals = signals.saturating_add(1);
             }
+            if was_active {
+                pool_pairs.push((f.a[s], f.b[s]));
+                let crossed = crate::signals::front_supply_crossed(old_supply_a, f.supply_a[s].0)
+                    || crate::signals::front_supply_crossed(old_supply_b, f.supply_b[s].0);
+                if crossed && f.status[s] == 0 {
+                    f.wake.set(p.front);
+                }
+            }
             f.dirty.set(p.front);
+        }
+    }
+    // Air/naval theatre attrition: active fronts expose each side's pools to the enemy's
+    // counter-pressure (deterministic fixed-point loss; zero pools stay unchanged).
+    let country_rows = world.countries.len();
+    for (raw_a, raw_b) in pool_pairs {
+        let a = (raw_a & 0x00FF_FFFF) as usize;
+        let b = (raw_b & 0x00FF_FFFF) as usize;
+        if a >= country_rows || b >= country_rows || a == b {
+            continue;
+        }
+        let air_a = world.countries.air_pool_bps[a].0;
+        let air_b = world.countries.air_pool_bps[b].0;
+        let naval_a = world.countries.naval_pool_bps[a].0;
+        let naval_b = world.countries.naval_pool_bps[b].0;
+        let air_loss_a = airnav::air_attrition_loss_bps(air_a, air_b).0;
+        let air_loss_b = airnav::air_attrition_loss_bps(air_b, air_a).0;
+        let naval_loss_a = airnav::naval_attrition_loss_bps(naval_a, naval_b).0;
+        let naval_loss_b = airnav::naval_attrition_loss_bps(naval_b, naval_a).0;
+        let c = &mut world.countries;
+        if air_loss_a != 0 {
+            c.air_pool_bps[a] = dzygar_core::Bps((air_a - air_loss_a).max(0));
+            c.dirty.set(raw_a & 0x00FF_FFFF);
+            signals = signals.saturating_add(1);
+        }
+        if air_loss_b != 0 {
+            c.air_pool_bps[b] = dzygar_core::Bps((air_b - air_loss_b).max(0));
+            c.dirty.set(raw_b & 0x00FF_FFFF);
+            signals = signals.saturating_add(1);
+        }
+        if naval_loss_a != 0 {
+            c.naval_pool_bps[a] = dzygar_core::Bps((naval_a - naval_loss_a).max(0));
+            c.dirty.set(raw_a & 0x00FF_FFFF);
+            signals = signals.saturating_add(1);
+        }
+        if naval_loss_b != 0 {
+            c.naval_pool_bps[b] = dzygar_core::Bps((naval_b - naval_loss_b).max(0));
+            c.dirty.set(raw_b & 0x00FF_FFFF);
+            signals = signals.saturating_add(1);
         }
     }
     // Occupation: a broken front hands the defender's anchor state to the attacker.

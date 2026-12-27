@@ -63,7 +63,7 @@ try {
       if (errors.length) problems.push(`console: ${errors.join(' | ')}`);
       if (r.ok) {
         if (r.initialCountries !== 12) problems.push('expected 12 countries');
-        if (r.header.ruleVersion !== 6) problems.push(`ruleVersion ${r.header.ruleVersion}`);
+        if (r.header.ruleVersion !== 9) problems.push(`ruleVersion ${r.header.ruleVersion}`);
         if (r.tick1.tick !== 0 || r.tick1.revAfter !== 1) problems.push('tick1 rev fence');
         if (r.tick1.deltaBytes <= 0) problems.push('missing delta for tick1');
         if (r.tick1.rejected.length !== 0) problems.push(`unexpected rejections ${r.tick1.rejected}`);

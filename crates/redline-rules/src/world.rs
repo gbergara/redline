@@ -86,6 +86,12 @@ pub struct World {
     pub decision_cooldowns: Vec<(u32, u32, u64)>,
     /// Sparse active/expired sanction edges sorted by `(target, sender, kind)`.
     pub sanctions: Vec<SanctionEdge>,
+    /// Derived index: country slots bucketed by `slot % 28` (staggered daily work, no scans).
+    pub country_buckets: Vec<Vec<u32>>,
+    /// Derived inverted index: crisis signal key -> subscribed card ids (built once).
+    pub crisis_signal_index: dzygar_events::SignalIndex,
+    /// Cyclic cursor for the weekly L2 front-commander sweep (deterministic bounded work).
+    pub front_cursor: u32,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -276,6 +282,9 @@ impl World {
             history: HistoryRuntime::default(),
             decision_cooldowns: Vec::new(),
             sanctions: Vec::new(),
+            country_buckets: vec![Vec::new(); STAGGER_BUCKETS],
+            crisis_signal_index: crate::signals::crisis_signal_index(),
+            front_cursor: 0,
         };
 
         for i in 0..counts.nations {
@@ -323,6 +332,31 @@ impl World {
                 potential_growth,
             });
             w.countries.dirty.set(i);
+        }
+
+        // Authored nuclear stockpiles: powers hold survivable second-strike forces; others zero.
+        for i in 0..counts.nations {
+            let slot = i as usize;
+            let rank = w.countries.power_rank[slot];
+            let (warheads, fraction) = match rank {
+                0 => (
+                    300 + val(seed, i, 70, 101) as u16,
+                    4_000 + val(seed, i, 71, 1_501) as i32,
+                ),
+                1 => (
+                    180 + val(seed, i, 72, 81) as u16,
+                    3_500 + val(seed, i, 73, 1_001) as i32,
+                ),
+                2 => (
+                    60 + val(seed, i, 74, 41) as u16,
+                    3_000 + val(seed, i, 75, 1_001) as i32,
+                ),
+                _ => (0, 0),
+            };
+            w.countries.warheads[slot] = warheads;
+            w.countries.survivable_fraction_bps[slot] = Bps(fraction);
+            w.countries.deterrence_score[slot] =
+                crate::nuclear::deterrence_score(u32::from(warheads), Bps(fraction)) as u16;
         }
 
         for i in 0..counts.states {
@@ -430,6 +464,8 @@ impl World {
         debug_assert!(w.due_rows.windows(2).all(|p| p[0] <= p[1]));
         w.world_tension_bps = Bps(w.countries.tension.iter().map(|b| b.0).max().unwrap_or(0));
         w.history = HistoryRuntime::new_with_mode(&w.countries.tag, w.campaign_mode);
+        crate::signals::init_country_signals(&mut w);
+        w.rebuild_country_buckets();
 
         w
     }
@@ -441,6 +477,21 @@ impl World {
         for slot in self.edge_slots.iter_alive() {
             self.influence_buckets[(slot as usize) % STAGGER_BUCKETS].push(slot);
         }
+    }
+
+    /// Rebuild the derived country stagger buckets (`slot % 28`) after generation / decode.
+    pub fn rebuild_country_buckets(&mut self) {
+        self.country_buckets = vec![Vec::new(); STAGGER_BUCKETS];
+        for slot in self.country_slots.iter_alive() {
+            self.country_buckets[(slot as usize) % STAGGER_BUCKETS].push(slot);
+        }
+    }
+
+    /// Rebuild derived indices after snapshot decode (never hashed or serialized).
+    pub fn rebuild_derived(&mut self) {
+        self.rebuild_influence_buckets();
+        self.rebuild_country_buckets();
+        self.crisis_signal_index = crate::signals::crisis_signal_index();
     }
 
     /// Authored 12-nation / ~60-state / 3-bloc scenario for the Phase 1 vertical slice
@@ -700,6 +751,9 @@ impl World {
             history: HistoryRuntime::default(),
             decision_cooldowns: Vec::new(),
             sanctions: Vec::new(),
+            country_buckets: vec![Vec::new(); STAGGER_BUCKETS],
+            crisis_signal_index: crate::signals::crisis_signal_index(),
+            front_cursor: 0,
         };
 
         for (i, n) in S12.iter().enumerate() {
@@ -749,6 +803,18 @@ impl World {
             if NATO_SLOTS.contains(&i) {
                 w.countries.nato_status[i] = crate::diplomacy::NATO_MEMBER;
             }
+        }
+        // Authored scenario nuclear stockpiles (clean-room game values): P5 powers only.
+        const S12_WARHEADS: [u16; 12] = [400, 280, 260, 0, 0, 100, 90, 0, 0, 0, 0, 0];
+        const S12_SURVIVABLE_BPS: [i32; 12] =
+            [5_000, 4_500, 4_000, 0, 0, 4_500, 4_000, 0, 0, 0, 0, 0];
+        for i in 0..12usize {
+            w.countries.warheads[i] = S12_WARHEADS[i];
+            w.countries.survivable_fraction_bps[i] = Bps(S12_SURVIVABLE_BPS[i]);
+            w.countries.deterrence_score[i] = crate::nuclear::deterrence_score(
+                u32::from(S12_WARHEADS[i]),
+                Bps(S12_SURVIVABLE_BPS[i]),
+            ) as u16;
         }
 
         let total_states = 12 * S12_STATES_PER_NATION;
@@ -826,6 +892,8 @@ impl World {
         bloc(b"BRICS\0\0\0", &BRICS_MEMBERS);
         w.world_tension_bps = Bps(w.countries.tension.iter().map(|b| b.0).max().unwrap_or(0));
         w.history = HistoryRuntime::new_with_mode(&w.countries.tag, w.campaign_mode);
+        crate::signals::init_country_signals(&mut w);
+        w.rebuild_country_buckets();
         w
     }
 
@@ -896,7 +964,12 @@ impl World {
             .influence_buckets
             .iter()
             .map(|b| b.capacity() * core::mem::size_of::<u32>())
-            .sum();
+            .sum::<usize>()
+            + self
+                .country_buckets
+                .iter()
+                .map(|b| b.capacity() * core::mem::size_of::<u32>())
+                .sum::<usize>();
         self.countries.heap_bytes()
             + self.states.heap_bytes()
             + self.fronts.heap_bytes()
@@ -1026,6 +1099,7 @@ impl CanonicalState for World {
         self.influence.write_canonical(w);
         self.network.write_canonical(w);
         self.occupied_states.write_canonical(w);
+        self.front_cursor.write_canonical(w);
     }
 }
 

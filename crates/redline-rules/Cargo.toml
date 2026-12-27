@@ -19,6 +19,7 @@ dzygar-events = { path = "../dzygar-events" }
 dzygar-data = { path = "../dzygar-data", default-features = false }
 dzygar-proto = { path = "../dzygar-proto" }
 dzygar-snapshot = { path = "../dzygar-snapshot" }
+redline-ai = { path = "../redline-ai" }
 
 [build-dependencies]
 dzygar-data = { path = "../dzygar-data" }

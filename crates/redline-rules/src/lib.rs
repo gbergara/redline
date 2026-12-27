@@ -26,6 +26,7 @@ pub mod politics;
 pub mod procedural;
 pub mod rules;
 pub mod sanctions;
+pub mod signals;
 pub mod snapshot;
 pub mod supply;
 pub mod tech;

@@ -100,6 +100,45 @@ pub fn attrition_loss_bps(assigned_bps: i32, enemy_counter_bps: i32, rate_bps: i
     Bps(mul_bps(exposed, rate) as i32)
 }
 
+/// AIRNAV.POOL — rank bonus to theatre pools (superpower..non-power).
+pub const AIRNAV_RANK_BONUS_BPS: [i32; 5] = [2_000, 1_600, 1_200, 800, 400];
+/// AIRNAV.POOL — base air theatre pool before rank/support/ stability terms.
+pub const AIR_POOL_BASE_BPS: i32 = 2_000;
+/// AIRNAV.POOL — base naval theatre pool before rank/stability terms.
+pub const NAVAL_POOL_BASE_BPS: i32 = 1_500;
+
+/// AIRNAV.POOL — air theatre pool update from country state:
+/// `clamp(2000 + rank_bonus + 25% war_support + 10% stability, 0, 10 000)`.
+pub fn theatre_air_pool_bps(war_support_bps: i32, stability_bps: i32, power_rank: u8) -> Bps {
+    let rank_bonus = AIRNAV_RANK_BONUS_BPS[(power_rank as usize).min(4)];
+    let support = mul_bps(
+        i64::from(war_support_bps.clamp(0, MISSION_BUDGET_MAX_BPS)),
+        Bps(2_500),
+    );
+    let stability = mul_bps(
+        i64::from(stability_bps.clamp(0, MISSION_BUDGET_MAX_BPS)),
+        Bps(1_000),
+    );
+    Bps(
+        (i64::from(AIR_POOL_BASE_BPS) + i64::from(rank_bonus) + support + stability)
+            .clamp(0, i64::from(MISSION_BUDGET_MAX_BPS)) as i32,
+    )
+}
+
+/// AIRNAV.POOL — naval theatre pool update from country state:
+/// `clamp(1500 + rank_bonus + 20% stability, 0, 10 000)`.
+pub fn theatre_naval_pool_bps(stability_bps: i32, power_rank: u8) -> Bps {
+    let rank_bonus = AIRNAV_RANK_BONUS_BPS[(power_rank as usize).min(4)];
+    let stability = mul_bps(
+        i64::from(stability_bps.clamp(0, MISSION_BUDGET_MAX_BPS)),
+        Bps(2_000),
+    );
+    Bps(
+        (i64::from(NAVAL_POOL_BASE_BPS) + i64::from(rank_bonus) + stability)
+            .clamp(0, i64::from(MISSION_BUDGET_MAX_BPS)) as i32,
+    )
+}
+
 /// AIRNAV.AIR_ATTRITION — air mission losses at the authored 4% rate.
 #[inline]
 pub fn air_attrition_loss_bps(assigned_bps: i32, enemy_air_supremacy_bps: i32) -> Bps {
@@ -134,6 +173,16 @@ mod tests {
         assert_eq!(rem, [1, 0, 0, 0, 0]);
         assert_eq!(allocate_budget(-5, &weights), [0; 5]);
         assert_eq!(allocate_budget(10_000, &[0; 5]), [0; 5]);
+    }
+
+    #[test]
+    fn theatre_pools_are_bounded_and_rank_scaled() {
+        // Superpower stability 6500, war support 5500: 2000 + 2000 + 1375 + 650 = 6025.
+        assert_eq!(theatre_air_pool_bps(5_500, 6_500, 0), Bps(6_025));
+        // Non-power stability 3000: 1500 + 400 + 600 = 2500.
+        assert_eq!(theatre_naval_pool_bps(3_000, 4), Bps(2_500));
+        assert!(theatre_air_pool_bps(10_000, 10_000, 0).0 <= MISSION_BUDGET_MAX_BPS);
+        assert!(theatre_naval_pool_bps(0, 9).0 >= 0);
     }
 
     #[test]

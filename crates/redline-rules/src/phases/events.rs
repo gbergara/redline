@@ -1,14 +1,21 @@
-//! 08 Events — drains the live due-row prefix (synthetic Scale-Lab worlds), weekly crisis-card
-//! evaluation (six built-in cards on Mondays, per country, via `crate::crisis`), and due
-//! autonomy-expiry entries. Dormant cards stay in the static pack and are never scanned.
+//! 08 Events — due rows, weekly signal-indexed crisis cards, autonomy expiries and procedural
+//! template shocks (six built-in cards on Mondays, per country, via `crate::crisis`).
 //!
 //! Shard encoding (u32): `0..2^30` = due-row index, `EXPIRY_TAG | index` = autonomy expiry,
 //! `CRISIS_TAG | (country_slot << 8) | card` = crisis-card evaluation.
+//!
+//! No catalog/country scans: crisis shards come from the sparse `crisis_dirty` bitset populated
+//! by the inverted signal index (`crate::signals`), and template shocks iterate the derived
+//! country stagger bucket for today's day-of-month. L3 event-responder decisions consume the
+//! caller's `AiBudget::responder_quota`.
 
 use dzygar_flow::{MergeOutcome, TickCtx};
+use redline_ai::AiBudget;
+use redline_ai::responder::{choose_crisis_response, choose_due_event_response};
 
-use crate::crisis::{self, CRISIS_COUNT, CrisisEffect, CrisisEvent};
+use crate::crisis::{self, CRISES, CRISIS_COUNT, CrisisEffect, CrisisEvent};
 use crate::history;
+use crate::signals;
 use crate::templates::{self, TEMPLATE_COUNT};
 use crate::world::World;
 
@@ -50,15 +57,21 @@ pub enum EventsPatch {
 }
 
 /// Shards due this tick, in deterministic order: due rows ascending, then expiries ascending,
-/// then (on Mondays) unresolved crisis cards by country slot and card index.
+/// then (on Mondays) signal-dirty crisis cards by country slot and card index, then template
+/// shocks on today's country stagger bucket. L3 responder work is capped by `responder_quota`.
 pub fn plan(world: &World, cx: &TickCtx) -> Vec<u32> {
     let mut out = Vec::new();
+    let budget = AiBudget::for_world(world.country_slots.alive_count());
+    let quota = budget.responder_quota() as usize;
+    let mut responder_used = 0usize;
+
     let head = world.due_head.min(world.due_rows.len());
     for (offset, row) in world.due_rows[head..].iter().enumerate() {
-        if row.due_tick > cx.tick {
+        if row.due_tick > cx.tick || responder_used >= quota {
             break;
         }
         out.push((head + offset) as u32);
+        responder_used += 1;
     }
     let exp_head = world
         .autonomy_expiry_head
@@ -69,19 +82,29 @@ pub fn plan(world: &World, cx: &TickCtx) -> Vec<u32> {
         }
         out.push(EXPIRY_TAG | (exp_head + offset) as u32);
     }
-    if cx.day().is_weekly() {
-        for slot in world.country_slots.iter_alive() {
-            let resolved = world.countries.crisis_resolved[slot as usize];
-            for card in 0..CRISIS_COUNT {
-                if resolved & (1u8 << card) == 0 {
-                    out.push(CRISIS_TAG | (slot << 8) | card as u32);
+    if cx.day().is_weekly() && cx.tick >= signals::SIGNAL_EPOCH_TICK {
+        'countries: for slot in world.countries.crisis_dirty.iter_ones() {
+            let s = slot as usize;
+            if s >= world.countries.len() {
+                continue;
+            }
+            let mask = world.countries.crisis_dirty_mask[s] & !world.countries.crisis_resolved[s];
+            for (card, def) in CRISES.iter().enumerate() {
+                if mask & (1u8 << card) == 0 || cx.tick < def.earliest_tick {
+                    continue;
                 }
+                if responder_used >= quota {
+                    break 'countries;
+                }
+                out.push(CRISIS_TAG | (slot << 8) | card as u32);
+                responder_used += 1;
             }
         }
     }
     // Procedural template shocks: monthly, staggered per country on day (slot mod 28) + 1.
-    for slot in world.country_slots.iter_alive() {
-        if cx.day().is_stagger_day(slot) {
+    let day = cx.day();
+    if (1..=28).contains(&day.day()) {
+        for &slot in &world.country_buckets[(day.day() - 1) as usize] {
             for template in 0..TEMPLATE_COUNT {
                 out.push(TEMPLATE_TAG | (slot << 8) | template as u32);
             }
@@ -239,12 +262,23 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, cx: &TickCtx) -> Merg
                     "events must consume the due-row prefix in order"
                 );
                 due_count += 1;
-                // Stub effect for synthetic due rows: the event grants one political power.
                 let cslot = (country & 0x00FF_FFFF) as usize;
                 if cslot < world.countries.len() {
+                    // L3 responder chooses the due-row response from current country facts.
+                    let option = choose_due_event_response(
+                        world.countries.stability[cslot].0,
+                        world.countries.war_support[cslot].0,
+                    );
                     let c = &mut world.countries;
-                    c.pp[cslot] = c.pp[cslot].saturating_add(1).clamp(0, 5_000);
+                    if option == 0 {
+                        c.pp[cslot] = c.pp[cslot].saturating_add(1).clamp(0, 5_000);
+                    } else {
+                        c.stability[cslot] = dzygar_core::Bps(
+                            c.stability[cslot].0.saturating_add(1).clamp(0, 10_000),
+                        );
+                    }
                     c.dirty.set(cslot as u32);
+                    signals::refresh_country_signals(world, cslot as u32);
                 }
                 let _ = event_id;
                 signals = signals.saturating_add(1);
@@ -253,28 +287,49 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, cx: &TickCtx) -> Merg
                 let s = slot as usize;
                 let bit = 1u8 << card;
                 match event {
-                    CrisisEvent::None => {}
+                    CrisisEvent::None => {
+                        let resolved_or_armed = world.countries.crisis_resolved[s] & bit != 0
+                            || world.countries.crisis_armed[s] & bit != 0;
+                        if !resolved_or_armed && cx.tick >= CRISES[card as usize].earliest_tick {
+                            signals::clear_crisis_card(world, s, card);
+                        }
+                    }
                     CrisisEvent::Armed => {
                         world.countries.crisis_armed[s] |= bit;
                         world.countries.dirty.set(slot);
                     }
                     CrisisEvent::Fired(effect) => {
-                        crisis::apply_effect(world, s, &effect);
+                        let choice = choose_crisis_response(
+                            world.countries.stability[s].0,
+                            world.countries.war_support[s].0,
+                        );
+                        let chosen = if choice == 1 {
+                            CRISES[card as usize].alt
+                        } else {
+                            effect
+                        };
+                        crisis::apply_effect(world, s, &chosen);
                         world.countries.crisis_armed[s] |= bit;
                         world.countries.crisis_resolved[s] |= bit;
+                        signals::clear_crisis_card(world, s, card);
                         world.countries.dirty.set(slot);
                         signals = signals.saturating_add(1);
+                        signals::refresh_country_signals(world, slot);
                     }
                     CrisisEvent::AltFired(effect) => {
                         crisis::apply_effect(world, s, &effect);
                         world.countries.crisis_alt[s] |= bit;
                         world.countries.crisis_resolved[s] |= bit;
+                        signals::clear_crisis_card(world, s, card);
                         world.countries.dirty.set(slot);
                         signals = signals.saturating_add(1);
+                        signals::refresh_country_signals(world, slot);
                     }
                     CrisisEvent::Archived => {
                         world.countries.crisis_resolved[s] |= bit;
+                        signals::clear_crisis_card(world, s, card);
                         world.countries.dirty.set(slot);
+                        signals::refresh_country_signals(world, slot);
                     }
                 }
             }
@@ -288,6 +343,7 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, cx: &TickCtx) -> Merg
                     crisis::apply_effect(world, slot as usize, &effect);
                     world.countries.dirty.set(slot);
                     signals = signals.saturating_add(1);
+                    signals::refresh_country_signals(world, slot);
                 }
             }
             EventsPatch::AutonomyExpiry { slot, index } => {

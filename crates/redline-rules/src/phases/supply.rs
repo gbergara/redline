@@ -118,6 +118,8 @@ pub fn merge(world: &mut World, patches: Vec<SupplyPatch>, _cx: &TickCtx) -> Mer
                 {
                     let f = &mut world.fronts;
                     let s = front as usize;
+                    let old_supply_a = f.supply_a[s].0;
+                    let old_supply_b = f.supply_b[s].0;
                     if supply_a_delta != 0 {
                         f.supply_a[s] = f.supply_a[s]
                             .saturating_add(Bps(supply_a_delta))
@@ -148,6 +150,19 @@ pub fn merge(world: &mut World, patches: Vec<SupplyPatch>, _cx: &TickCtx) -> Mer
                         || strength_b_delta != 0
                     {
                         f.dirty.set(front);
+                    }
+                    // Signals (paper §06): supply break / encirclement risk / cut transitions
+                    // (enter or restore); strength thresholds are picked up by the weekly sweep.
+                    let cut_a = state_a_supply.0 <= 0;
+                    let cut_b = state_b_supply.0 <= 0;
+                    let cut_changed = (f.cut_a[s] != 0) != cut_a || (f.cut_b[s] != 0) != cut_b;
+                    f.cut_a[s] = u8::from(cut_a);
+                    f.cut_b[s] = u8::from(cut_b);
+                    let crossed = cut_changed
+                        || crate::signals::front_supply_crossed(old_supply_a, f.supply_a[s].0)
+                        || crate::signals::front_supply_crossed(old_supply_b, f.supply_b[s].0);
+                    if crossed {
+                        f.wake.set(front);
                     }
                 }
                 let state_count = world.states.len();
