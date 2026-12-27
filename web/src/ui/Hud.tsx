@@ -1,4 +1,9 @@
 import { useI18n } from '../i18n';
+import { Icon } from './icons';
+import { Flag } from './Flag';
+import { Portrait } from './Portrait';
+import { roleCharacter } from '../campaign/roster';
+import { uiStore } from './uiState';
 import type { MirrorState } from '../sim/mirror';
 
 export function Hud({ state }: { state: MirrorState }) {
@@ -6,6 +11,7 @@ export function Hud({ state }: { state: MirrorState }) {
   const lastBytes = num(state.lastDeltaBytes);
   const projection = state.projection;
   const country = projection?.countries.find((c) => c.slot === state.selected) ?? null;
+  const leader = country ? roleCharacter(country.tag, 'leader') : null;
 
   return (
     <section
@@ -21,7 +27,7 @@ export function Hud({ state }: { state: MirrorState }) {
     >
       <div className="hud-row hud-top">
         <div className="hud-item">
-          <span className="hud-label">{t('hud.date')}</span>
+          <span className="hud-label"><Icon name="calendar" size={11} />{t('hud.date')}</span>
           <span className="hud-value" data-testid="hud-date">
             {date(state.tick)}
           </span>
@@ -29,17 +35,22 @@ export function Hud({ state }: { state: MirrorState }) {
             {t('hud.tick', { tick: state.tick })}
           </span>
         </div>
-        <div className="hud-item">
-          <span className="hud-label">{t('hud.selectedCountry')}</span>
-          <span className="hud-value" data-testid="hud-country">
-            {country ? `${country.tag} — ${t(`country.${country.tag}`)}` : t('common.none')}
-          </span>
-          <span className="hud-sub" data-testid="hud-seed">
-            {state.header ? t('hud.seed', { seed: state.header.seed }) : t('common.none')}
-          </span>
+        <div className="hud-item hud-leader-item">
+          {country && <Flag tag={country.tag} size={22} />}
+          {leader && <Portrait character={leader} size={40} eager onClick={() => uiStore.openCharacter(leader.id)} title={leader.name} />}
+          <div className="hud-leader-text">
+            <span className="hud-label"><Icon name="globe" size={11} />{t('hud.selectedCountry')}</span>
+            <span className="hud-value" data-testid="hud-country">
+              {country ? `${country.tag} — ${t(`country.${country.tag}`)}` : t('common.none')}
+            </span>
+            {leader && <span className="hud-leader-name">{leader.name} · {leader.title}</span>}
+            <span className="hud-sub" data-testid="hud-seed">
+              {state.header ? t('hud.seed', { seed: state.header.seed }) : t('common.none')}
+            </span>
+          </div>
         </div>
         <div className="hud-item">
-          <span className="hud-label">{t('app.title')}</span>
+          <span className="hud-label"><Icon name="radar" size={11} />{t('app.title')}</span>
           <span className="hud-value hud-status" data-testid="sim-status">
             {state.status === 'ready'
               ? t('app.ready')
@@ -56,49 +67,49 @@ export function Hud({ state }: { state: MirrorState }) {
       {country && projection && (
         <div className="hud-row hud-stats">
           <div className="stat">
-            <span className="hud-label">{t('hud.treasury')}</span>
-            <span className="stat-value" data-testid="hud-treasury">
+            <span className="hud-label"><Icon name="treasury" size={11} />{t('hud.treasury')}</span>
+            <span className="stat-value" data-testid="hud-treasury" data-value={country.treasury}>
               {money(country.treasury, true)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.debt')}</span>
+            <span className="hud-label"><Icon name="debt" size={11} />{t('hud.debt')}</span>
             <span className="stat-value" data-testid="hud-debt">
               {money(country.debt, true)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.debtRatio')}</span>
+            <span className="hud-label"><Icon name="debtRatio" size={11} />{t('hud.debtRatio')}</span>
             <span className="stat-value" data-testid="hud-debt-ratio">
               {pct(country.debtRatioBps)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.inflation')}</span>
+            <span className="hud-label"><Icon name="inflation" size={11} />{t('hud.inflation')}</span>
             <span className="stat-value" data-testid="hud-inflation">
               {pct(country.inflationAnnualBps)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.stability')}</span>
+            <span className="hud-label"><Icon name="stability" size={11} />{t('hud.stability')}</span>
             <span className="stat-value" data-testid="hud-stability">
               {pct(country.stabilityBps)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.warSupport')}</span>
+            <span className="hud-label"><Icon name="warSupport" size={11} />{t('hud.warSupport')}</span>
             <span className="stat-value" data-testid="hud-war-support">
               {pct(country.warSupportBps)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.pp')}</span>
+            <span className="hud-label"><Icon name="pp" size={11} />{t('hud.pp')}</span>
             <span className="stat-value" data-testid="hud-pp">
               {num(country.pp)}
             </span>
           </div>
           <div className="stat">
-            <span className="hud-label">{t('hud.policyRate')}</span>
+            <span className="hud-label"><Icon name="policyRate" size={11} />{t('hud.policyRate')}</span>
             <span className="stat-value" data-testid="hud-policy-rate">
               {pct(country.policyRateBps)}
             </span>

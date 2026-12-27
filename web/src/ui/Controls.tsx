@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
+import { Icon } from './icons';
+import { sound } from '../audio/sound';
+import { uiStore, useUi } from './uiState';
 import type { MirrorStore, MirrorState } from '../sim/mirror';
 
 export function Controls(props: {
@@ -11,6 +14,7 @@ export function Controls(props: {
   const { state, store, autoRun, onAutoRun } = props;
   const { t } = useI18n();
   const [seedText, setSeedText] = useState(String(state.header?.seed ?? 42));
+  const ui = useUi();
 
   useEffect(() => {
     if (state.header) setSeedText(String(state.header.seed));
@@ -36,6 +40,7 @@ export function Controls(props: {
           disabled={!ready || busy}
           onClick={() => void store.advance(1)}
         >
+          <Icon name="stepDay" size={14} />
           {t('controls.advanceDay')}
         </button>
         <button
@@ -45,6 +50,7 @@ export function Controls(props: {
           disabled={!ready || busy}
           onClick={() => void store.advance(7)}
         >
+          <Icon name="stepWeek" size={14} />
           {t('controls.advanceWeek')}
         </button>
         <button
@@ -55,6 +61,7 @@ export function Controls(props: {
           aria-pressed={autoRun}
           onClick={() => onAutoRun(!autoRun)}
         >
+          <Icon name={autoRun ? 'pause' : 'play'} size={13} />
           {t('controls.auto')}
         </button>
         <button
@@ -64,6 +71,7 @@ export function Controls(props: {
           disabled={!autoRun}
           onClick={() => onAutoRun(false)}
         >
+          <Icon name="pause" size={13} />
           {t('controls.pause')}
         </button>
       </div>
@@ -90,8 +98,16 @@ export function Controls(props: {
             void store.init(seed);
           }}
         >
+          <Icon name="refresh" size={13} />
           {t('controls.newCampaign')}
         </button>
+      </div>
+      <div className="sound-row" data-testid="sound-controls">
+        <span className="control-label">{t('sound.title')}</span>
+        <button type="button" className={`chip ${!ui.soundMuted ? 'active' : ''}`} data-testid="sound-enable" aria-pressed={!ui.soundMuted} onClick={() => { uiStore.setSoundMuted(false); sound.play('click'); }}>{t('sound.on')}</button>
+        <button type="button" className={`chip ${ui.soundMuted ? 'active' : ''}`} data-testid="sound-mute" aria-pressed={ui.soundMuted} onClick={() => uiStore.setSoundMuted(true)}>{t('sound.off')}</button>
+        <button type="button" className={`chip ${ui.musicOn ? 'active' : ''}`} data-testid="music-toggle" aria-pressed={ui.musicOn} onClick={() => { uiStore.setMusicOn(!ui.musicOn); sound.play('click'); }}>{t('sound.music')}</button>
+        <input type="range" min="0" max="1" step="0.05" value={ui.soundVolume} aria-label={t('sound.volume')} data-testid="sound-volume" onChange={(e) => uiStore.setSoundVolume(Number(e.target.value))} />
       </div>
     </section>
   );

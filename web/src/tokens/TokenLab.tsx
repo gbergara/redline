@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n';
 import { TokenSvg } from './TokenSvg';
+import { UnitShowcase } from './UnitShowcase';
 import { PALETTES, PALETTE_IDS, UNIT_IDS, type Palette } from './tokens';
 
 export function TokenLab() {
@@ -77,6 +78,8 @@ export function TokenLab() {
           </article>
         ))}
       </div>
+
+      <UnitShowcase />
     </section>
   );
 }

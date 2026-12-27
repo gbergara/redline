@@ -1,0 +1,2380 @@
+{
+  "schema": 1,
+  "collection": "redline-portraits-v1",
+  "characters": [
+    {
+      "id": "USA-leader",
+      "tag": "USA",
+      "slot": 0,
+      "role": "leader",
+      "name": "Margaret Calder",
+      "title": "President",
+      "age": 58,
+      "sex": "f",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "orator",
+        "reformer",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 8,
+        "mil": 6,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "USA-leader",
+      "appearance": "Shoulder-length silver-streaked auburn hair, sharp grey eyes, strong jaw, faint laugh lines, natural light skin with subtle freckles, composed and resolute expression.",
+      "personality": "Decisive, pragmatic, a seasoned coalition-builder who trusts preparation over improvisation.",
+      "clothing": "Tailored dark navy presidential suit, cream silk blouse, small brass flag lapel pin, no hat."
+    },
+    {
+      "id": "USA-deputy",
+      "tag": "USA",
+      "slot": 0,
+      "role": "deputy",
+      "name": "Nathaniel Brooks",
+      "title": "Vice President",
+      "age": 61,
+      "sex": "m",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "organizer",
+        "diplomat"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 5,
+        "intel": 6,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "USA-deputy",
+      "appearance": "Short iron-grey hair, deep-set hazel eyes, broad forehead, clean-shaven, weathered mid-complexion skin.",
+      "personality": "Patient and conciliatory, with a talent for steering legislation through a divided Senate.",
+      "clothing": "Charcoal two-piece suit, pale blue collared shirt, muted burgundy silk tie, small silver lapel pin."
+    },
+    {
+      "id": "USA-finance",
+      "tag": "USA",
+      "slot": 0,
+      "role": "finance",
+      "name": "Priya Raman",
+      "title": "Secretary of the Treasury",
+      "age": 49,
+      "sex": "f",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "USA-finance",
+      "appearance": "Dark brown hair in a neat low bun, warm brown eyes, fine bone structure, medium-brown South Asian skin, thin silver-rimmed glasses.",
+      "personality": "Analytical and calm, a former central banker who reads markets like weather charts.",
+      "clothing": "Dark forest-green tailored blazer, ivory blouse, thin silver necklace."
+    },
+    {
+      "id": "USA-foreign",
+      "tag": "USA",
+      "slot": 0,
+      "role": "foreign",
+      "name": "Daniel Okafor",
+      "title": "Secretary of State",
+      "age": 55,
+      "sex": "m",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "USA-foreign",
+      "appearance": "Close-cropped black hair, warm dark brown eyes, high cheekbones, deep brown skin, neatly trimmed short beard.",
+      "personality": "Composed and articulate, a career negotiator remembered for quiet, patient back-channel work.",
+      "clothing": "Midnight-blue wool suit, crisp white shirt, light grey textured tie, brass pin."
+    },
+    {
+      "id": "USA-defence",
+      "tag": "USA",
+      "slot": 0,
+      "role": "defence",
+      "name": "Evelyn Marsh",
+      "title": "Secretary of Defense",
+      "age": 57,
+      "sex": "f",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "USA-defence",
+      "appearance": "Short dark blonde hair swept back, piercing blue-grey eyes, angular jaw, fair skin, fine age lines around the eyes.",
+      "personality": "Disciplined and unflappable, a strategic thinker who insists on clear objectives and supply lines.",
+      "clothing": "Dark charcoal business suit with a navy silk scarf and a small gold brooch."
+    },
+    {
+      "id": "USA-general",
+      "tag": "USA",
+      "slot": 0,
+      "role": "general",
+      "name": "Gen. Marcus Hale",
+      "title": "Chairman, Joint Chiefs of Staff",
+      "age": 55,
+      "sex": "m",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "logistician",
+        "veteran",
+        "aggressive"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 10,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "USA-general",
+      "appearance": "Short salt-and-pepper hair, steel-grey eyes, square jaw, tanned skin, faint scar on the left brow.",
+      "personality": "Direct and demanding, a veteran of three deployments who values logistics as much as firepower.",
+      "clothing": "deep navy blue US-style military dress uniform with silver stars, crisp white shirt, black tie and a modest ribbon rack."
+    },
+    {
+      "id": "USA-opposition",
+      "tag": "USA",
+      "slot": 0,
+      "role": "opposition",
+      "name": "Julian Reyes",
+      "title": "Senate Minority Leader",
+      "age": 52,
+      "sex": "m",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "opportunist",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "USA-opposition",
+      "appearance": "Thick dark hair brushed back, brown eyes, lean face, olive skin, expressive eyebrows.",
+      "personality": "Charismatic and shrewd, a natural campaigner who knows how to turn a crisis into a hearing.",
+      "clothing": "Dark grey suit, pale pink shirt, no tie, open collar."
+    },
+    {
+      "id": "CHN-leader",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "leader",
+      "name": "Chen Weiguo",
+      "title": "President",
+      "age": 62,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "pragmatic",
+        "organizer",
+        "hardliner"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 7,
+        "mil": 7,
+        "intel": 8,
+        "admin": 9
+      },
+      "key": true,
+      "portrait": "CHN-leader",
+      "appearance": "Short neatly combed black hair with grey at the temples, dark brown eyes, broad face, light warm skin, composed, unreadable expression.",
+      "personality": "Patient and methodical, a consensus builder who prefers long planning horizons to dramatic gestures.",
+      "clothing": "Dark navy high-collared suit, white shirt, dark red silk tie, small gold lapel pin."
+    },
+    {
+      "id": "CHN-deputy",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "deputy",
+      "name": "Lin Jiahao",
+      "title": "Premier",
+      "age": 59,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "economist",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 6,
+        "mil": 4,
+        "intel": 5,
+        "admin": 9
+      },
+      "key": false,
+      "portrait": "CHN-deputy",
+      "appearance": "Short black hair, thin rectangular glasses, rounded face, pale skin, calm attentive eyes.",
+      "personality": "Technocratic and detail-driven, an engineer by training who reads balance sheets as easily as speeches.",
+      "clothing": "Dark charcoal Mao-cut suit with white shirt and black tie; pocket pen."
+    },
+    {
+      "id": "CHN-finance",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "finance",
+      "name": "Zhou Meiling",
+      "title": "Minister of Finance",
+      "age": 54,
+      "sex": "f",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "economist",
+        "reformer"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "CHN-finance",
+      "appearance": "Shoulder-length black hair curled inward, dark eyes, oval face, fair skin, confident slight smile.",
+      "personality": "Sharp and pragmatic, an advocate of gradual financial opening who never loses her temper in negotiations.",
+      "clothing": "Deep burgundy skirt suit, cream blouse, pearl earrings."
+    },
+    {
+      "id": "CHN-foreign",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "foreign",
+      "name": "Wang Ruoxi",
+      "title": "Minister of Foreign Affairs",
+      "age": 51,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 10,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "CHN-foreign",
+      "appearance": "Neat side-parted black hair, expressive dark eyes, high cheekbones, light warm skin, clean-shaven.",
+      "personality": "Polished and precise, a multilingual career diplomat known for courteous but immovable positions.",
+      "clothing": "Dark blue suit, crisp white shirt, navy patterned tie."
+    },
+    {
+      "id": "CHN-defence",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "defence",
+      "name": "Han Zhen",
+      "title": "Minister of National Defense",
+      "age": 60,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "CHN-defence",
+      "appearance": "Short greying black hair, heavy brows, square face, tanned skin, serious expression.",
+      "personality": "Reserved and rigorous, a planner who believes modern war is won by logistics and readiness.",
+      "clothing": "Dark charcoal suit, white shirt, dark grey tie."
+    },
+    {
+      "id": "CHN-general",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "general",
+      "name": "Gen. Zhao Lian",
+      "title": "Theatre Commander",
+      "age": 58,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "aggressive",
+        "veteran"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 3,
+        "mil": 10,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": true,
+      "portrait": "CHN-general",
+      "appearance": "Very short black hair, narrow dark eyes, strong jaw, weathered skin, faint lines at the mouth.",
+      "personality": "Decisive and demanding, a career officer who drills his staff relentlessly on combined-arms coordination.",
+      "clothing": "dark olive-green PLA-style military dress uniform with gold-trimmed collar tabs, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "CHN-opposition",
+      "tag": "CHN",
+      "slot": 1,
+      "role": "opposition",
+      "name": "Sun Yuhan",
+      "title": "Reform Caucus Leader",
+      "age": 47,
+      "sex": "f",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "reformer",
+        "orator"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 6,
+        "mil": 2,
+        "intel": 4,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "CHN-opposition",
+      "appearance": "Short layered black hair, bright dark eyes, delicate features, light skin, thoughtful expression.",
+      "personality": "Idealistic but practical, a former university economist who argues for transparency and civic reform.",
+      "clothing": "Grey-blue blazer, white blouse, simple silver earrings."
+    },
+    {
+      "id": "RUS-leader",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "leader",
+      "name": "Viktor Sokolov",
+      "title": "President",
+      "age": 57,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "hardliner",
+        "opportunist",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 6,
+        "mil": 8,
+        "intel": 9,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "RUS-leader",
+      "appearance": "Short greying brown hair, pale grey eyes, heavy brow, strong nose, weathered fair skin, unsmiling.",
+      "personality": "Stern and calculating, a former security official who guards his intentions behind a flat, patient stare.",
+      "clothing": "Dark charcoal suit, white shirt, deep burgundy tie, small gold double-headed-eagle-like lapel pin (generic geometric)."
+    },
+    {
+      "id": "RUS-deputy",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "deputy",
+      "name": "Mikhail Orlov",
+      "title": "Prime Minister",
+      "age": 60,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "economist",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 5,
+        "mil": 4,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "RUS-deputy",
+      "appearance": "Slicked-back silver hair, hooded blue-grey eyes, broad face, faint smile lines, pale skin.",
+      "personality": "Cautious and managerial, a veteran of state industry who prefers steady budgets to grand projects.",
+      "clothing": "Dark navy suit, light blue shirt, muted striped tie."
+    },
+    {
+      "id": "RUS-finance",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "finance",
+      "name": "Yelena Morozova",
+      "title": "Minister of Finance",
+      "age": 52,
+      "sex": "f",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "RUS-finance",
+      "appearance": "Ash-blonde hair in a shoulder-length bob, cool grey eyes, high cheekbones, fair skin, composed expression.",
+      "personality": "Pragmatic and guarded, a fiscal conservative who quietly resists costly adventures.",
+      "clothing": "Black tailored suit, ivory blouse, small pearl earrings."
+    },
+    {
+      "id": "RUS-foreign",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "foreign",
+      "name": "Andrei Belyakov",
+      "title": "Minister of Foreign Affairs",
+      "age": 56,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "diplomat",
+        "hardliner"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 5,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "RUS-foreign",
+      "appearance": "Grey hair combed back, deep-set grey eyes, long face, pale skin, prominent nose.",
+      "personality": "Elegant and trenchant, a veteran negotiator whose courtly manners mask a sharp strategic mind.",
+      "clothing": "Dark blue three-piece suit, white shirt, silver-grey tie."
+    },
+    {
+      "id": "RUS-defence",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "defence",
+      "name": "Sergei Karpenko",
+      "title": "Minister of Defence",
+      "age": 61,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "organizer",
+        "hardliner"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 8,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "RUS-defence",
+      "appearance": "Short iron-grey hair, heavy jaw, small dark eyes, ruddy weathered skin.",
+      "personality": "Blunt and forceful, a career officer-administrator focused on readiness and procurement.",
+      "clothing": "Dark olive suit, white shirt, dark green tie."
+    },
+    {
+      "id": "RUS-general",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "general",
+      "name": "Gen. Dmitry Volkov",
+      "title": "Ground Forces Commander",
+      "age": 58,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "aggressive",
+        "veteran",
+        "logistician"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 3,
+        "mil": 10,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": true,
+      "portrait": "RUS-general",
+      "appearance": "Cropped grey-brown hair, narrow blue-grey eyes, scarred cheek, strong chin, weathered skin.",
+      "personality": "Battle-hardened and terse, a commander who trusts massed firepower and ruthless timetable discipline.",
+      "clothing": "dark olive Russian-style military dress uniform with gold shoulder boards, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "RUS-opposition",
+      "tag": "RUS",
+      "slot": 2,
+      "role": "opposition",
+      "name": "Irina Volkova",
+      "title": "Civic Platform Leader",
+      "age": 48,
+      "sex": "f",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "reformer",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 2,
+        "intel": 4,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "RUS-opposition",
+      "appearance": "Wavy dark blonde shoulder-length hair, light blue eyes, sympathetic face, fair skin, faint smile.",
+      "personality": "Principled and brave, a journalist turned politician who speaks plainly about corruption and accountability.",
+      "clothing": "Navy blazer, white blouse, thin silver necklace."
+    },
+    {
+      "id": "DEU-leader",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "leader",
+      "name": "Ingrid Hartmann",
+      "title": "Chancellor",
+      "age": 54,
+      "sex": "f",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "pragmatic",
+        "reformer",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 8,
+        "mil": 5,
+        "intel": 6,
+        "admin": 9
+      },
+      "key": true,
+      "portrait": "DEU-leader",
+      "appearance": "Ash-blonde hair in a sleek chin-length bob, clear grey-blue eyes, high forehead, fair skin, composed, thoughtful expression.",
+      "personality": "Pragmatic and consensual, a former trade lawyer who favours patient diplomacy backed by solid institutions.",
+      "clothing": "Dark slate tailored suit, white silk blouse, tiny gold lapel pin."
+    },
+    {
+      "id": "DEU-deputy",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "deputy",
+      "name": "Lukas Brenner",
+      "title": "Vice-Chancellor",
+      "age": 57,
+      "sex": "m",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "economist",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 6,
+        "mil": 4,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "DEU-deputy",
+      "appearance": "Short dark hair with grey at the temples, blue eyes, narrow face, fair skin, thin-rimmed glasses.",
+      "personality": "Measured and detail-oriented, a fiscal expert who dislikes surprises and vague promises.",
+      "clothing": "Charcoal suit, white shirt, muted steel-blue tie."
+    },
+    {
+      "id": "DEU-finance",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "finance",
+      "name": "Sabine Krüger",
+      "title": "Minister of Finance",
+      "age": 50,
+      "sex": "f",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "DEU-finance",
+      "appearance": "Chestnut brown hair tied back, warm brown eyes, round face, fair skin, open expression.",
+      "personality": "Disciplined and unassuming, an economist who believes stable rules are the foundation of prosperity.",
+      "clothing": "Dark grey skirt suit, pale blue blouse, small stud earrings."
+    },
+    {
+      "id": "DEU-foreign",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "foreign",
+      "name": "Jonas Weber",
+      "title": "Minister of Foreign Affairs",
+      "age": 53,
+      "sex": "m",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 6,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "DEU-foreign",
+      "appearance": "Short sandy-brown hair, green eyes, narrow nose, fair skin with freckles, calm expression.",
+      "personality": "Thoughtful and courteous, a multilateralist with deep knowledge of European treaties.",
+      "clothing": "Navy suit, white shirt, dark blue textured tie."
+    },
+    {
+      "id": "DEU-defence",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "defence",
+      "name": "Petra Lindner",
+      "title": "Minister of Defence",
+      "age": 55,
+      "sex": "f",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "DEU-defence",
+      "appearance": "Short dark blonde hair swept back, sharp blue eyes, square face, fair skin, firm expression.",
+      "personality": "Direct and organised, a former parliamentarian who reads military budgets line by line.",
+      "clothing": "Dark blue-grey tailored blazer, white blouse, subtle silver scarf."
+    },
+    {
+      "id": "DEU-general",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "general",
+      "name": "Gen. Katrin Vogel",
+      "title": "Inspector General",
+      "age": 51,
+      "sex": "f",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "defensive",
+        "reformer",
+        "logistician"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "DEU-general",
+      "appearance": "Short brown hair tucked behind the ears, grey-green eyes, strong cheekbones, fair skin, calm, confident look.",
+      "personality": "Methodical and candid, an officer who modernised logistics and insists on realistic exercise scenarios.",
+      "clothing": "dark grey German-style military dress uniform with silver general stars, white shirt and a small ribbon bar."
+    },
+    {
+      "id": "DEU-opposition",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "opposition",
+      "name": "Felix Sommer",
+      "title": "Opposition Leader",
+      "age": 49,
+      "sex": "m",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "orator",
+        "opportunist"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "DEU-opposition",
+      "appearance": "Neat dark brown hair, light blue eyes, slim face, fair skin, sharp expression.",
+      "personality": "Quick-witted and ambitious, a gifted debater who relishes exposing contradictions in government policy.",
+      "clothing": "Black suit, crisp white shirt, no tie, open collar."
+    },
+    {
+      "id": "JPN-leader",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "leader",
+      "name": "Haruto Mori",
+      "title": "Prime Minister",
+      "age": 60,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "pragmatic",
+        "diplomat",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 6,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "JPN-leader",
+      "appearance": "Short black hair with grey at the temples, calm dark eyes, oval face, light warm skin, thin rectangular glasses, a faint crease of weariness.",
+      "personality": "Patient and understated, a former foreign ministry official who favours quiet preparation and careful wording.",
+      "clothing": "Dark navy suit, white shirt, pearl-grey tie."
+    },
+    {
+      "id": "JPN-deputy",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "deputy",
+      "name": "Yumi Takahashi",
+      "title": "Chief Cabinet Secretary",
+      "age": 56,
+      "sex": "f",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "organizer",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 4,
+        "intel": 7,
+        "admin": 9
+      },
+      "key": false,
+      "portrait": "JPN-deputy",
+      "appearance": "Black hair in a neat chignon, dark almond eyes, fine features, light skin, composed smile.",
+      "personality": "Highly organised and discreet, the calm centre of a government that moves through consensus.",
+      "clothing": "Charcoal skirt suit, white blouse, string of small pearls."
+    },
+    {
+      "id": "JPN-finance",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "finance",
+      "name": "Kenjiro Arai",
+      "title": "Minister of Finance",
+      "age": 58,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "JPN-finance",
+      "appearance": "Side-parted greying black hair, narrow eyes, long face, light skin, serious expression.",
+      "personality": "Cautious and analytical, a veteran of the finance ministry who distrusts dramatic policy swings.",
+      "clothing": "Dark grey suit, white shirt, deep blue tie."
+    },
+    {
+      "id": "JPN-foreign",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "foreign",
+      "name": "Sakura Ito",
+      "title": "Minister of Foreign Affairs",
+      "age": 52,
+      "sex": "f",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "diplomat",
+        "orator"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "JPN-foreign",
+      "appearance": "Shoulder-length black hair with subtle layers, expressive dark eyes, oval face, fair skin, refined features.",
+      "personality": "Graceful and perceptive, a skilled communicator who builds trust across regional capitals.",
+      "clothing": "Deep navy dress-suit, ivory silk blouse, small brooch."
+    },
+    {
+      "id": "JPN-defence",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "defence",
+      "name": "Taro Nishimura",
+      "title": "Minister of Defense",
+      "age": 59,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "JPN-defence",
+      "appearance": "Short grey-black hair, angular face, lined forehead, light skin, steady gaze.",
+      "personality": "Cautious but resolute, a former maritime officer who thinks in terms of alliances and supply chains.",
+      "clothing": "Dark charcoal suit, white shirt, silver-blue tie."
+    },
+    {
+      "id": "JPN-general",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "general",
+      "name": "Gen. Kenji Sato",
+      "title": "JSDF Chief of Staff",
+      "age": 54,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "logistician",
+        "defensive",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "JPN-general",
+      "appearance": "Close-cropped black hair, thin dark eyes, lean face, light warm skin, composed and quietly confident.",
+      "personality": "Methodical and restrained, an officer who prizes readiness, logistics and tight civil-military coordination.",
+      "clothing": "dark blue-grey JSDF-style military dress uniform with silver general insignia, white shirt and modest ribbon bar."
+    },
+    {
+      "id": "JPN-opposition",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "opposition",
+      "name": "Akira Fujimoto",
+      "title": "Opposition Leader",
+      "age": 50,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "reformer",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "JPN-opposition",
+      "appearance": "Wavy dark hair a little long at the collar, warm brown eyes, friendly face, light skin, energetic expression.",
+      "personality": "Energetic and accessible, a former broadcaster who attacks complacency with humour and persistence.",
+      "clothing": "Dark brown blazer, pale blue open-collar shirt, no tie."
+    },
+    {
+      "id": "GBR-leader",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "leader",
+      "name": "Eleanor Whitfield",
+      "title": "Prime Minister",
+      "age": 49,
+      "sex": "f",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "reformer",
+        "orator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 6,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "GBR-leader",
+      "appearance": "Dark brown chin-length bob, sharp green-hazel eyes, high cheekbones, fair skin, confident, direct expression.",
+      "personality": "Pragmatic and quick-footed, a former prosecutor who prefers decisive action to endless cabinet committees.",
+      "clothing": "Dark navy tailored suit, pale cream blouse, small silver compass-shaped lapel pin."
+    },
+    {
+      "id": "GBR-deputy",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "deputy",
+      "name": "Gareth Pryce",
+      "title": "Deputy Prime Minister",
+      "age": 58,
+      "sex": "m",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "administrator",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 6,
+        "mil": 4,
+        "intel": 5,
+        "admin": 9
+      },
+      "key": false,
+      "portrait": "GBR-deputy",
+      "appearance": "Short wiry grey hair, round glasses, pale blue eyes, fair skin, slightly rumpled look.",
+      "personality": "Steady and detail-obsessed, a veteran cabinet secretary who keeps the machinery of state running.",
+      "clothing": "Charcoal three-piece suit, white shirt, dark green tie."
+    },
+    {
+      "id": "GBR-finance",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "finance",
+      "name": "Amelia Shaw",
+      "title": "Chancellor of the Exchequer",
+      "age": 51,
+      "sex": "f",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "GBR-finance",
+      "appearance": "Blonde hair swept into a high bun, blue-grey eyes, oval face, fair skin, thin-framed glasses.",
+      "personality": "Rigorous and unflappable, an economist who enjoys winning arguments with a single well-chosen chart.",
+      "clothing": "Dark forest-green skirt suit, white blouse, slim gold necklace."
+    },
+    {
+      "id": "GBR-foreign",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "foreign",
+      "name": "Rupert Hale",
+      "title": "Foreign Secretary",
+      "age": 54,
+      "sex": "m",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "GBR-foreign",
+      "appearance": "Fair brown hair parted neatly, grey eyes, long aristocratic face, fair skin, a faint amused smile.",
+      "personality": "Erudite and worldly, a multilingual diplomat with a taste for dry understatement.",
+      "clothing": "Navy blue suit, white shirt, pale gold patterned tie."
+    },
+    {
+      "id": "GBR-defence",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "defence",
+      "name": "Malcolm Greer",
+      "title": "Secretary of State for Defence",
+      "age": 57,
+      "sex": "m",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "GBR-defence",
+      "appearance": "Very short greying hair, heavy brows, ruddy fair skin, square jaw, serious look.",
+      "personality": "No-nonsense and loyal, a former Royal Marine who expects clarity and brevity from his staff.",
+      "clothing": "Dark charcoal suit, white shirt, regimental-pattern navy tie."
+    },
+    {
+      "id": "GBR-general",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "general",
+      "name": "Gen. Alistair Crowe",
+      "title": "Chief of the Defence Staff",
+      "age": 56,
+      "sex": "m",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "veteran",
+        "logistician",
+        "aggressive"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "GBR-general",
+      "appearance": "Short iron-grey hair, pale grey eyes, weathered face, strong nose, thin scar near the chin.",
+      "personality": "Composed and exacting, a career officer who values alliances and sound logistics above glory.",
+      "clothing": "dark navy British-style military dress uniform with silver general stars, white shirt and modest ribbon bar."
+    },
+    {
+      "id": "GBR-opposition",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "opposition",
+      "name": "Priya Nair",
+      "title": "Opposition Leader",
+      "age": 46,
+      "sex": "f",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "orator",
+        "reformer"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "GBR-opposition",
+      "appearance": "Long black hair worn loose, warm dark eyes, medium-brown South Asian skin, animated expression.",
+      "personality": "Energetic and candid, a former public-health campaigner who champions transparency and fairness.",
+      "clothing": "Deep purple tailored jacket, white blouse, small enamel badge."
+    },
+    {
+      "id": "FRA-leader",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "leader",
+      "name": "Camille Laurent",
+      "title": "President",
+      "age": 52,
+      "sex": "f",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "diplomat",
+        "reformer",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 9,
+        "mil": 6,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "FRA-leader",
+      "appearance": "Dark chestnut hair swept back in a soft chignon, deep brown eyes, elegant oval face, fair skin, composed, thoughtful expression.",
+      "personality": "Strategic and assured, a former diplomat who believes Europe must speak with a clear and united voice.",
+      "clothing": "Dark navy tailored suit, silk cream blouse, small gold tricolor-inspired lapel pin (abstract)."
+    },
+    {
+      "id": "FRA-deputy",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "deputy",
+      "name": "Étienne Moreau",
+      "title": "Prime Minister",
+      "age": 59,
+      "sex": "m",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "administrator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 6,
+        "mil": 4,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "FRA-deputy",
+      "appearance": "Thick grey hair swept to one side, brown eyes, broad face, fair skin, relaxed expression.",
+      "personality": "Pragmatic and affable, a former mayor who measures policy by what it delivers on the ground.",
+      "clothing": "Charcoal suit, white shirt, dark red tie."
+    },
+    {
+      "id": "FRA-finance",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "finance",
+      "name": "Claire Dubois",
+      "title": "Minister of Economy and Finance",
+      "age": 50,
+      "sex": "f",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "FRA-finance",
+      "appearance": "Dark brown shoulder-length hair, grey eyes, thin face, fair skin, thin gold-rimmed glasses.",
+      "personality": "Precise and pragmatic, an economist who favours gradual reform and firm budget rules.",
+      "clothing": "Black skirt suit, white blouse, small gold earrings."
+    },
+    {
+      "id": "FRA-foreign",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "foreign",
+      "name": "Luc Bernard",
+      "title": "Minister for Europe and Foreign Affairs",
+      "age": 55,
+      "sex": "m",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "FRA-foreign",
+      "appearance": "Wavy grey-dark hair, dark eyes, long face, light olive skin, wry half-smile.",
+      "personality": "Cultured and incisive, a career diplomat known for his command of history and nuance.",
+      "clothing": "Navy suit, white shirt, blue-grey silk tie."
+    },
+    {
+      "id": "FRA-defence",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "defence",
+      "name": "Hélène Charpentier",
+      "title": "Minister for the Armed Forces",
+      "age": 57,
+      "sex": "f",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "FRA-defence",
+      "appearance": "Short silver-brown hair, light eyes, fine features, fair skin, serious expression.",
+      "personality": "Disciplined and thoughtful, a former defence procurement chief who insists on value and readiness.",
+      "clothing": "Dark blue-grey suit, white blouse, slim navy scarf."
+    },
+    {
+      "id": "FRA-general",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "general",
+      "name": "Gen. Sophie Marchand",
+      "title": "Chief of the Defence Staff",
+      "age": 49,
+      "sex": "f",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "aggressive",
+        "logistician",
+        "veteran"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "FRA-general",
+      "appearance": "Dark hair pulled tight into a low bun, sharp hazel eyes, angular face, fair skin, calm, determined look.",
+      "personality": "Decisive and composed, a field-tested officer known for rapid planning and clear command intent.",
+      "clothing": "dark navy French-style military dress uniform with silver general stars, white shirt and modest ribbon bar."
+    },
+    {
+      "id": "FRA-opposition",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "opposition",
+      "name": "Romain Lefèvre",
+      "title": "Opposition Leader",
+      "age": 47,
+      "sex": "m",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "opportunist",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "FRA-opposition",
+      "appearance": "Dark wavy hair, brown eyes, thin face, light skin, quick, confident smile.",
+      "personality": "Restless and ambitious, a polished debater who always seems to be running for the next election.",
+      "clothing": "Dark grey suit, white shirt, no tie, open collar."
+    },
+    {
+      "id": "IND-leader",
+      "tag": "IND",
+      "slot": 7,
+      "role": "leader",
+      "name": "Ananya Rao",
+      "title": "Prime Minister",
+      "age": 55,
+      "sex": "f",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "reformer",
+        "pragmatic",
+        "orator"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 6,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "IND-leader",
+      "appearance": "Dark hair worn in a smooth low bun, warm brown eyes, oval face, medium-brown South Asian skin, small bindi, calm confident expression.",
+      "personality": "Pragmatic and inclusive, an economist turned politician who campaigns on competence and social mobility.",
+      "clothing": "Elegant deep teal silk saree with subtle gold border and a white blouse."
+    },
+    {
+      "id": "IND-deputy",
+      "tag": "IND",
+      "slot": 7,
+      "role": "deputy",
+      "name": "Rohit Kulkarni",
+      "title": "Deputy Prime Minister",
+      "age": 58,
+      "sex": "m",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "organizer",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 4,
+        "intel": 6,
+        "admin": 9
+      },
+      "key": false,
+      "portrait": "IND-deputy",
+      "appearance": "Salt-and-pepper hair neatly parted, dark eyes, round face, brown skin, moustache.",
+      "personality": "Patient and shrewd, a veteran party organiser who remembers every district and every rival.",
+      "clothing": "White khadi-style Nehru jacket with a pale blue shirt."
+    },
+    {
+      "id": "IND-finance",
+      "tag": "IND",
+      "slot": 7,
+      "role": "finance",
+      "name": "Meera Iyer",
+      "title": "Minister of Finance",
+      "age": 52,
+      "sex": "f",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "IND-finance",
+      "appearance": "Shoulder-length black hair, dark brown eyes, fine features, brown skin, thin steel-rimmed glasses.",
+      "personality": "Confident and analytical, a former central bank economist known for calm, data-driven television interviews.",
+      "clothing": "Dark charcoal blazer over an ivory silk kurta, small silver earrings."
+    },
+    {
+      "id": "IND-foreign",
+      "tag": "IND",
+      "slot": 7,
+      "role": "foreign",
+      "name": "Vikram Desai",
+      "title": "Minister of External Affairs",
+      "age": 56,
+      "sex": "m",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "diplomat",
+        "intellect"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "IND-foreign",
+      "appearance": "Silver-grey hair, dark eyes, lean face, brown skin, neatly trimmed grey moustache.",
+      "personality": "Eloquent and strategic, a multilingual diplomat who negotiates with patience and dry humour.",
+      "clothing": "Dark blue bandhgala jacket with subtle embroidery at the collar, white shirt."
+    },
+    {
+      "id": "IND-defence",
+      "tag": "IND",
+      "slot": 7,
+      "role": "defence",
+      "name": "Nisha Kapoor",
+      "title": "Minister of Defence",
+      "age": 53,
+      "sex": "f",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "IND-defence",
+      "appearance": "Dark hair in a shoulder-length bob, sharp dark eyes, fair-medium brown skin, composed expression.",
+      "personality": "Efficient and unimpressed by ceremony, a former defence ministry official who tracks every procurement file.",
+      "clothing": "Deep navy blazer over a light blue kurta, small gold stud earrings."
+    },
+    {
+      "id": "IND-general",
+      "tag": "IND",
+      "slot": 7,
+      "role": "general",
+      "name": "Gen. Arjun Mehta",
+      "title": "Chief of Army Staff",
+      "age": 57,
+      "sex": "m",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "veteran",
+        "defensive",
+        "logistician"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "IND-general",
+      "appearance": "Short grey-black hair, steady dark eyes, strong jaw, brown skin, neatly trimmed moustache.",
+      "personality": "Calm and methodical, a high-altitude warfare veteran who takes supply lines personally.",
+      "clothing": "dark olive Indian-style military dress uniform with gold general stars, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "IND-opposition",
+      "tag": "IND",
+      "slot": 7,
+      "role": "opposition",
+      "name": "Aditya Joshi",
+      "title": "Opposition Leader",
+      "age": 49,
+      "sex": "m",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "orator",
+        "opportunist"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "IND-opposition",
+      "appearance": "Thick black hair with a side part, bright dark eyes, long face, brown skin, quick smile.",
+      "personality": "Charismatic and combative, a lawyer-politician who relishes televised debates.",
+      "clothing": "Crisp white kurta with a dark grey waistcoat."
+    },
+    {
+      "id": "BRA-leader",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "leader",
+      "name": "Rafael Monteiro",
+      "title": "President",
+      "age": 58,
+      "sex": "m",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "pragmatic",
+        "reformer",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 7,
+        "mil": 5,
+        "intel": 6,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "BRA-leader",
+      "appearance": "Thick grey-streaked dark hair brushed back, warm brown eyes, tanned olive skin, broad face, easy professional smile.",
+      "personality": "Pragmatic and gregarious, a former state governor who builds coalitions over long dinners and quiet deals.",
+      "clothing": "Tailored navy suit, crisp white shirt, light blue tie, no waistcoat."
+    },
+    {
+      "id": "BRA-deputy",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "deputy",
+      "name": "Beatriz Nogueira",
+      "title": "Vice President",
+      "age": 54,
+      "sex": "f",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "economist",
+        "diplomat"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 7,
+        "mil": 3,
+        "intel": 5,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "BRA-deputy",
+      "appearance": "Dark wavy shoulder-length hair, brown eyes, oval face, olive skin, confident expression.",
+      "personality": "Measured and strategic, a trade economist with deep experience in regional negotiations.",
+      "clothing": "Ivory tailored blazer, navy silk blouse, gold stud earrings."
+    },
+    {
+      "id": "BRA-finance",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "finance",
+      "name": "Thiago Barros",
+      "title": "Minister of Finance",
+      "age": 50,
+      "sex": "m",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "BRA-finance",
+      "appearance": "Short dark hair, thin dark eyes, clean-shaven, olive skin, thin-rimmed glasses.",
+      "personality": "Technocratic and calm, a former investment banker who prefers clear rules and predictable budgets.",
+      "clothing": "Charcoal suit, pale blue shirt, dark patterned tie."
+    },
+    {
+      "id": "BRA-foreign",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "foreign",
+      "name": "Helena Duarte",
+      "title": "Minister of Foreign Affairs",
+      "age": 55,
+      "sex": "f",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "diplomat",
+        "orator"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "BRA-foreign",
+      "appearance": "Honey-brown hair with subtle highlights, green eyes, expressive face, light olive skin, warm smile.",
+      "personality": "Warm and persuasive, a career diplomat known for finding pragmatic compromises in crowded summits.",
+      "clothing": "Deep emerald-green blouse with a cream scarf."
+    },
+    {
+      "id": "BRA-defence",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "defence",
+      "name": "Renato Pires",
+      "title": "Minister of Defence",
+      "age": 59,
+      "sex": "m",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "BRA-defence",
+      "appearance": "Grey hair cropped short, brown eyes, square face, tanned skin, neat moustache.",
+      "personality": "Solid and deliberate, a former logistics chief who cares more about readiness than parades.",
+      "clothing": "Dark olive suit, white shirt, dark green tie."
+    },
+    {
+      "id": "BRA-general",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "general",
+      "name": "Gen. Paulo Almeida",
+      "title": "Army Commander",
+      "age": 55,
+      "sex": "m",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "logistician",
+        "veteran"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 10,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "BRA-general",
+      "appearance": "Short dark hair greying at the sides, dark brown eyes, strong jaw, tanned skin, serious yet approachable.",
+      "personality": "Practical and steady, an officer who emphasises adaptability and deep logistics networks across a vast country.",
+      "clothing": "dark olive-green Brazilian-style military dress uniform with silver general stars, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "BRA-opposition",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "opposition",
+      "name": "Mariana Costa",
+      "title": "Opposition Leader",
+      "age": 47,
+      "sex": "f",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "orator",
+        "reformer"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "BRA-opposition",
+      "appearance": "Voluminous dark curly hair, brown eyes, bright face, olive skin, energetic expression.",
+      "personality": "Passionate and direct, a former civil-society advocate who campaigns against patronage.",
+      "clothing": "Bright white blazer, coral blouse, no necklace."
+    },
+    {
+      "id": "TUR-leader",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "leader",
+      "name": "Selim Karahan",
+      "title": "President",
+      "age": 56,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "hardliner",
+        "pragmatic",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 7,
+        "intel": 8,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "TUR-leader",
+      "appearance": "Thick dark hair with grey at the temples, intense dark brown eyes, strong nose, olive skin, neatly trimmed beard, composed stern expression.",
+      "personality": "Shrewd and disciplined, a security-minded leader who treats diplomacy as an extension of strategy.",
+      "clothing": "Dark navy suit, white shirt, muted burgundy tie, small silver lapel pin."
+    },
+    {
+      "id": "TUR-deputy",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "deputy",
+      "name": "Deniz Aydın",
+      "title": "Vice President",
+      "age": 53,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "economist",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 5,
+        "mil": 4,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "TUR-deputy",
+      "appearance": "Short dark hair, round face, hazel eyes, light olive skin, clean-shaven, thin glasses.",
+      "personality": "Efficient and calm, a technocrat who manages budgets and ministries with a spreadsheet in hand.",
+      "clothing": "Charcoal suit, white shirt, grey tie."
+    },
+    {
+      "id": "TUR-finance",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "finance",
+      "name": "Emre Çelik",
+      "title": "Minister of Treasury and Finance",
+      "age": 51,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "TUR-finance",
+      "appearance": "Dark hair swept back, dark eyes, lean face, olive skin, clean-shaven.",
+      "personality": "Analytical and guarded, a former central banker who avoids drama and watches inflation expectations closely.",
+      "clothing": "Navy suit, white shirt, dark blue tie."
+    },
+    {
+      "id": "TUR-foreign",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "foreign",
+      "name": "Leyla Kaya",
+      "title": "Minister of Foreign Affairs",
+      "age": 50,
+      "sex": "f",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "diplomat",
+        "orator"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "TUR-foreign",
+      "appearance": "Chestnut brown hair in soft waves, warm brown eyes, oval face, olive skin, confident smile.",
+      "personality": "Charismatic and deft, a career diplomat who switches easily between firmness and charm.",
+      "clothing": "Deep teal tailored jacket, cream blouse, slim gold necklace."
+    },
+    {
+      "id": "TUR-defence",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "defence",
+      "name": "Burak Demir",
+      "title": "Minister of National Defence",
+      "age": 57,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "defensive",
+        "aggressive"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "TUR-defence",
+      "appearance": "Grey-streaked black hair, sharp dark eyes, square face, olive skin, clean-shaven.",
+      "personality": "Intense and direct, a former general who demands readiness and quick operational decisions.",
+      "clothing": "Dark grey suit, white shirt, dark red tie."
+    },
+    {
+      "id": "TUR-general",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "general",
+      "name": "Gen. Emre Yilmaz",
+      "title": "Chief of the General Staff",
+      "age": 54,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "aggressive",
+        "veteran",
+        "logistician"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "TUR-general",
+      "appearance": "Short black hair with grey at the temples, dark brown eyes, strong jaw, olive skin, weathered expression.",
+      "personality": "Experienced and decisive, an officer who prizes mobility, air defence and close joint planning.",
+      "clothing": "dark olive Turkish-style military dress uniform with silver general stars, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "TUR-opposition",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "opposition",
+      "name": "Canan Öztürk",
+      "title": "Opposition Leader",
+      "age": 48,
+      "sex": "f",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "reformer",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 2,
+        "intel": 4,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "TUR-opposition",
+      "appearance": "Dark shoulder-length hair, expressive brown eyes, round face, olive skin, faint smile.",
+      "personality": "Principled and persistent, a former law professor who speaks out on judicial independence.",
+      "clothing": "Navy blue blazer, white blouse, small silver earrings."
+    },
+    {
+      "id": "POL-leader",
+      "tag": "POL",
+      "slot": 10,
+      "role": "leader",
+      "name": "Katarzyna Zielińska",
+      "title": "Prime Minister",
+      "age": 47,
+      "sex": "f",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "reformer",
+        "pragmatic",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 7,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "POL-leader",
+      "appearance": "Chestnut brown hair pulled back in a low bun, sharp grey-green eyes, high cheekbones, fair skin, resolute expression.",
+      "personality": "Resolute and pragmatic, a former European law expert who speaks plainly about security and solidarity.",
+      "clothing": "Dark navy tailored suit, ivory silk blouse, small amber-coloured lapel pin."
+    },
+    {
+      "id": "POL-deputy",
+      "tag": "POL",
+      "slot": 10,
+      "role": "deputy",
+      "name": "Piotr Lewandowski",
+      "title": "Deputy Prime Minister",
+      "age": 54,
+      "sex": "m",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "economist",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 5,
+        "mil": 4,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "POL-deputy",
+      "appearance": "Short brown hair, grey eyes, round face, fair skin, clean-shaven, thin glasses.",
+      "personality": "Pragmatic and hard-working, a former regional governor who knows every road in his province.",
+      "clothing": "Charcoal suit, white shirt, dark blue tie."
+    },
+    {
+      "id": "POL-finance",
+      "tag": "POL",
+      "slot": 10,
+      "role": "finance",
+      "name": "Joanna Kamińska",
+      "title": "Minister of Finance",
+      "age": 50,
+      "sex": "f",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "POL-finance",
+      "appearance": "Blonde shoulder-length hair, blue eyes, fair skin, fine features, composed expression.",
+      "personality": "Disciplined and unassuming, a fiscal expert who favours transparency and steady investment.",
+      "clothing": "Dark grey skirt suit, pale blue blouse, modest earrings."
+    },
+    {
+      "id": "POL-foreign",
+      "tag": "POL",
+      "slot": 10,
+      "role": "foreign",
+      "name": "Marek Wójcik",
+      "title": "Minister of Foreign Affairs",
+      "age": 55,
+      "sex": "m",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "diplomat",
+        "hardliner"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 5,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "POL-foreign",
+      "appearance": "Grey hair swept back, deep-set grey eyes, lean face, fair skin, clean-shaven.",
+      "personality": "Eloquent and firm, a diplomat who argues that alliances require both trust and real capability.",
+      "clothing": "Dark navy suit, white shirt, muted crimson tie."
+    },
+    {
+      "id": "POL-defence",
+      "tag": "POL",
+      "slot": 10,
+      "role": "defence",
+      "name": "Elżbieta Czarnecka",
+      "title": "Minister of National Defence",
+      "age": 53,
+      "sex": "f",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "POL-defence",
+      "appearance": "Dark blonde hair in a neat bob, grey eyes, oval face, fair skin, confident expression.",
+      "personality": "Direct and organised, a former defence ministry planner focused on modernisation and reserves.",
+      "clothing": "Dark olive-grey blazer, white blouse, small silver pin."
+    },
+    {
+      "id": "POL-general",
+      "tag": "POL",
+      "slot": 10,
+      "role": "general",
+      "name": "Gen. Tomasz Nowak",
+      "title": "Chief of the General Staff",
+      "age": 52,
+      "sex": "m",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "veteran",
+        "defensive",
+        "logistician"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 4,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "POL-general",
+      "appearance": "Short dark hair greying at the temples, pale blue eyes, square face, weathered fair skin, faint scar on the cheek.",
+      "personality": "Calm and exacting, a veteran of allied operations who values interoperability and detailed planning.",
+      "clothing": "dark olive Polish-style military dress uniform with silver general stars, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "POL-opposition",
+      "tag": "POL",
+      "slot": 10,
+      "role": "opposition",
+      "name": "Rafał Mazur",
+      "title": "Opposition Leader",
+      "age": 49,
+      "sex": "m",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "orator",
+        "opportunist"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "POL-opposition",
+      "appearance": "Dark hair a little tousled, brown eyes, angular face, fair skin, confident grin.",
+      "personality": "Energetic and quick, a former mayor who campaigns on cutting red tape and being heard.",
+      "clothing": "Dark blue suit, white shirt, no tie, open collar."
+    },
+    {
+      "id": "ZAF-leader",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "leader",
+      "name": "Thandiwe Mokoena",
+      "title": "President",
+      "age": 54,
+      "sex": "f",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "reformer",
+        "organizer",
+        "diplomat"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 8,
+        "mil": 5,
+        "intel": 6,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "ZAF-leader",
+      "appearance": "Short natural black hair, warm dark brown eyes, high cheekbones, deep brown skin, composed, dignified expression.",
+      "personality": "Dignified and deliberate, a former constitutional court advocate who works patiently to rebuild public trust.",
+      "clothing": "Deep teal tailored blazer over a cream silk blouse, small gold necklace."
+    },
+    {
+      "id": "ZAF-deputy",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "deputy",
+      "name": "Sipho Ndlovu",
+      "title": "Deputy President",
+      "age": 57,
+      "sex": "m",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "organizer",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 5,
+        "mil": 4,
+        "intel": 6,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "ZAF-deputy",
+      "appearance": "Close-cropped grey-black hair, dark eyes, broad face, deep brown skin, neat short beard.",
+      "personality": "Steady and practical, a former union negotiator who values quiet consultation over shows of force.",
+      "clothing": "Charcoal suit, white shirt, patterned blue tie."
+    },
+    {
+      "id": "ZAF-finance",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "finance",
+      "name": "Lindiwe Khumalo",
+      "title": "Minister of Finance",
+      "age": 49,
+      "sex": "f",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "economist",
+        "technocrat"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 5,
+        "mil": 3,
+        "intel": 5,
+        "admin": 8
+      },
+      "key": false,
+      "portrait": "ZAF-finance",
+      "appearance": "Black hair in a short natural bob, warm dark eyes, oval face, deep brown skin, thin gold glasses.",
+      "personality": "Sharp and principled, an economist who insists on credible budgets and transparent procurement.",
+      "clothing": "Dark navy skirt suit, white blouse, slim gold earrings."
+    },
+    {
+      "id": "ZAF-foreign",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "foreign",
+      "name": "Jabu Dlamini",
+      "title": "Minister of International Relations",
+      "age": 53,
+      "sex": "m",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "diplomat",
+        "orator"
+      ],
+      "stats": {
+        "econ": 5,
+        "diplo": 9,
+        "mil": 4,
+        "intel": 7,
+        "admin": 6
+      },
+      "key": false,
+      "portrait": "ZAF-foreign",
+      "appearance": "Short black hair, expressive dark eyes, lean face, brown skin, ready smile.",
+      "personality": "Warm and articulate, a career diplomat who finds common ground across continents.",
+      "clothing": "Midnight-blue suit, white shirt, gold-patterned tie."
+    },
+    {
+      "id": "ZAF-defence",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "defence",
+      "name": "Nomvula Radebe",
+      "title": "Minister of Defence",
+      "age": 55,
+      "sex": "f",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "defensive",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 9,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": false,
+      "portrait": "ZAF-defence",
+      "appearance": "Short cropped black hair, steady dark eyes, round face, deep brown skin, calm expression.",
+      "personality": "Reserved and organised, a former logistics officer who believes readiness begins with maintenance.",
+      "clothing": "Dark olive-grey blazer, white blouse, small silver brooch."
+    },
+    {
+      "id": "ZAF-general",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "general",
+      "name": "Gen. Lerato Dlamini",
+      "title": "Chief of the SANDF",
+      "age": 50,
+      "sex": "f",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "logistician",
+        "veteran",
+        "defensive"
+      ],
+      "stats": {
+        "econ": 4,
+        "diplo": 5,
+        "mil": 10,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "ZAF-general",
+      "appearance": "Short natural black hair, calm dark eyes, strong cheekbones, deep brown skin, composed and confident.",
+      "personality": "Disciplined and measured, an officer with peacekeeping experience who values logistics and restraint.",
+      "clothing": "dark olive South African-style military dress uniform with silver general stars, modest ribbon bar and dark tie."
+    },
+    {
+      "id": "ZAF-opposition",
+      "tag": "ZAF",
+      "slot": 11,
+      "role": "opposition",
+      "name": "Pieter van Wyk",
+      "title": "Opposition Leader",
+      "age": 56,
+      "sex": "m",
+      "country": "South Africa",
+      "demonym": "South African",
+      "traits": [
+        "opportunist",
+        "orator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 3,
+        "intel": 5,
+        "admin": 5
+      },
+      "key": false,
+      "portrait": "ZAF-opposition",
+      "appearance": "Grey hair combed back, pale blue eyes, lean weathered face, ruddy fair skin, neat grey moustache.",
+      "personality": "Pugnacious and shrewd, a veteran parliamentarian who loves a procedural fight.",
+      "clothing": "Light grey suit, pale blue shirt, navy tie."
+    }
+  ]
+}

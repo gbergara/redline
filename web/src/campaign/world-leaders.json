@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "collection": "redline-world-leaders",
+  "characters": [
+    {
+      "id": "ESP-leader",
+      "tag": "ESP",
+      "slot": -1,
+      "role": "leader",
+      "name": "Pedro Sánchez",
+      "title": "President of the Government",
+      "age": 54,
+      "sex": "m",
+      "country": "Spain",
+      "demonym": "Spanish",
+      "traits": [
+        "economist",
+        "reformer",
+        "orator"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 8,
+        "mil": 4,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "ESP-leader",
+      "appearance": "Short dark hair, trimmed beard, expressive dark eyes, confident public manner, typically dressed in a tailored dark suit and tie.",
+      "personality": "A skilled communicator and coalition negotiator who favours economic modernisation and a strong European profile.",
+      "clothing": "Dark navy tailored suit, white shirt, dark tie."
+    },
+    {
+      "id": "UKR-leader",
+      "tag": "UKR",
+      "slot": -1,
+      "role": "leader",
+      "name": "Volodymyr Zelensky",
+      "title": "President",
+      "age": 48,
+      "sex": "m",
+      "country": "Ukraine",
+      "demonym": "Ukrainian",
+      "traits": [
+        "orator",
+        "organizer",
+        "veteran"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 9,
+        "mil": 8,
+        "intel": 8,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "UKR-leader",
+      "appearance": "Dark hair, short dark beard, intense dark eyes, resolute bearing, usually wears an olive military-style sweatshirt or dark formal jacket.",
+      "personality": "A wartime leader and tireless communicator whose authority rests on direct appeals to allies and visible personal resolve.",
+      "clothing": "Dark olive military-style sweatshirt or dark jacket."
+    }
+  ]
+}
