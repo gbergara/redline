@@ -3574,7 +3574,7 @@ pub struct PackManifest {
     <p><code>redline-rules</code>, <code>advance_tick</code>, <code>WorldDelta</code>, <code>CommandEnvelope</code> and the D1–D10 determinism contract are the same on a server as in the worker. A live room is simply <em>another owner</em> of the same world: commands arrive from the network instead of the keyboard, and the delta stream is fog-filtered per viewer. What gets added later is transport and trust — lease epochs, a command journal, snapshots in object storage — never a second rules engine.</p>
   </div>
 
-  <h3>Preserved reference design (build only if §12 Phase 5 is triggered)</h3>
+  <h3>Preserved reference design (build only if a separate live-room decision is taken after v1.0 — §12)</h3>
   <p>The figures below were the primary architecture in the previous edition of this paper. They are kept as the reference for the deferred tier — <strong>none of it is part of the v1 build, and no core crate may depend on it.</strong></p>
 
 <figure class="diagram">
