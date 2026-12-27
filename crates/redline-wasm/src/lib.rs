@@ -6,6 +6,7 @@
 //! message loop with pack loading lands with the Phase-1 web client; the native tests here and
 //! the headless browser smoke exercise the same Rust code path the worker runs.
 #![forbid(unsafe_code)]
+#![recursion_limit = "512"]
 
 mod projection;
 
@@ -167,6 +168,24 @@ fn parse_envelope(text: &str) -> Result<Command<Cmd>, &'static str> {
             .map(|s| CountryId::new(s, 0))
             .map_err(|_| "reject.badArgs")
     };
+    let u8_field = |key: &str| -> Result<u8, &'static str> {
+        v.get(key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|x| u8::try_from(x).ok())
+            .ok_or("reject.badArgs")
+    };
+    let u32_field = |key: &str| -> Result<u32, &'static str> {
+        v.get(key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|x| u32::try_from(x).ok())
+            .ok_or("reject.badArgs")
+    };
+    let i32_field = |key: &str| -> Result<i32, &'static str> {
+        v.get(key)
+            .and_then(serde_json::Value::as_i64)
+            .and_then(|x| i32::try_from(x).ok())
+            .ok_or("reject.badArgs")
+    };
     let cmd = match action {
         "noop" => Cmd::Noop,
         "enactPolicy" => {
@@ -226,6 +245,50 @@ fn parse_envelope(text: &str) -> Result<Command<Cmd>, &'static str> {
                 delta: Cents(delta),
             }
         }
+        "inviteCoalition" => Cmd::InviteCoalition {
+            country: country("country")?,
+            party: u8_field("party")?,
+        },
+        "dismissCoalition" => Cmd::DismissCoalition {
+            country: country("country")?,
+            party: u8_field("party")?,
+        },
+        "seatFaction" => Cmd::SeatFaction {
+            country: country("country")?,
+            archetype: u8_field("archetype")?,
+        },
+        "dismissFaction" => Cmd::DismissFaction {
+            country: country("country")?,
+            slot: u8_field("slot")?,
+        },
+        "changeLaw" => Cmd::ChangeLaw {
+            country: country("country")?,
+            law: u8_field("law")?,
+            stance: u8_field("stance")?,
+        },
+        "proposeUn" => Cmd::ProposeUn {
+            country: country("country")?,
+            motion: u8_field("motion")?,
+            target: u32_field("target")?,
+            rate_bps: i32_field("rateBps")?,
+        },
+        "natoApply" => Cmd::NatoApply {
+            country: country("country")?,
+        },
+        "natoBlacklist" => Cmd::NatoBlacklist {
+            actor: country("actor")?,
+            target: country("target")?,
+        },
+        "natoLeave" => Cmd::NatoLeave {
+            country: country("country")?,
+        },
+        "invokeArticle5" => Cmd::InvokeArticle5 {
+            country: country("country")?,
+        },
+        "makeSatellite" => Cmd::MakeSatellite {
+            from: country("from")?,
+            to: country("to")?,
+        },
         _ => return Err("reject.unknownAction"),
     };
     let seat = u16::try_from(seat).map_err(|_| "reject.badArgs")?;
@@ -560,5 +623,89 @@ mod game_tests {
         let last = corrupt.len() - 1;
         corrupt[last] ^= 0xFF;
         assert!(GameSession::restore_from_bytes(&corrupt).is_err());
+    }
+
+    #[test]
+    fn game_session_parses_phase2_politics_and_diplomacy_commands() {
+        let mut g = GameSession::new(42);
+        // USA: law 0 stance 2 (80 PP), UN GA development motion (150 PP).
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":1,"tickGuard":0,"action":"changeLaw","country":0,"law":0,"stance":2}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":2,"tickGuard":0,"action":"proposeUn","country":0,"motion":2,"target":0,"rateBps":5}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        // JPN (slot 4) is not a NATO member in the scenario: apply costs 50 PP.
+        let ack = parse(
+            &g.submit(r#"{"seat":0,"seq":3,"tickGuard":0,"action":"natoApply","country":4}"#),
+        );
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p = parse(&g.projection());
+        assert_eq!(p["countries"][0]["laws"][0]["stance"], 2);
+        assert_eq!(p["countries"][0]["laws"][0]["stanceKey"], "loose");
+        // Tick 0 is day 1 for country 0: the monthly close adds stability / 1 000 PP.
+        assert_eq!(p["countries"][0]["pp"], 500 - 80 - 150 + 6);
+        assert_eq!(p["un"]["active"], true);
+        assert_eq!(p["un"]["motionKey"], "gaDevelopment");
+        assert_eq!(p["un"]["proposer"], 0);
+        assert!(p["un"]["pendingVoters"].as_u64().unwrap() >= 12);
+        assert_eq!(p["countries"][4]["natoStatus"], 1);
+        assert_eq!(p["countries"][4]["natoStatusKey"], "pending");
+    }
+
+    #[test]
+    fn game_session_invites_and_dismisses_coalition_partner() {
+        let mut g = GameSession::new(42);
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":1,"tickGuard":0,"action":"inviteCoalition","country":0,"party":3}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p = parse(&g.projection());
+        assert_eq!(p["countries"][0]["parties"][3]["inCoalition"], true);
+        assert_eq!(p["countries"][0]["coalitionSeatsBps"], 6000);
+        assert_eq!(p["countries"][0]["coalitionGoverns"], true);
+        assert_eq!(p["countries"][0]["pp"], 100 + 6);
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":2,"tickGuard":1,"action":"dismissCoalition","country":0,"party":3}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p = parse(&g.projection());
+        assert_eq!(p["countries"][0]["parties"][3]["inCoalition"], false);
+        assert_eq!(p["countries"][0]["coalitionSeatsBps"], 5500);
+        // 75% refund of the 400 PP invite paid -> 106 + 300 = 406 PP.
+        assert_eq!(p["countries"][0]["pp"], 406);
+    }
+
+    #[test]
+    fn game_session_phase3_reinforce_consumes_reserves_and_updates_state_supply() {
+        let mut g = GameSession::new(42);
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":1,"tickGuard":0,"action":"setFrontPosture","front":0,"posture":4}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p = parse(&g.projection());
+        let front = &p["fronts"][0];
+        assert_eq!(front["posture"], 4);
+        assert_eq!(front["reservesA"], 2000 - 100);
+        assert!(front["strengthA"].as_i64().unwrap() > 6000);
+        assert_eq!(front["stateA"], 14);
+        let state_a = p["states"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|st| st["slot"] == 14)
+            .unwrap();
+        assert_eq!(state_a["supplyBps"], front["stateSupplyA"]);
+        assert!(state_a["supplyBps"].as_i64().unwrap() > 0);
     }
 }
