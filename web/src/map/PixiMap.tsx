@@ -118,6 +118,17 @@ function makeHitGrid(world: WorldData): { grid: Uint8Array; w: number; h: number
   return { grid, w, h };
 }
 
+/** Ten-point star polygon (outer + inner radius alternation) as a flat [x, y, ...] list. */
+function starPoints(cx: number, cy: number, outer: number, inner: number): number[] {
+  const pts: number[] = [];
+  for (let i = 0; i < 10; i += 1) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? outer : inner;
+    pts.push(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+  }
+  return pts;
+}
+
 function easeOut(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return 1 - (1 - c) * (1 - c);
@@ -480,11 +491,15 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             if (sx < -10 || sy < -10 || sx > v.width + 10 || sy > v.height + 10) continue;
             const a = Math.min(1, (zoom - minZoom) / 0.5);
             if (isCap) {
-              const r = zoom >= 6 ? 3.4 : zoom >= 3.5 ? 3.0 : 2.6;
-              markerG.rect(Math.round(sx) - r - 1.3, Math.round(sy) - r - 1.3, r * 2 + 2.6, r * 2 + 2.6);
-              markerG.fill({ color: 0x05090d, alpha: 0.88 * a });
-              markerG.rect(Math.round(sx) - r, Math.round(sy) - r, r * 2, r * 2);
-              markerG.fill({ color: 0xffd784, alpha: 0.98 * a });
+              // Capitals are stars: dark halo star, gold star, bright core. The DOM capital label
+              // is anchored to the right of this marker (see labels.ts CAPITAL_STAR_OFFSET).
+              const r = zoom >= 16 ? 7.4 : zoom >= 9 ? 6.6 : zoom >= 5 ? 5.8 : zoom >= 3.5 ? 5.0 : 4.0;
+              markerG.poly(starPoints(sx, sy, r + 1.7, (r + 1.7) * 0.45));
+              markerG.fill({ color: 0x05090d, alpha: 0.94 * a });
+              markerG.poly(starPoints(sx, sy, r, r * 0.45));
+              markerG.fill({ color: 0xffd784, alpha: 0.99 * a });
+              markerG.circle(sx, sy, Math.max(0.9, r * 0.18));
+              markerG.fill({ color: 0xfff7e4, alpha: 0.95 * a });
             } else {
               const r = zoom >= 6 ? (pop >= 5_000_000 ? 2.8 : pop >= 1_000_000 ? 2.3 : 1.9) : (pop >= 8_000_000 ? 2.3 : pop >= 2_000_000 ? 1.8 : 1.4);
               markerG.circle(sx, sy, r + 1.3);

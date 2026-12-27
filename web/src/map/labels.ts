@@ -99,6 +99,9 @@ function forwardProject(world: WorldData, lon: number, lat: number): [number, nu
   return [px * scale + offsetX, MAP_HEIGHT - (py * scale + offsetY)];
 }
 
+/** Horizontal gap (design px) between a capital's star marker and the start of its name. */
+const CAPITAL_STAR_OFFSET = 10;
+
 function fadeWindow(zoom: number, minZoom: number, fadeIn: number, fadeOut: number, maxZoom: number): number {
   if (zoom < minZoom || zoom > maxZoom) return 0;
   let a = 1;
@@ -351,7 +354,8 @@ export class LabelLayer {
       const { item, x, y, alpha } = cand;
       const padX = item.kind === 'country' ? 10 : item.kind === 'sea' ? 8 : item.kind === 'city' || item.kind === 'capital' ? 6 : 4;
       const padY = item.kind === 'country' ? 4 : item.kind === 'sea' ? 6 : item.kind === 'city' || item.kind === 'capital' ? 3 : 2;
-      const rx = x - item.w / 2 - padX;
+      // Capitals are marked with a star at the city point; their name sits to the right of it.
+      const rx = (item.kind === 'capital' ? x + CAPITAL_STAR_OFFSET - padX : x - item.w / 2 - padX);
       const ry = y - item.h / 2 - padY;
       const rw = item.w + padX * 2;
       const rh = item.h + padY * 2;
@@ -370,7 +374,9 @@ export class LabelLayer {
       const px = Math.round(x * 2) / 2;
       const py = Math.round(y * 2) / 2;
       if (px !== item.lastX || py !== item.lastY) {
-        el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        el.style.transform = item.kind === 'capital'
+          ? `translate3d(${(px + CAPITAL_STAR_OFFSET).toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(0, -50%)`
+          : `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
         item.lastX = px;
         item.lastY = py;
       }
