@@ -8,6 +8,8 @@
 //! Every input is a fixed-point value; no float every enters a decision.
 #![forbid(unsafe_code)]
 
+pub mod goap;
+
 use dzygar_core::Bps;
 
 /// Dense feature ceiling: every feature and weight is clamped to `0..=10_000` bps.
@@ -60,6 +62,28 @@ impl UtilityTable {
     }
 }
 
+/// Score one weight vector against features with a global gate and inertia (bps, 0..=10_000).
+///
+/// This is the same integer formula as [`score`], exposed so game modules can score candidate
+/// orders with action-specific weight vectors (each still a fixed-point dot product).
+pub fn score_weighted(weights: &[Bps], features: &[i32], gate: Bps, inertia: Bps) -> Bps {
+    let n = weights.len().min(features.len());
+    let mut dot: i128 = 0;
+    for i in 0..n {
+        let w = i64::from(weights[i].0).clamp(0, FEATURE_MAX);
+        let c = i64::from(features[i]).clamp(0, FEATURE_MAX);
+        dot += i128::from(w) * i128::from(c);
+    }
+    let gate = i64::from(gate.0).clamp(0, FEATURE_MAX);
+    let inertia = i64::from(inertia.0).clamp(0, FEATURE_MAX);
+    let k = gate * (FEATURE_MAX - inertia);
+    // dot ≤ n × 10^8; k ≤ 10^8; product fits comfortably in i128 for any sane feature count.
+    let denom: i128 = 1_000_000_000_000;
+    let raw = (dot * i128::from(k) + denom / 2) / denom;
+    let clamped = raw.clamp(0, FEATURE_MAX as i128);
+    Bps(clamped as i32)
+}
+
 /// Score one action: integer dot product, gate, inertia decay, divide by 10^12, clamp 0..=10_000.
 ///
 /// Features are clamped to `0..=10_000` and weights are clamped to `0..=10_000` (a negative
@@ -69,22 +93,15 @@ pub fn score(util: &UtilityTable, features: &[i32], action: ActionId) -> Bps {
         return Bps(0);
     };
     let n = util.weights.len().min(features.len());
-    let mut dot: i128 = 0;
-    for i in 0..n {
-        let w = i64::from(util.weights[i].0).clamp(0, FEATURE_MAX);
-        let c = i64::from(features[i]).clamp(0, FEATURE_MAX);
-        dot += i128::from(w) * i128::from(c);
-    }
     let gate = row.gates.iter().take(n).fold(FEATURE_MAX, |acc, g| {
         acc.min(i64::from(g.0).clamp(0, FEATURE_MAX))
     });
-    let inertia = i64::from(row.inertia.0).clamp(0, FEATURE_MAX);
-    let k = gate * (FEATURE_MAX - inertia);
-    // dot ≤ n × 10^8; k ≤ 10^8; product fits comfortably in i128 for any sane feature count.
-    let denom: i128 = 1_000_000_000_000;
-    let raw = (dot * i128::from(k) + denom / 2) / denom;
-    let clamped = raw.clamp(0, FEATURE_MAX as i128);
-    Bps(clamped as i32)
+    score_weighted(
+        &util.weights[..n],
+        &features[..n],
+        Bps(gate as i32),
+        row.inertia,
+    )
 }
 
 #[cfg(test)]

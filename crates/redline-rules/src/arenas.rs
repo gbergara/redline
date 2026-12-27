@@ -461,8 +461,17 @@ pub struct StateArena {
     pub gdp_share_micro: Vec<i64>,
     pub infra_bps: Vec<Bps>,
     pub unrest_bps: Vec<Bps>,
+    /// Derived supply state at the state (0..=10 000 bps), refreshed by phase 06.
     pub supply_bps: Vec<Bps>,
     pub terrain: Vec<u8>,
+    /// Depot throughput capacity in bps (0 = no depot).
+    pub depot_bps: Vec<Bps>,
+    /// Occupier control 0..=10 000 bps.
+    pub control_bps: Vec<Bps>,
+    /// Occupation resistance 0..=10 000 bps.
+    pub resistance_bps: Vec<Bps>,
+    /// Garrison ratio 0..=10 000 bps.
+    pub garrison_bps: Vec<Bps>,
     pub dirty: BitSet,
 }
 
@@ -477,6 +486,10 @@ impl StateArena {
             unrest_bps: Vec::with_capacity(n),
             supply_bps: Vec::with_capacity(n),
             terrain: Vec::with_capacity(n),
+            depot_bps: Vec::with_capacity(n),
+            control_bps: Vec::with_capacity(n),
+            resistance_bps: Vec::with_capacity(n),
+            garrison_bps: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -501,6 +514,10 @@ impl StateArena {
         unrest_bps: Bps,
         supply_bps: Bps,
         terrain: u8,
+        depot_bps: Bps,
+        control_bps: Bps,
+        resistance_bps: Bps,
+        garrison_bps: Bps,
     ) {
         self.owner.push(owner);
         self.controller.push(controller);
@@ -509,6 +526,10 @@ impl StateArena {
         self.unrest_bps.push(unrest_bps);
         self.supply_bps.push(supply_bps);
         self.terrain.push(terrain);
+        self.depot_bps.push(depot_bps);
+        self.control_bps.push(control_bps);
+        self.resistance_bps.push(resistance_bps);
+        self.garrison_bps.push(garrison_bps);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -519,7 +540,11 @@ impl StateArena {
             self.infra_bps,
             self.unrest_bps,
             self.supply_bps,
-            self.terrain
+            self.terrain,
+            self.depot_bps,
+            self.control_bps,
+            self.resistance_bps,
+            self.garrison_bps
         ) + core::mem::size_of_val(self.dirty.words())
     }
 
@@ -531,6 +556,10 @@ impl StateArena {
         self.unrest_bps.write_canonical(w);
         self.supply_bps.write_canonical(w);
         self.terrain.write_canonical(w);
+        self.depot_bps.write_canonical(w);
+        self.control_bps.write_canonical(w);
+        self.resistance_bps.write_canonical(w);
+        self.garrison_bps.write_canonical(w);
     }
 }
 
@@ -547,6 +576,12 @@ pub struct FrontArena {
     pub posture: Vec<u8>,
     /// 0 = active, 1 = broken (defender collapsed or attacker withdrew).
     pub status: Vec<u8>,
+    /// State slots anchoring the attacker and defender sides of the segment (state adjacency).
+    pub state_a: Vec<u32>,
+    pub state_b: Vec<u32>,
+    /// Reserve strength available to the attacker and defender sides (bps-like points).
+    pub reserves_a: Vec<i32>,
+    pub reserves_b: Vec<i32>,
     pub dirty: BitSet,
 }
 
@@ -562,6 +597,10 @@ impl FrontArena {
             supply_b: Vec::with_capacity(n),
             posture: Vec::with_capacity(n),
             status: Vec::with_capacity(n),
+            state_a: Vec::with_capacity(n),
+            state_b: Vec::with_capacity(n),
+            reserves_a: Vec::with_capacity(n),
+            reserves_b: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -587,6 +626,10 @@ impl FrontArena {
         supply_b: Bps,
         posture: u8,
         status: u8,
+        state_a: u32,
+        state_b: u32,
+        reserves_a: i32,
+        reserves_b: i32,
     ) {
         self.a.push(a);
         self.b.push(b);
@@ -596,6 +639,10 @@ impl FrontArena {
         self.supply_b.push(supply_b);
         self.posture.push(posture);
         self.status.push(status);
+        self.state_a.push(state_a);
+        self.state_b.push(state_b);
+        self.reserves_a.push(reserves_a);
+        self.reserves_b.push(reserves_b);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -605,8 +652,14 @@ impl FrontArena {
             self.strength_a,
             self.strength_b,
             self.supply_a,
-            self.supply_b
-        )
+            self.supply_b,
+            self.posture,
+            self.status,
+            self.state_a,
+            self.state_b,
+            self.reserves_a,
+            self.reserves_b
+        ) + core::mem::size_of_val(self.dirty.words())
     }
 
     pub fn write_canonical(&self, w: &mut CanonicalHasher) {
@@ -618,6 +671,10 @@ impl FrontArena {
         self.supply_b.write_canonical(w);
         self.posture.write_canonical(w);
         self.status.write_canonical(w);
+        self.state_a.write_canonical(w);
+        self.state_b.write_canonical(w);
+        self.reserves_a.write_canonical(w);
+        self.reserves_b.write_canonical(w);
     }
 }
 
