@@ -391,3 +391,47 @@ fn snapshot_restore_mid_run_continues_to_the_same_hash() {
         write_hash(&decode_world(&raw2).unwrap())
     );
 }
+
+#[test]
+fn scenario_s12_runs_ten_years_to_a_stable_bounded_state() {
+    let run = || {
+        let mut world = World::scenario_s12();
+        let mut sched = Scheduler::new(0);
+        let mut cmds = CommandQueue::<Cmd>::new();
+        let cfg = synthetic_config(42);
+        let mut hash = [0u8; 16];
+        for _ in 0..(10 * 365) {
+            hash = advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
+                .unwrap()
+                .hash;
+        }
+        (hash, world)
+    };
+    let (h1, w1) = run();
+    let (h2, _w2) = run();
+    assert_eq!(h1, h2, "scenario replay must be deterministic");
+    assert_eq!(w1.live_counts().nations, 12);
+    assert_eq!(w1.live_counts().states, 60);
+    // Every country stays inside the fixed-point / gameplay envelopes after a decade.
+    for s in 0..12 {
+        let c = &w1.countries;
+        assert!(c.gdp_micro[s].0 > 0, "gdp[{s}]");
+        assert!(c.treasury[s].0 >= 0, "treasury[{s}]");
+        assert!(c.debt[s].0 >= 0, "debt[{s}]");
+        assert!((0..=10_000).contains(&c.stability[s].0), "stability[{s}]");
+        assert!(
+            (0..=10_000).contains(&c.war_support[s].0),
+            "war_support[{s}]"
+        );
+        assert!((0..=5_000).contains(&c.pp[s]), "pp[{s}]");
+        assert!((0..=3).contains(&c.cycle_stage[s]), "cycle[{s}]");
+        for (q, ring) in c.inflation_ring.iter().enumerate() {
+            assert!((-200..=2_500).contains(&ring[s].0), "inflation[{s}][{q}]");
+        }
+        let annual = c.annual_inflation_bps(s).0;
+        assert!(
+            (-1_000..=2_500).contains(&annual),
+            "annual inflation[{s}]={annual}"
+        );
+    }
+}

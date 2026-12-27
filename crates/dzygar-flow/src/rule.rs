@@ -85,6 +85,11 @@ pub enum RejectCode {
     Unsupported,
     InvalidTarget,
     OutOfRange,
+    InsufficientPp,
+    CooldownActive,
+    SlotsFull,
+    PoolExhausted,
+    GateClosed,
 }
 
 impl RejectCode {
@@ -96,6 +101,11 @@ impl RejectCode {
             Self::Unsupported => "reject.unsupported",
             Self::InvalidTarget => "reject.invalidTarget",
             Self::OutOfRange => "reject.outOfRange",
+            Self::InsufficientPp => "reject.insufficientPp",
+            Self::CooldownActive => "reject.cooldownActive",
+            Self::SlotsFull => "reject.slotsFull",
+            Self::PoolExhausted => "reject.poolExhausted",
+            Self::GateClosed => "reject.gateClosed",
         }
     }
 }

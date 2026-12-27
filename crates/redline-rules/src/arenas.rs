@@ -14,8 +14,62 @@ macro_rules! heap_vec_bytes {
     };
 }
 
+/// Initial values for a new country row. Fields map 1:1 to [`CountryArena`] columns.
+#[derive(Clone, Debug)]
+pub struct CountryInit {
+    pub tag: [u8; 3],
+    pub treasury: Cents,
+    pub debt: Cents,
+    pub gdp_micro: Micro,
+    pub tax_corp: Bps,
+    pub tax_pop: Bps,
+    pub stability: Bps,
+    pub war_support: Bps,
+    pub pp: i32,
+    pub power_rank: u8,
+    /// Central-bank policy rate in bps (5% → 500).
+    pub policy_rate: Bps,
+    /// External threat 0..=10_000 bps (0.8 → 8000).
+    pub threat: Bps,
+    /// Crisis tension 0..=10_000 bps.
+    pub tension: Bps,
+    /// Exchange-rate factor in bps (1.0 → 10_000, cap 20_000).
+    pub fx_factor: Bps,
+    /// Baseline monthly spending as bps of monthly revenue (9000 → 90%).
+    pub baseline_spend: Bps,
+    /// Potential annual real growth in bps (200 → 2.0%).
+    pub potential_growth: Bps,
+}
+
+impl Default for CountryInit {
+    fn default() -> Self {
+        Self {
+            tag: *b"AAA",
+            treasury: Cents(0),
+            debt: Cents(0),
+            gdp_micro: Micro(100_000_000_000_000_000),
+            tax_corp: Bps(2_000),
+            tax_pop: Bps(1_500),
+            stability: Bps(5_000),
+            war_support: Bps(5_000),
+            pp: 200,
+            power_rank: 4,
+            policy_rate: Bps(400),
+            threat: Bps(0),
+            tension: Bps(0),
+            fx_factor: Bps(10_000),
+            baseline_spend: Bps(9_000),
+            potential_growth: Bps(200),
+        }
+    }
+}
+
+/// Neutral quarterly inflation print stored in every ring slot at world gen (50 bps quarterly
+/// averages to the 2% annual target).
+pub const INITIAL_INFLATION_Q_BPS: i32 = 50;
+
 /// Country columns. Target ≤ 320 bytes/row hot.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct CountryArena {
     pub tag: Vec<[u8; 3]>,
     pub treasury: Vec<Cents>,
@@ -29,7 +83,31 @@ pub struct CountryArena {
     pub power_rank: Vec<u8>,
     /// AI scratch/telemetry column: number of cabinet calls merged so far.
     pub ai_serial: Vec<u32>,
+    // --- Phase 1 economy core (App. B cards 1–3) -------------------------------------------
+    pub policy_rate: Vec<Bps>,
+    pub threat: Vec<Bps>,
+    pub tension: Vec<Bps>,
+    pub fx_factor: Vec<Bps>,
+    pub baseline_spend: Vec<Bps>,
+    pub potential_growth: Vec<Bps>,
+    /// Four-quarter inflation ring (quarterly prints in bps) and index of the newest print.
+    pub inflation_ring: [Vec<Bps>; 4],
+    pub inflation_head: Vec<u8>,
+    /// Cycle stage (0 Recovery, 1 Expansion, 2 Slowdown, 3 Recession).
+    pub cycle_stage: Vec<u8>,
+    /// Last monthly budget balance in bps of revenue (surplus positive).
+    pub last_balance_bps: Vec<Bps>,
+    /// 1 when the monthly restructuring gate (service / revenue ≥ 75%) fired.
+    pub restructuring_flag: Vec<u8>,
+    /// Tick of the last manual influence spread (`influence::NO_TICK` = never).
+    pub last_spread_tick: Vec<u64>,
     pub dirty: BitSet,
+}
+
+impl Default for CountryArena {
+    fn default() -> Self {
+        Self::with_capacity(0)
+    }
 }
 
 impl CountryArena {
@@ -47,6 +125,18 @@ impl CountryArena {
             pp: Vec::with_capacity(n),
             power_rank: Vec::with_capacity(n),
             ai_serial: Vec::with_capacity(n),
+            policy_rate: Vec::with_capacity(n),
+            threat: Vec::with_capacity(n),
+            tension: Vec::with_capacity(n),
+            fx_factor: Vec::with_capacity(n),
+            baseline_spend: Vec::with_capacity(n),
+            potential_growth: Vec::with_capacity(n),
+            inflation_ring: std::array::from_fn(|_| Vec::with_capacity(n)),
+            inflation_head: Vec::with_capacity(n),
+            cycle_stage: Vec::with_capacity(n),
+            last_balance_bps: Vec::with_capacity(n),
+            restructuring_flag: Vec::with_capacity(n),
+            last_spread_tick: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -61,31 +151,32 @@ impl CountryArena {
         self.tag.is_empty()
     }
 
-    #[allow(clippy::too_many_arguments)]
-    pub fn push(
-        &mut self,
-        tag: [u8; 3],
-        treasury: Cents,
-        debt: Cents,
-        gdp_micro: Micro,
-        tax_corp: Bps,
-        tax_pop: Bps,
-        stability: Bps,
-        war_support: Bps,
-        pp: i32,
-        power_rank: u8,
-    ) {
-        self.tag.push(tag);
-        self.treasury.push(treasury);
-        self.debt.push(debt);
-        self.gdp_micro.push(gdp_micro);
-        self.tax_corp.push(tax_corp);
-        self.tax_pop.push(tax_pop);
-        self.stability.push(stability);
-        self.war_support.push(war_support);
-        self.pp.push(pp);
-        self.power_rank.push(power_rank);
+    pub fn push(&mut self, c: CountryInit) {
+        self.tag.push(c.tag);
+        self.treasury.push(c.treasury);
+        self.debt.push(c.debt);
+        self.gdp_micro.push(c.gdp_micro);
+        self.tax_corp.push(c.tax_corp);
+        self.tax_pop.push(c.tax_pop);
+        self.stability.push(c.stability);
+        self.war_support.push(c.war_support);
+        self.pp.push(c.pp);
+        self.power_rank.push(c.power_rank);
         self.ai_serial.push(0);
+        self.policy_rate.push(c.policy_rate);
+        self.threat.push(c.threat);
+        self.tension.push(c.tension);
+        self.fx_factor.push(c.fx_factor);
+        self.baseline_spend.push(c.baseline_spend);
+        self.potential_growth.push(c.potential_growth);
+        for ring in &mut self.inflation_ring {
+            ring.push(Bps(INITIAL_INFLATION_Q_BPS));
+        }
+        self.inflation_head.push(0);
+        self.cycle_stage.push(crate::economy::CYCLE_RECOVERY);
+        self.last_balance_bps.push(Bps(0));
+        self.restructuring_flag.push(0);
+        self.last_spread_tick.push(crate::influence::NO_TICK);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -100,8 +191,35 @@ impl CountryArena {
             self.war_support,
             self.pp,
             self.power_rank,
-            self.ai_serial
-        ) + core::mem::size_of_val(self.dirty.words())
+            self.ai_serial,
+            self.policy_rate,
+            self.threat,
+            self.tension,
+            self.fx_factor,
+            self.baseline_spend,
+            self.potential_growth,
+            self.inflation_head,
+            self.cycle_stage,
+            self.last_balance_bps,
+            self.restructuring_flag,
+            self.last_spread_tick
+        ) + self
+            .inflation_ring
+            .iter()
+            .map(|r| core::mem::size_of_val(r.as_slice()))
+            .sum::<usize>()
+            + core::mem::size_of_val(self.dirty.words())
+    }
+
+    /// Current annual inflation in bps: mean of the four quarterly prints in the ring.
+    #[inline]
+    pub fn annual_inflation_bps(&self, slot: usize) -> Bps {
+        crate::economy::annual_inflation_bps([
+            self.inflation_ring[0][slot],
+            self.inflation_ring[1][slot],
+            self.inflation_ring[2][slot],
+            self.inflation_ring[3][slot],
+        ])
     }
 
     pub fn write_canonical(&self, w: &mut CanonicalHasher) {
@@ -116,6 +234,20 @@ impl CountryArena {
         self.pp.write_canonical(w);
         self.power_rank.write_canonical(w);
         self.ai_serial.write_canonical(w);
+        self.policy_rate.write_canonical(w);
+        self.threat.write_canonical(w);
+        self.tension.write_canonical(w);
+        self.fx_factor.write_canonical(w);
+        self.baseline_spend.write_canonical(w);
+        self.potential_growth.write_canonical(w);
+        for ring in &self.inflation_ring {
+            ring.write_canonical(w);
+        }
+        self.inflation_head.write_canonical(w);
+        self.cycle_stage.write_canonical(w);
+        self.last_balance_bps.write_canonical(w);
+        self.restructuring_flag.write_canonical(w);
+        self.last_spread_tick.write_canonical(w);
     }
 }
 
@@ -337,20 +469,21 @@ mod tests {
     #[test]
     fn arenas_report_bytes_and_len() {
         let mut c = CountryArena::with_capacity(4);
-        c.push(
-            *b"USA",
-            Cents(1),
-            Cents(2),
-            Micro(3),
-            Bps(10),
-            Bps(20),
-            Bps(5_000),
-            Bps(5_000),
-            50,
-            0,
-        );
+        c.push(CountryInit {
+            tag: *b"USA",
+            treasury: Cents(1),
+            debt: Cents(2),
+            gdp_micro: Micro(3),
+            tax_corp: Bps(10),
+            tax_pop: Bps(20),
+            stability: Bps(5_000),
+            war_support: Bps(5_000),
+            pp: 50,
+            ..CountryInit::default()
+        });
         assert_eq!(c.len(), 1);
         assert!(c.heap_bytes() > 0);
+        assert_eq!(c.annual_inflation_bps(0), Bps(50));
         let s = StateArena::with_capacity(1);
         assert!(s.is_empty());
         let f = FrontArena::with_capacity(1);

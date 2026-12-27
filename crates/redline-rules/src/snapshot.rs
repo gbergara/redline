@@ -1,6 +1,6 @@
 //! Lossless snapshot of the whole Redline [`World`] (paper §05, D9): every column, slot table,
-//! free stack, dirty bitset, due row and the dormant-card count round-trips byte-for-byte in
-//! meaning, so a restored world continues to the same canonical hash.
+//! free stack, dirty bitset, due row, bloc record and the dormant-card count round-trips
+//! byte-for-byte in meaning, so a restored world continues to the same canonical hash.
 //!
 //! The derived influence buckets are rebuilt from the edge slots on decode, never stored.
 
@@ -9,11 +9,12 @@ use dzygar_snapshot::{ByteReader, ByteWriter, SnapshotError};
 use dzygar_world::{BitSet, Slots};
 
 use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena};
-use crate::world::{STAGGER_BUCKETS, World};
+use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
-/// Magic + layout version of the Redline world snapshot body.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW1";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 1;
+/// Magic + layout version of the Redline world snapshot body. v2 adds the Phase 1 economy
+/// columns and bloc records.
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW2";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 2;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -62,13 +63,40 @@ fn check_len(rows: usize, len: usize, what: &'static str) -> Result<(), Snapshot
     Ok(())
 }
 
+fn write_i32s<T>(
+    w: &mut ByteWriter,
+    values: &[T],
+    f: impl Fn(&T) -> i32,
+) -> Result<(), SnapshotError> {
+    let v: Vec<i32> = values.iter().map(f).collect();
+    w.write_i32_slice(&v)
+}
+
+fn write_i64s<T>(
+    w: &mut ByteWriter,
+    values: &[T],
+    f: impl Fn(&T) -> i64,
+) -> Result<(), SnapshotError> {
+    let v: Vec<i64> = values.iter().map(f).collect();
+    w.write_i64_slice(&v)
+}
+
+fn i32_vec_to_bps(v: Vec<i32>) -> Vec<Bps> {
+    v.into_iter().map(Bps).collect()
+}
+
 /// Encode the whole world into a self-describing little-endian snapshot body.
 pub fn encode_world(world: &World) -> Vec<u8> {
-    let mut w = ByteWriter::with_capacity(8192 + world.hot_bytes());
+    let mut w = ByteWriter::with_capacity(12_000 + world.hot_bytes());
 
     w.write_raw(&WORLD_SNAPSHOT_MAGIC);
     w.write_u16(WORLD_SNAPSHOT_VERSION);
     w.write_u32(world.dormant_cards);
+    w.write_u32(world.blocs.len() as u32);
+    for bloc in &world.blocs {
+        w.write_raw(&bloc.tag);
+        w.write_u16(bloc.member_mask);
+    }
     w.write_u64(world.due_head as u64);
     w.write_u32(world.due_rows.len() as u32);
     for row in &world.due_rows {
@@ -88,23 +116,30 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     for tag in &c.tag {
         w.write_raw(tag);
     }
-    let treasury: Vec<i64> = c.treasury.iter().map(|v| v.0).collect();
-    let debt: Vec<i64> = c.debt.iter().map(|v| v.0).collect();
-    let gdp: Vec<i64> = c.gdp_micro.iter().map(|v| v.0).collect();
-    let tax_corp: Vec<i32> = c.tax_corp.iter().map(|v| v.0).collect();
-    let tax_pop: Vec<i32> = c.tax_pop.iter().map(|v| v.0).collect();
-    let stability: Vec<i32> = c.stability.iter().map(|v| v.0).collect();
-    let war_support: Vec<i32> = c.war_support.iter().map(|v| v.0).collect();
-    w.write_i64_slice(&treasury).expect("fits u32");
-    w.write_i64_slice(&debt).expect("fits u32");
-    w.write_i64_slice(&gdp).expect("fits u32");
-    w.write_i32_slice(&tax_corp).expect("fits u32");
-    w.write_i32_slice(&tax_pop).expect("fits u32");
-    w.write_i32_slice(&stability).expect("fits u32");
-    w.write_i32_slice(&war_support).expect("fits u32");
+    write_i64s(&mut w, &c.treasury, |v| v.0).expect("fits u32");
+    write_i64s(&mut w, &c.debt, |v| v.0).expect("fits u32");
+    write_i64s(&mut w, &c.gdp_micro, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.tax_corp, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.tax_pop, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.stability, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.war_support, |v| v.0).expect("fits u32");
     w.write_i32_slice(&c.pp).expect("fits u32");
     w.write_blob(&c.power_rank).expect("fits u32");
     w.write_u32_slice(&c.ai_serial).expect("fits u32");
+    write_i32s(&mut w, &c.policy_rate, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.threat, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.tension, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.fx_factor, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.baseline_spend, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.potential_growth, |v| v.0).expect("fits u32");
+    for ring in &c.inflation_ring {
+        write_i32s(&mut w, ring, |v| v.0).expect("fits u32");
+    }
+    w.write_blob(&c.inflation_head).expect("fits u32");
+    w.write_blob(&c.cycle_stage).expect("fits u32");
+    write_i32s(&mut w, &c.last_balance_bps, |v| v.0).expect("fits u32");
+    w.write_blob(&c.restructuring_flag).expect("fits u32");
+    w.write_u64_slice(&c.last_spread_tick).expect("fits u32");
     write_bitset(&mut w, &c.dirty).expect("fits u32");
 
     // States.
@@ -112,12 +147,9 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u32_slice(&s.owner).expect("fits u32");
     w.write_u32_slice(&s.controller).expect("fits u32");
     w.write_i64_slice(&s.gdp_share_micro).expect("fits u32");
-    let infra: Vec<i32> = s.infra_bps.iter().map(|v| v.0).collect();
-    let unrest: Vec<i32> = s.unrest_bps.iter().map(|v| v.0).collect();
-    let supply: Vec<i32> = s.supply_bps.iter().map(|v| v.0).collect();
-    w.write_i32_slice(&infra).expect("fits u32");
-    w.write_i32_slice(&unrest).expect("fits u32");
-    w.write_i32_slice(&supply).expect("fits u32");
+    write_i32s(&mut w, &s.infra_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &s.unrest_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &s.supply_bps, |v| v.0).expect("fits u32");
     w.write_blob(&s.terrain).expect("fits u32");
     write_bitset(&mut w, &s.dirty).expect("fits u32");
 
@@ -127,18 +159,15 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u32_slice(&f.b).expect("fits u32");
     w.write_i32_slice(&f.strength_a).expect("fits u32");
     w.write_i32_slice(&f.strength_b).expect("fits u32");
-    let supply_a: Vec<i32> = f.supply_a.iter().map(|v| v.0).collect();
-    let supply_b: Vec<i32> = f.supply_b.iter().map(|v| v.0).collect();
-    w.write_i32_slice(&supply_a).expect("fits u32");
-    w.write_i32_slice(&supply_b).expect("fits u32");
+    write_i32s(&mut w, &f.supply_a, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &f.supply_b, |v| v.0).expect("fits u32");
     write_bitset(&mut w, &f.dirty).expect("fits u32");
 
     // Influence edges.
     let e = &world.influence;
     w.write_u32_slice(&e.owner).expect("fits u32");
     w.write_u32_slice(&e.target).expect("fits u32");
-    let shares: Vec<i32> = e.share_bps.iter().map(|v| v.0).collect();
-    w.write_i32_slice(&shares).expect("fits u32");
+    write_i32s(&mut w, &e.share_bps, |v| v.0).expect("fits u32");
     write_bitset(&mut w, &e.dirty).expect("fits u32");
 
     w.into_vec()
@@ -159,6 +188,18 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         });
     }
     let dormant_cards = r.read_u32()?;
+    let bloc_count = r.read_u32()? as usize;
+    if bloc_count.saturating_mul(10) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut blocs = Vec::with_capacity(bloc_count);
+    for _ in 0..bloc_count {
+        let raw = r.read_raw(8)?;
+        let mut tag = [0u8; 8];
+        tag.copy_from_slice(raw);
+        let member_mask = r.read_u16()?;
+        blocs.push(BlocRecord { tag, member_mask });
+    }
     let due_head = usize::try_from(r.read_u64()?).map_err(|_| SnapshotError::BadLength)?;
     let due_count = r.read_u32()? as usize;
     if due_count.saturating_mul(16) > r.remaining() {
@@ -198,13 +239,30 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let treasury = r.read_i64_vec()?.into_iter().map(Cents).collect::<Vec<_>>();
     let debt = r.read_i64_vec()?.into_iter().map(Cents).collect::<Vec<_>>();
     let gdp_micro = r.read_i64_vec()?.into_iter().map(Micro).collect::<Vec<_>>();
-    let tax_corp = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let tax_pop = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let stability = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let war_support = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
+    let tax_corp = i32_vec_to_bps(r.read_i32_vec()?);
+    let tax_pop = i32_vec_to_bps(r.read_i32_vec()?);
+    let stability = i32_vec_to_bps(r.read_i32_vec()?);
+    let war_support = i32_vec_to_bps(r.read_i32_vec()?);
     let pp = r.read_i32_vec()?;
     let power_rank = r.read_blob()?.to_vec();
     let ai_serial = r.read_u32_vec()?;
+    let policy_rate = i32_vec_to_bps(r.read_i32_vec()?);
+    let threat = i32_vec_to_bps(r.read_i32_vec()?);
+    let tension = i32_vec_to_bps(r.read_i32_vec()?);
+    let fx_factor = i32_vec_to_bps(r.read_i32_vec()?);
+    let baseline_spend = i32_vec_to_bps(r.read_i32_vec()?);
+    let potential_growth = i32_vec_to_bps(r.read_i32_vec()?);
+    let inflation_ring = [
+        i32_vec_to_bps(r.read_i32_vec()?),
+        i32_vec_to_bps(r.read_i32_vec()?),
+        i32_vec_to_bps(r.read_i32_vec()?),
+        i32_vec_to_bps(r.read_i32_vec()?),
+    ];
+    let inflation_head = r.read_blob()?.to_vec();
+    let cycle_stage = r.read_blob()?.to_vec();
+    let last_balance_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let restructuring_flag = r.read_blob()?.to_vec();
+    let last_spread_tick = r.read_u64_vec()?;
     let country_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("treasury", treasury.len()),
@@ -217,6 +275,21 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("pp", pp.len()),
         ("power_rank", power_rank.len()),
         ("ai_serial", ai_serial.len()),
+        ("policy_rate", policy_rate.len()),
+        ("threat", threat.len()),
+        ("tension", tension.len()),
+        ("fx_factor", fx_factor.len()),
+        ("baseline_spend", baseline_spend.len()),
+        ("potential_growth", potential_growth.len()),
+        ("inflation_ring[0]", inflation_ring[0].len()),
+        ("inflation_ring[1]", inflation_ring[1].len()),
+        ("inflation_ring[2]", inflation_ring[2].len()),
+        ("inflation_ring[3]", inflation_ring[3].len()),
+        ("inflation_head", inflation_head.len()),
+        ("cycle_stage", cycle_stage.len()),
+        ("last_balance_bps", last_balance_bps.len()),
+        ("restructuring_flag", restructuring_flag.len()),
+        ("last_spread_tick", last_spread_tick.len()),
     ] {
         check_len(c_rows, len, name)?;
     }
@@ -232,6 +305,18 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         pp,
         power_rank,
         ai_serial,
+        policy_rate,
+        threat,
+        tension,
+        fx_factor,
+        baseline_spend,
+        potential_growth,
+        inflation_ring,
+        inflation_head,
+        cycle_stage,
+        last_balance_bps,
+        restructuring_flag,
+        last_spread_tick,
         dirty: country_dirty,
     };
 
@@ -240,9 +325,9 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let owner = r.read_u32_vec()?;
     let controller = r.read_u32_vec()?;
     let gdp_share_micro = r.read_i64_vec()?;
-    let infra_bps = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let unrest_bps = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let supply_bps = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
+    let infra_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let unrest_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let supply_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let terrain = r.read_blob()?.to_vec();
     let state_dirty = read_bitset(&mut r)?;
     for (name, len) in [
@@ -273,8 +358,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let b = r.read_u32_vec()?;
     let strength_a = r.read_i32_vec()?;
     let strength_b = r.read_i32_vec()?;
-    let supply_a = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
-    let supply_b = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
+    let supply_a = i32_vec_to_bps(r.read_i32_vec()?);
+    let supply_b = i32_vec_to_bps(r.read_i32_vec()?);
     let front_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("front a", a.len()),
@@ -300,7 +385,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let e_rows = edge_slots.row_count();
     let edge_owner = r.read_u32_vec()?;
     let target = r.read_u32_vec()?;
-    let share_bps = r.read_i32_vec()?.into_iter().map(Bps).collect::<Vec<_>>();
+    let share_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let edge_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("edge owner", edge_owner.len()),
@@ -331,6 +416,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         due_rows,
         due_head,
         dormant_cards,
+        blocs,
     };
     world.rebuild_influence_buckets();
     Ok(world)
@@ -356,6 +442,26 @@ mod tests {
         );
         assert_eq!(back.influence_buckets, world.influence_buckets);
         assert_eq!(back.hot_bytes(), world.hot_bytes());
+    }
+
+    #[test]
+    fn scenario_snapshot_round_trips_with_blocs_and_economy_columns() {
+        let mut world = World::scenario_s12();
+        world.countries.inflation_ring[2][3] = Bps(777);
+        world.countries.inflation_head[3] = 2;
+        world.countries.last_spread_tick[5] = 1234;
+        world.countries.restructuring_flag[7] = 1;
+        let bytes = encode_world(&world);
+        let back = decode_world(&bytes).unwrap();
+        assert_eq!(
+            dzygar_world::write_hash(&world),
+            dzygar_world::write_hash(&back)
+        );
+        assert_eq!(back.blocs, world.blocs);
+        assert_eq!(back.countries.inflation_ring[2][3], Bps(777));
+        assert_eq!(back.countries.inflation_head[3], 2);
+        assert_eq!(back.countries.last_spread_tick[5], 1234);
+        assert_eq!(back.countries.restructuring_flag[7], 1);
     }
 
     #[test]

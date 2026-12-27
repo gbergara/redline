@@ -115,6 +115,15 @@ impl ByteWriter {
         }
         Ok(())
     }
+
+    pub fn write_u64_slice(&mut self, v: &[u64]) -> Result<(), SnapshotError> {
+        let len = u32::try_from(v.len()).map_err(|_| SnapshotError::BadLength)?;
+        self.write_u32(len);
+        for x in v {
+            self.write_u64(*x);
+        }
+        Ok(())
+    }
 }
 
 /// Bounds-checked little-endian reader.
@@ -221,6 +230,18 @@ impl<'a> ByteReader<'a> {
         let mut out = Vec::with_capacity(len);
         for _ in 0..len {
             out.push(self.read_i64()?);
+        }
+        Ok(out)
+    }
+
+    pub fn read_u64_vec(&mut self) -> Result<Vec<u64>, SnapshotError> {
+        let len = self.read_u32()? as usize;
+        if len.saturating_mul(8) > self.remaining() {
+            return Err(SnapshotError::Truncated);
+        }
+        let mut out = Vec::with_capacity(len);
+        for _ in 0..len {
+            out.push(self.read_u64()?);
         }
         Ok(out)
     }

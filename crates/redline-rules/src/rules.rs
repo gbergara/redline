@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 2;
+pub const RULE_VERSION: u16 = 3;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -29,8 +29,25 @@ pub const PHASE_KEYS: [&str; PHASE_COUNT] = [
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Cmd {
     Noop,
-    SetStability { country: CountryId, value: Bps },
-    AddTreasury { country: CountryId, delta: Cents },
+    SetStability {
+        country: CountryId,
+        value: Bps,
+    },
+    AddTreasury {
+        country: CountryId,
+        delta: Cents,
+    },
+    /// Manual influence spread (Appendix B card 4): 50 PP, 30-day cooldown, +150 bps × rank
+    /// modifier, slot and pool limits enforced at the tick boundary.
+    SpreadInfluence {
+        from: CountryId,
+        to: CountryId,
+    },
+    /// Coup attempt: unlocked at ≥ 50% influence share in the target.
+    AttemptCoup {
+        from: CountryId,
+        to: CountryId,
+    },
 }
 
 /// Zero-sized marker implementing the Dzygar [`RuleSet`] for Redline.
@@ -184,7 +201,7 @@ impl RuleSet for RedlineRules {
     fn apply_command(
         world: &mut Self::World,
         cmd: &Command<Cmd>,
-        _cx: &TickCtx,
+        cx: &TickCtx,
     ) -> Result<(), RejectCode> {
         match &cmd.action {
             Cmd::Noop => Ok(()),
@@ -210,6 +227,10 @@ impl RuleSet for RedlineRules {
                 world.countries.dirty.set(slot as u32);
                 Ok(())
             }
+            Cmd::SpreadInfluence { from, to } => {
+                crate::influence::spread_influence(world, *from, *to, cx.tick).map(|_| ())
+            }
+            Cmd::AttemptCoup { from, to } => crate::influence::attempt_coup(world, *from, *to),
         }
     }
 

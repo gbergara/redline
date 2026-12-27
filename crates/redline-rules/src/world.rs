@@ -6,7 +6,7 @@ use dzygar_core::rng::substream;
 use dzygar_core::{Bps, Cents, Micro, div_round, mul_q32};
 use dzygar_world::{CanonicalState, Slots};
 
-use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena};
+use crate::arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
 use crate::ids::{CountryKind, EdgeKind, FrontKind, StateKind};
 
 /// Reserved world-generation purpose tag (not used inside ticks).
@@ -14,6 +14,20 @@ pub const PURP_WORLDGEN: u16 = 0;
 
 /// How many stagger buckets the influence drift index uses (days 1..=28).
 pub const STAGGER_BUCKETS: usize = 28;
+
+/// One bloc record: 8-byte ASCII tag plus a 16-bit membership mask (bit `i` = nation slot `i`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct BlocRecord {
+    pub tag: [u8; 8],
+    pub member_mask: u16,
+}
+
+impl BlocRecord {
+    #[inline]
+    pub const fn has_member(&self, nation_slot: u16) -> bool {
+        nation_slot < 16 && self.member_mask & (1 << nation_slot) != 0
+    }
+}
 
 /// Every hot table of the simulation. Owned by the worker; never sent to the UI thread.
 #[derive(Clone, Debug, Default)]
@@ -34,6 +48,8 @@ pub struct World {
     /// Dormant card catalog size. The catalog itself lives in the static history pack and is
     /// never iterated on a tick (paper §07, exit criterion "50k dormant cards < 50 µs/day").
     pub dormant_cards: u32,
+    /// Authored blocs (Phase 1 slice: 3). Empty for the synthetic Scale-Lab worlds.
+    pub blocs: Vec<BlocRecord>,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -124,6 +140,67 @@ fn val(seed: u64, row: u32, field: u32, bound: u64) -> u64 {
 /// 50 years). Dormant cards are *not* materialised.
 pub const SYNTHETIC_DUE_ROWS: u32 = 2_609;
 
+/// One authored row of the 12-nation scenario table.
+struct S12Nation {
+    tag: [u8; 3],
+    gdp_micro: i64,
+    debt_ratio_bps: i32,
+    treasury: i64,
+    tax_corp: i32,
+    tax_pop: i32,
+    stability: i32,
+    war_support: i32,
+    pp: i32,
+    rank: u8,
+    policy_rate: i32,
+    threat: i32,
+    tension: i32,
+    fx: i32,
+    spend: i32,
+    potential: i32,
+}
+
+impl S12Nation {
+    #[allow(clippy::too_many_arguments)]
+    const fn new(
+        tag: [u8; 3],
+        gdp_micro: i64,
+        debt_ratio_bps: i32,
+        treasury: i64,
+        tax_corp: i32,
+        tax_pop: i32,
+        stability: i32,
+        war_support: i32,
+        pp: i32,
+        rank: u8,
+        policy_rate: i32,
+        threat: i32,
+        tension: i32,
+        fx: i32,
+        spend: i32,
+        potential: i32,
+    ) -> Self {
+        Self {
+            tag,
+            gdp_micro,
+            debt_ratio_bps,
+            treasury,
+            tax_corp,
+            tax_pop,
+            stability,
+            war_support,
+            pp,
+            rank,
+            policy_rate,
+            threat,
+            tension,
+            fx,
+            spend,
+            potential,
+        }
+    }
+}
+
 impl World {
     /// Build a deterministic synthetic world for a Scale-Lab rung.
     pub fn synthetic(counts: Counts, seed: u64) -> Self {
@@ -146,6 +223,7 @@ impl World {
             due_rows: Vec::with_capacity(SYNTHETIC_DUE_ROWS as usize),
             due_head: 0,
             dormant_cards: counts.event_cards,
+            blocs: Vec::new(),
         };
 
         for i in 0..counts.nations {
@@ -168,18 +246,30 @@ impl World {
             let war_support = Bps(1_000 + val(seed, i, 7, 5_000) as i32);
             let pp = 100 + val(seed, i, 8, 400) as i32;
             let power_rank = val(seed, i, 9, 5) as u8;
-            w.countries.push(
+            let policy_rate = Bps(50 + val(seed, i, 50, 800) as i32);
+            let threat = Bps(val(seed, i, 51, 5_000) as i32);
+            let tension = Bps(val(seed, i, 52, 3_000) as i32);
+            let fx_factor = Bps(9_500 + val(seed, i, 53, 1_500) as i32);
+            let baseline_spend = Bps(8_500 + val(seed, i, 54, 1_500) as i32);
+            let potential_growth = Bps(150 + val(seed, i, 55, 300) as i32);
+            w.countries.push(CountryInit {
                 tag,
                 treasury,
                 debt,
-                Micro(gdp_micro),
+                gdp_micro: Micro(gdp_micro),
                 tax_corp,
                 tax_pop,
                 stability,
                 war_support,
                 pp,
                 power_rank,
-            );
+                policy_rate,
+                threat,
+                tension,
+                fx_factor,
+                baseline_spend,
+                potential_growth,
+            });
             w.countries.dirty.set(i);
         }
 
@@ -253,6 +343,312 @@ impl World {
         }
     }
 
+    /// Authored 12-nation / ~60-state / 3-bloc scenario for the Phase 1 vertical slice
+    /// (paper §12): four nations per power tier, five states each, NATO / EU / BRICS blocs.
+    /// Numbers are clean-room game units (GDP in 10^-6 currency) authored for this scenario.
+    pub fn scenario_s12() -> Self {
+        const S12: [S12Nation; 12] = [
+            S12Nation::new(
+                *b"USA",
+                2_400_000_000_000_000_000,
+                12_000,
+                300_000_000,
+                2_100,
+                2_200,
+                6_500,
+                5_500,
+                500,
+                0,
+                500,
+                1_500,
+                1_500,
+                10_000,
+                9_300,
+                250,
+            ),
+            S12Nation::new(
+                *b"CHN",
+                1_700_000_000_000_000_000,
+                8_000,
+                400_000_000,
+                2_500,
+                1_500,
+                7_000,
+                5_000,
+                450,
+                1,
+                350,
+                2_000,
+                1_800,
+                9_800,
+                9_000,
+                420,
+            ),
+            S12Nation::new(
+                *b"RUS",
+                200_000_000_000_000_000,
+                2_000,
+                80_000_000,
+                2_000,
+                1_300,
+                5_200,
+                6_000,
+                380,
+                1,
+                800,
+                4_000,
+                3_200,
+                11_500,
+                9_200,
+                150,
+            ),
+            S12Nation::new(
+                *b"DEU",
+                400_000_000_000_000_000,
+                6_500,
+                120_000_000,
+                3_000,
+                3_000,
+                7_200,
+                3_200,
+                400,
+                2,
+                400,
+                1_000,
+                1_200,
+                10_000,
+                9_200,
+                220,
+            ),
+            S12Nation::new(
+                *b"JPN",
+                450_000_000_000_000_000,
+                24_000,
+                100_000_000,
+                2_300,
+                2_000,
+                7_600,
+                3_000,
+                380,
+                2,
+                50,
+                2_000,
+                1_400,
+                9_500,
+                9_400,
+                180,
+            ),
+            S12Nation::new(
+                *b"GBR",
+                310_000_000_000_000_000,
+                10_000,
+                90_000_000,
+                2_500,
+                2_200,
+                6_400,
+                3_800,
+                360,
+                2,
+                500,
+                1_200,
+                1_300,
+                10_000,
+                9_200,
+                210,
+            ),
+            S12Nation::new(
+                *b"FRA",
+                280_000_000_000_000_000,
+                11_000,
+                85_000_000,
+                2_800,
+                3_000,
+                6_000,
+                3_800,
+                360,
+                2,
+                400,
+                1_500,
+                1_300,
+                10_000,
+                9_400,
+                200,
+            ),
+            S12Nation::new(
+                *b"IND",
+                320_000_000_000_000_000,
+                8_500,
+                60_000_000,
+                3_000,
+                1_200,
+                6_200,
+                4_500,
+                340,
+                2,
+                650,
+                3_500,
+                2_400,
+                11_000,
+                9_100,
+                380,
+            ),
+            S12Nation::new(
+                *b"BRA",
+                190_000_000_000_000_000,
+                9_000,
+                45_000_000,
+                3_400,
+                1_500,
+                5_700,
+                3_600,
+                300,
+                3,
+                1_000,
+                1_000,
+                1_700,
+                12_000,
+                9_300,
+                230,
+            ),
+            S12Nation::new(
+                *b"TUR",
+                100_000_000_000_000_000,
+                5_000,
+                30_000_000,
+                2_200,
+                1_800,
+                5_400,
+                4_800,
+                310,
+                3,
+                1_500,
+                3_000,
+                2_600,
+                15_000,
+                9_200,
+                280,
+            ),
+            S12Nation::new(
+                *b"POL",
+                70_000_000_000_000_000,
+                5_500,
+                25_000_000,
+                1_900,
+                1_700,
+                6_300,
+                5_200,
+                280,
+                3,
+                575,
+                4_500,
+                2_900,
+                10_000,
+                9_200,
+                260,
+            ),
+            S12Nation::new(
+                *b"ZAF",
+                40_000_000_000_000_000,
+                7_500,
+                15_000_000,
+                2_800,
+                1_900,
+                5_300,
+                3_400,
+                260,
+                3,
+                825,
+                800,
+                1_600,
+                13_500,
+                9_300,
+                180,
+            ),
+        ];
+        const S12_STATES_PER_NATION: u32 = 5;
+        const NATO_MEMBERS: [u8; 6] = [0, 3, 5, 6, 9, 10];
+        const EU_MEMBERS: [u8; 3] = [3, 6, 10];
+        const BRICS_MEMBERS: [u8; 5] = [1, 2, 7, 8, 11];
+
+        let mut w = Self {
+            countries: CountryArena::with_capacity(12),
+            states: StateArena::with_capacity(60),
+            fronts: FrontArena::with_capacity(0),
+            influence: InfluenceArena::with_capacity(0),
+            influence_buckets: vec![Vec::new(); STAGGER_BUCKETS],
+            country_slots: Slots::with_capacity(12),
+            state_slots: Slots::with_capacity(60),
+            front_slots: Slots::with_capacity(0),
+            edge_slots: Slots::with_capacity(0),
+            due_rows: Vec::new(),
+            due_head: 0,
+            dormant_cards: 6,
+            blocs: Vec::with_capacity(3),
+        };
+
+        for (i, n) in S12.iter().enumerate() {
+            let id = w.country_slots.alloc::<CountryKind>();
+            debug_assert_eq!(id.slot(), i);
+            let gdp_cents = div_round(n.gdp_micro, 10_000);
+            let debt = Cents(mul_q32(
+                gdp_cents,
+                (i64::from(n.debt_ratio_bps) << 32) / 10_000,
+            ));
+            w.countries.push(CountryInit {
+                tag: n.tag,
+                treasury: Cents(n.treasury),
+                debt,
+                gdp_micro: Micro(n.gdp_micro),
+                tax_corp: Bps(n.tax_corp),
+                tax_pop: Bps(n.tax_pop),
+                stability: Bps(n.stability),
+                war_support: Bps(n.war_support),
+                pp: n.pp,
+                power_rank: n.rank,
+                policy_rate: Bps(n.policy_rate),
+                threat: Bps(n.threat),
+                tension: Bps(n.tension),
+                fx_factor: Bps(n.fx),
+                baseline_spend: Bps(n.spend),
+                potential_growth: Bps(n.potential),
+            });
+            w.countries.dirty.set(i as u32);
+        }
+
+        let total_states = 12 * S12_STATES_PER_NATION;
+        for i in 0..total_states {
+            let id = w.state_slots.alloc::<StateKind>();
+            debug_assert_eq!(id.slot(), i as usize);
+            let owner = i / S12_STATES_PER_NATION;
+            // Deterministic authored state profile from the state slot (no RNG dependency).
+            let j = i % S12_STATES_PER_NATION;
+            w.states.push(
+                owner,
+                owner,
+                20_000 + i64::from(j) * 5_000,
+                Bps(7_000 + (j as i32) * 500),
+                Bps(500 + ((i % 7) as i32) * 150),
+                Bps(7_500 + ((i % 5) as i32) * 500),
+                (i % 5) as u8,
+            );
+        }
+
+        let mut bloc = |tag: &[u8; 8], members: &[u8]| {
+            let mut mask = 0u16;
+            for &m in members {
+                mask |= 1u16 << m;
+            }
+            w.blocs.push(BlocRecord {
+                tag: *tag,
+                member_mask: mask,
+            });
+        };
+        bloc(b"NATO\0\0\0\0", &NATO_MEMBERS);
+        bloc(b"EU\0\0\0\0\0\0", &EU_MEMBERS);
+        bloc(b"BRICS\0\0\0", &BRICS_MEMBERS);
+        w
+    }
+
     /// Live entity counts (for reports).
     pub fn live_counts(&self) -> Counts {
         Counts {
@@ -286,12 +682,18 @@ impl World {
             + slots_bytes(&self.edge_slots)
             + self.due_rows.capacity() * core::mem::size_of::<DueRow>()
             + buckets
+            + self.blocs.capacity() * core::mem::size_of::<BlocRecord>()
     }
 }
 
 impl CanonicalState for World {
     fn write_canonical(&self, w: &mut CanonicalHasher) {
         w.write_u32(self.dormant_cards);
+        w.write_u32(self.blocs.len() as u32);
+        for b in &self.blocs {
+            w.update(&b.tag);
+            w.write_u16(b.member_mask);
+        }
         // Only the unconsumed suffix of the due table describes future behaviour.
         let head = self.due_head.min(self.due_rows.len());
         w.write_u64(head as u64);
@@ -341,6 +743,29 @@ mod tests {
             bytes < 2 * 1024 * 1024,
             "hot world {bytes} bytes exceeds 2 MB"
         );
+    }
+
+    #[test]
+    fn scenario_s12_has_twelve_nations_sixty_states_three_blocs() {
+        let w = World::scenario_s12();
+        let counts = w.live_counts();
+        assert_eq!(counts.nations, 12);
+        assert_eq!(counts.states, 60);
+        assert_eq!(counts.fronts, 0);
+        assert_eq!(counts.event_cards, 6);
+        assert_eq!(counts.influence_edges, 0);
+        assert_eq!(w.blocs.len(), 3);
+        assert_eq!(w.blocs[0].tag, *b"NATO\0\0\0\0");
+        assert_eq!(w.blocs[0].member_mask.count_ones(), 6);
+        assert_eq!(w.blocs[1].member_mask.count_ones(), 3);
+        assert_eq!(w.blocs[2].member_mask.count_ones(), 5);
+        assert_eq!(w.countries.tag[0], *b"USA");
+        assert_eq!(w.countries.power_rank[0], 0);
+        assert_eq!(w.countries.tag[11], *b"ZAF");
+        // Deterministic: two builds hash identically.
+        let w2 = World::scenario_s12();
+        assert_eq!(dzygar_world::write_hash(&w), dzygar_world::write_hash(&w2));
+        assert!(w.hot_bytes() < 100_000);
     }
 
     #[test]
