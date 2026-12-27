@@ -6,6 +6,8 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::disallowed_types)]
 
+pub mod planner;
+
 use std::collections::BinaryHeap;
 
 /// Deterministic work credits for one tick (1 credit ≈ one cabinet / front / responder call).
