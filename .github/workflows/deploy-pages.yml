@@ -1,0 +1,65 @@
+# Reusable Pages deployment (called by Release, and later by Stability).
+#
+# Stages the newest main as latest and the newest stable/vX.Y.Z release (or main when no stable
+# release exists yet) as the site root. Both roots get the same relative-path static site, so
+# /redline/ and /redline/latest/ work under any subpath.
+name: Deploy Pages
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # tags are needed to discover the newest stable/vX.Y.Z
+      - name: Stage stable (/) and latest (/latest/)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # latest = this commit of main, staged by the same script the release tarball uses.
+          bash scripts/stage-site.sh dist-latest
+          mkdir -p dist-pages/latest
+          cp -R dist-latest/. dist-pages/latest/
+          # Naming: semantic-release tags vX.Y.Z; Stability adds stable/vX.Y.Z on the same commit;
+          # every release asset is redline-vX.Y.Z.tar.gz. Only the stable/ prefix is stripped here.
+          stable_ref=$(git ls-remote --tags --refs origin 'refs/tags/stable/v*' \
+            | awk '{print $2}' | sed 's#refs/tags/##' | sort -V | tail -1)
+          if [ -n "$stable_ref" ]; then
+            stable_tag=${stable_ref#stable/}        # v1.2.0 — the release tag, also the asset suffix
+            asset="redline-$stable_tag.tar.gz"
+            mkdir -p dist-stable
+            if gh release download "$stable_tag" --pattern "$asset" \
+                 --output "$RUNNER_TEMP/stable.tar.gz" 2>/dev/null; then
+              tar -C dist-stable -xzf "$RUNNER_TEMP/stable.tar.gz"
+            else
+              git fetch --depth 1 origin "refs/tags/$stable_tag:refs/tags/$stable_tag"
+              git worktree add "$RUNNER_TEMP/stable-src" "refs/tags/$stable_tag"
+              (cd "$RUNNER_TEMP/stable-src" && bash scripts/stage-site.sh "$RUNNER_TEMP/stable-site")
+              cp -R "$RUNNER_TEMP/stable-site/." dist-stable/
+            fi
+            cp -R dist-stable/. dist-pages/          # /redline/ serves the stable release
+          else
+            cp -R dist-latest/. dist-pages/          # no stable yet: /redline/ serves main
+          fi
+          touch dist-pages/.nojekyll dist-pages/latest/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-pages
+      - id: deploy
+        uses: actions/deploy-pages@v4
