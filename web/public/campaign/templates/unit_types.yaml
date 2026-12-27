@@ -1,0 +1,184 @@
+# Reusable unit types. Every template total (personnel, equipment by category, fuel, supply,
+# training time, cost, mobility, combat effects) is derived from these per-component requirements.
+schema_version: 1
+kind: unit_types
+unit_types:
+  - id: unit.mechanized_infantry
+    name_key: unit.mechanized_infantry
+    branch: land
+    personnel: 620
+    equipment:
+      - { category: equipment.rifle, count: 480 }
+      - { category: equipment.ifv, count: 40 }
+    fuel_litres_per_day: 3800
+    supply_tons_per_day: 24
+    training_days: 70
+    base_cost_cents: 40000000
+    mobility: { speed_kmh: 45, mode: tracked }
+    combat: { attack: 18, defense: 24, breakthrough: 10 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.motorized_infantry
+    name_key: unit.motorized_infantry
+    branch: land
+    personnel: 520
+    equipment:
+      - { category: equipment.rifle, count: 420 }
+      - { category: equipment.truck, count: 60 }
+    fuel_litres_per_day: 2400
+    supply_tons_per_day: 18
+    training_days: 45
+    base_cost_cents: 25000000
+    mobility: { speed_kmh: 60, mode: wheeled }
+    combat: { attack: 12, defense: 18, breakthrough: 6 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.armor
+    name_key: unit.armor
+    branch: land
+    personnel: 220
+    equipment:
+      - { category: equipment.rifle, count: 120 }
+      - { category: equipment.mbt, count: 31 }
+    fuel_litres_per_day: 6000
+    supply_tons_per_day: 30
+    training_days: 80
+    base_cost_cents: 60000000
+    mobility: { speed_kmh: 55, mode: tracked }
+    combat: { attack: 42, defense: 26, breakthrough: 38 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.artillery
+    name_key: unit.artillery
+    branch: land
+    personnel: 180
+    equipment:
+      - { category: equipment.rifle, count: 90 }
+      - { category: equipment.spg, count: 18 }
+    fuel_litres_per_day: 1800
+    supply_tons_per_day: 22
+    training_days: 60
+    base_cost_cents: 30000000
+    mobility: { speed_kmh: 42, mode: tracked }
+    combat: { attack: 36, defense: 10, breakthrough: 14 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.engineers
+    name_key: unit.engineers
+    branch: land
+    personnel: 300
+    equipment:
+      - { category: equipment.rifle, count: 240 }
+      - { category: equipment.truck, count: 12 }
+    fuel_litres_per_day: 600
+    supply_tons_per_day: 9
+    training_days: 55
+    base_cost_cents: 18000000
+    mobility: { speed_kmh: 50, mode: wheeled }
+    combat: { attack: 6, defense: 12, breakthrough: 14 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.air_defense
+    name_key: unit.air_defense
+    branch: land
+    personnel: 160
+    equipment:
+      - { category: equipment.rifle, count: 120 }
+      - { category: equipment.sam, count: 6 }
+      - { category: equipment.truck, count: 18 }
+    fuel_litres_per_day: 1200
+    supply_tons_per_day: 14
+    training_days: 65
+    base_cost_cents: 28000000
+    mobility: { speed_kmh: 48, mode: wheeled }
+    combat: { attack: 10, defense: 22, breakthrough: 4 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.recon
+    name_key: unit.recon
+    branch: land
+    personnel: 180
+    equipment:
+      - { category: equipment.rifle, count: 160 }
+      - { category: equipment.apc, count: 12 }
+    fuel_litres_per_day: 900
+    supply_tons_per_day: 8
+    training_days: 50
+    base_cost_cents: 22000000
+    mobility: { speed_kmh: 68, mode: wheeled }
+    combat: { attack: 10, defense: 12, breakthrough: 12 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.special_forces
+    name_key: unit.special_forces
+    branch: land
+    personnel: 140
+    equipment:
+      - { category: equipment.rifle, count: 140 }
+    fuel_litres_per_day: 300
+    supply_tons_per_day: 6
+    training_days: 110
+    base_cost_cents: 35000000
+    mobility: { speed_kmh: 55, mode: light }
+    combat: { attack: 16, defense: 16, breakthrough: 18 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.logistics
+    name_key: unit.logistics
+    branch: land
+    personnel: 240
+    equipment:
+      - { category: equipment.rifle, count: 120 }
+      - { category: equipment.truck, count: 50 }
+    fuel_litres_per_day: 2800
+    supply_tons_per_day: 16
+    training_days: 35
+    base_cost_cents: 20000000
+    mobility: { speed_kmh: 58, mode: wheeled }
+    combat: { attack: 2, defense: 6, breakthrough: 2 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.fighter_squadron
+    name_key: unit.fighter_squadron
+    branch: air
+    personnel: 180
+    equipment:
+      - { category: equipment.fighter, count: 12 }
+    fuel_litres_per_day: 24000
+    supply_tons_per_day: 30
+    training_days: 120
+    base_cost_cents: 80000000
+    mobility: { speed_kmh: 900, mode: air }
+    combat: { attack: 34, defense: 10, breakthrough: 22 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.helicopter_squadron
+    name_key: unit.helicopter_squadron
+    branch: air
+    personnel: 120
+    equipment:
+      - { category: equipment.helicopter, count: 12 }
+    fuel_litres_per_day: 9000
+    supply_tons_per_day: 16
+    training_days: 90
+    base_cost_cents: 55000000
+    mobility: { speed_kmh: 260, mode: air }
+    combat: { attack: 26, defense: 8, breakthrough: 20 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.naval_group
+    name_key: unit.naval_group
+    branch: naval
+    personnel: 640
+    equipment:
+      - { category: equipment.frigate, count: 2 }
+    fuel_litres_per_day: 80000
+    supply_tons_per_day: 60
+    training_days: 150
+    base_cost_cents: 120000000
+    mobility: { speed_kmh: 55, mode: naval }
+    combat: { attack: 38, defense: 30, breakthrough: 10 }
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: unit.synthetic_ifv_company
+    name_key: unit.synthetic_ifv_company
+    branch: land
+    personnel: 150
+    equipment:
+      - { category: equipment.ifv, count: 30 }
+    fuel_litres_per_day: 1200
+    supply_tons_per_day: 8
+    training_days: 10
+    base_cost_cents: 0
+    mobility: { speed_kmh: 45, mode: tracked }
+    combat: { attack: 10, defense: 10, breakthrough: 6 }
+    tags: [fixture]
+    source: { ref: "example.synthetic", status: verified }

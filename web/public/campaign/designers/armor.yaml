@@ -1,0 +1,136 @@
+# Armored vehicle designer — chassis, armor, turret, engine, sensors, protection.
+# Trade-offs tracked: firepower, protection, mobility, reliability and supply demand.
+schema_version: 1
+kind: designer_category
+category: equipment.mbt
+category_name_key: designer.category.armor
+slots: [chassis, armor, turret, engine, sensors, protection]
+modules:
+  - id: module.armor.chassis.tracked_heavy
+    name_key: module.armor.chassis.tracked_heavy
+    slot: chassis
+    weight: 2
+    available_from: "1985-01-01"
+    effects: { protection: 6, mobility: -4, cost_pct: 4 }
+  - id: module.armor.chassis.modular_tracked
+    name_key: module.armor.chassis.modular_tracked
+    slot: chassis
+    weight: 1
+    available_from: "1988-01-01"
+    effects: { reliability: 4, mobility: 2 }
+  - id: module.armor.armor.depleted_uranium
+    name_key: module.armor.armor.depleted_uranium
+    slot: armor
+    weight: 2
+    available_from: "1988-01-01"
+    effects: { protection: 10, reliability: -3, cost_pct: 10 }
+  - id: module.armor.armor.composite_ceramic
+    name_key: module.armor.armor.composite_ceramic
+    slot: armor
+    weight: 1
+    available_from: "1982-01-01"
+    effects: { protection: 7, cost_pct: 6 }
+  - id: module.armor.turret.autoloader_125
+    name_key: module.armor.turret.autoloader_125
+    slot: turret
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { firepower: 6, protection: -2, reliability: -2 }
+  - id: module.armor.turret.low_profile_120
+    name_key: module.armor.turret.low_profile_120
+    slot: turret
+    weight: 1
+    available_from: "1986-01-01"
+    effects: { firepower: 5, mobility: 2 }
+  - id: module.armor.engine.gas_turbine_1500
+    name_key: module.armor.engine.gas_turbine_1500
+    slot: engine
+    weight: 2
+    available_from: "1985-01-01"
+    requires_tech: tech.armor_3gen
+    effects: { mobility: 8, supply_demand: 10, upkeep_pct: 8 }
+  - id: module.armor.engine.diesel_compact
+    name_key: module.armor.engine.diesel_compact
+    slot: engine
+    weight: 1
+    available_from: "1982-01-01"
+    effects: { mobility: 4, reliability: 3, supply_demand: -4 }
+  - id: module.armor.sensors.hunter_killer
+    name_key: module.armor.sensors.hunter_killer
+    slot: sensors
+    weight: 1
+    available_from: "1992-01-01"
+    requires_tech: tech.armor_era
+    effects: { firepower: 5, reliability: 2, cost_pct: 6 }
+  - id: module.armor.sensors.basic_fcs
+    name_key: module.armor.sensors.basic_fcs
+    slot: sensors
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { firepower: 3, cost_pct: 3 }
+  - id: module.armor.protection.tusk
+    name_key: module.armor.protection.tusk
+    slot: protection
+    weight: 2
+    available_from: "1994-01-01"
+    requires_tech: tech.armor_era
+    effects: { protection: 8, mobility: -3, cost_pct: 8 }
+  - id: module.armor.protection.smoke_launchers
+    name_key: module.armor.protection.smoke_launchers
+    slot: protection
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { protection: 2 }
+designers:
+  - id: designer.usa.gdls
+    name_key: designer.usa.gdls
+    country: USA
+    category: equipment.mbt
+    requires_tech: tech.armor_3gen
+    capacity: 2
+    platforms:
+      - id: platform.m1a2
+        name_key: platform.m1a2
+        base_model: equipment.m1a2
+        max_weight: 8
+        base_stats: { firepower: 82, protection: 78, mobility: 66, reliability: 72, supply_demand: 60, cost_cents: 620000000, build_days: 65, upkeep_cents_per_day: 900000 }
+        slots: [chassis, armor, turret, engine, sensors, protection]
+        allowed_modules:
+          - module.armor.chassis.tracked_heavy
+          - module.armor.chassis.modular_tracked
+          - module.armor.armor.depleted_uranium
+          - module.armor.armor.composite_ceramic
+          - module.armor.turret.autoloader_125
+          - module.armor.turret.low_profile_120
+          - module.armor.engine.gas_turbine_1500
+          - module.armor.engine.diesel_compact
+          - module.armor.sensors.hunter_killer
+          - module.armor.sensors.basic_fcs
+          - module.armor.protection.tusk
+          - module.armor.protection.smoke_launchers
+  - id: designer.rus.uvz
+    name_key: designer.rus.uvz
+    country: RUS
+    category: equipment.mbt
+    requires_tech: tech.armor_3gen
+    capacity: 2
+    platforms:
+      - id: platform.t90
+        name_key: platform.t90
+        base_model: equipment.t90
+        max_weight: 8
+        base_stats: { firepower: 80, protection: 72, mobility: 68, reliability: 64, supply_demand: 52, cost_cents: 450000000, build_days: 55, upkeep_cents_per_day: 650000 }
+        slots: [chassis, armor, turret, engine, sensors, protection]
+        allowed_modules:
+          - module.armor.chassis.tracked_heavy
+          - module.armor.chassis.modular_tracked
+          - module.armor.armor.depleted_uranium
+          - module.armor.armor.composite_ceramic
+          - module.armor.turret.autoloader_125
+          - module.armor.turret.low_profile_120
+          - module.armor.engine.gas_turbine_1500
+          - module.armor.engine.diesel_compact
+          - module.armor.sensors.hunter_killer
+          - module.armor.sensors.basic_fcs
+          - module.armor.protection.tusk
+          - module.armor.protection.smoke_launchers

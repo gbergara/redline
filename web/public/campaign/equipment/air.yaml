@@ -1,0 +1,53 @@
+# Aircraft and helicopters (2000 baseline). Flight performance is an abstract 0..100 index:
+# speed, range, detection, payload, maintenance (higher = more upkeep), lift (helicopters).
+schema_version: 1
+kind: equipment_models
+models:
+  - id: equipment.f16c
+    name_key: equipment.f16c
+    category: equipment.fighter
+    origin: USA
+    introduced: "1984-01-01"
+    cost_cents: 2400000000
+    build_days: 120
+    upkeep_cents_per_day: 900000
+    fuel_litres_per_day: 5500
+    crew: 1
+    stats: { speed: 84, range: 62, detection: 58, payload: 60, maintenance: 46, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.su27
+    name_key: equipment.su27
+    category: equipment.fighter
+    origin: RUS
+    introduced: "1985-01-01"
+    cost_cents: 3500000000
+    build_days: 150
+    upkeep_cents_per_day: 1200000
+    fuel_litres_per_day: 11000
+    crew: 1
+    stats: { speed: 86, range: 78, detection: 55, payload: 66, maintenance: 64, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.ah64d
+    name_key: equipment.ah64d
+    category: equipment.helicopter
+    origin: USA
+    introduced: "1997-01-01"
+    cost_cents: 1800000000
+    build_days: 90
+    upkeep_cents_per_day: 700000
+    fuel_litres_per_day: 3200
+    crew: 2
+    stats: { speed: 64, range: 46, detection: 60, payload: 72, maintenance: 62, lift: 12 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.mi24p
+    name_key: equipment.mi24p
+    category: equipment.helicopter
+    origin: RUS
+    introduced: "1981-01-01"
+    cost_cents: 900000000
+    build_days: 60
+    upkeep_cents_per_day: 480000
+    fuel_litres_per_day: 2100
+    crew: 2
+    stats: { speed: 66, range: 48, detection: 44, payload: 64, maintenance: 52, lift: 8 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }

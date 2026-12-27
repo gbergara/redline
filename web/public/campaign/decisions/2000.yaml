@@ -1,0 +1,29 @@
+# Player-initiated national decisions for the 2000 campaign. Costs are integer cents, cooldowns in
+# campaign days; effects resolve immediately and modify the persistent campaign ledger.
+schema_version: 1
+kind: decisions
+decisions:
+  - id: decision.2000.mobilization_exercise
+    name_key: decision.2000.mobilization_exercise
+    description_key: decision.2000.mobilization_exercise.desc
+    available_from: "2000-01-01"
+    cost_cents: 1200000000
+    cooldown_days: 90
+    effects:
+      - { type: modifier, key: readiness_bonus, value: 4, days: 45 }
+  - id: decision.2000.counterintel_review
+    name_key: decision.2000.counterintel_review
+    description_key: decision.2000.counterintel_review.desc
+    available_from: "2000-01-01"
+    cost_cents: 300000000
+    cooldown_days: 60
+    effects:
+      - { type: intel_security, value: 10 }
+  - id: decision.2000.research_grant
+    name_key: decision.2000.research_grant
+    description_key: decision.2000.research_grant.desc
+    available_from: "2000-01-01"
+    cost_cents: 600000000
+    cooldown_days: 120
+    effects:
+      - { type: research_progress, value: 8 }

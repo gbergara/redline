@@ -1,0 +1,137 @@
+# Fighter aircraft designer — airframe, engine, radar, avionics, payload, fuel.
+# Trade-offs tracked: speed, range, detection, payload, maintenance and cost/upkeep/build time.
+schema_version: 1
+kind: designer_category
+category: equipment.fighter
+category_name_key: designer.category.fighter
+slots: [airframe, engine, radar, avionics, payload, fuel]
+modules:
+  - id: module.fighter.airframe.light_4gen
+    name_key: module.fighter.airframe.light_4gen
+    slot: airframe
+    weight: 1
+    available_from: "1990-01-01"
+    effects: { speed: 6, range: 2, cost_pct: 2, upkeep_pct: 3 }
+  - id: module.fighter.airframe.heavy_interceptor
+    name_key: module.fighter.airframe.heavy_interceptor
+    slot: airframe
+    weight: 2
+    available_from: "1988-01-01"
+    effects: { speed: 8, range: -4, payload: 6, cost_pct: 8 }
+  - id: module.fighter.engine.f100_pw229
+    name_key: module.fighter.engine.f100_pw229
+    slot: engine
+    weight: 1
+    available_from: "1991-01-01"
+    requires_tech: tech.fighter_4gen
+    effects: { speed: 6, range: 4, upkeep_pct: 4 }
+  - id: module.fighter.engine.al31f
+    name_key: module.fighter.engine.al31f
+    slot: engine
+    weight: 1
+    available_from: "1985-01-01"
+    requires_tech: tech.fighter_3gen
+    effects: { speed: 4, range: 6, maintenance: -2 }
+  - id: module.fighter.radar.aesa_early
+    name_key: module.fighter.radar.aesa_early
+    slot: radar
+    weight: 1
+    available_from: "1998-01-01"
+    requires_tech: tech.fighter_4gen
+    effects: { detection: 10, cost_pct: 10 }
+  - id: module.fighter.radar.mech_scan
+    name_key: module.fighter.radar.mech_scan
+    slot: radar
+    weight: 1
+    available_from: "1985-01-01"
+    effects: { detection: 5, cost_pct: 4 }
+  - id: module.fighter.avionics.glass_cockpit
+    name_key: module.fighter.avionics.glass_cockpit
+    slot: avionics
+    weight: 1
+    available_from: "1988-01-01"
+    effects: { detection: 4, maintenance: -4, cost_pct: 5 }
+  - id: module.fighter.avionics.helmet_cueing
+    name_key: module.fighter.avionics.helmet_cueing
+    slot: avionics
+    weight: 1
+    available_from: "1994-01-01"
+    effects: { payload: 3, detection: 3, cost_pct: 4 }
+  - id: module.fighter.payload.amraam_pylon
+    name_key: module.fighter.payload.amraam_pylon
+    slot: payload
+    weight: 1
+    available_from: "1991-01-01"
+    effects: { payload: 8, cost_pct: 3 }
+  - id: module.fighter.payload.bvr_heavy
+    name_key: module.fighter.payload.bvr_heavy
+    slot: payload
+    weight: 2
+    available_from: "1996-01-01"
+    requires_tech: tech.fighter_4gen
+    effects: { payload: 10, speed: -2, cost_pct: 6 }
+  - id: module.fighter.fuel.conformal_tanks
+    name_key: module.fighter.fuel.conformal_tanks
+    slot: fuel
+    weight: 1
+    available_from: "1992-01-01"
+    effects: { range: 10, speed: -2, cost_pct: 3 }
+  - id: module.fighter.fuel.drop_tanks
+    name_key: module.fighter.fuel.drop_tanks
+    slot: fuel
+    weight: 1
+    available_from: "1982-01-01"
+    effects: { range: 6, payload: -4, upkeep_pct: 2 }
+designers:
+  - id: designer.usa.lockheed
+    name_key: designer.usa.lockheed
+    country: USA
+    category: equipment.fighter
+    requires_tech: tech.fighter_4gen
+    capacity: 2
+    platforms:
+      - id: platform.f16
+        name_key: platform.f16
+        base_model: equipment.f16c
+        max_weight: 10
+        base_stats: { speed: 84, range: 62, detection: 58, payload: 60, maintenance: 46, cost_cents: 2400000000, build_days: 120, upkeep_cents_per_day: 900000 }
+        slots: [airframe, engine, radar, avionics, payload, fuel]
+        allowed_modules:
+          - module.fighter.airframe.light_4gen
+          - module.fighter.airframe.heavy_interceptor
+          - module.fighter.engine.f100_pw229
+          - module.fighter.engine.al31f
+          - module.fighter.radar.aesa_early
+          - module.fighter.radar.mech_scan
+          - module.fighter.avionics.glass_cockpit
+          - module.fighter.avionics.helmet_cueing
+          - module.fighter.payload.amraam_pylon
+          - module.fighter.payload.bvr_heavy
+          - module.fighter.fuel.conformal_tanks
+          - module.fighter.fuel.drop_tanks
+  - id: designer.rus.sukhoi
+    name_key: designer.rus.sukhoi
+    country: RUS
+    category: equipment.fighter
+    requires_tech: tech.fighter_3gen
+    capacity: 2
+    platforms:
+      - id: platform.su27
+        name_key: platform.su27
+        base_model: equipment.su27
+        max_weight: 10
+        base_stats: { speed: 86, range: 78, detection: 55, payload: 66, maintenance: 64, cost_cents: 3500000000, build_days: 150, upkeep_cents_per_day: 1200000 }
+        slots: [airframe, engine, radar, avionics, payload, fuel]
+        allowed_modules:
+          - module.fighter.airframe.light_4gen
+          - module.fighter.airframe.heavy_interceptor
+          - module.fighter.engine.al31f
+          - module.fighter.engine.f100_pw229
+          - module.fighter.radar.mech_scan
+          - module.fighter.radar.aesa_early
+          - module.fighter.avionics.glass_cockpit
+          - module.fighter.avionics.helmet_cueing
+          - module.fighter.payload.amraam_pylon
+          - module.fighter.payload.bvr_heavy
+          - module.fighter.fuel.conformal_tanks
+          - module.fighter.fuel.drop_tanks

@@ -1,0 +1,61 @@
+# Reusable unit templates. Totals are derived from unit_types.yaml; players can create,
+# duplicate, rename, compare, revise and retire templates in the Force Structure panel.
+schema_version: 1
+kind: templates
+templates:
+  - id: template.training_mechanized
+    name_key: templates.training_mechanized
+    available_from: "2000-01-01"
+    tags: [training]
+    components:
+      - { type: unit.mechanized_infantry, count: 3 }
+      - { type: unit.engineers, count: 1 }
+    equipment_policy:
+      category: equipment.ifv
+      allow_older_models: true
+    source: { ref: example.synthetic, status: verified }
+  - id: template.armored_battalion
+    name_key: templates.armored_battalion
+    available_from: "2000-01-01"
+    tags: [land]
+    components:
+      - { type: unit.armor, count: 3 }
+      - { type: unit.air_defense, count: 1 }
+    equipment_policy:
+      category: equipment.mbt
+      allow_older_models: true
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: template.motor_rifle_brigade
+    name_key: templates.motor_rifle_brigade
+    available_from: "2000-01-01"
+    tags: [land]
+    components:
+      - { type: unit.motorized_infantry, count: 3 }
+      - { type: unit.artillery, count: 1 }
+      - { type: unit.logistics, count: 1 }
+    equipment_policy:
+      category: equipment.truck
+      allow_older_models: true
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: template.air_wing
+    name_key: templates.air_wing
+    available_from: "2000-01-01"
+    tags: [air]
+    components:
+      - { type: unit.fighter_squadron, count: 2 }
+      - { type: unit.helicopter_squadron, count: 1 }
+    equipment_policy:
+      category: equipment.fighter
+      allow_older_models: true
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: template.naval_task_group
+    name_key: templates.naval_task_group
+    available_from: "2000-01-01"
+    tags: [naval]
+    components:
+      - { type: unit.naval_group, count: 1 }
+      - { type: unit.recon, count: 1 }
+    equipment_policy:
+      category: equipment.frigate
+      allow_older_models: false
+    source: { ref: "gameplay-estimated", status: estimated }

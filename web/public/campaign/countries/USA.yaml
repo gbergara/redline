@@ -1,0 +1,97 @@
+# United States — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.usa
+tag: USA
+name_key: country.USA
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: verified
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+start:
+  population: 282000000
+  gdp_musd: 10280000
+  budget_cents: 600000000000
+  budget_income_cents_per_day: 4500000000
+government:
+  leader: USA-leader
+  party_key: party.usa.democratic
+  ideology_key: ideology.third_way
+  term_end: "2005-01-20"
+military:
+  doctrine_key: doctrine.airland
+  reserve_personnel: 1200000
+  techs:
+    - tech.fighter_3gen
+    - tech.fighter_4gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+    - tech.naval_stealth
+designers:
+  - designer.usa.lockheed
+  - designer.usa.boeing_heli
+  - designer.usa.gdls
+  - designer.usa.bath
+agency: agency.usa.cia
+inventory:
+  stockpile:
+    equipment.m4_carbine: 400
+    equipment.hemtt: 20
+    equipment.bradley: 15
+formations:
+  - id: formation.usa.1st_armored
+    name_key: formation.usa.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.m4_carbine: 480 }
+      equipment.mbt: { equipment.m1a2: 93 }
+      equipment.sam: { equipment.patriot: 6 }
+      equipment.truck: { equipment.hemtt: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.usa.3rd_infantry
+    name_key: formation.usa.3rd_infantry
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.m4_carbine: 1470 }
+      equipment.truck: { equipment.hemtt: 200 }
+      equipment.spg: { equipment.m109a6: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.usa.air_expeditionary
+    name_key: formation.usa.air_expeditionary
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.f16c: 12 }
+      equipment.helicopter: { equipment.ah64d: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.usa.4th_mech
+    name_key: formation.usa.4th_mech
+    template: template.training_mechanized
+    equipment:
+      equipment.rifle: { equipment.m4_carbine: 1680 }
+      equipment.ifv: { equipment.bradley: 92 }
+      equipment.truck: { equipment.hemtt: 12 }
+    training: 96
+    supply: 88
+    fuel: 92
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "US Census Bureau population estimates, 1 Jan 2000"
+    status: verified
+  - ref: "World Bank GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

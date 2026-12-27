@@ -1,0 +1,15 @@
+# Synthetic test fixture from the implementation prompt: a company requiring exactly 30 IFVs.
+# Used by web/test/systems-test.mjs for the procurement / readiness acceptance scenario.
+schema_version: 1
+kind: templates
+templates:
+  - id: template.synthetic.ifv_company
+    name_key: templates.synthetic.ifv_company
+    available_from: "2000-01-01"
+    tags: [fixture, land]
+    components:
+      - { type: unit.synthetic_ifv_company, count: 1 }
+    equipment_policy:
+      category: equipment.ifv
+      allow_older_models: true
+    source: { ref: example.synthetic, status: verified }

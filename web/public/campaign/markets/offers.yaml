@@ -1,0 +1,67 @@
+# Equipment market offers (2000 baseline). Sellers hold physical stock in their country inventory;
+# a signed contract reserves quantity from that stock until delivery or cancellation.
+# All prices are integer cents. export.embargoed_to blocks new contracts and cancels in-transit
+# shipments if an embargo is applied later (full refund of undelivered units).
+schema_version: 1
+kind: market
+offers:
+  - id: offer.rus.bmp3_surplus
+    name_key: offer.rus.bmp3_surplus
+    seller: RUS
+    model: equipment.bmp3
+    quantity: 15
+    condition: new
+    unit_price_cents: 265000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: []
+    lead_days: 4
+    lot_size: 5
+    lot_interval_days: 2
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.usa.bradley_surplus
+    name_key: offer.usa.bradley_surplus
+    seller: USA
+    model: equipment.bradley
+    quantity: 15
+    condition: new
+    unit_price_cents: 345000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: [RUS]
+    lead_days: 4
+    lot_size: 5
+    lot_interval_days: 2
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.usa.hemtt_surplus
+    name_key: offer.usa.hemtt_surplus
+    seller: USA
+    model: equipment.hemtt
+    quantity: 20
+    condition: new
+    unit_price_cents: 38000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: [RUS]
+    lead_days: 3
+    lot_size: 10
+    lot_interval_days: 2
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.rus.ak74m_surplus
+    name_key: offer.rus.ak74m_surplus
+    seller: RUS
+    model: equipment.ak74m
+    quantity: 2000
+    condition: new
+    unit_price_cents: 42000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: []
+    lead_days: 5
+    lot_size: 500
+    lot_interval_days: 3
+    source: { ref: "gameplay-estimated", status: estimated }

@@ -1,0 +1,82 @@
+# Russian Federation — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.rus
+tag: RUS
+name_key: country.RUS
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+start:
+  population: 146000000
+  gdp_musd: 260000
+  budget_cents: 180000000000
+  budget_income_cents_per_day: 900000000
+government:
+  leader: RUS-leader
+  party_key: party.rus.unity
+  ideology_key: ideology.centrism
+  term_end: "2004-03-14"
+military:
+  doctrine_key: doctrine.deep_battle
+  reserve_personnel: 2000000
+  techs:
+    - tech.fighter_3gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+designers:
+  - designer.rus.sukhoi
+  - designer.rus.mil
+  - designer.rus.uvz
+  - designer.rus.severnaya
+agency: agency.rus.svr
+inventory:
+  stockpile:
+    equipment.ak74m: 2000
+    equipment.bmp3: 15
+formations:
+  - id: formation.rus.2nd_guards
+    name_key: formation.rus.2nd_guards
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.ak74m: 480 }
+      equipment.mbt: { equipment.t90: 93 }
+      equipment.sam: { equipment.s300: 6 }
+      equipment.truck: { equipment.kamaz: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.rus.27th_motor_rifle
+    name_key: formation.rus.27th_motor_rifle
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.ak74m: 1470 }
+      equipment.truck: { equipment.kamaz: 190 }
+      equipment.spg: { equipment.2s19_msta: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.rus.air_regiment
+    name_key: formation.rus.air_regiment
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.su27: 24 }
+      equipment.helicopter: { equipment.mi24p: 6 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "Rosstat / World Bank population and GDP estimates for 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

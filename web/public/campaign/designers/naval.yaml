@@ -1,0 +1,135 @@
+# Naval ship designer — hull, propulsion, sensors, weapons, defenses, aviation.
+# Trade-offs tracked: displacement, endurance, survivability, firepower, detection, speed, build time.
+schema_version: 1
+kind: designer_category
+category: equipment.frigate
+category_name_key: designer.category.naval
+slots: [hull, propulsion, sensors, weapons, defenses, aviation]
+modules:
+  - id: module.naval.hull.stealth_tumblehome
+    name_key: module.naval.hull.stealth_tumblehome
+    slot: hull
+    weight: 2
+    available_from: "1996-01-01"
+    requires_tech: tech.naval_stealth
+    effects: { survivability: 10, displacement: -400, cost_pct: 10 }
+  - id: module.naval.hull.flared_bow
+    name_key: module.naval.hull.flared_bow
+    slot: hull
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { endurance: 6, speed: 2 }
+  - id: module.naval.propulsion.gas_turbine_codog
+    name_key: module.naval.propulsion.gas_turbine_codog
+    slot: propulsion
+    weight: 2
+    available_from: "1982-01-01"
+    effects: { speed: 10, endurance: -4, upkeep_pct: 6 }
+  - id: module.naval.propulsion.diesel_efficient
+    name_key: module.naval.propulsion.diesel_efficient
+    slot: propulsion
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { endurance: 8, speed: -2, upkeep_pct: -8 }
+  - id: module.naval.sensors.spy1d
+    name_key: module.naval.sensors.spy1d
+    slot: sensors
+    weight: 2
+    available_from: "1998-01-01"
+    requires_tech: tech.naval_stealth
+    effects: { detection: 14, cost_pct: 12 }
+  - id: module.naval.sensors.rotating_search
+    name_key: module.naval.sensors.rotating_search
+    slot: sensors
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { detection: 6, cost_pct: 4 }
+  - id: module.naval.weapons.vls_64
+    name_key: module.naval.weapons.vls_64
+    slot: weapons
+    weight: 2
+    available_from: "1986-01-01"
+    effects: { firepower: 14, cost_pct: 12 }
+  - id: module.naval.weapons.supersonic_asm
+    name_key: module.naval.weapons.supersonic_asm
+    slot: weapons
+    weight: 1
+    available_from: "1984-01-01"
+    effects: { firepower: 10, cost_pct: 8 }
+  - id: module.naval.defenses.ciws_dual
+    name_key: module.naval.defenses.ciws_dual
+    slot: defenses
+    weight: 1
+    available_from: "1984-01-01"
+    effects: { survivability: 8, cost_pct: 6 }
+  - id: module.naval.defenses.ew_suite
+    name_key: module.naval.defenses.ew_suite
+    slot: defenses
+    weight: 1
+    available_from: "1986-01-01"
+    effects: { survivability: 6, speed: 1, cost_pct: 5 }
+  - id: module.naval.aviation.helo_hangar
+    name_key: module.naval.aviation.helo_hangar
+    slot: aviation
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { aviation: 18, endurance: 4 }
+  - id: module.naval.aviation.uav_deck
+    name_key: module.naval.aviation.uav_deck
+    slot: aviation
+    weight: 1
+    available_from: "1990-01-01"
+    effects: { aviation: 8, detection: 4, cost_pct: 4 }
+designers:
+  - id: designer.usa.bath
+    name_key: designer.usa.bath
+    country: USA
+    category: equipment.frigate
+    requires_tech: tech.naval_stealth
+    capacity: 1
+    platforms:
+      - id: platform.burke
+        name_key: platform.burke
+        base_model: equipment.arleigh_burke
+        max_weight: 8
+        base_stats: { displacement: 9200, speed: 58, endurance: 72, survivability: 70, firepower: 78, detection: 64, aviation: 64, cost_cents: 180000000000, build_days: 420, upkeep_cents_per_day: 40000000 }
+        slots: [hull, propulsion, sensors, weapons, defenses, aviation]
+        allowed_modules:
+          - module.naval.hull.stealth_tumblehome
+          - module.naval.hull.flared_bow
+          - module.naval.propulsion.gas_turbine_codog
+          - module.naval.propulsion.diesel_efficient
+          - module.naval.sensors.spy1d
+          - module.naval.sensors.rotating_search
+          - module.naval.weapons.vls_64
+          - module.naval.weapons.supersonic_asm
+          - module.naval.defenses.ciws_dual
+          - module.naval.defenses.ew_suite
+          - module.naval.aviation.helo_hangar
+          - module.naval.aviation.uav_deck
+  - id: designer.rus.severnaya
+    name_key: designer.rus.severnaya
+    country: RUS
+    category: equipment.frigate
+    requires_tech: tech.naval_3gen
+    capacity: 1
+    platforms:
+      - id: platform.sovremenny
+        name_key: platform.sovremenny
+        base_model: equipment.sovremenny
+        max_weight: 8
+        base_stats: { displacement: 7900, speed: 60, endurance: 58, survivability: 62, firepower: 76, detection: 52, aviation: 38, cost_cents: 120000000000, build_days: 380, upkeep_cents_per_day: 30000000 }
+        slots: [hull, propulsion, sensors, weapons, defenses, aviation]
+        allowed_modules:
+          - module.naval.hull.stealth_tumblehome
+          - module.naval.hull.flared_bow
+          - module.naval.propulsion.gas_turbine_codog
+          - module.naval.propulsion.diesel_efficient
+          - module.naval.sensors.spy1d
+          - module.naval.sensors.rotating_search
+          - module.naval.weapons.vls_64
+          - module.naval.weapons.supersonic_asm
+          - module.naval.defenses.ciws_dual
+          - module.naval.defenses.ew_suite
+          - module.naval.aviation.helo_hangar
+          - module.naval.aviation.uav_deck

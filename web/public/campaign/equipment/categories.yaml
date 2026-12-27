@@ -1,0 +1,43 @@
+# Equipment categories shared by unit types, designers, inventories and the market.
+schema_version: 1
+kind: equipment_categories
+categories:
+  - id: equipment.rifle
+    name_key: equipment.category.rifle
+    branch: infantry
+  - id: equipment.apc
+    name_key: equipment.category.apc
+    branch: land
+  - id: equipment.ifv
+    name_key: equipment.category.ifv
+    branch: land
+  - id: equipment.mbt
+    name_key: equipment.category.mbt
+    branch: land
+  - id: equipment.spg
+    name_key: equipment.category.spg
+    branch: land
+  - id: equipment.mlrs
+    name_key: equipment.category.mlrs
+    branch: land
+  - id: equipment.sam
+    name_key: equipment.category.sam
+    branch: land
+  - id: equipment.truck
+    name_key: equipment.category.truck
+    branch: land
+  - id: equipment.fighter
+    name_key: equipment.category.fighter
+    branch: air
+  - id: equipment.helicopter
+    name_key: equipment.category.helicopter
+    branch: air
+  - id: equipment.frigate
+    name_key: equipment.category.frigate
+    branch: naval
+  - id: equipment.carrier
+    name_key: equipment.category.carrier
+    branch: naval
+  - id: equipment.submarine
+    name_key: equipment.category.submarine
+    branch: naval

@@ -1,0 +1,74 @@
+# Dated events for the 2000 campaign. Conditions are evaluated against the evolving campaign
+# (date window, flags, budget, calendar); once an event fires it never overwrites a resolved choice.
+schema_version: 1
+kind: events
+events:
+  - id: event.2000.budget_review
+    name_key: events.2000.budget_review.title
+    body_key: events.2000.budget_review.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-02-01"
+      date_to: "2000-12-31"
+      countries: [USA, RUS]
+      flags_absent: [budget_review_done]
+      conditions:
+        - { type: budget_above, value_cents: 0 }
+    choices:
+      - id: expand
+        label_key: events.2000.budget_review.expand
+        effects:
+          - { type: budget_cents, value: -2000000000 }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 60 }
+          - { type: flag, value: budget_review_done }
+      - id: defer
+        label_key: events.2000.budget_review.defer
+        effects:
+          - { type: flag, value: budget_review_done }
+  - id: event.2000.fleet_readiness
+    name_key: events.2000.fleet_readiness.title
+    body_key: events.2000.fleet_readiness.body
+    kind: military
+    once: true
+    trigger:
+      date_from: "2000-04-01"
+      date_to: "2000-12-31"
+      countries: [USA]
+      flags_absent: [fleet_readiness_done]
+      conditions:
+        - { type: has_designer, designer: designer.usa.bath }
+    choices:
+      - id: surge
+        label_key: events.2000.fleet_readiness.surge
+        effects:
+          - { type: budget_cents, value: -3000000000 }
+          - { type: flag, value: fleet_readiness_done }
+          - { type: intel_security, value: 4 }
+      - id: defer
+        label_key: events.2000.fleet_readiness.defer
+        effects:
+          - { type: flag, value: fleet_readiness_done }
+  - id: event.2000.spring_levy
+    name_key: events.2000.spring_levy.title
+    body_key: events.2000.spring_levy.body
+    kind: military
+    once: true
+    trigger:
+      date_from: "2000-03-15"
+      date_to: "2000-12-31"
+      countries: [RUS]
+      flags_absent: [spring_levy_done]
+      conditions:
+        - { type: budget_above, value_cents: 500000000 }
+    choices:
+      - id: fund
+        label_key: events.2000.spring_levy.fund
+        effects:
+          - { type: budget_cents, value: -1500000000 }
+          - { type: research_progress, value: 6 }
+          - { type: flag, value: spring_levy_done }
+      - id: defer
+        label_key: events.2000.spring_levy.defer
+        effects:
+          - { type: flag, value: spring_levy_done }

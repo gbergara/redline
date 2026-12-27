@@ -13,12 +13,15 @@
     "e2e:smoke": "node test/worker-smoke.mjs",
     "e2e:protocol": "node test/protocol-smoke.mjs",
     "e2e:audit": "node test/exit-audit.mjs",
-    "e2e:campaign": "node test/campaign-e2e.mjs"
+    "e2e:campaign": "node test/campaign-e2e.mjs",
+    "campaign:validate": "node scripts/campaign/validate.mjs",
+    "e2e:systems": "node test/campaign-systems-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

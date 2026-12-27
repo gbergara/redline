@@ -1,0 +1,61 @@
+# Intelligence agencies, funding levels and abstract missions (2000 baseline).
+# Missions resolve deterministically from the campaign seed; reports carry confidence and age.
+schema_version: 1
+kind: intelligence
+funding_levels:
+  - level: 0
+    name_key: intel.funding.0
+    daily_cost_cents: 0
+    success_bonus_bps: 0
+  - level: 1
+    name_key: intel.funding.1
+    daily_cost_cents: 40000000
+    success_bonus_bps: 600
+  - level: 2
+    name_key: intel.funding.2
+    daily_cost_cents: 90000000
+    success_bonus_bps: 1300
+  - level: 3
+    name_key: intel.funding.3
+    daily_cost_cents: 160000000
+    success_bonus_bps: 2200
+missions:
+  - id: mission.gather.economy
+    name_key: mission.gather.economy
+    description_key: mission.gather.economy.desc
+    domain: economy
+    duration_days: 14
+    cost_cents: 250000000
+    exposure_bps: 1200
+    skill: 1
+  - id: mission.gather.military
+    name_key: mission.gather.military
+    description_key: mission.gather.military.desc
+    domain: military
+    duration_days: 21
+    cost_cents: 300000000
+    exposure_bps: 1500
+    skill: 1
+  - id: mission.network.build
+    name_key: mission.network.build
+    description_key: mission.network.build.desc
+    domain: network
+    duration_days: 18
+    cost_cents: 200000000
+    exposure_bps: 1000
+    skill: 1
+  - id: mission.counterintel.sweep
+    name_key: mission.counterintel.sweep
+    description_key: mission.counterintel.sweep.desc
+    domain: counterintel
+    duration_days: 10
+    cost_cents: 150000000
+    exposure_bps: 300
+    skill: 1
+agencies:
+  - id: agency.usa.cia
+    name_key: agency.usa.cia
+    country: USA
+  - id: agency.rus.svr
+    name_key: agency.rus.svr
+    country: RUS

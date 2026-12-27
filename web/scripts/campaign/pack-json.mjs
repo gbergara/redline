@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// Convert the YAML campaign pack into the JSON payload the Rust engine consumes:
+//   { "manifest": {...}, "files": [ { "entry": "equipment/ground.yaml", "data": {...} } ] }
+// Runtime: the simulation worker performs the same conversion in the browser (see sim.worker.js),
+// so editing YAML changes the game without a rebuild. Tests/CLI use this script:
+//   node web/scripts/campaign/pack-json.mjs [--root DIR] [--out FILE]
+
+import { readFile, writeFile } from 'node:fs/promises';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const webRoot = resolve(here, '..', '..');
+export const DEFAULT_ROOT = join(webRoot, 'public', 'campaign');
+
+export async function packJson(root = DEFAULT_ROOT) {
+  const manifest = parse(await readFile(join(root, 'manifest.yaml'), 'utf8'));
+  const files = [];
+  for (const entry of manifest.load_order ?? []) {
+    const text = await readFile(join(root, entry), 'utf8');
+    files.push({ entry, data: parse(text) });
+  }
+  return { manifest, files };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const args = process.argv.slice(2);
+  const ri = args.indexOf('--root');
+  const root = ri >= 0 ? resolve(args[ri + 1]) : DEFAULT_ROOT;
+  const oi = args.indexOf('--out');
+  const json = JSON.stringify(await packJson(root));
+  if (oi >= 0) {
+    await writeFile(resolve(args[oi + 1]), json);
+    console.error(`wrote ${args[oi + 1]} (${json.length} bytes)`);
+  } else {
+    process.stdout.write(json);
+  }
+}

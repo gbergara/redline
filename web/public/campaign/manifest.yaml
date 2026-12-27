@@ -1,0 +1,31 @@
+# Redline campaign data pack — 1 January 2000 baseline
+# schema_version 1 · all definitions are editable YAML and loaded at runtime by the client.
+# Validation: npm run campaign:validate --workspace web   (see docs/campaign-data.md)
+schema_version: 1
+pack_id: redline.core.2000
+title_key: campaign.pack.title
+start_date: "2000-01-01"
+# Latest date for which entries in this pack are sourced historical facts. Dates after this are
+# scenario projections (gameplay values) and are labelled estimated/projected in coverage.
+latest_historical_date: "2000-06-30"
+projection_policy: scenario
+load_order:
+  - equipment/categories.yaml
+  - equipment/infantry.yaml
+  - equipment/ground.yaml
+  - equipment/air.yaml
+  - equipment/naval.yaml
+  - research/techs.yaml
+  - designers/fighter.yaml
+  - designers/helicopter.yaml
+  - designers/armor.yaml
+  - designers/naval.yaml
+  - templates/unit_types.yaml
+  - templates/templates.yaml
+  - templates/synthetic_test.yaml
+  - markets/offers.yaml
+  - intelligence/agencies.yaml
+  - events/2000.yaml
+  - decisions/2000.yaml
+  - countries/USA.yaml
+  - countries/RUS.yaml

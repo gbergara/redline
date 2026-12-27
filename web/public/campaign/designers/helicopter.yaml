@@ -1,0 +1,120 @@
+# Helicopter designer — airframe, engines, sensors, weapons, transport.
+# Trade-offs tracked: lift, range, payload, detection, maintenance and upkeep.
+schema_version: 1
+kind: designer_category
+category: equipment.helicopter
+category_name_key: designer.category.helicopter
+slots: [airframe, engines, sensors, weapons, transport]
+modules:
+  - id: module.heli.airframe.tandem_stealth
+    name_key: module.heli.airframe.tandem_stealth
+    slot: airframe
+    weight: 1
+    available_from: "1995-01-01"
+    effects: { speed: 4, detection: 4, cost_pct: 8 }
+  - id: module.heli.airframe.armored_gunship
+    name_key: module.heli.airframe.armored_gunship
+    slot: airframe
+    weight: 2
+    available_from: "1986-01-01"
+    effects: { payload: 6, range: 2, maintenance: 3 }
+  - id: module.heli.engines.t700_ge
+    name_key: module.heli.engines.t700_ge
+    slot: engines
+    weight: 1
+    available_from: "1990-01-01"
+    requires_tech: tech.heli_modern
+    effects: { range: 6, lift: 3, upkeep_pct: 3 }
+  - id: module.heli.engines.turbine_heavy
+    name_key: module.heli.engines.turbine_heavy
+    slot: engines
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { range: 4, lift: 2, cost_pct: 3 }
+  - id: module.heli.sensors.longbow
+    name_key: module.heli.sensors.longbow
+    slot: sensors
+    weight: 1
+    available_from: "1998-01-01"
+    requires_tech: tech.heli_modern
+    effects: { detection: 12, payload: 2, cost_pct: 10 }
+  - id: module.heli.sensors.flir
+    name_key: module.heli.sensors.flir
+    slot: sensors
+    weight: 1
+    available_from: "1984-01-01"
+    effects: { detection: 6, cost_pct: 4 }
+  - id: module.heli.weapons.hellfire_ii
+    name_key: module.heli.weapons.hellfire_ii
+    slot: weapons
+    weight: 1
+    available_from: "1994-01-01"
+    requires_tech: tech.heli_modern
+    effects: { payload: 12, cost_pct: 6 }
+  - id: module.heli.weapons.rocket_pods
+    name_key: module.heli.weapons.rocket_pods
+    slot: weapons
+    weight: 1
+    available_from: "1980-01-01"
+    effects: { payload: 6, cost_pct: 2 }
+  - id: module.heli.transport.troop_bench
+    name_key: module.heli.transport.troop_bench
+    slot: transport
+    weight: 1
+    available_from: "1985-01-01"
+    effects: { lift: 8, payload: -6 }
+  - id: module.heli.transport.cargo_sling
+    name_key: module.heli.transport.cargo_sling
+    slot: transport
+    weight: 1
+    available_from: "1982-01-01"
+    effects: { lift: 5, range: -4 }
+designers:
+  - id: designer.usa.boeing_heli
+    name_key: designer.usa.boeing_heli
+    country: USA
+    category: equipment.helicopter
+    requires_tech: tech.heli_modern
+    capacity: 2
+    platforms:
+      - id: platform.ah64
+        name_key: platform.ah64
+        base_model: equipment.ah64d
+        max_weight: 8
+        base_stats: { speed: 64, range: 46, detection: 60, payload: 72, maintenance: 62, lift: 12, cost_cents: 1800000000, build_days: 90, upkeep_cents_per_day: 700000 }
+        slots: [airframe, engines, sensors, weapons, transport]
+        allowed_modules:
+          - module.heli.airframe.tandem_stealth
+          - module.heli.airframe.armored_gunship
+          - module.heli.engines.t700_ge
+          - module.heli.engines.turbine_heavy
+          - module.heli.sensors.longbow
+          - module.heli.sensors.flir
+          - module.heli.weapons.hellfire_ii
+          - module.heli.weapons.rocket_pods
+          - module.heli.transport.troop_bench
+          - module.heli.transport.cargo_sling
+  - id: designer.rus.mil
+    name_key: designer.rus.mil
+    country: RUS
+    category: equipment.helicopter
+    requires_tech: tech.heli_attack
+    capacity: 2
+    platforms:
+      - id: platform.mi24
+        name_key: platform.mi24
+        base_model: equipment.mi24p
+        max_weight: 8
+        base_stats: { speed: 66, range: 48, detection: 44, payload: 64, maintenance: 52, lift: 8, cost_cents: 900000000, build_days: 60, upkeep_cents_per_day: 480000 }
+        slots: [airframe, engines, sensors, weapons, transport]
+        allowed_modules:
+          - module.heli.airframe.tandem_stealth
+          - module.heli.airframe.armored_gunship
+          - module.heli.engines.t700_ge
+          - module.heli.engines.turbine_heavy
+          - module.heli.sensors.longbow
+          - module.heli.sensors.flir
+          - module.heli.weapons.hellfire_ii
+          - module.heli.weapons.rocket_pods
+          - module.heli.transport.troop_bench
+          - module.heli.transport.cargo_sling

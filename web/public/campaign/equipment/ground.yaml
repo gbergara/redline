@@ -1,0 +1,161 @@
+# Ground vehicles: APCs, IFVs, tanks, artillery, air defence and trucks (2000 baseline).
+# Costs in integer cents; stats are abstract indices (firepower, protection, mobility, reliability).
+schema_version: 1
+kind: equipment_models
+models:
+  - id: equipment.m113a3
+    name_key: equipment.m113a3
+    category: equipment.apc
+    origin: USA
+    introduced: "1987-01-01"
+    cost_cents: 120000000
+    build_days: 25
+    upkeep_cents_per_day: 180000
+    fuel_litres_per_day: 1000
+    crew: 2
+    stats: { firepower: 32, protection: 44, mobility: 58, reliability: 76 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.btr80
+    name_key: equipment.btr80
+    category: equipment.apc
+    origin: RUS
+    introduced: "1984-01-01"
+    cost_cents: 100000000
+    build_days: 22
+    upkeep_cents_per_day: 150000
+    fuel_litres_per_day: 900
+    crew: 3
+    stats: { firepower: 38, protection: 40, mobility: 62, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.bradley
+    name_key: equipment.bradley
+    category: equipment.ifv
+    origin: USA
+    introduced: "1986-01-01"
+    cost_cents: 360000000
+    build_days: 40
+    upkeep_cents_per_day: 420000
+    fuel_litres_per_day: 1700
+    crew: 3
+    stats: { firepower: 66, protection: 60, mobility: 62, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.bmp3
+    name_key: equipment.bmp3
+    category: equipment.ifv
+    origin: RUS
+    introduced: "1987-01-01"
+    cost_cents: 280000000
+    build_days: 35
+    upkeep_cents_per_day: 330000
+    fuel_litres_per_day: 1400
+    crew: 3
+    stats: { firepower: 68, protection: 50, mobility: 66, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.m1a2
+    name_key: equipment.m1a2
+    category: equipment.mbt
+    origin: USA
+    introduced: "1992-01-01"
+    cost_cents: 620000000
+    build_days: 65
+    upkeep_cents_per_day: 900000
+    fuel_litres_per_day: 4200
+    crew: 4
+    stats: { firepower: 82, protection: 78, mobility: 66, reliability: 72 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.t90
+    name_key: equipment.t90
+    category: equipment.mbt
+    origin: RUS
+    introduced: "1992-01-01"
+    cost_cents: 450000000
+    build_days: 55
+    upkeep_cents_per_day: 650000
+    fuel_litres_per_day: 3200
+    crew: 3
+    stats: { firepower: 80, protection: 72, mobility: 68, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.m109a6
+    name_key: equipment.m109a6
+    category: equipment.spg
+    origin: USA
+    introduced: "1993-01-01"
+    cost_cents: 300000000
+    build_days: 45
+    upkeep_cents_per_day: 500000
+    fuel_litres_per_day: 2100
+    crew: 4
+    stats: { firepower: 74, protection: 42, mobility: 54, reliability: 74 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.2s19_msta
+    name_key: equipment.2s19_msta
+    category: equipment.spg
+    origin: RUS
+    introduced: "1989-01-01"
+    cost_cents: 240000000
+    build_days: 40
+    upkeep_cents_per_day: 400000
+    fuel_litres_per_day: 1900
+    crew: 5
+    stats: { firepower: 76, protection: 40, mobility: 56, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.m270
+    name_key: equipment.m270
+    category: equipment.mlrs
+    origin: USA
+    introduced: "1990-01-01"
+    cost_cents: 400000000
+    build_days: 50
+    upkeep_cents_per_day: 520000
+    fuel_litres_per_day: 2300
+    crew: 3
+    stats: { firepower: 84, protection: 36, mobility: 58, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.patriot
+    name_key: equipment.patriot
+    category: equipment.sam
+    origin: USA
+    introduced: "1984-01-01"
+    cost_cents: 1100000000
+    build_days: 100
+    upkeep_cents_per_day: 850000
+    fuel_litres_per_day: 1800
+    crew: 12
+    stats: { firepower: 70, protection: 30, mobility: 44, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.s300
+    name_key: equipment.s300
+    category: equipment.sam
+    origin: RUS
+    introduced: "1980-01-01"
+    cost_cents: 800000000
+    build_days: 80
+    upkeep_cents_per_day: 700000
+    fuel_litres_per_day: 1500
+    crew: 12
+    stats: { firepower: 74, protection: 30, mobility: 46, reliability: 62 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.hemtt
+    name_key: equipment.hemtt
+    category: equipment.truck
+    origin: USA
+    introduced: "1985-01-01"
+    cost_cents: 40000000
+    build_days: 12
+    upkeep_cents_per_day: 90000
+    fuel_litres_per_day: 700
+    crew: 2
+    stats: { firepower: 8, protection: 22, mobility: 56, reliability: 80 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.kamaz
+    name_key: equipment.kamaz
+    category: equipment.truck
+    origin: RUS
+    introduced: "1976-01-01"
+    cost_cents: 12000000
+    build_days: 8
+    upkeep_cents_per_day: 45000
+    fuel_litres_per_day: 550
+    crew: 2
+    stats: { firepower: 6, protection: 18, mobility: 52, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }

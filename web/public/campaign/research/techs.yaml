@@ -1,0 +1,61 @@
+# Research projects for the 2000 campaign (simple deterministic queue: one active project per
+# country, days of research with a small bonus from the defence/industry minister is out of scope).
+schema_version: 1
+kind: techs
+techs:
+  - id: tech.fighter_3gen
+    name_key: tech.fighter_3gen
+    summary_key: tech.fighter_3gen.summary
+    days: 18
+    prerequisites: []
+    effects:
+      unlocks: [designer.rus.sukhoi]
+  - id: tech.fighter_4gen
+    name_key: tech.fighter_4gen
+    summary_key: tech.fighter_4gen.summary
+    days: 30
+    prerequisites: [tech.fighter_3gen]
+    effects:
+      unlocks: [designer.usa.lockheed, module.fighter.engine.f100_pw229, module.fighter.radar.aesa_early]
+  - id: tech.heli_attack
+    name_key: tech.heli_attack
+    summary_key: tech.heli_attack.summary
+    days: 24
+    prerequisites: []
+    effects:
+      unlocks: [designer.rus.mil]
+  - id: tech.heli_modern
+    name_key: tech.heli_modern
+    summary_key: tech.heli_modern.summary
+    days: 36
+    prerequisites: [tech.heli_attack]
+    effects:
+      unlocks: [designer.usa.boeing_heli, module.heli.weapons.hellfire_ii, module.heli.sensors.longbow]
+  - id: tech.armor_3gen
+    name_key: tech.armor_3gen
+    summary_key: tech.armor_3gen.summary
+    days: 28
+    prerequisites: []
+    effects:
+      unlocks: [designer.rus.uvz, designer.usa.gdls]
+  - id: tech.armor_era
+    name_key: tech.armor_era
+    summary_key: tech.armor_era.summary
+    days: 34
+    prerequisites: [tech.armor_3gen]
+    effects:
+      unlocks: [module.armor.protection.tusk, module.armor.sensors.hunter_killer]
+  - id: tech.naval_3gen
+    name_key: tech.naval_3gen
+    summary_key: tech.naval_3gen.summary
+    days: 24
+    prerequisites: []
+    effects:
+      unlocks: [designer.rus.severnaya]
+  - id: tech.naval_stealth
+    name_key: tech.naval_stealth
+    summary_key: tech.naval_stealth.summary
+    days: 40
+    prerequisites: [tech.naval_3gen]
+    effects:
+      unlocks: [designer.usa.bath, module.naval.hull.stealth_tumblehome, module.naval.sensors.spy1d]
