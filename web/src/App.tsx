@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { I18nProvider, useI18n, type Locale } from './i18n';
 import { MapView } from './map/MapView';
 import { AUTOSAVE_SLOTS, getMeta, putSave, setMeta, type SaveKind } from './saves/db';
 import { requestSaveLease, type SaveLease } from './saves/lease';
 import { currentPersistState, requestPersistentStorage, type PersistState } from './saves/persistence';
 import { MirrorStore } from './sim/mirror';
-import { TokenLab } from './tokens/TokenLab';
 import { Controls } from './ui/Controls';
 import { CountrySelector } from './ui/CountrySelector';
 import { CrisisDeskModal } from './ui/CrisisDeskModal';
@@ -28,11 +27,13 @@ import { GovernmentPanel } from './ui/GovernmentPanel';
 import { DiplomacyInspector } from './ui/DiplomacyInspector';
 import { ConstructionPanel, EconomyPanel } from './ui/EconomyPanel';
 import { MilitaryPanel } from './ui/MilitaryPanel';
-import { IntelPanel } from './ui/IntelPanel';
 import { CommandBar } from './ui/CommandBar';
 import { EventCenter, EventToasts } from './ui/EventCenter';
 import { CharacterInspectorOverlay } from './ui/CharacterInspector';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
+import { EventDispatchBlock } from './ui/DispatchBlock';
+import { First30Days, GameGuide, LandingScreen } from './ui/Guide';
+import { SoundSettings } from './ui/SoundSettings';
 import { sound } from './audio/sound';
 
 const LOCALES: Array<{ id: Locale; key: string }> = [
@@ -56,8 +57,19 @@ const LEFT_TABS: Array<{ id: LeftSection; key: string; icon: IconName }> = [
   { id: 'diplomacy', key: 'left.diplomacy', icon: 'diplomacy' },
   { id: 'economy', key: 'left.economy', icon: 'treasury' },
   { id: 'construction', key: 'left.construction', icon: 'factory' },
+  { id: 'force', key: 'left.force', icon: 'shield' },
+  { id: 'designers', key: 'left.designers', icon: 'radar' },
+  { id: 'market', key: 'left.market', icon: 'globe' },
   { id: 'intelligence', key: 'left.intelligence', icon: 'gauge' },
 ];
+
+// Code-split panels that are not needed for the first paint (landing / map-first shell): the
+// Token Lab and the campaign-systems panels load on demand, keeping the app shell inside budget.
+const TokenLab = lazy(() => import('./tokens/TokenLab').then((m) => ({ default: m.TokenLab })));
+const ForcePanel = lazy(() => import('./ui/ForcePanel').then((m) => ({ default: m.ForcePanel })));
+const DesignPanel = lazy(() => import('./ui/DesignPanel').then((m) => ({ default: m.DesignPanel })));
+const MarketPanel = lazy(() => import('./ui/MarketPanel').then((m) => ({ default: m.MarketPanel })));
+const IntelPanel = lazy(() => import('./ui/IntelPanel').then((m) => ({ default: m.IntelPanel })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
@@ -97,6 +109,7 @@ function AppInner() {
   const prevTickRef = useRef<number | null>(null);
   const autosavingRef = useRef(false);
   const lastCrisisSeen = useRef(0);
+  const lastPlayerTag = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -171,10 +184,43 @@ function AppInner() {
     }
   }, [state.news, state.status]);
 
-  // UI sound settings → audio engine.
+  // UI sound settings → audio engine (master + interface / effects / ambience buses).
   useEffect(() => {
-    sound.configure({ muted: ui.soundMuted, volume: ui.soundVolume, music: ui.musicOn });
-  }, [ui.soundMuted, ui.soundVolume, ui.musicOn]);
+    sound.configure({
+      muted: ui.soundMuted, volume: ui.soundVolume, ui: ui.uiVolume, effects: ui.effectsVolume,
+      ambience: ui.ambienceVolume, music: ui.musicOn,
+    });
+  }, [ui.soundMuted, ui.soundVolume, ui.uiVolume, ui.effectsVolume, ui.ambienceVolume, ui.musicOn]);
+
+  // Automation/test hooks + walkthrough pause bridge. These only expose read views and the same
+  // command channel the UI uses; authoritative state stays in the simulation worker.
+  useEffect(() => {
+    const w = window as unknown as {
+      __redlineAutoRun?: boolean;
+      __redlineCampaign?: { snapshot: () => unknown; cmd: (op: string, args?: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }> };
+      __redlineWalkthrough?: { reset: () => void };
+    };
+    w.__redlineAutoRun = autoRun;
+    w.__redlineCampaign = {
+      snapshot: () => store.getSnapshot().projection?.campaign,
+      cmd: (op, args) => store.campaign(op, args ?? {}),
+    };
+    const onPause = () => setAutoRun(false);
+    window.addEventListener('redline-pause', onPause);
+    return () => window.removeEventListener('redline-pause', onPause);
+  }, [autoRun, store]);
+
+  // The simulation worker treats every covered country except the player's as AI. Tell it which
+  // country is currently selected.
+  useEffect(() => {
+    const proj = state.projection;
+    if (!proj?.campaign?.loaded) return;
+    const c = proj.countries.find((x) => x.slot === state.selected);
+    if (c && c.tag !== lastPlayerTag.current) {
+      lastPlayerTag.current = c.tag;
+      void store.campaign('set_player', { tag: c.tag }, { refresh: false });
+    }
+  }, [state.projection, state.selected, store]);
 
   const ensurePersistence = useCallback(async () => {
     if (persistAsked.current) return;
@@ -289,10 +335,14 @@ function AppInner() {
       case 'diplomacy': return <DiplomacyInspector />;
       case 'economy': return <EconomyPanel />;
       case 'construction': return <ConstructionPanel />;
+      case 'force': return <ForcePanel />;
+      case 'designers': return <DesignPanel />;
+      case 'market': return <MarketPanel />;
       case 'intelligence': return <IntelPanel />;
       default:
         return (
           <>
+            <EventDispatchBlock />
             <GovernmentPanel />
             {state.projection && <PolicyPanel state={state} store={store} />}
             {state.projection && <InfluencePanel state={state} store={store} />}
@@ -337,7 +387,9 @@ function AppInner() {
                 {t('app.failed', { code: t(state.errorCode ?? 'sim.error') })}
               </section>
             )}
-            {state.projection || tab === 'command' ? leftContent : (
+            {state.projection || tab === 'command' ? (
+              <Suspense fallback={<section className="panel loading-panel">{t('app.loading')}</section>}>{leftContent}</Suspense>
+            ) : (
               <section className="panel loading-panel" data-testid="loading-panel">
                 {state.status === 'error' ? t('app.failed', { code: t(state.errorCode ?? 'sim.error') }) : t('app.loading')}
               </section>
@@ -382,6 +434,18 @@ function AppInner() {
               <Icon name="crisis" size={16} />
               {unreadEvents > 0 && <span className="event-bell-count" data-testid="event-unread-count">{unreadEvents > 9 ? '9+' : unreadEvents}</span>}
             </button>
+            <button type="button" className="topbar-btn" data-testid="guide-open" aria-label={t('guide.title')} title={t('guide.title')} onClick={() => { uiStore.openGuide(); sound.play('click'); }}>
+              <Icon name="info" size={16} />
+            </button>
+            <button type="button" className={`topbar-btn ${ui.soundPanelOpen ? 'active' : ''}`} data-testid="sound-settings-toggle" aria-label={t('audio.settings')} title={t('audio.settings')} aria-pressed={ui.soundPanelOpen} onClick={() => { uiStore.toggleSoundPanel(); sound.play('click'); }}>
+              <Icon name="sliders" size={16} />
+            </button>
+            {ui.soundPanelOpen && (
+              <div className="sound-popover" data-testid="sound-popover">
+                <strong className="small">{t('audio.settings')}</strong>
+                <SoundSettings compact testPrefix="audio" />
+              </div>
+            )}
             <button type="button" className={`topbar-btn ${ui.soundMuted ? 'muted' : ''}`} data-testid="sound-toggle" aria-label={t(ui.soundMuted ? 'sound.unmute' : 'sound.mute')} title={t(ui.soundMuted ? 'sound.unmute' : 'sound.mute')} onClick={() => { uiStore.setSoundMuted(!ui.soundMuted); sound.play('click'); }}>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 9v6h4l5 4V5L8 9H4z" />
@@ -425,7 +489,9 @@ function AppInner() {
 
         {tab === 'tokens' ? (
           <main className="layout single">
-            <TokenLab />
+            <Suspense fallback={<section className="panel loading-panel">{t('app.loading')}</section>}>
+              <TokenLab />
+            </Suspense>
           </main>
         ) : (
           <>
@@ -470,6 +536,9 @@ function AppInner() {
         )}
 
         <CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} />
+        <GameGuide />
+        <First30Days state={state} store={store} />
+        <LandingScreen state={state} store={store} />
       </div>
     </CampaignProvider>
   );

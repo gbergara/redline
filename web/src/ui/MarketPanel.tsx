@@ -1,0 +1,151 @@
+// Equipment market (simulation-owned): offers with reserved stock and export rules, contracts
+// with escrow payments and shipment timelines, cancellation and the systems ledger.
+
+import { useState } from 'react';
+import { useI18n } from '../i18n';
+import { useCampaign } from '../campaign/CampaignContext';
+import type { ContractView, OfferView } from '../campaign/systems/types';
+import { Icon } from './icons';
+import { Flag } from './Flag';
+import { useSystems } from './useSystems';
+
+function contractTone(status: string): string {
+  switch (status) {
+    case 'completed': return 'ok';
+    case 'active': return 'partial';
+    case 'interrupted': return 'warn';
+    default: return 'broken';
+  }
+}
+
+export function MarketPanel() {
+  const { t, money, date } = useI18n();
+  const { store } = useCampaign();
+  const { camp, view, tag } = useSystems();
+  const [dest, setDest] = useState<Record<string, string>>({});
+  const [qty, setQty] = useState<Record<string, number>>({});
+  if (!camp?.loaded || !view) return <div className="dock-empty" data-testid="market-panel">{t('sys.unavailable')}</div>;
+  const cat = camp.catalog!;
+  const equipment = cat.equipment;
+  const run = (op: string, args: Record<string, unknown>) => store.systemCommand(op, args);
+  const offers = view.offers.slice().sort((a, b) => a.id.localeCompare(b.id));
+  const contracts = view.contracts.slice().sort((a, b) => b.createdTick - a.createdTick || b.id.localeCompare(a.id));
+  const defaultDest = (o: OfferView): string => {
+    if (dest[o.id]) return dest[o.id];
+    const f = view.formations.find((x) => x.readiness.categories.some((c) => c.category === o.category && c.short > 0));
+    return f?.id ?? '';
+  };
+  const defaultQty = (o: OfferView, formationId: string): number => {
+    const f = view.formations.find((x) => x.id === formationId);
+    const short = f?.readiness.categories.find((c) => c.category === o.category)?.short ?? 0;
+    const q = qty[o.id] ?? Math.max(1, Math.min(o.sellable, short > 0 ? short : o.sellable));
+    return Math.max(0, Math.min(o.sellable, q));
+  };
+  return (
+    <div className="market-panel" data-testid="market-panel">
+      <section className="panel">
+        <div className="panel-head"><h2><Icon name="globe" size={15} /> {t('market.title')}</h2><span className="badge ok"><Flag tag={tag} size={13} /> {t('market.buyer', { tag })}</span></div>
+        <p className="muted small">{t('market.intro')}</p>
+        <div className="sys-list">
+          {offers.map((o) => {
+            const model = equipment[o.model];
+            const formationId = defaultDest(o);
+            const buyQty = defaultQty(o, formationId);
+            const total = buyQty * o.unitPriceCents;
+            const blocked = o.embargoed || o.sellable <= 0;
+            return (
+              <div key={o.id} className="sys-card offer-card" data-testid={`offer-card-${o.id}`}>
+                <div className="row-between">
+                  <strong>{t(model?.nameKey ?? o.model)} <span className="mono muted small">{t(o.category)}</span></strong>
+                  <span className="badge"><Flag tag={o.seller} size={13} /> {t(`country.${o.seller}`)}</span>
+                </div>
+                <p className="small muted">{t(o.nameKey)} · {t('market.offerLine', { seller: o.seller, condition: t(`market.condition.${o.condition}`), price: money(o.unitPriceCents, true), lead: o.leadDays, lot: o.lotSize, interval: o.lotIntervalDays })}</p>
+                <div className="design-preview small" data-testid={`offer-stock-${o.id}`}>
+                  <span className="eq-pill">{t('market.sellable')} <b>{o.sellable}</b></span>
+                  <span className="eq-pill">{t('market.onHand')} <b>{o.stockOnHand}</b></span>
+                  <span className="eq-pill">{t('market.offerCap')} <b>{o.remaining}/{o.quantity}</b></span>
+                  {o.embargoed && <span className="badge broken">{t('market.embargoed')}</span>}
+                </div>
+                <div className="market-buy">
+                  <label className="field inline small"><span>{t('market.destination')}</span>
+                    <select data-testid={`offer-dest-${o.id}`} value={formationId} onChange={(e) => setDest({ ...dest, [o.id]: e.target.value })}>
+                      <option value="">{t('market.toStockpile')}</option>
+                      {view.formations.map((f) => <option key={f.id} value={f.id}>{f.customName || t(f.nameKey ?? f.id)}</option>)}
+                    </select>
+                  </label>
+                  <label className="field inline small"><span>{t('market.qty')}</span>
+                    <input type="number" min={1} max={Math.max(1, o.sellable)} value={buyQty} data-testid={`offer-qty-${o.id}`} onChange={(e) => setQty({ ...qty, [o.id]: Math.max(1, Math.trunc(Number(e.target.value) || 1)) })} />
+                  </label>
+                  <button type="button" className="btn small primary" data-testid={`offer-buy-${o.id}`} disabled={blocked || buyQty <= 0 || view.budgetCents < total}
+                    title={o.embargoed ? t('market.embargoed') : !o.affordable ? t('market.cannotAfford') : ''}
+                    onClick={() => void run('sign_contract', { buyer: tag, offer: o.id, qty: buyQty, destination: formationId || null })}>
+                    {t('market.buy', { qty: buyQty, total: money(total, true) })}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>{t('market.contracts')}</h2><span className="muted small">{t('market.contractsNote')}</span></div>
+        {contracts.length === 0 && <p className="muted small" data-testid="contracts-empty">{t('market.noContracts')}</p>}
+        <div className="sys-list">
+          {contracts.map((c) => <ContractCard key={c.id} c={c} tag={tag} equipment={equipment} run={run} />)}
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>{t('market.ledger')}</h2><span className="muted small">{t('market.budgetLine', { budget: money(view.budgetCents, true), income: money(view.incomePerDay, true) })}</span></div>
+        <ul className="market-log small" data-testid="market-log">
+          {(camp.log ?? []).slice(0, 12).map((l, i) => (
+            <li key={`${l.tick}-${l.key}-${i}`}>
+              <span className="mono muted">{date(l.tick)}</span> {l.tag ? `[${l.tag}] ` : ''}
+              {t(`sys.log.${l.key}`, l.vars ?? {})}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function ContractCard(props: { c: ContractView; tag: string; equipment: Record<string, { nameKey: string }>; run: (op: string, args: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }> }) {
+  const { t, money, date } = useI18n();
+  const { c, tag, equipment, run } = props;
+  const isBuyer = c.buyerTag === tag;
+  const delivered = c.shipments.filter((s) => s.status === 'delivered').reduce((n, s) => n + s.qty, 0);
+  return (
+    <div className="sys-card contract-card" data-testid={`contract-card-${c.id}`} data-status={c.status}>
+      <div className="row-between">
+        <strong>{t(equipment[c.modelId]?.nameKey ?? c.modelId)} <span className="mono muted small">×{c.qty}</span></strong>
+        <span className={`badge ${contractTone(c.status)}`} data-testid={`contract-status-${c.id}`}>{t(`market.contract.status.${c.status}`)}</span>
+      </div>
+      <div className="small muted">
+        {t('market.contractParties', { seller: c.sellerTag, buyer: c.buyerTag, total: money(c.totalCents, true), unit: money(c.unitPriceCents, true) })}
+      </div>
+      <div className="design-preview small">
+        <span className="eq-pill">{t('market.paid')} <b>{money(c.paidCents, true)}</b></span>
+        <span className="eq-pill">{t('market.refunded')} <b>{money(c.refundedCents, true)}</b></span>
+        <span className="eq-pill">{t('market.sellerReceived')} <b>{money(c.sellerReceivedCents, true)}</b></span>
+        <span className="eq-pill">{t('market.reserved')} <b>{c.reservedQty}</b></span>
+        <span className="eq-pill">{t('market.delivered')} <b>{delivered}/{c.qty}</b></span>
+      </div>
+      <ol className="shipment-list small" data-testid={`contract-shipments-${c.id}`}>
+        {c.shipments.map((s) => (
+          <li key={s.index} className={s.status}>
+            <span className="mono">{t('market.shipment', { n: s.index + 1 })}</span> · {s.qty} × · {date(s.dueTick)}
+            <span className={`badge ${s.status === 'delivered' ? 'ok' : s.status === 'pending' ? 'partial' : 'broken'}`}>{t(`market.shipment.status.${s.status}`)}</span>
+          </li>
+        ))}
+      </ol>
+      {c.status === 'active' && isBuyer && (
+        <div className="button-row">
+          <button type="button" className="btn small" data-testid={`contract-cancel-${c.id}`} onClick={() => void run('cancel_contract', { tag, contract: c.id })}>{t('market.cancel')}</button>
+          <button type="button" className="btn small ghost" data-testid={`contract-interrupt-${c.id}`} title={t('market.interruptHint')} onClick={() => void run('interrupt_contract', { tag, contract: c.id })}>{t('market.interrupt')}</button>
+        </div>
+      )}
+    </div>
+  );
+}

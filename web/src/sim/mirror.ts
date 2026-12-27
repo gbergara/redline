@@ -415,6 +415,41 @@ export class MirrorStore {
     }
   }
 
+  /**
+   * Submit one campaign-systems command (`op` + camelCase args) to the simulation worker.
+   * The command is applied immediately to authoritative campaign state; on success the public
+   * projection is refreshed so every panel renders the new authoritative view.
+   */
+  async campaign(op: string, args: Record<string, unknown> = {}, opts: { refresh?: boolean } = {}): Promise<CommandAck> {
+    const state = this.state;
+    if (state.status !== 'ready' || !state.projection) {
+      return { cmdId: 0, ok: false, code: 'sim.notInitialized', rev: state.rev };
+    }
+    this.seq += 1;
+    const envelope = { ...args, action: 'campaign', op, seat: 0, seq: this.seq, tickGuard: state.projection.tick };
+    try {
+      const ack = await this.client.cmd(envelope);
+      if (ack.ok) {
+        if (opts.refresh !== false) {
+          const projection = await this.client.projection();
+          this.set({ projection, lastRejection: null });
+        } else {
+          this.set({ lastRejection: null });
+        }
+      } else {
+        const code = ack.code ?? 'reject.unknown';
+        this.withNews(
+          [{ id: this.allocateNewsId(), tick: state.tick, key: 'news.rejected', labelKey: code }],
+          { lastRejection: { code, tick: state.tick } },
+        );
+      }
+      return ack;
+    } catch (error) {
+      const code = errorCodeOf(error);
+      return { cmdId: 0, ok: false, code, rev: state.rev };
+    }
+  }
+
   snapshot(): Promise<SnapshotResult> {
     return this.client.save();
   }

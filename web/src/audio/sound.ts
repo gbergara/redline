@@ -1,18 +1,42 @@
 // Original procedural audio identity synthesised with the Web Audio API (no external assets):
-// restrained UI clicks, radio acknowledgements, paper/document rustle, alert chimes and an
-// optional low ambient geopolitical drone. Muted by default? No — quiet by default, user can mute.
+// restrained UI clicks, radio acknowledgements, paper/document rustle, distinct alert chimes and
+// an optional low ambient drone. Separate interface / effects / ambience buses feed a master
+// gain; routine cues are rate-limited and a cap on simultaneous voices prevents pile-ups at high
+// game speed. Every cue has a visual equivalent in the UI (notices, toasts, event bell, battle
+// markers), so muting never removes information.
 
-type SoundName = 'click' | 'select' | 'order' | 'alert' | 'paper' | 'event' | 'battle';
+export type SoundName = 'click' | 'select' | 'order' | 'alert' | 'paper' | 'event' | 'battle';
+export type SoundChannel = 'ui' | 'effects' | 'ambience';
 
-interface SoundConfig { muted: boolean; volume: number; music: boolean; }
+const CHANNEL_OF: Record<SoundName, SoundChannel> = {
+  click: 'ui', select: 'ui', paper: 'ui',
+  order: 'effects', alert: 'effects', event: 'effects', battle: 'effects',
+};
+
+export interface SoundConfig {
+  muted: boolean;
+  /** master 0..1 */
+  volume: number;
+  /** bus levels 0..1 */
+  ui: number;
+  effects: number;
+  ambience: number;
+  music: boolean;
+}
+
+const MAX_VOICES = 5;
+const MIN_GAP_MS = 28;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private buses: Record<SoundChannel, GainNode> | null = null;
   private musicGain: GainNode | null = null;
   private musicNodes: Array<OscillatorNode | AudioBufferSourceNode> = [];
-  private cfg: SoundConfig = { muted: false, volume: 0.55, music: false };
+  private cfg: SoundConfig = { muted: false, volume: 0.55, ui: 0.7, effects: 0.8, ambience: 0.6, music: false };
   private armed = false;
+  private lastPlay: Partial<Record<SoundName, number>> = {};
+  private voices: number[] = [];
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -26,15 +50,30 @@ class SoundEngine {
     window.addEventListener('keydown', arm, { passive: true });
   }
 
+  /** Automated browsers (navigator.webdriver) run silent: no AudioContext, no cues, no drone. */
+  private automated(): boolean {
+    return typeof navigator !== 'undefined' && (navigator as Navigator & { webdriver?: boolean }).webdriver === true;
+  }
+
   configure(cfg: Partial<SoundConfig>): void {
     const prevMusic = this.cfg.music;
     this.cfg = { ...this.cfg, ...cfg };
-    if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(this.cfg.muted ? 0 : this.cfg.volume, this.ctx.currentTime, 0.05);
-    }
+    if (this.automated()) return;
+    this.applyGains();
     if (this.cfg.music !== prevMusic) {
       if (this.cfg.music) this.startMusic();
       else this.stopMusic();
+    }
+  }
+
+  private applyGains(): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.master?.gain.setTargetAtTime(this.cfg.muted ? 0 : this.cfg.volume, t, 0.04);
+    if (this.buses) {
+      this.buses.ui.gain.setTargetAtTime(this.cfg.ui, t, 0.04);
+      this.buses.effects.gain.setTargetAtTime(this.cfg.effects, t, 0.04);
+      this.buses.ambience.gain.setTargetAtTime(this.cfg.ambience, t, 0.04);
     }
   }
 
@@ -50,15 +89,45 @@ class SoundEngine {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.cfg.muted ? 0 : this.cfg.volume;
       this.master.connect(this.ctx.destination);
+      this.buses = {
+        ui: this.ctx.createGain(), effects: this.ctx.createGain(), ambience: this.ctx.createGain(),
+      };
+      this.buses.ui.gain.value = this.cfg.ui;
+      this.buses.effects.gain.value = this.cfg.effects;
+      this.buses.ambience.gain.value = this.cfg.ambience;
+      this.buses.ui.connect(this.master);
+      this.buses.effects.connect(this.master);
+      this.buses.ambience.connect(this.master);
       return this.ctx;
     } catch {
       return null;
     }
   }
 
-  private tone(freq: number, dur: number, gainPeak: number, type: OscillatorType = 'sine', slideTo?: number, delay = 0): void {
+  private bus(channel: SoundChannel): GainNode | null {
+    return this.buses ? this.buses[channel] : null;
+  }
+
+  private canPlay(name: SoundName): boolean {
+    if (this.automated() || this.cfg.muted || this.cfg.volume <= 0 || !this.armed) return false;
+    const ch = CHANNEL_OF[name];
+    if (ch === 'ui' && this.cfg.ui <= 0) return false;
+    if (ch === 'effects' && this.cfg.effects <= 0) return false;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const last = this.lastPlay[name] ?? -1e9;
+    if (now - last < MIN_GAP_MS) return false;
+    // Urgent alerts always get through (subject to a small safety gap); routine cues respect the cap.
+    this.voices = this.voices.filter((t) => now - t < 900);
+    if (this.voices.length >= MAX_VOICES && name !== 'alert' && name !== 'event') return false;
+    this.lastPlay[name] = now;
+    this.voices.push(now);
+    return true;
+  }
+
+  private tone(freq: number, dur: number, gainPeak: number, type: OscillatorType = 'sine', slideTo?: number, delay = 0, channel: SoundChannel = 'ui'): void {
     const ctx = this.ensure();
-    if (!ctx || !this.master || this.cfg.muted) return;
+    const out = this.bus(channel);
+    if (!ctx || !out) return;
     const t0 = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -68,13 +137,14 @@ class SoundEngine {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainPeak), t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g); g.connect(this.master);
+    osc.connect(g); g.connect(out);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
-  private noise(dur: number, gainPeak: number, hp = 800, lp = 4000, delay = 0): void {
+  private noise(dur: number, gainPeak: number, hp = 800, lp = 4000, delay = 0, channel: SoundChannel = 'ui'): void {
     const ctx = this.ensure();
-    if (!ctx || !this.master || this.cfg.muted) return;
+    const out = this.bus(channel);
+    if (!ctx || !out) return;
     const t0 = ctx.currentTime + delay;
     const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -92,54 +162,56 @@ class SoundEngine {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainPeak), t0 + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(hpF); hpF.connect(lpF); lpF.connect(g); g.connect(this.master);
+    src.connect(hpF); hpF.connect(lpF); lpF.connect(g); g.connect(out);
     src.start(t0); src.stop(t0 + dur + 0.02);
   }
 
   play(name: SoundName): void {
-    if (this.cfg.muted) return;
-    if (!this.armed) return;
+    if (!this.canPlay(name)) return;
+    const ch = CHANNEL_OF[name];
     switch (name) {
       case 'click':
-        this.tone(980, 0.035, 0.025, 'triangle', 620);
+        this.tone(980, 0.035, 0.025, 'triangle', 620, 0, ch);
         break;
       case 'select':
-        this.tone(620, 0.06, 0.03, 'triangle', 880);
-        this.tone(1240, 0.05, 0.015, 'sine', 1240, 0.04);
+        this.tone(620, 0.06, 0.03, 'triangle', 880, 0, ch);
+        this.tone(1240, 0.05, 0.015, 'sine', 1240, 0.04, ch);
         break;
       case 'order':
-        this.noise(0.09, 0.05, 700, 2600);
-        this.tone(760, 0.08, 0.04, 'square', 760, 0.07);
-        this.tone(1020, 0.07, 0.035, 'square', 1020, 0.16);
+        this.noise(0.09, 0.05, 700, 2600, 0, ch);
+        this.tone(760, 0.08, 0.04, 'square', 760, 0.07, ch);
+        this.tone(1020, 0.07, 0.035, 'square', 1020, 0.16, ch);
         break;
       case 'alert':
-        this.tone(660, 0.16, 0.05, 'triangle', 660);
-        this.tone(520, 0.18, 0.05, 'triangle', 520, 0.19);
-        this.tone(660, 0.2, 0.045, 'triangle', 660, 0.39);
+        this.tone(660, 0.16, 0.05, 'triangle', 660, 0, ch);
+        this.tone(520, 0.18, 0.05, 'triangle', 520, 0.19, ch);
+        this.tone(660, 0.2, 0.045, 'triangle', 660, 0.39, ch);
         break;
       case 'paper':
-        this.noise(0.16, 0.035, 1800, 7000);
+        this.noise(0.16, 0.035, 1800, 7000, 0, ch);
         break;
       case 'event':
-        this.tone(392, 0.22, 0.045, 'sine');
-        this.tone(588, 0.24, 0.035, 'sine', 588, 0.12);
-        this.noise(0.1, 0.02, 1500, 5000, 0.02);
+        this.tone(392, 0.22, 0.045, 'sine', undefined, 0, ch);
+        this.tone(588, 0.24, 0.035, 'sine', 588, 0.12, ch);
+        this.noise(0.1, 0.02, 1500, 5000, 0.02, ch);
         break;
       case 'battle':
-        this.noise(0.5, 0.07, 60, 260);
-        this.noise(0.22, 0.04, 400, 1800, 0.1);
+        this.noise(0.5, 0.07, 60, 260, 0, ch);
+        this.noise(0.22, 0.04, 400, 1800, 0.1, ch);
+        break;
+      default:
         break;
     }
   }
 
   private startMusic(): void {
     const ctx = this.ensure();
-    if (!ctx || !this.master || this.musicNodes.length > 0) return;
+    const amb = this.bus('ambience');
+    if (!ctx || !amb || this.musicNodes.length > 0) return;
     this.musicGain = ctx.createGain();
     this.musicGain.gain.value = 0;
-    this.musicGain.gain.setTargetAtTime(0.055, ctx.currentTime, 2.5);
-    this.musicGain.connect(this.master);
-    // Low D minor-ish drone with slow beating partials and filtered wind.
+    this.musicGain.gain.setTargetAtTime(0.09, ctx.currentTime, 2.5);
+    this.musicGain.connect(amb);
     const freqs = [55, 55.35, 82.41, 110.2, 164.6];
     for (const f of freqs) {
       const osc = ctx.createOscillator();
@@ -156,7 +228,6 @@ class SoundEngine {
       osc.start(); lfo.start();
       this.musicNodes.push(osc, lfo);
     }
-    // Filtered wind layer.
     const len = ctx.sampleRate * 4;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);

@@ -7,6 +7,7 @@ import { uiStore } from './uiState';
 import { Flag } from './Flag';
 import { Icon } from './icons';
 import { eventTitle } from './EventCenter';
+import { IntelAgencyBlock } from './SystemsIntel';
 import type { OperationStatus } from '../campaign/types';
 
 function statusBadgeKey(s: OperationStatus): { key: string; tone: string } {
@@ -46,6 +47,7 @@ export function IntelPanel() {
 
   return (
     <div className="intel-panel" data-testid="intel-panel">
+      <IntelAgencyBlock />
       <div className="intel-section-head">
         <h3>{t('intel.alerts')}</h3>
         <span className="muted small">{t('intel.alertCount', { count: alerts.length })}</span>

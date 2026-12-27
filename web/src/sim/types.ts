@@ -341,6 +341,8 @@ export interface SimConstants {
   nuclearFractionMaxBps: number;
 }
 
+import type { CampaignProjection } from '../campaign/systems/types';
+
 export interface Projection {
   tick: number;
   rev: number;
@@ -358,6 +360,8 @@ export interface Projection {
   nato: NatoProjection;
   catalogs: CatalogsProjection;
   constants: SimConstants;
+  /** Simulation-owned campaign systems projection (force, market, designers, intel, research). */
+  campaign?: CampaignProjection;
 }
 
 export interface TickReport {
@@ -377,13 +381,15 @@ export interface CommandEnvelope {
   seq: number;
   tickGuard: number;
   action: string;
-  [key: string]: string | number;
+  [key: string]: unknown;
 }
 
 export interface CommandAck {
   cmdId: number;
   ok: boolean;
   code?: string;
+  detail?: string;
+  result?: unknown;
   rev: number;
 }
 

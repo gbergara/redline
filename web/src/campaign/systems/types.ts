@@ -1,0 +1,141 @@
+// Read-only view types for the campaign systems projection produced by the Rust engine
+// (`crates/redline-campaign/src/projection.rs`). The UI only ever sees this projection and sends
+// commands through the worker; it never owns authoritative campaign state.
+
+export interface CampaignProjection {
+  loaded: boolean;
+  today?: string;
+  tick?: number;
+  seed?: number;
+  stateVersion?: number;
+  packId?: string;
+  startDate?: string;
+  latestHistoricalDate?: string;
+  catalog?: CampaignCatalog;
+  countries?: Record<string, CountrySystemsView>;
+  templates?: Record<string, TemplateView>;
+  intel?: Record<string, AgencyView>;
+  events?: { eligible: Record<string, string[]>; resolved: Record<string, string> };
+  log?: Array<{ tick: number; tag: string | null; key: string; vars: Record<string, string> }>;
+}
+
+export interface CampaignCatalog {
+  equipment: Record<string, EquipmentView>;
+  categories: Record<string, { id: string; nameKey: string; branch: string }>;
+  techs: Array<{ id: string; nameKey: string; summaryKey: string; days: number; prerequisites: string[]; unlocks: string[] }>;
+  designerCategories: Array<{ category: string; categoryNameKey: string; slots: string[]; modules: ModuleView[] }>;
+  designers: Array<DesignerView>;
+  unitTypes: Record<string, UnitTypeView>;
+  offers: Array<{ id: string; nameKey: string; seller: string; model: string; quantity: number; condition: string; unitPriceCents: number; currency: string; availableFrom: string; leadDays: number; lotSize: number; lotIntervalDays: number; embargoedTo: string[] }>;
+  missions: Array<{ id: string; nameKey: string; descriptionKey: string; domain: string; durationDays: number; costCents: number; exposureBps: number }>;
+  funding: Array<{ level: number; nameKey: string; dailyCostCents: number; successBonusBps: number }>;
+  agencies: Array<{ id: string; nameKey: string; country: string }>;
+  decisions: Array<{ id: string; nameKey: string; descriptionKey: string; availableFrom: string; costCents: number; cooldownDays: number }>;
+  events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
+  countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; termEnd: string | null }; dataStatus: Record<string, string> }>;
+}
+
+export interface EquipmentView {
+  id: string; nameKey: string; category: string; origin: string; introduced: string;
+  costCents: number; buildDays: number; upkeepCentsPerDay: number; fuelLitresPerDay: number; crew: number;
+  stats: Record<string, number>; source: { ref: string; status: string };
+}
+
+export interface ModuleView {
+  id: string; nameKey: string; slot: string; weight: number; availableFrom: string; requiresTech: string | null; effects: Record<string, number>;
+}
+
+export interface PlatformView {
+  id: string; nameKey: string; baseModel: string; maxWeight: number; baseStats: Record<string, number>;
+  slots: string[]; allowedModules: string[];
+}
+
+export interface DesignerView {
+  id: string; nameKey: string; country: string; category: string; requiresTech: string | null; capacity: number; platforms: PlatformView[];
+}
+
+export interface UnitTypeView {
+  id: string; nameKey: string; branch: string; personnel: number;
+  equipment: Array<{ category: string; count: number }>;
+  fuelLitresPerDay: number; supplyTonsPerDay: number; trainingDays: number; baseCostCents: number;
+  mobility: { speedKmh: number; mode: string };
+  combat: { attack: number; defense: number; breakthrough: number }; tags: string[];
+}
+
+export interface ReadinessCause { key: string; penalty: number; value?: number; outstanding?: number }
+export interface ReadinessCategory { category: string; required: number; assigned: number; short: number; pending: number }
+export interface ReadinessView {
+  readiness: number; equipmentPenalty: number; supplyPenalty: number; fuelPenalty: number; trainingPenalty: number; modifierBonus: number;
+  causes: ReadinessCause[]; categories: ReadinessCategory[]; fullyEquipped: boolean;
+}
+
+export interface FormationView {
+  id: string; nameKey: string | null; customName?: string | null; templateId: string; templateRev: number;
+  equipment: Record<string, Record<string, number>>; training: number; supply: number; fuel: number;
+  required: Record<string, number>; pending: Record<string, number>; readiness: ReadinessView;
+}
+
+export interface DesignView {
+  id: string; designerId: string; platformId: string; category: string; modules: Record<string, string>;
+  rev: number; label: string; baseDesignId: string | null;
+  stats: { stats: Record<string, number>; costCents: number; buildDays: number; upkeepCentsPerDay: number; totalWeight: number };
+  status: string; createdTick: number; exportable: boolean; produced: number; missionPower: number;
+}
+
+export interface LineView {
+  id: string; designId: string; unitsPerWeek: number; active: boolean; startedTick: number; produced: number; paidCents: number;
+}
+
+export interface ContractView {
+  id: string; offerId: string; sellerTag: string; buyerTag: string; modelId: string; category: string; qty: number;
+  unitPriceCents: number; totalCents: number; paidCents: number; refundedCents: number; sellerReceivedCents: number;
+  reservedQty: number;
+  shipments: Array<{ index: number; qty: number; dueTick: number; status: string; deliveredTick: number | null }>;
+  status: string; createdTick: number; destinationFormationId: string | null;
+}
+
+export interface OfferView {
+  id: string; nameKey: string; seller: string; model: string; category: string; quantity: number; remaining: number;
+  stockOnHand: number; sellable: number; condition: string; unitPriceCents: number; currency: string;
+  leadDays: number; lotSize: number; lotIntervalDays: number; embargoed: boolean; affordable: boolean; availableFrom: string;
+}
+
+export interface CountrySystemsView {
+  tag: string; budgetCents: number; incomePerDay: number;
+  stockpile: Record<string, number>; techs: string[]; designers: string[]; agencyId: string | null;
+  embargoes: string[]; flags: string[];
+  modifiers: Array<{ key: string; value: number; untilTick: number }>;
+  research: { current: string | null; progress: Record<string, number> };
+  formations: FormationView[];
+  designs: DesignView[];
+  lines: LineView[];
+  contracts: ContractView[];
+  decisions: Array<{ id: string; costCents: number; cooldownDays: number; lastUsedTick: number | null; blocked: string | null }>;
+  missionPower: Record<string, number>;
+  offers: OfferView[];
+}
+
+export interface TemplateView {
+  id: string; nameKey: string | null; customName?: string | null; availableFrom: string; tags: string[];
+  retired: boolean; activeRev: number; createdBy: string | null;
+  revisions: Array<{ rev: number; label: string; createdTick: number; components: Array<{ type: string; count: number }>; policy: { category: string; allowOlderModels: boolean } }>;
+  derived: Record<string, TemplateTotalsView>;
+  activePolicy: { category: string; allowOlderModels: boolean } | null;
+}
+
+export interface TemplateTotalsView {
+  personnel: number; equipment: Record<string, number>; fuelLitresPerDay: number; supplyTonsPerDay: number; trainingDays: number;
+  baseCostCents: number; estimatedEquipmentCostCents: number; estimatedCostCents: number; speedKmh: number; mode: string;
+  attack: number; defense: number; breakthrough: number;
+}
+
+export interface AgencyView {
+  id: string; tag: string; fundingLevel: number; security: number;
+  agents: Array<{ id: string; code: string; skill: number; status: string; missionId: string | null }>;
+  networks: Record<string, number>;
+  missions: Array<{ id: string; missionId: string; agentId: string; targetTag: string; startTick: number; endTick: number; status: string; exposureBps: number; outcome: string | null; reportId: string | null }>;
+  reports: Array<{ id: string; targetTag: string; domain: string; tick: number; low: number; high: number; confidence: number; unit: string; reliability: number; ageDays: number }>;
+}
+
+/** Command argument shape for `MirrorStore.campaign(op, args)`. */
+export type CampaignCommandArgs = Record<string, unknown>;

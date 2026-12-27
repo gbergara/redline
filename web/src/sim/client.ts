@@ -11,6 +11,7 @@ import type {
   TickReport,
   TickResult,
 } from './types';
+import { loadCampaignPack } from './campaignPack';
 
 interface ReadyPayload {
   header: Header;
@@ -44,6 +45,8 @@ type LooseMessage = {
   report?: string | TickReport;
   delta?: ArrayBuffer;
   bytes?: ArrayBuffer;
+  detail?: string;
+  result?: unknown;
 };
 
 function asObject<T>(value: string | T | undefined, fallback: T): T {
@@ -121,6 +124,8 @@ export class SimClient {
           cmdId,
           ok: Boolean(msg.ok),
           code: msg.code,
+          detail: typeof msg.detail === 'string' ? msg.detail : undefined,
+          result: msg.result,
           rev: msg.rev ?? 0,
         });
         break;
@@ -161,10 +166,11 @@ export class SimClient {
     }
   }
 
-  init(seed: number): Promise<ReadyPayload> {
+  async init(seed: number): Promise<ReadyPayload> {
+    const pack = await loadCampaignPack();
     return new Promise((resolve, reject) => {
       this.readyWaiters.push({ resolve, reject });
-      this.worker.postMessage({ t: 'init', seed });
+      this.worker.postMessage({ t: 'init', seed, pack });
     });
   }
 
@@ -204,12 +210,13 @@ export class SimClient {
     });
   }
 
-  restore(bytes: Uint8Array): Promise<ReadyPayload> {
+  async restore(bytes: Uint8Array): Promise<ReadyPayload> {
     // Copy so the caller's view is never detached by the transfer.
     const copy = bytes.slice();
+    const pack = await loadCampaignPack();
     return new Promise((resolve, reject) => {
       this.readyWaiters.push({ resolve, reject });
-      this.worker.postMessage({ t: 'restore', bytes: copy.buffer }, [copy.buffer]);
+      this.worker.postMessage({ t: 'restore', bytes: copy.buffer, pack }, [copy.buffer]);
     });
   }
 

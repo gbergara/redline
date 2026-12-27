@@ -30,6 +30,18 @@ function headerOf(s) {
   return JSON.parse(s.header());
 }
 
+// Campaign content pack: parsed from editable YAML by the UI thread (lazy YAML chunk) and sent
+// here as JSON, then handed to the Rust engine. Invalid packs are rejected by the engine.
+function attachCampaign(session, pack) {
+  if (!pack || !session.needsCampaignDefs()) return;
+  try {
+    const res = JSON.parse(session.loadCampaignDefs(pack));
+    if (!res.ok) console.error('campaign pack rejected', res.errors);
+  } catch (err) {
+    console.error('campaign pack rejected', err);
+  }
+}
+
 self.onmessage = async (event) => {
   const msg = event.data;
   try {
@@ -38,6 +50,7 @@ self.onmessage = async (event) => {
       case 'init': {
         const seed = BigInt(msg.seed ?? 42);
         session = new GameSession(seed);
+        attachCampaign(session, msg.pack);
         rev = session.rev();
         post({ t: 'ready', header: headerOf(session), projection: session.projection() });
         break;
@@ -47,9 +60,9 @@ self.onmessage = async (event) => {
         const envelope = msg.cmd;
         const result = JSON.parse(session.submit(JSON.stringify(envelope)));
         if (!result.ok) {
-          post({ t: 'ack', cmdId: msg.cmdId, ok: false, code: result.code, rev });
+          post({ t: 'ack', cmdId: msg.cmdId, ok: false, code: result.code, detail: result.detail, rev });
         } else {
-          post({ t: 'ack', cmdId: msg.cmdId, ok: true, rev });
+          post({ t: 'ack', cmdId: msg.cmdId, ok: true, result: result.result, rev });
         }
         break;
       }
@@ -92,6 +105,7 @@ self.onmessage = async (event) => {
           // Keep the previous session; a failed restore never replaces the live world.
           return post({ t: 'failed', code: String(err), lastGoodRev: rev });
         }
+        attachCampaign(session, msg.pack);
         rev = session.rev();
         post({ t: 'ready', header: headerOf(session), projection: session.projection() });
         break;

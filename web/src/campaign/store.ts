@@ -177,12 +177,19 @@ export class CampaignStore {
       }
       dirty = true;
     }
+    const projectionChanged = this.projection !== projection;
     this.projection = projection;
     this.tick = tick;
     this.refreshFromProjection(projection);
     if (this.ingestNews(news)) dirty = true;
     if (this.maybeGenerateEvents(tick, projection)) dirty = true;
-    if (dirty) this.publish(); else this.rebuildSnap();
+    if (dirty) this.publish();
+    else {
+      this.rebuildSnap();
+      // Panels read the systems projection from here: a new projection (even without a tick)
+      // must re-render subscribers.
+      if (projectionChanged) for (const l of this.listeners) l();
+    }
   }
 
   private advance(deltaTicks: number, tick: number): void {
@@ -844,6 +851,17 @@ export class CampaignStore {
   /** Submit a real simulation command through the authoritative worker channel. */
   submitSim(action: Record<string, string | number> & { action: string }): void {
     void this.sim.submit(action);
+  }
+
+  /**
+   * Submit a campaign-systems command (force, market, designers, intel, research, events) to the
+   * simulation worker. The Rust engine owns validation and state; the refreshed projection flows
+   * back through the mirror store.
+   */
+  async systemCommand(op: string, args: Record<string, unknown> = {}, opts: { refresh?: boolean } = {}): Promise<{ ok: boolean; code?: string }> {
+    const ack = await this.sim.campaign(op, args, opts);
+    if (!ack.ok) this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });
+    return { ok: ack.ok, code: ack.code };
   }
 
   // Helpers for panels.
