@@ -1,12 +1,26 @@
 //! Redline's AI layer on top of `dzygar-ai` (paper §06).
 //!
 //! Phase 0 scaffold: the deterministic work budget and the priority queue that phase 05 will
-//! drive. When the credit quota is spent, remaining tasks stay queued in the same order for the
-//! next tick — wall clock is only an emergency fuse, never a scheduling input.
+//! drive. L2 front commanders ([`front`]) and L3 event responders ([`responder`]) are bounded,
+//! deterministic pure functions over integer bps facts. When the credit quota is spent,
+//! remaining tasks stay queued in the same order for the next tick — wall clock is only an
+//! emergency fuse, never a scheduling input.
 #![forbid(unsafe_code)]
 #![deny(clippy::disallowed_types)]
 
+pub mod front;
+pub mod responder;
+
 use std::collections::BinaryHeap;
+
+/// Task class for L1 cabinet calls (routine priority queue).
+pub const TASK_CLASS_CABINET: u8 = 1;
+/// Task class for L2 operational front commander calls.
+pub const TASK_CLASS_FRONT: u8 = 2;
+/// Task class for L3 event responder calls (crisis response runs first).
+pub const TASK_CLASS_RESPONDER: u8 = 3;
+/// Hard cap on front orders the L2 commander issues per weekly pass (paper §06: 96 segments).
+pub const MAX_FRONT_ORDERS_PER_WEEK: usize = 96;
 
 /// Deterministic work credits for one tick (1 credit ≈ one cabinet / front / responder call).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
