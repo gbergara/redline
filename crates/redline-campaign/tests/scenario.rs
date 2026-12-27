@@ -1038,6 +1038,124 @@ fn template_editing_revisions_and_surplus_equipment() {
     assert_eq!(assigned(&c, "USA", &fid2, "equipment.ifv"), 40);
 }
 
+/// Roadmap #9: AI designers prototype and produce variants, and AI sellers list surplus stock
+/// as dynamic market offers that other countries can buy through the same market rules.
+#[test]
+fn ai_designers_produce_and_sell_surplus_offers() {
+    let mut c = new_campaign(21);
+    let ai = all_tags(&c);
+    let wf = facts(&c);
+    let mut saw_dynamic_offer = false;
+    for _ in 0..5 {
+        let from = c.state.last_tick;
+        advance_days(&mut c.state, &c.defs, from, from + 30, &wf, &ai);
+        if !c.state.dynamic_offers.is_empty() {
+            saw_dynamic_offer = true;
+        }
+    }
+    let designs: Vec<_> = c.state.designs.values().collect();
+    assert!(
+        designs.iter().any(|d| d.tag == "USA" && d.produced > 0),
+        "USA AI design must produce: {:?}",
+        designs
+            .iter()
+            .map(|d| (&d.tag, &d.label, d.status.clone(), d.produced))
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        designs.iter().any(|d| d.tag == "RUS" && d.produced > 0),
+        "RUS AI design must produce"
+    );
+    assert!(
+        saw_dynamic_offer && !c.state.dynamic_offers.is_empty(),
+        "AI surplus must be listed as dynamic offers"
+    );
+    // Produced surplus appears on the other country's market with the AI offer name key.
+    let offer = c
+        .state
+        .dynamic_offers
+        .values()
+        .find(|o| o.seller == "RUS")
+        .cloned()
+        .expect("RUS lists a surplus offer");
+    assert_eq!(offer.name_key, "market.ai_offer");
+    assert!(
+        offer.unit_price_cents > c.defs.models[&offer.model].cost_cents,
+        "surplus priced at a margin"
+    );
+    let view = redline_campaign::market::offer_view(&c.state, &c.defs, "USA");
+    let listed = view
+        .iter()
+        .find(|o| o["id"] == offer.id.as_str())
+        .expect("offer visible to the other country");
+    assert!(listed["sellable"].as_i64().unwrap() >= 1);
+    // The buyer purchases one unit through the ordinary market command path.
+    let buyer_budget = budget(&c, "USA");
+    let model = offer.model.clone();
+    let price = offer.unit_price_cents;
+    let now = c.state.last_tick;
+    let cid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "USA", "offer": offer.id, "qty": 1 }),
+        now,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 6, &ai);
+    let k = c.state.contracts.get(&cid).unwrap();
+    assert_eq!(
+        k.status, "completed",
+        "dynamic offer contract delivers on schedule"
+    );
+    assert_eq!(k.seller_received_cents, price);
+    assert_eq!(k.unit_price_cents, price);
+    // Budget: paid the offer price; any other AI activity over the 6 days only lowers it further.
+    assert!(budget(&c, "USA") <= buyer_budget - price + c.state.ledger["USA"].income_per_day * 6);
+    assert_eq!(k.paid_cents, price);
+    assert_eq!(k.refunded_cents, 0);
+    let buyer_holds = c.state.ledger["USA"]
+        .stockpile
+        .get(&model)
+        .copied()
+        .unwrap_or(0)
+        >= 1
+        || c.state.ledger["USA"].formations.values().any(|f| {
+            f.equipment
+                .values()
+                .any(|m| m.get(&model).copied().unwrap_or(0) > 0)
+        });
+    // The receiving AI may immediately relist the surplus and sell it on to another AI country
+    // (RUS is short of helicopters), which is the AI-to-AI trade loop working through the market.
+    let resold = c.state.contracts.values().any(|k| {
+        k.seller_tag == "USA"
+            && k.buyer_tag == "RUS"
+            && k.model_id == model
+            && k.id != cid
+            && k.status != "cancelled"
+            && k.status != "interrupted"
+    });
+    assert!(
+        buyer_holds || resold,
+        "delivered unit reaches the buyer or is resold by its AI through a dynamic offer"
+    );
+    // Determinism: a second identical 150-day AI run matches the first one state-for-state.
+    let run = || {
+        let mut c2 = new_campaign(21);
+        let ai2 = all_tags(&c2);
+        let f2 = facts(&c2);
+        for _ in 0..5 {
+            let from = c2.state.last_tick;
+            advance_days(&mut c2.state, &c2.defs, from, from + 30, &f2, &ai2);
+        }
+        c2.state_json()
+    };
+    assert_eq!(run(), run());
+}
+
 /// Editing the data pack (as YAML would be edited) changes results with no Rust change.
 #[test]
 fn editing_pack_data_changes_the_game_without_code_changes() {

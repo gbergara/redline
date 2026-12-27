@@ -53,6 +53,23 @@ pub fn offer_committed(state: &CampaignState, offer_id: &str) -> i64 {
         .sum()
 }
 
+/// Static YAML offers plus runtime offers listed by AI sellers.
+pub fn find_offer(state: &CampaignState, defs: &Definitions, offer_id: &str) -> Option<OfferDef> {
+    defs.offers
+        .get(offer_id)
+        .cloned()
+        .or_else(|| state.dynamic_offers.get(offer_id).cloned())
+}
+
+/// Every tradable offer (static first, then dynamic, both in BTreeMap id order).
+pub fn all_offers(state: &CampaignState, defs: &Definitions) -> Vec<OfferDef> {
+    defs.offers
+        .values()
+        .chain(state.dynamic_offers.values())
+        .cloned()
+        .collect()
+}
+
 pub fn offer_remaining(state: &CampaignState, offer: &OfferDef) -> i64 {
     (offer.quantity - offer_committed(state, &offer.id)).max(0)
 }
@@ -95,7 +112,7 @@ pub fn create_contract(
     destination: Option<String>,
     tick: i64,
 ) -> Result<String, CmdError> {
-    let Some(offer) = defs.offers.get(offer_id) else {
+    let Some(offer) = find_offer(state, defs, offer_id) else {
         return Err(CmdError::new("offer.unknown", offer_id));
     };
     if !state.ledger.contains_key(buyer_tag) {
@@ -113,7 +130,7 @@ pub fn create_contract(
             &format!("{} from {}", offer.id, offer.available_from),
         ));
     }
-    if is_embargoed(state, offer, buyer_tag) {
+    if is_embargoed(state, &offer, buyer_tag) {
         return Err(CmdError::new(
             "contract.embargoed",
             &format!("{} -> {}", offer.seller, buyer_tag),
@@ -122,7 +139,7 @@ pub fn create_contract(
     if qty <= 0 {
         return Err(CmdError::new("contract.bad_quantity", &qty.to_string()));
     }
-    let remaining = offer_remaining(state, offer);
+    let remaining = offer_remaining(state, &offer);
     let on_hand = state
         .ledger
         .get(&offer.seller)
@@ -165,7 +182,7 @@ pub fn create_contract(
             return Err(CmdError::new("formation.unknown", dest));
         }
     }
-    let entries = schedule.unwrap_or_else(|| default_schedule(offer, qty, tick));
+    let entries = schedule.unwrap_or_else(|| default_schedule(&offer, qty, tick));
     if entries.is_empty() || entries.len() > 24 {
         return Err(CmdError::new(
             "contract.bad_schedule",
@@ -479,8 +496,8 @@ pub fn offer_view(
         .get(buyer_tag)
         .map(|l| l.budget_cents)
         .unwrap_or(0);
-    for offer in defs.offers.values() {
-        let remaining = offer_remaining(state, offer);
+    for offer in all_offers(state, defs) {
+        let remaining = offer_remaining(state, &offer);
         let stock = state
             .ledger
             .get(&offer.seller)
@@ -488,7 +505,7 @@ pub fn offer_view(
             .copied()
             .unwrap_or(0);
         let sellable = remaining.min(stock);
-        let embargoed = is_embargoed(state, offer, buyer_tag);
+        let embargoed = is_embargoed(state, &offer, buyer_tag);
         out.push(serde_json::json!({
             "id": offer.id,
             "nameKey": offer.name_key,

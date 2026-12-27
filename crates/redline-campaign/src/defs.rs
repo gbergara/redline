@@ -256,13 +256,13 @@ pub struct TemplateDef {
     pub source: SourceRef,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct ExportPolicy {
     #[serde(default)]
     pub embargoed_to: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct OfferDef {
     pub id: String,
     #[serde(default)]

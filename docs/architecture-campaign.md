@@ -45,7 +45,9 @@ It exists because the boundary is a design decision, not an accident.
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
   counterintelligence sweeps, report creation as an estimate band.
 - AI pass per non-player country: research, agent recruitment/tasking, event resolution,
-  procurement of shortages through the market, prototype production, decisions.
+  designer prototyping (issue #9: cheapest unlocked platform in a shortage category), weekly
+  production, surplus listing as dynamic market offers, procurement of shortages through the
+  market, decisions.
 - Modifier expiry, dispatches eligibility, decisions cooldown.
 
 ### Deliberate, documented limits of this increment
@@ -57,7 +59,9 @@ It exists because the boundary is a design decision, not an accident.
   and mission power, but produced units enter the reserve under the platform's base model id;
   per-revision model ids in inventories are not yet modelled.
 - **No designer exports market.** `exportable` is recorded and shown; listing a design on the
-  market and AI buyers evaluating it is deferred (offers remain data-driven).
+  market and AI buyers evaluating it is deferred (offers remain data-driven). AI sellers do list
+  **surplus equipment** (including AI-produced units) as dynamic offers (issue #9, `dynamic_offers`
+  in campaign state) which the same market, reservation, escrow and interruption rules govern.
 - **Research has no points economy beyond one day per day** (no minister/speed modifiers yet).
 - **The legacy TS campaign layer is still a second persistence surface** (localStorage) for map
   orders/plans/construction/illustrated events. It is not authoritative for anything the

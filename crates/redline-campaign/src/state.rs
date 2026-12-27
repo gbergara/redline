@@ -232,6 +232,9 @@ pub struct CampaignState {
     pub designs: BTreeMap<String, DesignRec>,
     pub lines: BTreeMap<String, LineRec>,
     pub contracts: BTreeMap<String, ContractRec>,
+    /// Runtime offers created by AI sellers listing their surplus (static offers live in the pack).
+    #[serde(default)]
+    pub dynamic_offers: BTreeMap<String, crate::defs::OfferDef>,
     pub intel: BTreeMap<String, AgencyState>,
     pub events_resolved: BTreeMap<String, String>,
     pub log: Vec<LogEntry>,
