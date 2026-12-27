@@ -95,7 +95,12 @@ try {
   page.on('pageerror', (e) => pageErrors.push(String(e)));
   await page.goto(`${url}${SUBPATH}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
-  await page.waitForTimeout(900);
+  // Landing screen: Continue resumes the session (New Game / Game Guide are covered by the guide e2e).
+  await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
+  await page.click('[data-testid="landing-continue"]');
+  await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  await page.waitForTimeout(700);
   await shot(page, '01-command-overview');
 
   // 1 · Select a country and inspect its leader -------------------------------------------
@@ -279,7 +284,11 @@ try {
   const savedTick = await tickOf(page);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
-  await page.waitForTimeout(900);
+  await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
+  await page.click('[data-testid="landing-continue"]');
+  await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  await page.waitForTimeout(700);
   await page.click('[data-testid="left-tab-government"]');
   await page.waitForTimeout(400);
   check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Margaret Calder'), '14/15 · appointed minister survives page reload');

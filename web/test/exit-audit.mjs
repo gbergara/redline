@@ -241,6 +241,16 @@ async function measureAutoRate(url) {
     const page = await context.newPage();
     await page.goto(`${url}${SUBPATH}`);
     await waitReady(page);
+    // Dismiss the landing screen the same way a returning player does (Continue).
+    await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => {
+      const b = document.querySelector('[data-testid="landing-continue"]');
+      return !b || !b.disabled;
+    }, null, { timeout: 10000 }).catch(() => {});
+    if (await page.locator('[data-testid="landing-continue"]').count()) {
+      await page.click('[data-testid="landing-continue"]').catch(() => {});
+      await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 }).catch(() => {});
+    }
     const before = Number(await page.getAttribute('[data-testid="hud"]', 'data-tick'));
     const started = Date.now();
     await page.click('[data-testid="auto-run"]');

@@ -793,6 +793,13 @@ async function main() {
 
     // Wait for both the HUD ready flag and the map control hook, then let layout/fonts settle.
     await waitForMapReady(page);
+    // Landing screen: Continue resumes the session so captures show the map workspace.
+    try {
+      await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 8000 });
+      await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 8000 });
+      await page.click('[data-testid="landing-continue"]');
+      await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+    } catch { /* already dismissed */ }
     await page.waitForTimeout(READY_SETTLE_MS);
     await installTooltipHider(page);
     await page.mouse.move(1, 1).catch(() => {});

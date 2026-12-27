@@ -135,6 +135,20 @@ async function waitForReady(page) {
   );
 }
 
+// Fresh page loads present the landing screen (Continue / New Game / Game Guide). Continue resumes
+// the current session; tests drive the same path a returning player takes.
+async function dismissLanding(page) {
+  try {
+    const btn = page.locator('[data-testid="landing-continue"]');
+    await btn.waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 10000 });
+    await btn.click();
+    await btn.waitFor({ state: 'detached', timeout: 5000 });
+  } catch {
+    // landing not shown (already dismissed) — fine for subsequent passes
+  }
+}
+
 
 async function patchBestEffort(context) {
   await context.addInitScript(() => {
@@ -175,6 +189,7 @@ async function runLocalePass(name, engine, url, locale) {
     });
     await page.goto(`${url}${SUBPATH}`);
     await waitForReady(page);
+    await dismissLanding(page);
     await waitTick(page, 0);
 
     const expected = {
@@ -294,6 +309,7 @@ async function runEngine(name, engine, url) {
 
     await page.goto(`${url}${SUBPATH}`);
     await waitForReady(page);
+    await dismissLanding(page);
     await waitTick(page, 0);
 
     // Basic chrome + initial date rendered with UTC math from 2000-01-01.
@@ -577,6 +593,7 @@ async function runEngine(name, engine, url) {
     page2.on('pageerror', (e) => page2Errors.push(String(e)));
     await page2.goto(`${url}${SUBPATH}`);
     await waitForReady(page2);
+    await dismissLanding(page2);
     await page2.waitForSelector('[data-testid="read-only-banner"]', { timeout: 10000 });
     check(await page2.isDisabled('[data-testid="save-now"]'), 'read-only tab can still save');
     check(await page2.isDisabled('[data-testid="import-redsave"]'), 'read-only tab can still import');
