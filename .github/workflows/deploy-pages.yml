@@ -27,6 +27,22 @@ jobs:
         with:
           ref: main
           fetch-depth: 0 # tags are needed to discover the newest stable/vX.Y.Z
+      # The published site is the real game (web/dist), never the docs fallback: build the WASM
+      # worker and the Vite app here so scripts/stage-site.sh has web/dist to stage.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: jetli/wasm-pack-action@v0.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build WASM + web app
+        run: |
+          bash scripts/build-wasm.sh web
+          npm run build --workspace web
       - name: Stage stable (/) and latest (/latest/)
         env:
           GH_TOKEN: ${{ github.token }}

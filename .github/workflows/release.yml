@@ -78,6 +78,12 @@ jobs:
         run: npm run e2e:protocol --workspace web
       - name: Build web app (static bundle, relative base)
         run: npm run build --workspace web
+      - name: Upload built web app for the release tarball and Pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          if-no-files-found: error
       - name: App smoke — built dist served under /redline/latest/ in three engines
         run: npm run e2e --workspace web
       - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate
@@ -117,6 +123,11 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      - name: Download the built web app from the test job
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
       - name: Build the released site and attach it to the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # write access comes from permissions: contents: write
