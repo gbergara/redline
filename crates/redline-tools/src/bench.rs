@@ -192,17 +192,9 @@ fn render_block(latest: &[Option<ReportRow>; 5]) -> String {
                 } else {
                     "—".to_string()
                 };
-                let counts = if r.micro_rows.is_some() {
-                    // For the micro rung, p50/p95 are the per-pass timings reported by the bench.
-                    format!(
-                        "{}, {}",
-                        group(r.micro_rows.unwrap_or(0)),
-                        if r.micro_rows.unwrap_or(0) == 1 {
-                            "row"
-                        } else {
-                            "rows"
-                        }
-                    )
+                let counts = if let Some(rows) = r.micro_rows {
+                    // For the micro rung, mean/p50/p95 are the per-pass timings reported by the bench.
+                    format!("{} {}", group(rows), if rows == 1 { "row" } else { "rows" })
                 } else {
                     r.counts_text.clone()
                 };
