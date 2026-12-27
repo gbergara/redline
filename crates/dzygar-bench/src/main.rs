@@ -16,6 +16,8 @@ use redline_rules::{
     decode_world, encode_world, hash_hex, synthetic_config,
 };
 
+mod soak;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
@@ -31,6 +33,7 @@ fn main() -> ExitCode {
 const USAGE: &str = "\
 usage:
   dzygar-bench bench [<N>y] [--rung S|M|L|XL|E] [--years N] [--seed N] [--rows N] [--passes N] [--out FILE]
+  dzygar-bench soak --seed N --years Y [--budget-ms 12] [--rung S] [--out FILE]
   dzygar-bench replay --seed N --years N [--rung S|M|L|XL] [--start-tick N] [--ticks N]
   dzygar-bench report --rung S|M|L|XL|E [--seed N] [--years N] [--rows N] [--passes N] --out FILE";
 
@@ -41,6 +44,7 @@ fn run(args: &[String]) -> Result<(), String> {
     let rest = &args[1..];
     match cmd {
         "bench" => cmd_bench(rest),
+        "soak" => cmd_soak(rest),
         "replay" => cmd_replay(rest),
         "report" => cmd_report(rest),
         "-h" | "--help" | "help" => {
@@ -59,6 +63,7 @@ struct Options {
     passes: u32,
     start_tick: u64,
     ticks: Option<u32>,
+    budget_ms: Option<u32>,
     out: Option<String>,
 }
 
@@ -72,6 +77,7 @@ impl Default for Options {
             passes: 5,
             start_tick: 0,
             ticks: None,
+            budget_ms: None,
             out: None,
         }
     }
@@ -140,6 +146,15 @@ fn parse_options(args: &[String], default_years: u32) -> Result<Options, String>
                         .map_err(|_| "bad --ticks")?,
                 );
             }
+            "--budget-ms" => {
+                i += 1;
+                o.budget_ms = Some(
+                    args.get(i)
+                        .ok_or("--budget-ms needs a value")?
+                        .parse()
+                        .map_err(|_| "bad --budget-ms")?,
+                );
+            }
             "--out" => {
                 i += 1;
                 o.out = Some(args.get(i).ok_or("--out needs a value")?.clone());
@@ -175,6 +190,34 @@ fn cmd_bench(args: &[String]) -> Result<(), String> {
         println!("wrote {out}");
     }
     Ok(())
+}
+
+fn cmd_soak(args: &[String]) -> Result<(), String> {
+    let o = parse_options(args, 50)?;
+    if o.rung == Rung::E {
+        return Err("rung E is a raw micro bench; soak needs a world rung".into());
+    }
+    let budget_ms = o.budget_ms.unwrap_or(12);
+    let report = soak::run_soak(soak::SoakOptions {
+        rung: o.rung,
+        seed: o.seed,
+        years: o.years,
+        budget_ms,
+    });
+    println!("{}", report.summary());
+    if let Some(out) = &o.out {
+        report.write(out)?;
+        println!("wrote {out}");
+    }
+    if report.violations.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "soak violated {} invariant(s): {}",
+            report.violations.len(),
+            report.violations.join("; ")
+        ))
+    }
 }
 
 fn cmd_report(args: &[String]) -> Result<(), String> {
