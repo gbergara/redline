@@ -27,10 +27,23 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> PoliticsPatch {
     let mut stability_delta = (5_000 - stability).clamp(-2, 2);
     let mut war_support_delta = (4_000 - war_support).clamp(-2, 2);
     if cx.day().is_stagger_day(slot) {
-        // Monthly faction confidence / decay tick plus active-policy social effects.
+        // Monthly faction confidence / decay tick plus active-policy social effects, law
+        // stances, the UN membership bonus (+1% stability) and a minority-government drag.
         war_support_delta = war_support_delta.saturating_add((4_000 - war_support).clamp(-8, 8));
         let modifiers = crate::policy::policy_modifiers(world, s, cx.tick);
-        stability_delta = stability_delta.saturating_add(modifiers.stability_per_month_bps);
+        let (law_stab, law_ws) = crate::politics::law_monthly_effects(world, s);
+        let un_stab = crate::un::stability_bonus_bps(world.countries.un_member[s] != 0);
+        let gov_pen = if crate::politics::coalition_governs(world, s) {
+            0
+        } else {
+            crate::politics::NON_GOVERNING_STABILITY_PENALTY_BPS
+        };
+        stability_delta = stability_delta
+            .saturating_add(modifiers.stability_per_month_bps)
+            .saturating_add(law_stab)
+            .saturating_add(un_stab)
+            .saturating_sub(gov_pen);
+        war_support_delta = war_support_delta.saturating_add(law_ws);
     }
     PoliticsPatch {
         slot,
@@ -45,18 +58,21 @@ pub fn merge(world: &mut World, patches: Vec<PoliticsPatch>, cx: &TickCtx) -> Me
         "politics patches must merge in ascending slot order"
     );
     let day = cx.day();
-    let c = &mut world.countries;
     let mut signals = 0u32;
     for p in patches {
         let s = p.slot as usize;
-        let stab = Bps(c.stability[s].0.saturating_add(p.stability_delta));
-        c.stability[s] = stab.clamp(Bps(0), Bps(10_000));
-        let ws = Bps(c.war_support[s].0.saturating_add(p.war_support_delta));
-        c.war_support[s] = ws.clamp(Bps(0), Bps(10_000));
-        c.dirty.set(p.slot);
+        {
+            let c = &mut world.countries;
+            let stab = Bps(c.stability[s].0.saturating_add(p.stability_delta));
+            c.stability[s] = stab.clamp(Bps(0), Bps(10_000));
+            let ws = Bps(c.war_support[s].0.saturating_add(p.war_support_delta));
+            c.war_support[s] = ws.clamp(Bps(0), Bps(10_000));
+        }
         if day.is_stagger_day(p.slot) {
+            crate::politics::drift_faction_opinions(world, s);
             signals = signals.saturating_add(1);
         }
+        world.countries.dirty.set(p.slot);
     }
     MergeOutcome { signals }
 }

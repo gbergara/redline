@@ -18,3 +18,6 @@ dzygar-flow = { path = "../dzygar-flow" }
 dzygar-events = { path = "../dzygar-events" }
 dzygar-proto = { path = "../dzygar-proto" }
 dzygar-snapshot = { path = "../dzygar-snapshot" }
+
+[dev-dependencies]
+dzygar-data = { path = "../dzygar-data" }

@@ -8,21 +8,24 @@
 
 pub mod arenas;
 pub mod crisis;
+pub mod diplomacy;
 pub mod economy;
 pub mod ids;
 pub mod influence;
 pub mod phases;
 pub mod policy;
+pub mod politics;
 pub mod rules;
 pub mod snapshot;
 pub mod templates;
+pub mod un;
 pub mod war;
 pub mod world;
 
 pub use arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
 pub use ids::{CountryId, EdgeId, FrontId, StateId};
 pub use rules::{Cmd, PHASE_COUNT, PHASE_KEYS, RULE_VERSION, RedlineRules};
-pub use snapshot::{WORLD_SNAPSHOT_VERSION, decode_world, encode_world};
+pub use snapshot::{WORLD_SNAPSHOT_MAGIC, WORLD_SNAPSHOT_VERSION, decode_world, encode_world};
 pub use world::{BlocRecord, Counts, Rung, STAGGER_BUCKETS, World};
 
 /// Pack hash used by the synthetic harness and Phase 0 smoke tests.

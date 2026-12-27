@@ -243,6 +243,7 @@ pub fn reduce_autonomy(
         .binary_search(&expiry)
         .unwrap_or_else(|e| e);
     world.autonomy_expiries.insert(pos, expiry);
+    crate::diplomacy::advance_subject_tier(world, ts);
     Ok(())
 }
 

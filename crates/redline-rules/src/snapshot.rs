@@ -13,8 +13,8 @@ use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
 /// Magic + layout version of the Redline world snapshot body. v3 adds policy slots, crisis
 /// masks, the subject-autonomy columns and expiry queue, and front posture/status.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW3";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 3;
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW4";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 4;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -97,6 +97,27 @@ pub fn encode_world(world: &World) -> Vec<u8> {
         w.write_raw(&bloc.tag);
         w.write_u16(bloc.member_mask);
     }
+    w.write_u32(world.nato_leader);
+    w.write_u32(world.un_ga_members);
+    w.write_i32(world.un_budget_rate_bps);
+    w.write_u64(world.un_last_result_tick);
+    w.write_u8(world.un_last_result_passed);
+    w.write_u8(u8::from(world.un.active));
+    w.write_u8(world.un.motion);
+    w.write_u32(world.un.proposer);
+    w.write_u32(world.un.target);
+    w.write_i32(world.un.rate_bps);
+    w.write_u64(world.un.opened_tick);
+    w.write_u64(world.un.closes_tick);
+    w.write_u16(world.un.yes);
+    w.write_u16(world.un.no);
+    w.write_u16(world.un.abstain);
+    w.write_u8(u8::from(world.un.p5_veto));
+    w.write_u16(world.un.seats_total);
+    w.write_u32(world.un.pending_voters.len() as u32);
+    for v in &world.un.pending_voters {
+        w.write_u32(*v);
+    }
     w.write_u64(world.autonomy_expiry_head as u64);
     w.write_u32(world.autonomy_expiries.len() as u32);
     for (tick, slot) in &world.autonomy_expiries {
@@ -163,6 +184,53 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     write_i32s(&mut w, &c.autonomy_restore_bps, |v| v.0).expect("fits u32");
     w.write_u64_slice(&c.autonomy_until).expect("fits u32");
     w.write_u64_slice(&c.last_autonomy_tick).expect("fits u32");
+    w.write_blob(&c.ideology_group).expect("fits u32");
+    w.write_blob(&c.subideology).expect("fits u32");
+    for row in &c.party_subideo {
+        w.write_raw(row);
+    }
+    for row in &c.party_seats_bps {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    w.write_blob(&c.coalition_mask).expect("fits u32");
+    for row in &c.coalition_cost_paid {
+        for v in row {
+            w.write_i32(*v);
+        }
+    }
+    for row in &c.law_stance {
+        for v in row {
+            w.write_u8(*v);
+        }
+    }
+    for row in &c.law_changed_tick {
+        for v in row {
+            w.write_u64(*v);
+        }
+    }
+    for row in &c.faction_id {
+        for v in row {
+            w.write_u8(*v);
+        }
+    }
+    for row in &c.faction_opinion {
+        for v in row {
+            w.write_u8(*v);
+        }
+    }
+    w.write_blob(&c.nato_status).expect("fits u32");
+    w.write_u64_slice(&c.nato_applied_tick).expect("fits u32");
+    w.write_u64_slice(&c.nato_reapply_after).expect("fits u32");
+    w.write_blob(&c.nato_blacklisted).expect("fits u32");
+    w.write_u64_slice(&c.nato_article5_until).expect("fits u32");
+    w.write_blob(&c.un_member).expect("fits u32");
+    w.write_blob(&c.un_sc_seat).expect("fits u32");
+    w.write_u64_slice(&c.unsc_cooldown_until).expect("fits u32");
+    w.write_u64_slice(&c.ga_cooldown_until).expect("fits u32");
+    w.write_blob(&c.subject_tier).expect("fits u32");
+    w.write_u32_slice(&c.subject_overlord).expect("fits u32");
     write_bitset(&mut w, &c.dirty).expect("fits u32");
 
     // States.
@@ -224,6 +292,31 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         tag.copy_from_slice(raw);
         let member_mask = r.read_u16()?;
         blocs.push(BlocRecord { tag, member_mask });
+    }
+    let nato_leader = r.read_u32()?;
+    let un_ga_members = r.read_u32()?;
+    let un_budget_rate_bps = r.read_i32()?;
+    let un_last_result_tick = r.read_u64()?;
+    let un_last_result_passed = r.read_u8()?;
+    let un_active = r.read_u8()? != 0;
+    let un_motion = r.read_u8()?;
+    let un_proposer = r.read_u32()?;
+    let un_target = r.read_u32()?;
+    let un_rate_bps = r.read_i32()?;
+    let un_opened_tick = r.read_u64()?;
+    let un_closes_tick = r.read_u64()?;
+    let un_yes = r.read_u16()?;
+    let un_no = r.read_u16()?;
+    let un_abstain = r.read_u16()?;
+    let un_p5_veto = r.read_u8()? != 0;
+    let un_seats_total = r.read_u16()?;
+    let un_pending_len = r.read_u32()? as usize;
+    if un_pending_len.saturating_mul(4) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut un_pending_voters = Vec::with_capacity(un_pending_len);
+    for _ in 0..un_pending_len {
+        un_pending_voters.push(r.read_u32()?);
     }
     let autonomy_expiry_head =
         usize::try_from(r.read_u64()?).map_err(|_| SnapshotError::BadLength)?;
@@ -324,6 +417,67 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let autonomy_restore_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let autonomy_until = r.read_u64_vec()?;
     let last_autonomy_tick = r.read_u64_vec()?;
+    let ideology_group = r.read_blob()?.to_vec();
+    let subideology = r.read_blob()?.to_vec();
+    let mut party_subideo = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let raw = r.read_raw(4)?;
+        party_subideo.push([raw[0], raw[1], raw[2], raw[3]]);
+    }
+    let mut party_seats_bps = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 4];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        party_seats_bps.push(row);
+    }
+    let coalition_mask = r.read_blob()?.to_vec();
+    let mut coalition_cost_paid = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0i32; 4];
+        for v in &mut row {
+            *v = r.read_i32()?;
+        }
+        coalition_cost_paid.push(row);
+    }
+    let mut law_stance = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u8; 12];
+        for v in &mut row {
+            *v = r.read_u8()?;
+        }
+        law_stance.push(row);
+    }
+    let mut law_changed_tick = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u64; 12];
+        for v in &mut row {
+            *v = r.read_u64()?;
+        }
+        law_changed_tick.push(row);
+    }
+    let mut faction_id = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let raw = r.read_raw(3)?;
+        faction_id.push([raw[0], raw[1], raw[2]]);
+    }
+    let mut faction_opinion = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let raw = r.read_raw(3)?;
+        faction_opinion.push([raw[0], raw[1], raw[2]]);
+    }
+    let nato_status = r.read_blob()?.to_vec();
+    let nato_applied_tick = r.read_u64_vec()?;
+    let nato_reapply_after = r.read_u64_vec()?;
+    let nato_blacklisted = r.read_blob()?.to_vec();
+    let nato_article5_until = r.read_u64_vec()?;
+    let un_member = r.read_blob()?.to_vec();
+    let un_sc_seat = r.read_blob()?.to_vec();
+    let unsc_cooldown_until = r.read_u64_vec()?;
+    let ga_cooldown_until = r.read_u64_vec()?;
+    let subject_tier = r.read_blob()?.to_vec();
+    let subject_overlord = r.read_u32_vec()?;
     let country_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("treasury", treasury.len()),
@@ -359,6 +513,27 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("autonomy_restore_bps", autonomy_restore_bps.len()),
         ("autonomy_until", autonomy_until.len()),
         ("last_autonomy_tick", last_autonomy_tick.len()),
+        ("ideology_group", ideology_group.len()),
+        ("subideology", subideology.len()),
+        ("party_subideo", party_subideo.len()),
+        ("party_seats_bps", party_seats_bps.len()),
+        ("coalition_mask", coalition_mask.len()),
+        ("coalition_cost_paid", coalition_cost_paid.len()),
+        ("law_stance", law_stance.len()),
+        ("law_changed_tick", law_changed_tick.len()),
+        ("faction_id", faction_id.len()),
+        ("faction_opinion", faction_opinion.len()),
+        ("nato_status", nato_status.len()),
+        ("nato_applied_tick", nato_applied_tick.len()),
+        ("nato_reapply_after", nato_reapply_after.len()),
+        ("nato_blacklisted", nato_blacklisted.len()),
+        ("nato_article5_until", nato_article5_until.len()),
+        ("un_member", un_member.len()),
+        ("un_sc_seat", un_sc_seat.len()),
+        ("unsc_cooldown_until", unsc_cooldown_until.len()),
+        ("ga_cooldown_until", ga_cooldown_until.len()),
+        ("subject_tier", subject_tier.len()),
+        ("subject_overlord", subject_overlord.len()),
     ] {
         check_len(c_rows, len, name)?;
     }
@@ -395,6 +570,27 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         autonomy_restore_bps,
         autonomy_until,
         last_autonomy_tick,
+        ideology_group,
+        subideology,
+        party_subideo,
+        party_seats_bps,
+        coalition_mask,
+        coalition_cost_paid,
+        law_stance,
+        law_changed_tick,
+        faction_id,
+        faction_opinion,
+        nato_status,
+        nato_applied_tick,
+        nato_reapply_after,
+        nato_blacklisted,
+        nato_article5_until,
+        un_member,
+        un_sc_seat,
+        unsc_cooldown_until,
+        ga_cooldown_until,
+        subject_tier,
+        subject_overlord,
         dirty: country_dirty,
     };
 
@@ -503,6 +699,26 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         blocs,
         autonomy_expiries,
         autonomy_expiry_head,
+        nato_leader,
+        un: crate::un::UnProposal {
+            active: un_active,
+            motion: un_motion,
+            proposer: un_proposer,
+            target: un_target,
+            rate_bps: un_rate_bps,
+            opened_tick: un_opened_tick,
+            closes_tick: un_closes_tick,
+            yes: un_yes,
+            no: un_no,
+            abstain: un_abstain,
+            p5_veto: un_p5_veto,
+            seats_total: un_seats_total,
+            pending_voters: un_pending_voters,
+        },
+        un_ga_members,
+        un_budget_rate_bps,
+        un_last_result_passed,
+        un_last_result_tick,
     };
     world.rebuild_influence_buckets();
     Ok(world)
