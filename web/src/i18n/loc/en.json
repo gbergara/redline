@@ -1,0 +1,20 @@
+{
+  "brand.tagline": "Find the red line first.",
+  "hud.treasury": "Treasury",
+  "hud.debtService": "Debt service",
+  "hud.debtService.ratio": "{share} of revenue",
+  "redline.crossed": "Red line crossed: {label}",
+  "issue.inflation.target": "Inflation target: {rate}",
+  "brief.week": "Week {week} brief",
+  "brief.days": "{count, plural, one {# day} other {# days}}",
+  "influence.coup.locked": "You need at least 50% influence",
+  "timeline.fired": "Happened on {date}",
+  "phase.economy": "Economy",
+  "phase.politics": "Politics",
+  "phase.diplomacy": "Diplomacy",
+  "phase.influence": "Influence",
+  "phase.ai": "AI cabinet",
+  "phase.supply": "Supply",
+  "phase.combat": "Combat",
+  "phase.events": "Events"
+}

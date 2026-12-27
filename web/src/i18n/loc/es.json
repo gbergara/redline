@@ -1,0 +1,20 @@
+{
+  "brand.tagline": "Encuentra la línea roja primero.",
+  "hud.treasury": "Tesoro",
+  "hud.debtService": "Servicio de deuda",
+  "hud.debtService.ratio": "{share} de los ingresos",
+  "redline.crossed": "Línea roja superada: {label}",
+  "issue.inflation.target": "Objetivo de inflación: {rate}",
+  "brief.week": "Resumen de la semana {week}",
+  "brief.days": "{count, plural, one {# día} other {# días}}",
+  "influence.coup.locked": "Necesitas al menos el 50 % de influencia",
+  "timeline.fired": "Ocurrió el {date}",
+  "phase.economy": "Economía",
+  "phase.politics": "Política",
+  "phase.diplomacy": "Diplomacia",
+  "phase.influence": "Influencia",
+  "phase.ai": "Gabinete de IA",
+  "phase.supply": "Suministro",
+  "phase.combat": "Combate",
+  "phase.events": "Eventos"
+}

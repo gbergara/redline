@@ -2,6 +2,9 @@
   "name": "redline",
   "version": "0.0.0",
   "private": true,
+  "workspaces": [
+    "web"
+  ],
   "description": "Redline — modern-era grand strategy in a browser tab. Deterministic Rust/WASM simulation, static-site UI.",
   "scripts": {
     "release": "semantic-release"

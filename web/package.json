@@ -1,0 +1,14 @@
+{
+  "name": "@redline/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Redline web client workspace. Phase 0: i18n catalogues (en, es, en-XA) and parity check; React + Vite arrive with the Phase 1 vertical slice.",
+  "scripts": {
+    "test": "node scripts/check-i18n.mjs",
+    "e2e:smoke": "node test/worker-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

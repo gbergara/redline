@@ -1,0 +1,20 @@
+{
+  "brand.tagline": "Fiind thee reed liinee fiirst.",
+  "brief.days": "{count, plural, one {# day} other {# days}}",
+  "brief.week": "Weeeek {week} briieef",
+  "hud.debtService": "Deebt seerviicee",
+  "hud.debtService.ratio": "{share} oof reeveenuuee",
+  "hud.treasury": "Treeaasuury",
+  "influence.coup.locked": "Yoouu neeeed aat leeaast 50% iinfluueencee",
+  "issue.inflation.target": "IInflaatiioon taargeet: {rate}",
+  "phase.ai": "AAII caabiineet",
+  "phase.combat": "Coombaat",
+  "phase.diplomacy": "Diiploomaacy",
+  "phase.economy": "EEcoonoomy",
+  "phase.events": "EEveents",
+  "phase.influence": "IInfluueencee",
+  "phase.politics": "Pooliitiics",
+  "phase.supply": "Suupply",
+  "redline.crossed": "Reed liinee croosseed: {label}",
+  "timeline.fired": "Haappeeneed oon {date}"
+}

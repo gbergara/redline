@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redline worker smoke</title>
+</head>
+<body>
+  <p id="status">running…</p>
+  <script type="module">
+    // Headless-browser smoke: a module Web Worker loads the wasm-pack build and runs the
+    // eight-phase skeleton. Playwright (web/test/worker-smoke.mjs) reads window.__smoke.
+    const status = document.getElementById('status');
+    window.__smoke = null;
+    const worker = new Worker('./smoke-worker.js', { type: 'module' });
+    worker.onmessage = (event) => {
+      window.__smoke = event.data;
+      status.textContent = event.data.ok ? 'ok' : `failed: ${event.data.error}`;
+    };
+    worker.onerror = (event) => {
+      window.__smoke = { ok: false, error: event.message || 'worker error' };
+      status.textContent = `failed: ${window.__smoke.error}`;
+    };
+    worker.postMessage({ seed: 42 });
+  </script>
+</body>
+</html>
