@@ -14,7 +14,7 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
 
 ## Status
 
-**Phase 0 — kernel truth (97%) and Phase 1 — static vertical slice (69%), see the [worklog](docs/worklog/index.html).** The workspace carries the Phase-0 kernel, the Phase-1 simulation slice (12-nation scenario, Appendix B economy cards 1–3, influence card 4, 8 policy programs, 6 crisis cards, 3 procedural templates, one land front model, timed reduce autonomy), a wasm `GameSession` with JSON projections behind a revision-fenced module Web Worker, Scale-Lab reports, i18n scaffolding and the CI/release pipeline:
+**v1.0 roadmap at 69% — Phase 0 kernel 97%, Phase 1 static vertical slice 100%, Phase 2 statecraft core 46%, Phase 3 war & operations 75%, Phase 4 content cut & release 55% (see the [worklog](docs/worklog/index.html)).** The workspace carries the deterministic Rust→WASM simulation, the playable React + Vite client, the content compiler and authored packs, the war/operations model and the release/Stability tooling:
 
 - **Engine (`dzygar-*`, never imports `redline-*`):**
   - `dzygar-core` — fixed point O1–O5 (`mul_bps`, `mul_micro`, `mul_q32`, `div_round`), generational handles, keyed RNG substreams, calendar math, canonical xxh3-128 hashing.
@@ -26,32 +26,42 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
   - `dzygar-proto` — `CommandEnvelope`, `WorldDelta` row-bitmap frames, `WorldHeader`, `TickSummary`.
   - `dzygar-snapshot` — Zstd/raw codec, 64 KiB chunking, `SaveManifest`, blake3 per chunk + raw snapshot, single-file bundles, build-pin checks, migration hooks.
   - `dzygar-bridge` — game-agnostic `Session` (advance slices with one union delta frame per slice, snapshot bundle, pinned restore).
-  - `dzygar-bench` — dev-only Scale-Lab harness (`bench` / `replay` / `report`, rungs S/M/L/XL/E, snapshot + delta metrics, Appendix-C JSON).
+  - `dzygar-bench` — dev-only Scale-Lab harness (`bench` / `replay` / `report` / `soak` with per-tick invariants and p95/flatness gates, rungs S/M/L/XL/E).
   - `dzygar-demo` — engine-boundary proof game (one entity, two phases, a weekly event card).
 - **Game (`redline-*`):**
-  - `redline-rules` — eight-phase pipeline with the Phase 1 economy core (`economy.rs`: interest, weekly service, restructuring gate, quarterly growth/cycle/inflation ring — Appendix B cards 1–3), influence mechanics (`influence.rs`: pool, rank slots, manual spread, cooldown, coup gate — card 4), the 12-nation / 60-state / 3-bloc scenario (`World::scenario_s12`), SoA arenas + dirty bitsets, synthetic S/M/L/XL worlds, commands, lossless world snapshot, delta frame, canonical state hash (`RULE_VERSION = 5`). Policy programs (`policy.rs`), weekly crisis cards (`crisis.rs` via `dzygar-events`), monthly procedural templates (`templates.rs`) and the land front model (`war.rs`) are compiled data/pure formulas with provenance rows `POLICY.*`, `CRISIS.*`, `TEMPLATE.*`, `WAR.*` in [`docs/provenance.md`](docs/provenance.md); parity fixtures in `crates/redline-rules/tests/parity_*.rs`.
-  - `redline-ai` — deterministic credit budget (`ceil(n/28)`), priority queue, postures, `dzygar-ai` scoring wrapper.
-  - `redline-wasm` — wasm-pack build: `SoloSession` (synthetic S-rung eval session) and `GameSession` (12-nation scenario: JSON projections, JSON command envelopes, slice delta frames, snapshot / pinned restore) plus replay entry points; protocol smoke runs the module worker in Chromium, Firefox and WebKit.
-  - `redline-tools` — `i18n check` / `i18n build`, `bench publish` (rewrites the paper's Appendix-C ledger block), `pack validate`.
+  - `redline-rules` — eight-phase pipeline with the economy core (`economy.rs`: Appendix B cards 1–3), influence (`influence.rs`, card 4), 8 policy programs, 6 crisis cards, 3 procedural templates, the land front model (`war.rs`), politics (`politics.rs`: coalitions, 23 factions, 12 laws, elections), diplomacy/UN/NATO/subjects (`diplomacy.rs`, `un.rs`), the state supply network + occupation (`supply.rs`, `occupation.rs`), air/naval budgets (`airnav.rs`) and nuclear deterrence (`nuclear.rs`); 12-nation / 60-state / 3-bloc scenario (`World::scenario_s12`), SoA arenas, synthetic S/M/L/XL worlds, commands, snapshot v5 (`RLW5`) and canonical hash (`RULE_VERSION = 6`). Formulae and FormulaIds live in [`docs/provenance.md`](docs/provenance.md); parity fixtures in `crates/redline-rules/tests/parity_*.rs` (75 fixtures).
+  - `redline-ai` — deterministic credit budget (`ceil(n/28)`), priority queue, postures, L0 posture beam planner, L1 fiscal solver and influence allocation, L2 GOAP-lite front commander and L3 event responder.
+  - `content/` + `packs/` — authored `core.world`, `core.policy`, `core.history` TOML packs, compiled `.rlpack` files and `packset.json` hash manifest.
+  - `redline-wasm` — wasm-pack build: `SoloSession` and `GameSession` (12-nation scenario: JSON projections, JSON command envelopes, slice delta frames, snapshot / pinned restore) plus replay entry points.
+- **Web app (`web/`):** React 19 + Vite 7 client over the revision-fenced module worker — HUD, 12-nation selector, policy panel, influence actions, front posture panel, news ticker, advance day/week/auto-run, EN/ES/en-XA switch with Intl formatting, IndexedDB saves with manifest-last swap, `.redsave` export/import, Web Locks single-writer lease, persistence request + cue, lazy PixiJS v8 map canvas with SVG counters and the Token Lab (MBT, IFV, Frigate, Fighter).
+  - `redline-tools` — `i18n check` / `i18n build` (247 keys in en/es/en-XA), `bench publish`, `pack validate` / `pack build` (rlpack TOML → hashed `.rlpack` packs), `parity report`, `provenance check`.
 - **Web scaffolding:** `web/` npm workspace with `en`, `es`, `en-XA` catalogues (18 keys), `npm test --workspace web`, and the Playwright module-worker smoke test in Chromium, Firefox and WebKit (`web/test/worker-smoke.mjs`).
 - Operating manual extracted from the paper: [`AGENTS.md`](AGENTS.md), [`DESIGN.md`](DESIGN.md) and [`skills/`](skills/).
 
 ```sh
-cargo test --workspace                            # 165 tests
+cargo test --workspace                            # 230 tests
 cargo run --release -p dzygar-bench -- bench 20y --rung S --seed 42
-cargo run --release -p dzygar-bench -- replay --seed 42 --years 10   # d3f9c13ff8175db03d9413e67cb72644
+cargo run --release -p dzygar-bench -- replay --seed 42 --years 10   # c6c1dd6469a719cd4413cdbaf99cede7
+cargo run --release -p dzygar-bench -- soak --seed 42 --years 50     # invariants + p95 + flatness gate
+cargo run -q -p redline-tools -- pack validate content/
+cargo run -q -p redline-tools -- parity report
+cargo run -q -p redline-tools -- provenance check
+bash scripts/check-budgets.sh                    # after npm run build --workspace web
 cargo run -q -p redline-tools -- i18n check
 cargo run -q -p redline-tools -- bench publish    # regenerate the paper ledger from bench/reports/
 bash scripts/build-wasm.sh web                    # wasm-pack -> web/src/pkg
 npm ci && npm test --workspace web
 # worker smoke (needs `npx playwright install chromium firefox webkit`):
-REDLINE_EXPECTED_HASH_10Y=d3f9c13ff8175db03d9413e67cb72644 \
-REDLINE_EXPECTED_HASH_365=69c86bce61c410f67567f9f347f31374 \
+REDLINE_EXPECTED_HASH_10Y=c6c1dd6469a719cd4413cdbaf99cede7 \
+REDLINE_EXPECTED_HASH_365=c9d5846e02d36163ddab7058c677bade \
   npm run e2e:smoke --workspace web
 npm run e2e:protocol --workspace web             # worker protocol smoke (init / cmd / advance / save / restore)
+npm run build --workspace web                    # web/dist, base ./, relative asset URLs
+npm run e2e --workspace web                      # three-browser app smoke in en, es, en-XA
+npm run e2e:audit --workspace web                # 10y soak + cold start + budget exit audit
 ```
 
-Exit criteria proven on this machine: S-rung 20-year p95 0.111 ms (budget 12 ms), hot world 206 KB, snapshot 174 KB raw → 62 KB Zstd, typical delta 694 B, snapshot/restore continues to the identical hash, and the 10-year replay hash `d3f9c13ff8175db03d9413e67cb72644` is identical in sequential native, native parallel with 1/4/8 Rayon threads, and single-thread WASM inside Chromium, Firefox and WebKit. Open Phase-0 polish: the cross-machine proof on the CI runner (first push to `main`) and Zstd inside the WASM build (browser currently uses the raw codec; 178 KB is still under the 250 KB budget). Phase 1 is at 69%: the simulation slice is complete (scenario, economy, influence, 8 policies, 6 crisis cards, 3 procedural templates, land front, timed reduce autonomy) and the wasm `GameSession` + revision-fenced module worker protocol pass a three-browser protocol smoke; the React + Vite client with mirror store, IndexedDB/`.redsave` saves, map shell and the bilingual e2e exit audit are next.
+Proof on this machine: S-rung 20-year p95 0.293 ms (budget 12 ms), hot world 302 KB, snapshot 275 KB raw → 70 KB Zstd, typical delta 750 B, snapshot/restore continues to the identical hash, and the 10-year replay hash `c6c1dd6469a719cd4413cdbaf99cede7` is identical in sequential native, native parallel 1/4/8 threads, and single-thread WASM inside Chromium, Firefox and WebKit. The Phase 1 exit audit runs the 12-nation app in all three browsers under `/redline/latest/`: 10-year hash `da19801078e5fc0917f433129d89959e`, cold start ≤ 303 ms, ~3.8 ticks/s auto-run, slice p95 ≤ 3.0 ms, budgets shell 98 KB gz / WASM 133 KB gz / total 398 KB gz, and app smoke passes in en, es and en-XA. The Stability workflow, soak gate, parity/provenance tools and budget script are in place. Open: evidence refresh in `docs/parity.md` for the merged Phase 2/3 fixtures, Phase 2 content/industry/majors/map pack, Phase 3 runtime integration + full 193-nation browser world, Phase 4 PWA/modding/content cut/stable release, and the cross-machine CI proof + optional WASM Zstd from Phase 0.
 
 ## Worklog, versioning and releases
 

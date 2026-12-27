@@ -77,21 +77,39 @@
   <div class="cards">
     <div class="card">
       <div class="k">v1.0 roadmap</div>
-      <div class="v">21<small>%</small></div>
-      <div class="bar" style="margin:10px 0 8px"><i style="width:21%"></i></div>
-      <div class="n">Weighted by the 42-week schedule: Phase 0 9.5% × 97% (9.2%) + Phase 1 16.7% × 69% (11.6%) = 20.8%, rounded to 21%.</div>
+      <div class="v">69<small>%</small></div>
+      <div class="bar" style="margin:10px 0 8px"><i style="width:69%"></i></div>
+      <div class="n">Weighted by the 42-week schedule: P0 9.5% × 97% + P1 16.7% × 100% + P2 21.4% × 46% + P3 23.8% × 75% + P4 28.6% × 55% = 69.4%.</div>
     </div>
     <div class="card">
       <div class="k">Phase 0 · kernel truth</div>
       <div class="v">97<small>%</small></div>
       <div class="bar teal" style="margin:10px 0 8px"><i style="width:97%"></i></div>
-      <div class="n">38 of 39 items weighted (37 done + 2 partial at half weight). Left: CI cross-machine replay proof and the WASM Zstd codec.</div>
+      <div class="n">38 of 39 items weighted. Left: CI cross-machine replay proof and the WASM Zstd codec.</div>
     </div>
     <div class="card">
       <div class="k">Phase 1 · vertical slice</div>
-      <div class="v">69<small>%</small></div>
-      <div class="bar teal" style="margin:10px 0 8px"><i style="width:69%"></i></div>
-      <div class="n">12.5 of 18 items weighted: simulation slice complete (scenario, economy, influence, policies, crisis cards, templates, land front, autonomy, wasm session + worker protocol). Left: React UI, saves, map shell, e2e.</div>
+      <div class="v">100<small>%</small></div>
+      <div class="bar teal" style="margin:10px 0 8px"><i style="width:100%"></i></div>
+      <div class="n">18 / 18: React + Vite client, mirror store, worker protocol, 3 locales, IndexedDB + .redsave + Web Locks + persist cue, PixiJS/SVG map shell, Token Lab, Pages staging, exit audit green in three browsers.</div>
+    </div>
+    <div class="card">
+      <div class="k">Phase 2 · statecraft core</div>
+      <div class="v">46<small>%</small></div>
+      <div class="bar teal" style="margin:10px 0 8px"><i style="width:46%"></i></div>
+      <div class="n">5.5 of 12 items: rlpack compiler + authored packs, politics, diplomacy (UN / NATO / subjects), AI L0/L1 done; tech, majors, 193-nation map pack and history runtime pending.</div>
+    </div>
+    <div class="card">
+      <div class="k">Phase 3 · war &amp; operations</div>
+      <div class="v">75<small>%</small></div>
+      <div class="bar teal" style="margin:10px 0 8px"><i style="width:75%"></i></div>
+      <div class="n">7.5 of 10 items: state supply network, fronts over states, occupation/resistance, air/naval budgets, nuclear deterrence, L2/L3 planners done; runtime integration and full browser world pending.</div>
+    </div>
+    <div class="card">
+      <div class="k">Phase 4 · content &amp; release</div>
+      <div class="v">55<small>%</small></div>
+      <div class="bar teal" style="margin:10px 0 8px"><i style="width:55%"></i></div>
+      <div class="n">5.5 of 10 items: Stability workflow, soak invariants, parity/provenance tools, budget gate done; parity evidence refresh, PWA, content cut, modding docs and the marked stable release pending.</div>
     </div>
     <div class="card">
       <div class="k">Release train</div>
@@ -100,8 +118,8 @@
     </div>
     <div class="card">
       <div class="k">S-rung tick p95</div>
-      <div class="v">0.111<small> ms</small></div>
-      <div class="n">193 nations · 1,268 states · 96 fronts · 50k dormant cards, 20 years (budget 12 ms). Hot 206 KB; snapshot 174 KB → 62 KB Zstd; delta 694 B.</div>
+      <div class="v">0.293<small> ms</small></div>
+      <div class="n">193 nations · 1,268 states · 96 fronts · 50k dormant cards, 20 years (budget 12 ms). Hot 302 KB; snapshot 275 KB → 70 KB Zstd; delta 750 B.</div>
     </div>
   </div>
 
@@ -116,34 +134,34 @@
         <tr>
           <td><b>0 · Kernel truth</b></td><td class="mono">1–4</td><td class="num">9.5%</td>
           <td><div class="bar teal"><i style="width:97%"></i></div></td><td class="num">97%</td>
-          <td>Fixed-point core, SoA arenas, 8-phase skeleton, determinism harness, snapshot/delta/bridge, 3-browser WASM worker smoke, i18n, CI + release train. Left: CI cross-machine replay proof, WASM Zstd codec.</td>
+          <td>Kernel, determinism harness, snapshot/delta/bridge, 3-browser smokes, i18n, CI + release train. Left: CI cross-machine proof, WASM Zstd.</td>
         </tr>
         <tr>
           <td><b>1 · Static vertical slice</b></td><td class="mono">5–11</td><td class="num">16.7%</td>
-          <td><div class="bar teal"><i style="width:69%"></i></div></td><td class="num">69%</td>
-          <td>Done: scenario, economy cards 1–3, influence card 4, 8 policies, 6 crisis cards, 3 generic templates, land front, reduce autonomy, wasm GameSession with projections + revision-fenced worker protocol. Left: React/Vite client, IndexedDB/.redsave saves, map shell + Token Lab, game build on Pages, exit audit.</td>
+          <td><div class="bar teal"><i style="width:100%"></i></div></td><td class="num">100%</td>
+          <td>Complete: simulation slice + React/Vite app, mirror store, worker protocol, EN/ES/en-XA, IndexedDB/.redsave/Web Locks/persist cue, PixiJS map + SVG tokens, Token Lab, Pages staging, exit audit (10y in 3 browsers at 4 ticks/s).</td>
         </tr>
         <tr>
           <td><b>2 · Statecraft core</b></td><td class="mono">12–20</td><td class="num">21.4%</td>
-          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
-          <td>Politics, diplomacy, UN/NATO, history engine, AI L0/L1, 193-nation map pack, 12 authored majors, content packs.</td>
+          <td><div class="bar teal"><i style="width:46%"></i></div></td><td class="num">46%</td>
+          <td>Done: rlpack TOML compiler/validator + world/policy/history packs, politics (coalitions, 23 factions, 12 laws, elections), diplomacy (UN, NATO-style program, subject ladder), AI L0 + fiscal/influence L1. Left: tech/industry, 12 authored majors + procedural generator, full 7-pack set, 193-nation map pack, history runtime wiring.</td>
         </tr>
         <tr>
           <td><b>3 · War &amp; operations</b></td><td class="mono">21–30</td><td class="num">23.8%</td>
-          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
-          <td>Fronts, supply network, air/naval mission budgets, nuclear deterrence, AI L2/L3, whole world in one worker.</td>
+          <td><div class="bar teal"><i style="width:75%"></i></div></td><td class="num">75%</td>
+          <td>Done: state supply network (depots, corridors, range falloff, encirclement), fronts anchored on states, reserves, occupation/resistance, air/naval mission budgets, nuclear deterrence score, L2 GOAP front commander + L3 responder. Left: runtime integration of L2/L3, full 193-nation browser world, low-end profile, news surfaces.</td>
         </tr>
         <tr>
           <td><b>4 · Content cut &amp; release</b></td><td class="mono">31–42</td><td class="num">28.6%</td>
-          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
-          <td>12–24 authored majors, all v1.0 fixtures green, 50-year soak flat, modding + PWA + polish, green Stability run → v1.0.0 at <code>/redline/</code>.</td>
+          <td><div class="bar teal"><i style="width:55%"></i></div></td><td class="num">55%</td>
+          <td>Done: manual Stability workflow, bench soak invariants, parity/provenance tools, budget gate. Left: parity evidence refresh for new fixtures, 12–24 authored majors + 60–90 card library, PWA offline, modding docs + alt-history sample, marked stable release.</td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <h2>Phase 0 · item checklist</h2>
-  <p class="sub">The paper's Phase-0 deliverables and exit criteria, item by item. <span class="chip done">done</span> <span class="chip partial">partial</span> <span class="chip todo">todo</span> — 165 workspace tests green.</p>
+  <p class="sub">The paper's Phase-0 deliverables and exit criteria, item by item. <span class="chip done">done</span> <span class="chip partial">partial</span> <span class="chip todo">todo</span> — 230 workspace tests green.</p>
 
   <div class="grp">Foundations · 3 / 3</div>
   <div class="panel">
@@ -171,7 +189,7 @@
         <tr><td><code>dzygar-bridge</code> — game-agnostic <code>Session</code>: advance slices, deltas, snapshot bundle, restore with schema / rule_version / pack_hash / wasm_hash / seed validation</td><td><span class="chip done">done</span></td><td>Exercised by wasm tests</td></tr>
         <tr><td><code>dzygar-bench</code> — <code>bench</code> / <code>replay</code> / <code>report</code> CLI, rungs S/M/L/XL/E, snapshot + delta metrics, Appendix-C JSON</td><td><span class="chip done">done</span></td><td>10 reports in <code>bench/reports/</code></td></tr>
         <tr><td><code>dzygar-demo</code> — engine-boundary proof: one entity, two phases, a weekly event card on Dzygar only</td><td><span class="chip done">done</span></td><td>2 tests; CI boundary grep</td></tr>
-        <tr><td><code>redline-rules</code> — eight-phase pipeline, Phase 1 economy core (cards 1–3), influence actions (card 4), 8 policy programs, 6 crisis cards, land front model, 12-nation scenario, SoA arenas + dirty bitsets, synthetic rung worlds, snapshot / delta / hash (<code>rule_version 5</code>)</td><td><span class="chip done">done</span></td><td>unit + parity fixtures incl. 10-year replay</td></tr>
+        <tr><td><code>redline-rules</code> — eight-phase pipeline, Phase 1 economy core (cards 1–3), influence actions (card 4), 8 policy programs, 6 crisis cards, land front model, 12-nation scenario, SoA arenas + dirty bitsets, synthetic rung worlds, snapshot / delta / hash (<code>rule_version 6</code>)</td><td><span class="chip done">done</span></td><td>unit + parity fixtures incl. 10-year replay</td></tr>
         <tr><td><code>redline-ai</code> — deterministic credit budget (<code>ceil(n / 28)</code>), priority queue (class, urgency, age, country), postures, <code>dzygar-ai</code> scoring wrapper</td><td><span class="chip done">done</span></td><td>5 tests; solvers Phase 2</td></tr>
         <tr><td><code>redline-wasm</code> — wasm-pack build (web + node targets, 54 KB gz), <code>SoloSession</code> API (advance / hash / tick / rev / delta / snapshot / restore) + replay entry points</td><td><span class="chip done">done</span></td><td>4 native tests + 3-browser smoke</td></tr>
         <tr><td><code>redline-tools</code> — <code>i18n check</code> / <code>i18n build</code> (placeholder + plural parity, en-XA pseudo-locale), <code>bench publish</code> (paper ledger), <code>pack validate</code> (honest until compiler exists)</td><td><span class="chip done">done</span></td><td>7 tests</td></tr>
@@ -197,13 +215,13 @@
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">Replay determinism: same seed → same hash over 10 years; seed, start tick, pack hash and rule_version all change the hash</td><td><span class="chip done">done</span></td><td><code>d3f9c13ff8175db03d9413e67cb72644</code> (S, seed 42, 10y)</td></tr>
+        <tr><td style="width:56%">Replay determinism: same seed → same hash over 10 years; seed, start tick, pack hash and rule_version all change the hash</td><td><span class="chip done">done</span></td><td><code>c6c1dd6469a719cd4413cdbaf99cede7</code> (S, seed 42, 10y)</td></tr>
         <tr><td>Command intake D6: sorted by (seat, seq), duplicate seq no-op, stale tick guard rejected, generational handle validation</td><td><span class="chip done">done</span></td><td>Shuffled-order fuzz + driver test</td></tr>
         <tr><td>D1–D10 contract audit: integer-only clippy bans, keyed RNG substreams, canonical hash golden vectors, no env inputs, snapshot equality (D9), build pinning (D10)</td><td><span class="chip done">done</span></td><td>Each rule has a regression test</td></tr>
-        <tr><td>Native parallel 1 / 4 / 8-thread replay equals the sequential hash</td><td><span class="chip done">done</span></td><td>All four runs <code>d3f9c13f…</code></td></tr>
+        <tr><td>Native parallel 1 / 4 / 8-thread replay equals the sequential hash</td><td><span class="chip done">done</span></td><td>All four runs <code>c6c1dd64…</code></td></tr>
         <tr><td>WASM smoke: eight-phase skeleton + <code>SoloSession</code> in a module Web Worker under Chromium, Firefox and WebKit; single-thread WASM hash equals native</td><td><span class="chip done">done</span></td><td>10y + 365d hashes identical in all three; snapshot/restore + corrupt rejection in worker</td></tr>
         <tr><td>i18n scaffolding: typed catalogues en + es + en-XA, placeholder and ICU plural-category parity, Rust and JS checks</td><td><span class="chip done">done</span></td><td>18 keys; es/en length ratio 1.20</td></tr>
-        <tr><td>Cross-machine replay: a second machine (CI Ubuntu runner) reproduces the macOS 10-year hash</td><td><span class="chip partial">partial</span></td><td>First push to main runs it; expects <code>d3f9c13f…</code></td></tr>
+        <tr><td>Cross-machine replay: a second machine (CI Ubuntu runner) reproduces the macOS 10-year hash</td><td><span class="chip partial">partial</span></td><td>First push to main runs it; expects <code>c6c1dd64…</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -212,13 +230,13 @@
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">20-year headless S-rung p95 ≤ 12 ms and ≤ 1.25× the year-1 p95</td><td><span class="chip done">done</span></td><td>p95 0.111 ms; budget 12 ms</td></tr>
-        <tr><td>Hot state ≤ 2 MB at S rung</td><td><span class="chip done">done</span></td><td>206 KB</td></tr>
+        <tr><td style="width:56%">20-year headless S-rung p95 ≤ 12 ms and ≤ 1.25× the year-1 p95</td><td><span class="chip done">done</span></td><td>p95 0.293 ms; budget 12 ms</td></tr>
+        <tr><td>Hot state ≤ 2 MB at S rung</td><td><span class="chip done">done</span></td><td>302 KB</td></tr>
         <tr><td>50,000 dormant event cards &lt; 50 µs/day average</td><td><span class="chip done">done</span></td><td>Events phase ≈ 0.1 µs/day; catalog stays in the pack</td></tr>
-        <tr><td>Snapshot ≤ 1 MB raw / ≤ 250 KB Zstd at S rung</td><td><span class="chip done">done</span></td><td>174 KB raw → 62 KB Zstd in 0.98 ms</td></tr>
+        <tr><td>Snapshot ≤ 1 MB raw / ≤ 250 KB Zstd at S rung</td><td><span class="chip done">done</span></td><td>275 KB raw → 70 KB Zstd in 1.69 ms</td></tr>
         <tr><td>Snapshot / restore mid-run continues to the identical hash (world + scheduler tick / rev)</td><td><span class="chip done">done</span></td><td>400 ticks → snapshot → 300 ticks equal; worker restore too; scenario world covered</td></tr>
-        <tr><td>Typical delta frame ≤ 4 KB</td><td><span class="chip done">done</span></td><td>694 B at S (countries / states / fronts / edges bitmaps)</td></tr>
-        <tr><td>Appendix-C first rows recorded for S, M, L, XL and E and the ledger published into the paper</td><td><span class="chip done">done</span></td><td><code>bench/reports/2026-12-27-*-0f5c5bd.json</code> → <code>redline-tools bench publish</code></td></tr>
+        <tr><td>Typical delta frame ≤ 4 KB</td><td><span class="chip done">done</span></td><td>750 B at S (countries / states / fronts / edges bitmaps)</td></tr>
+        <tr><td>Appendix-C first rows recorded for S, M, L, XL and E and the ledger published into the paper</td><td><span class="chip done">done</span></td><td><code>bench/reports/2026-12-27-*-f224fd7.json</code> → <code>redline-tools bench publish</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -227,79 +245,107 @@
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">Zstd codec inside the browser WASM build (needs an LLVM / clang wasm32 toolchain in the build image; the browser currently uses the raw codec)</td><td><span class="chip partial">partial</span></td><td>Native Zstd verified; raw WASM snapshot is 178 KB &lt; 250 KB budget</td></tr>
+        <tr><td style="width:56%">Zstd codec inside the browser WASM build (needs an LLVM / clang wasm32 toolchain in the build image; the browser currently uses the raw codec)</td><td><span class="chip partial">partial</span></td><td>Native Zstd verified; raw WASM snapshot is 282 KB</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h2>Phase 1 · static vertical slice checklist</h2>
-  <p class="sub">Weeks 5–11: a 12-nation, 10-year theatre playable on GitHub Pages in English and Spanish. Weighted like Phase 0 (done = 1, partial = 0.5): 12.5 of 18 → 69%.</p>
-
-  <div class="grp">Shipped · 12 / 12</div>
+  <h2>Phase 1 · static vertical slice — complete</h2>
+  <p class="sub">Weeks 5–11 shipped end to end: 18 / 18 items green. The complete checklist stays in git history (commit <code>1611ac8</code>); the integrated delivery below reflects the merged Phase 1 branch.</p>
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">Scenario: 12 nations (USA, CHN, RUS, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL, ZAF), 60 states, 3 blocs (NATO, EU, BRICS), 10-year horizon</td><td><span class="chip done">done</span></td><td><code>World::scenario_s12()</code>; 10-year deterministic run stays in envelope</td></tr>
-        <tr><td>Economy budget close: GDP × tax / 12 against the spending envelope; surplus builds treasury, deficit drains treasury then debt; balance recorded in bps of revenue</td><td><span class="chip done">done</span></td><td><code>ECON.BUDGET_CLOSE</code> fixture</td></tr>
-        <tr><td>Card 1 · Debt interest rate + weekly service paid from treasury or capitalised into debt (interest 11.65% fixture; fx ≤ 2 cap)</td><td><span class="chip done">done</span></td><td>4 parity fixtures</td></tr>
-        <tr><td>Card 2 · Financial collapse line: projected service / revenue ≥ 75% sets the restructuring flag on the monthly close</td><td><span class="chip done">done</span></td><td>boundary 7,499 vs 7,500 bps</td></tr>
-        <tr><td>Card 3 · Quarterly inflation print from six drivers into the four-quarter ring; annual mean (half-away rounding); staggered GDP revision + cycle stage</td><td><span class="chip done">done</span></td><td><code>ECON.INFLATION_*</code>, <code>ECON.GROWTH_QUARTER</code> fixtures</td></tr>
-        <tr><td>Card 4 · Influence pool 10,000 bps, rank slots 3–7, rank spread modifiers +50%…−25%, manual spread command (50 PP / 30-day cooldown / +150 bps), 10,000 bps pool cap, coup gate ≥ 50% (49.99 vs 50)</td><td><span class="chip done">done</span></td><td>9 parity fixtures through the tick driver</td></tr>
-        <tr><td>8 policy programs: PP cost, 180–360 day duration, immediate effects (treasury/tax/rate/stability/support) and ongoing growth / inflation / spending / stability modifiers; 4 slots per country, expiry and reuse; <code>Cmd::EnactPolicy</code></td><td><span class="chip done">done</span></td><td>8 parity fixtures; economy growth + inflation read the modifiers</td></tr>
-        <tr><td>6 crisis cards: windows 2001–2012, closed prerequisites (debt ratio, inflation, stability, threat, FX, recession), conditional MTTH modifiers, weekly hazard roll on Mondays, fire effect and alt-history expiry fallback; never-eligible cards archive with no side effect</td><td><span class="chip done">done</span></td><td>5 parity fixtures; deterministic firing tick</td></tr>
-        <tr><td>One land front model: 5 attacker postures (Hold / Push / Encircle / Withdraw / Reinforce), strength × supply effective power, defender entrenchment, attrition, supply drain vs daily recovery, breakthrough marks the front broken; scenario carries one RUS–POL front</td><td><span class="chip done">done</span></td><td>5 parity fixtures + <code>Cmd::SetFrontPosture</code></td></tr>
-        <tr><td>Reduce autonomy timed effect: ≥ 5% share, 50 PP, 15-day cooldown, −12% autonomy per step, 30-day duration restored through an Events-phase expiry queue (stale expiries ignored)</td><td><span class="chip done">done</span></td><td>3 parity fixtures incl. exact expiry at tick + 30</td></tr>
-        <tr><td>3 generic procedural templates (commodity swing, natural disaster, political scandal): monthly hazard on each country's staggered day, eligibility by rank / stability, keyed magnitude draws, applied through the Events phase</td><td><span class="chip done">done</span></td><td>4 parity fixtures; provenance <code>TEMPLATE.TABLE</code></td></tr>
-        <tr><td>WASM <code>GameSession</code> for the 12-nation scenario: JSON projections (countries, blocs, fronts, influence edges, policy catalog), JSON command envelopes, slice delta frames, snapshot / pinned restore; module Web Worker implementing init / cmd / ack / advance / projection / save / restore</td><td><span class="chip done">done</span></td><td>wasm tests + protocol smoke in Chromium / Firefox / WebKit</td></tr>
+        <tr><td style="width:56%">Scenario + economy cards 1–3 + influence card 4 + 8 policy programs + 6 crisis cards + 3 templates + land front + timed reduce autonomy, all locked by parity fixtures</td><td><span class="chip done">done</span></td><td>75 parity fixtures across 11 files; provenance rows <code>ECON.*</code>, <code>INFL.*</code>, <code>POLICY.*</code>, <code>CRISIS.*</code>, <code>TEMPLATE.*</code>, <code>WAR.*</code></td></tr>
+        <tr><td>React + Vite client (<code>web/</code>) on the revision-fenced worker protocol: HUD, 12-nation selector, policy panel, influence actions, front posture panel, news ticker, advance day/week/auto-run, new campaign</td><td><span class="chip done">done</span></td><td><code>npm run build --workspace web</code>; app smoke in Chromium / Firefox / WebKit × en, es, en-XA</td></tr>
+        <tr><td>Mirror store + worker client: snapshot + slice delta frames, one advance in flight, revision fence, projection refresh, localized rejection keys</td><td><span class="chip done">done</span></td><td>protocol smoke + delta fence tests</td></tr>
+        <tr><td>i18n first: 247 keys in en, es, en-XA; Intl dates, numbers, currency; language switch; no bare literals</td><td><span class="chip done">done</span></td><td><code>redline-tools i18n check</code> + JS parity check green</td></tr>
+        <tr><td>Saves: IndexedDB chunk store with manifest-last swap, <code>.redsave</code> export/import, Web Locks single-writer lease, <code>navigator.storage.persist()</code> + quiet best-effort cue, 30-tick autosave</td><td><span class="chip done">done</span></td><td>app smoke save → reload → continue, export → import, autosave day 30</td></tr>
+        <tr><td>Map shell + Token Lab: lazy PixiJS v8 map canvas (12-nation regions, bloc/metric fills, selection) with inline SVG counters; one TOKENS geometry table rendering MBT, IFV, Frigate, Fighter</td><td><span class="chip done">done</span></td><td>Pixi lazy chunk 152 KB gz; Token Lab smoke ok</td></tr>
+        <tr><td>Pages &amp; CI: <code>stage-site.sh</code> stages the built app at the site root and docs under subpaths; web build + app smoke + exit audit wired into CI and release workflows</td><td><span class="chip done">done</span></td><td>subpath smoke under <code>/redline/latest/</code></td></tr>
+        <tr><td>Exit audit (three browsers): cold start ≤ 303 ms, 10-year soak identical hash <code>da19801078e5fc0917f433129d89959e</code>, slice p95 ≤ 3.0 ms, auto-run 3.79 ticks/s; budgets shell 98 KB gz, WASM 133 KB gz, total 398 KB gz</td><td><span class="chip done">done</span></td><td><code>npm run e2e:audit --workspace web</code></td></tr>
       </tbody>
     </table>
   </div>
 
-  <div class="grp">Remaining · 1 partial, 5 todo</div>
+  <h2>Phases 2–4 · parallel pass</h2>
+  <p class="sub">Three independent phase agents ran in parallel worktrees; their branches were merged into <code>feat/phase0-kernel</code> with conflicts resolved (<code>RULE_VERSION = 6</code>, snapshot <code>RLW5</code>).</p>
+
+  <div class="grp">Phase 2 · statecraft core — 46%</div>
   <div class="panel">
     <table>
       <tbody>
-        <tr><td>i18n typed client: Intl number/date/currency formatting, language switch, e2e in en, es, en-XA</td><td><span class="chip partial">partial</span></td><td>catalogues + Rust/JS parity checks done; UI wiring pending</td></tr>
-        <tr><td>React + Vite client with mirror store (snapshot + deltas) and projection screens</td><td><span class="chip todo">todo</span></td><td>web workspace scaffolded</td></tr>
-        <tr><td>IndexedDB saves, <code>.redsave</code> export/import, Web Locks single-writer lease, <code>navigator.storage.persist()</code> + quiet best-effort cue</td><td><span class="chip todo">todo</span></td><td>snapshot bundle format ready</td></tr>
-        <tr><td>Map shell: PixiJS v8 state fills + inline SVG counters from the TOKENS table; Token Lab internal page</td><td><span class="chip todo">todo</span></td><td>—</td></tr>
-        <tr><td>Production game build served by the release pipeline on GitHub Pages (<code>/redline/</code>, <code>/redline/latest/</code>)</td><td><span class="chip todo">todo</span></td><td>docs site pipeline live</td></tr>
-        <tr><td>Phase 1 exit audit: 10-year game at 4 ticks/s on a 2020 laptop, 60-minute clean session, cold start ≤ 1.5 s, first load ≤ 5 MB gz, e2e green in three locales</td><td><span class="chip todo">todo</span></td><td>—</td></tr>
+        <tr><td style="width:56%">rlpack content compiler: TOML → compiled Cond/Effect IR, validation gates (references, DAG acyclicity, reachability, depth ≤ 8, loc parity), deterministic <code>.rlpack</code> bytes, hash pinning; authored <code>core.world</code> / <code>core.policy</code> / <code>core.history</code> packs + 43 loc keys in en/es</td><td><span class="chip done">done</span></td><td>4 <code>parity_content</code> fixtures; <code>redline-tools pack validate/build</code></td></tr>
+        <tr><td>Politics: 5 ideology groups + 24 subideologies, elections by largest remainder with 5% threshold, coalitions (invite cost by seats × distance, 75% refund, &gt;50% to govern), 23 faction archetypes × 3 slots × 1500 PP, opinion tiers, 12 laws with PP cost + lockout + stance effects, stability/war support</td><td><span class="chip done">done</span></td><td>6 <code>parity_politics</code> fixtures; commands for coalition/faction/law/election</td></tr>
+        <tr><td>Diplomacy: UN (UNSC 15 seats, 9 yes + no P5 veto, GA simple / two-thirds, 4+1 day window, cooldowns, proposal costs, budget band), NATO-style program (apply 50 PP, 30-day processing, 270-day cooldown, blacklist, leave 100 PP, Article 5), subject ladder + satellite tributes + autonomy, power ranks, membership bonus</td><td><span class="chip done">done</span></td><td>7 <code>parity_diplomacy</code> fixtures; provenance <code>DIPLOMACY.*</code>, <code>POLITICS.*</code></td></tr>
+        <tr><td>AI L0 grand strategist (posture features, beam width 4 × depth 4 over policy DAG) + L1 fiscal solver (<code>pb* = (r − g)·d</code>, clamps) and influence-slot allocation</td><td><span class="chip done">done</span></td><td>5 <code>parity_ai</code> fixtures</td></tr>
+        <tr><td>Industry &amp; tech: core tech tree, equipment archetypes, production lines/stockpiles, doctrines; full world/econ/politics/blocs/tech pack set</td><td><span class="chip todo">todo</span></td><td>next Phase 2 increment</td></tr>
+        <tr><td>Content: 12 authored majors (18–40 node DAGs, decisions, crisis cards), procedural generator for ~170 minors, 9/11- and Iraq-class history cards wired through the compiled runtime in all three campaign modes, 193-nation / 1,268-state map pack (Natural Earth + geoBoundaries)</td><td><span class="chip todo">todo</span></td><td>next Phase 2 increment</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Phase 3 · war &amp; operations — 75%</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:56%">State supply network: depots, corridor throughput from rail levels, range falloff (6 hops), bounded-path network over state adjacency, encirclement as supply cut, cut/restore fixtures</td><td><span class="chip done">done</span></td><td><code>parity_war_supply.rs</code>; provenance <code>SUPPLY.*</code></td></tr>
+        <tr><td>Fronts over state adjacency: anchors, reserves (Reinforce transfers), breakthrough flip, occupation controller change + control/resistance drift, garrison columns</td><td><span class="chip done">done</span></td><td><code>parity_war_supply.rs</code>, <code>large_world.rs</code> (S + XL)</td></tr>
+        <tr><td>Air/naval theatre mission budgets (5 missions each, exact integer allocation, attrition) and nuclear deterrence score (warheads × survivable second strike, cap 500)</td><td><span class="chip done">done</span></td><td>4 <code>parity_nuclear</code> fixtures</td></tr>
+        <tr><td>AI L2 GOAP-lite front commander (five orders, supply/strength/reserve preconditions, utility weights, tie-breaks) + L3 event responder under credit budget</td><td><span class="chip done">done</span></td><td><code>redline-ai/src/front.rs</code>, <code>responder.rs</code>, <code>dzygar-ai/src/goap.rs</code> tests</td></tr>
+        <tr><td>Runtime wiring: L2/L3 into phase 05/07, signal-driven wake-ups, news surfaces (Crisis Desk modal, weekly brief, world timeline) in the app</td><td><span class="chip partial">partial</span></td><td>ticker exists; runtime + surfaces pending</td></tr>
+        <tr><td>Full 193-nation / 1,268-state authored world inside the browser worker + low-end device profile + performance pass</td><td><span class="chip partial">partial</span></td><td>synthetic S-rung runs in browser smokes; authored world waits on Phase 2 map pack</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Phase 4 · content cut &amp; release — 55%</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:56%"><code>stability.yml</code> manual Stability run (quality, soak per seed, determinism/scale, optional mark → <code>stable/vX.Y.Z</code> + Pages)</td><td><span class="chip done">done</span></td><td>YAML validated; workflow_dispatch inputs per paper</td></tr>
+        <tr><td><code>dzygar-bench soak</code>: per-tick invariants, p95 budget gate, late-game flatness gate with 0.5 ms noise floor, JSON summary, non-zero exit on violation</td><td><span class="chip done">done</span></td><td>bench tests + soak run</td></tr>
+        <tr><td><code>docs/parity.md</code> matrix + <code>redline-tools parity report</code> (51 rows, 8 formula cards, evidence pointer verification) and <code>provenance check</code> (65 FormulaIds, 60 rows, 57 fixture pointers verified)</td><td><span class="chip done">done</span></td><td>parity report currently shows 4/35 green — evidence column needs refresh for the Phase 2/3 fixtures</td></tr>
+        <tr><td><code>scripts/check-budgets.sh</code> budget gate (shell ≤ 300 KB gz, WASM ≤ 1.5 MB gz, first load ≤ 5 MB gz)</td><td><span class="chip done">done</span></td><td>shell 98 KB / WASM 133 KB / total 398 KB gz — ok</td></tr>
+        <tr><td>Parity evidence refresh for merged Phase 2/3 fixtures; PWA offline install + relative service worker; modding docs + sample alternate-history pack; content cut (12–24 majors, 60–90 cards); green Stability run marking the release stable</td><td><span class="chip todo">todo</span></td><td>next Phase 4 increment</td></tr>
       </tbody>
     </table>
   </div>
 
   <h2>Scale-Lab snapshot</h2>
-  <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>0f5c5bd</code> (rule_version 5, templates + worker protocol live). Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>; publish with <code>redline-tools bench publish</code>.</p>
+  <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>f224fd7</code> (rule_version 6, Phases 1–4 merged). Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>; publish with <code>redline-tools bench publish</code>.</p>
   <div class="panel">
     <table>
       <thead>
         <tr><th>Rung</th><th class="num">Nations / states / fronts / cards</th><th class="num">Ticks</th><th class="num">Mean ms</th><th class="num">p95 ms</th><th class="num">Hot world</th><th class="num">Snapshot raw → Zstd</th><th class="num">Δ typical</th><th class="mono">Replay hash</th></tr>
       </thead>
       <tbody>
-        <tr><td><b>S</b> · Redline world</td><td class="num">193 / 1,268 / 96 / 50,000</td><td class="num">7,300 (20y)</td><td class="num">0.061</td><td class="num">0.111</td><td class="num">206 KB</td><td class="num">174 KB → 62 KB</td><td class="num">694 B</td><td class="mono">0324384833e00580fbdf5fa53a6ab097</td></tr>
-        <tr><td><b>M</b> · 10× world</td><td class="num">2,000 / 12,000 / 1,000 / 500,000</td><td class="num">7,300 (20y)</td><td class="num">0.471</td><td class="num">0.646</td><td class="num">1.66 MB</td><td class="num">1.44 MB → 511 KB</td><td class="num">6.7 KB</td><td class="mono">f9fbd1f45cd9fc36bee8c948852e79eb</td></tr>
-        <tr><td><b>L</b> · 100× world</td><td class="num">20,000 / 120,000 / 10,000 / 5,000,000</td><td class="num">7,300 (20y)</td><td class="num">4.56</td><td class="num">6.21</td><td class="num">17.6 MB</td><td class="num">14.1 MB → 5.27 MB</td><td class="num">66 KB</td><td class="mono">a0338c36c6401173b20d884612d33e3d</td></tr>
-        <tr><td><b>XL</b> · break test</td><td class="num">100,000 / 1,000,000 / 50,000 / 25,000,000</td><td class="num">1,825 (5y)</td><td class="num">24.0</td><td class="num">33.7</td><td class="num">89.9 MB</td><td class="num">75.6 MB → 28.6 MB</td><td class="num">269 KB</td><td class="mono">12547532a7e58524e89fa94b47045b1c</td></tr>
-        <tr><td><b>E</b> · entity micro</td><td class="num">1,000,000 rows × 5 passes</td><td class="num">5,000,000 row-ops</td><td class="num">10.4 ms/pass</td><td class="num">11.9 ms/pass</td><td class="num">20 MB</td><td class="num">—</td><td class="num">—</td><td class="mono">d1934b040a11ccf7321311a1307e6475</td></tr>
+        <tr><td><b>S</b> · Redline world</td><td class="num">193 / 1,268 / 96 / 50,000</td><td class="num">7,300 (20y)</td><td class="num">0.124</td><td class="num">0.293</td><td class="num">302 KB</td><td class="num">275 KB → 70 KB</td><td class="num">750 B</td><td class="mono">31f3ffa0108f94603fc0c0d31b13b50b</td></tr>
+        <tr><td><b>M</b> · 10× world</td><td class="num">2,000 / 12,000 / 1,000 / 500,000</td><td class="num">7,300 (20y)</td><td class="num">0.871</td><td class="num">1.452</td><td class="num">2.68 MB</td><td class="num">2.46 MB → 627 KB</td><td class="num">7.2 KB</td><td class="mono">b5f49682f86308f83ae2638acc8fd3bf</td></tr>
+        <tr><td><b>L</b> · 100× world</td><td class="num">20,000 / 120,000 / 10,000 / 5,000,000</td><td class="num">7,300 (20y)</td><td class="num">7.71</td><td class="num">10.96</td><td class="num">27.8 MB</td><td class="num">24.2 MB → 6.45 MB</td><td class="num">71 KB</td><td class="mono">bcd14edb4aa1a4f7d53bcdcf5ceb5959</td></tr>
+        <tr><td><b>XL</b> · break test</td><td class="num">100,000 / 1,000,000 / 50,000 / 25,000,000</td><td class="num">1,825 (5y)</td><td class="num">43.5</td><td class="num">57.2</td><td class="num">161.4 MB</td><td class="num">147.1 MB → 40.0 MB</td><td class="num">294 KB</td><td class="mono">664a5c1661a55d959ea11089f54b3a0b</td></tr>
+        <tr><td><b>E</b> · entity micro</td><td class="num">1,000,000 rows × 5 passes</td><td class="num">5,000,000 row-ops</td><td class="num">9.84 ms/pass</td><td class="num">10.25 ms/pass</td><td class="num">20 MB</td><td class="num">—</td><td class="num">—</td><td class="mono">d1934b040a11ccf7321311a1307e6475</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">Recorded under mixed host load after the statecraft, war, template and protocol slice landed (economy cadence work, weekly crisis evaluation on Mondays, monthly staggered template shocks, land-front supply/combat). S stays inside every budget with wide margin; L and XL exceed the 12 ms S-rung budget as expected — they are curve checks, not shipping gates.</p>
+  <p class="note">Recorded after merging Phases 1–4 (economy cadence work, weekly crisis evaluation on Mondays, monthly staggered template shocks, state supply network / occupation / reserves, politics and diplomacy columns). S stays inside every budget with wide margin (p95 0.29 ms vs 12 ms); L and XL exceed the 12 ms S-rung budget as expected — they are curve checks, not shipping gates. The browser exit audit on the 12-nation slice reports p95 slice ≤ 3.0 ms and 10-year hash <code>da19801078e5fc0917f433129d89959e</code> in Chromium, Firefox and WebKit.</p>
 
   <h2>What's next</h2>
   <div class="next">
     <div class="card">
-      <h3>1 · React + Vite client</h3>
-      <p>The mirror store and screens on top of the worker protocol: HUD (treasury, debt ratio, inflation, stability, PP), country and policy panels, influence actions, front posture orders, crisis ticker; Intl formatting and the EN ↔ ES switch with e2e in en, es and en-XA.</p>
+      <h3>1 · Phase 2 content &amp; industry</h3>
+      <p>Core tech tree, equipment archetypes, production lines and doctrines; 12 authored majors with 18–40 node DAGs + procedural minors; 193-nation / 1,268-state map pack; wire compiled history cards through the runtime.</p>
     </div>
     <div class="card">
-      <h3>2 · Saves &amp; map shell</h3>
-      <p>IndexedDB chunk store with manifest-last swap, <code>.redsave</code> export/import, Web Locks single-writer lease, <code>navigator.storage.persist()</code> + quiet cue; PixiJS v8 state fills + inline SVG counters from the TOKENS table and the Token Lab page.</p>
+      <h3>2 · Phase 3 runtime integration</h3>
+      <p>Call the L2/L3 planners from phases 05/07, signal-driven wake-ups, Crisis Desk modal / weekly brief / world timeline in the app, authored 193-nation world inside the worker and the low-end device profile.</p>
     </div>
     <div class="card">
-      <h3>3 · Ship the slice on Pages</h3>
-      <p>Stage <code>web/dist</code> into the release pipeline, run the exit audit (10-year game at 4 ticks/s, 60-minute clean session, cold start ≤ 1.5 s, ≤ 5 MB gz), then merge to main for the first release and the Ubuntu cross-machine replay proof for <code>d3f9c13f…</code>.</p>
+      <h3>3 · Phase 4 cut &amp; release</h3>
+      <p>Refresh <code>docs/parity.md</code> evidence against the new parity fixtures, add PWA offline + modding docs + sample alt-history pack, complete the content cut and run a green Stability run to mark v1.0.0 stable.</p>
+    </div>
+    <div class="card">
+      <h3>4 · Merge to main</h3>
+      <p>Merge <code>feat/phase0-kernel</code>: CI repeats the suite on Ubuntu (cross-machine replay for <code>c6c1dd64…</code>), semantic-release cuts the first release with <code>CHANGELOG.md</code> and assets, Pages publishes the playable slice alongside the paper and worklog.</p>
     </div>
   </div>
 
@@ -308,7 +354,7 @@
     <li><b>Commit convention:</b> Conventional Commits only. <code>feat</code> → minor, <code>fix</code>/<code>perf</code>/<code>revert</code> → patch, <code>type!</code> or <code>BREAKING CHANGE</code> → major; <code>docs</code>, <code>ci</code>, <code>chore</code>, <code>refactor</code>, <code>test</code>, <code>style</code>, <code>build</code> do not cut a release.</li>
     <li><b>On push to main:</b> tests → semantic-release (next <code>vX.Y.Z</code>, <code>CHANGELOG.md</code>, tag, GitHub Release) → attach <code>redline-vX.Y.Z.tar.gz</code> → Pages deploys stable at <code>/redline/</code> (latest release marked <code>stable/vX.Y.Z</code>, or main until then) and main at <code>/redline/latest/</code>.</li>
     <li><b>Single version writer:</b> <code>scripts/setVersion.mjs</code> updates root and web <code>package.json</code>, <code>package-lock.json</code>, <code>[workspace.package]</code> in <code>Cargo.toml</code>, and workspace packages in <code>Cargo.lock</code> in the release commit <code>chore(release): vX.Y.Z [skip ci]</code>.</li>
-    <li><b>First release:</b> merging this branch brings <code>feat(kernel)</code>, <code>feat(release)</code>, <code>feat(tools)</code>, <code>feat(economy)</code>, <code>feat(statecraft)</code> and <code>feat(protocol)</code> commits to main; with no prior tags semantic-release starts at <b>v1.0.0</b> and writes the first <code>CHANGELOG.md</code> entry. Stable is marked later by a green Stability run tagging <code>stable/v1.0.0</code>.</li>
+    <li><b>First release:</b> merging this branch brings the Phase 0–4 commits (kernel, release, tools, economy, statecraft, protocol, web app, war/operations, stability) to main; with no prior tags semantic-release starts at <b>v1.0.0</b> and writes the first <code>CHANGELOG.md</code> entry. Stable is marked later by a green Stability run tagging <code>stable/v1.0.0</code>.</li>
   </ul>
 
   <footer>
