@@ -1,11 +1,13 @@
-# Publish the design paper in docs/initial-design/ to GitHub Pages.
+# Publish the docs/ folder to GitHub Pages:
+#   /                    → docs/index.html (placeholder landing; the game will live here later)
+#   /initial-design/     → docs/initial-design/ (the Redline design paper, single HTML file)
 name: Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - "docs/initial-design/**"
+      - "docs/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,9 +28,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - name: Stage the site
+        run: |
+          set -euo pipefail
+          mkdir -p site/initial-design
+          cp docs/index.html site/index.html
+          cp -R docs/initial-design/. site/initial-design/
+          touch site/.nojekyll site/initial-design/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/initial-design
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
