@@ -48,13 +48,13 @@ fn parse_report(path: &Path) -> Result<ReportRow, String> {
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{}: missing rung", path.display()))?
         .to_string();
+    // Keep the full ISO timestamp so reports written on the same day order by time, not by
+    // the lexicographic order of their (random) commit hashes.
     let date = v
         .get("date")
         .and_then(Value::as_str)
         .unwrap_or("")
-        .chars()
-        .take(10)
-        .collect::<String>();
+        .to_string();
     let commit = v
         .get("commit")
         .and_then(Value::as_str)
@@ -111,6 +111,10 @@ fn parse_report(path: &Path) -> Result<ReportRow, String> {
             .unwrap_or(0),
         micro_rows,
     })
+}
+
+fn short_date(date: &str) -> &str {
+    &date[..date.len().min(10)]
 }
 
 fn group(n: u64) -> String {
@@ -200,7 +204,7 @@ fn render_block(latest: &[Option<ReportRow>; 5]) -> String {
                 };
                 out.push_str(&format!(
                     "        <tr><td>{}</td><td><code>{}</code></td><td><strong>{}</strong></td><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{:.2}</td><td class=\"num\">{}</td><td>{}</td></tr>\n",
-                    r.date,
+                    short_date(&r.date),
                     r.commit,
                     rung,
                     counts,
@@ -251,7 +255,7 @@ pub(crate) fn publish_in_text(
         .map(|(i, r)| match &latest[i] {
             Some(row) => format!(
                 "{r}: {} {} p95={}ms",
-                row.date,
+                short_date(&row.date),
                 row.commit,
                 fmt_ms(row.p95_ms)
             ),
