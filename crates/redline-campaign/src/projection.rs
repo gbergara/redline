@@ -1,0 +1,262 @@
+//! Public projection of the campaign systems for the UI mirror. Read-only view built on demand;
+//! hidden truths (intelligence ground truth, internal rolls) and private AI scratch never appear.
+
+use crate::Campaign;
+use crate::defs::{Definitions, date_at};
+use crate::design::{design_mission_power, mission_power};
+use crate::force::{compute_totals, formation_readiness, pending_deliveries, template_revision};
+use crate::intel::report_reliability;
+use crate::market;
+use crate::state::CampaignState;
+use serde_json::{Map, Value, json};
+use std::collections::BTreeMap;
+
+pub fn catalog_json(defs: &Definitions) -> Value {
+    let mut equipment = Map::new();
+    for m in defs.models.values() {
+        equipment.insert(m.id.clone(), json!({
+            "id": m.id, "nameKey": m.name_key, "category": m.category, "origin": m.origin,
+            "introduced": m.introduced, "costCents": m.cost_cents, "buildDays": m.build_days,
+            "upkeepCentsPerDay": m.upkeep_cents_per_day, "fuelLitresPerDay": m.fuel_litres_per_day,
+            "crew": m.crew, "stats": m.stats, "source": { "ref": m.source.r#ref, "status": m.source.status },
+        }));
+    }
+    let mut categories = Map::new();
+    for c in defs.categories.values() {
+        categories.insert(
+            c.id.clone(),
+            json!({ "id": c.id, "nameKey": c.name_key, "branch": c.branch }),
+        );
+    }
+    let techs: Vec<Value> = defs
+        .techs
+        .values()
+        .map(|t| {
+            json!({
+                "id": t.id, "nameKey": t.name_key, "summaryKey": t.summary_key, "days": t.days,
+                "prerequisites": t.prerequisites, "unlocks": t.effects.unlocks,
+            })
+        })
+        .collect();
+    let mut designer_categories = Vec::new();
+    let mut by_cat: BTreeMap<String, Vec<&crate::defs::ModuleDef>> = BTreeMap::new();
+    for m in defs.modules.values() {
+        by_cat.entry(m.category.clone()).or_default().push(m);
+    }
+    for (cat, mods) in by_cat {
+        let slots: Vec<String> = defs
+            .designers
+            .values()
+            .filter(|d| d.category == cat)
+            .flat_map(|d| d.platforms.iter().flat_map(|p| p.slots.clone()))
+            .collect();
+        let mut slots_sorted = slots;
+        slots_sorted.sort();
+        slots_sorted.dedup();
+        designer_categories.push(json!({
+            "category": cat,
+            "categoryNameKey": format!("designer.category.{cat}"),
+            "slots": slots_sorted,
+            "modules": mods.iter().map(|m| json!({
+                "id": m.id, "nameKey": m.name_key, "slot": m.slot, "weight": m.weight,
+                "availableFrom": m.available_from, "requiresTech": m.requires_tech, "effects": m.effects,
+            })).collect::<Vec<_>>(),
+        }));
+    }
+    let designers: Vec<Value> = defs.designers.values().map(|d| json!({
+        "id": d.id, "nameKey": d.name_key, "country": d.country, "category": d.category,
+        "requiresTech": d.requires_tech, "capacity": d.capacity,
+        "platforms": defs.platforms.values().filter(|p| p.designer_id == d.id).map(|p| json!({
+            "id": p.id, "nameKey": p.name_key, "baseModel": p.base_model, "maxWeight": p.max_weight,
+            "baseStats": p.base_stats, "slots": p.slots, "allowedModules": p.allowed_modules,
+        })).collect::<Vec<_>>(),
+    })).collect();
+    let mut unit_types = Map::new();
+    for u in defs.unit_types.values() {
+        unit_types.insert(u.id.clone(), json!({
+            "id": u.id, "nameKey": u.name_key, "branch": u.branch, "personnel": u.personnel,
+            "equipment": u.equipment.iter().map(|e| json!({ "category": e.category, "count": e.count })).collect::<Vec<_>>(),
+            "fuelLitresPerDay": u.fuel_litres_per_day, "supplyTonsPerDay": u.supply_tons_per_day,
+            "trainingDays": u.training_days, "baseCostCents": u.base_cost_cents,
+            "mobility": { "speedKmh": u.mobility.speed_kmh, "mode": u.mobility.mode },
+            "combat": { "attack": u.combat.attack, "defense": u.combat.defense, "breakthrough": u.combat.breakthrough },
+            "tags": u.tags,
+        }));
+    }
+    let offers: Vec<Value> = defs.offers.values().map(|o| json!({
+        "id": o.id, "nameKey": o.name_key, "seller": o.seller, "model": o.model, "quantity": o.quantity,
+        "condition": o.condition, "unitPriceCents": o.unit_price_cents, "currency": o.currency,
+        "availableFrom": o.available_from, "leadDays": o.lead_days, "lotSize": o.lot_size,
+        "lotIntervalDays": o.lot_interval_days, "embargoedTo": o.export.embargoed_to,
+    })).collect();
+    let missions: Vec<Value> = defs.missions.values().map(|m| json!({
+        "id": m.id, "nameKey": m.name_key, "descriptionKey": m.description_key, "domain": m.domain,
+        "durationDays": m.duration_days, "costCents": m.cost_cents, "exposureBps": m.exposure_bps,
+    })).collect();
+    let funding: Vec<Value> = defs.funding.iter().map(|f| json!({
+        "level": f.level, "nameKey": f.name_key, "dailyCostCents": f.daily_cost_cents, "successBonusBps": f.success_bonus_bps,
+    })).collect();
+    let agencies: Vec<Value> = defs
+        .agencies
+        .values()
+        .map(|a| json!({ "id": a.id, "nameKey": a.name_key, "country": a.country }))
+        .collect();
+    let decisions: Vec<Value> = defs.decisions.values().map(|d| json!({
+        "id": d.id, "nameKey": d.name_key, "descriptionKey": d.description_key, "availableFrom": d.available_from,
+        "costCents": d.cost_cents, "cooldownDays": d.cooldown_days,
+    })).collect();
+    let events: Vec<Value> = defs.events.values().map(|e| json!({
+        "id": e.id, "nameKey": e.name_key, "bodyKey": e.body_key, "kind": e.kind,
+        "dateFrom": e.trigger.date_from, "dateTo": e.trigger.date_to,
+        "choices": e.choices.iter().map(|c| json!({ "id": c.id, "labelKey": c.label_key })).collect::<Vec<_>>(),
+    })).collect();
+    let countries: Vec<Value> = defs
+        .countries
+        .values()
+        .map(|c| {
+            json!({
+                "tag": c.tag, "nameKey": c.name_key, "startDate": c.start_date,
+                "start": { "population": c.start.population, "gdpMusd": c.start.gdp_musd },
+                "government": { "leader": c.government.leader, "termEnd": c.government.term_end },
+                "dataStatus": c.data_status,
+            })
+        })
+        .collect();
+    json!({
+        "equipment": equipment, "categories": categories, "techs": techs,
+        "designerCategories": designer_categories, "designers": designers, "unitTypes": unit_types,
+        "offers": offers, "missions": missions, "funding": funding, "agencies": agencies,
+        "decisions": decisions, "events": events, "countries": countries,
+    })
+}
+
+pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
+    let defs = &c.defs;
+    let st = &c.state;
+    let today = date_at(defs, st.last_tick);
+    let mut countries = Map::new();
+    let mut eligible: Map<String, Value> = Map::new();
+    for (tag, ledger) in &st.ledger {
+        let formations: Vec<Value> = ledger.formations.values().map(|f| {
+            let readiness = formation_readiness(st, defs, tag, &f.id, st.last_tick);
+            let req = crate::force::formation_required(st, defs, f);
+            json!({
+                "id": f.id, "nameKey": f.name_key, "customName": f.custom_name, "templateId": f.template_id,
+                "templateRev": f.template_rev, "equipment": f.equipment, "training": f.training,
+                "supply": f.supply, "fuel": f.fuel, "required": req,
+                "pending": pending_deliveries(st, tag, &f.id), "readiness": readiness,
+            })
+        }).collect();
+        let designs: Vec<Value> = st.designs.values().filter(|d| &d.tag == tag).map(|d| {
+            let power = design_mission_power(&d.category, &d.stats.stats);
+            json!({
+                "id": d.id, "designerId": d.designer_id, "platformId": d.platform_id, "category": d.category,
+                "modules": d.modules, "rev": d.rev, "label": d.label, "baseDesignId": d.base_design_id,
+                "stats": { "stats": d.stats.stats, "costCents": d.stats.cost_cents, "buildDays": d.stats.build_days, "upkeepCentsPerDay": d.stats.upkeep_cents_per_day, "totalWeight": d.stats.total_weight },
+                "status": d.status, "createdTick": d.created_tick, "exportable": d.exportable, "produced": d.produced,
+                "missionPower": power,
+            })
+        }).collect();
+        let lines: Vec<Value> = st.lines.values().filter(|l| &l.tag == tag).map(|l| json!({
+            "id": l.id, "designId": l.design_id, "unitsPerWeek": l.units_per_week, "active": l.active,
+            "startedTick": l.started_tick, "produced": l.produced, "paidCents": l.paid_cents,
+        })).collect();
+        let contracts: Vec<Value> = st.contracts.values().filter(|k| &k.buyer_tag == tag || &k.seller_tag == tag).map(|k| json!({
+            "id": k.id, "offerId": k.offer_id, "sellerTag": k.seller_tag, "buyerTag": k.buyer_tag,
+            "modelId": k.model_id, "category": k.category, "qty": k.qty, "unitPriceCents": k.unit_price_cents,
+            "totalCents": k.total_cents, "paidCents": k.paid_cents, "refundedCents": k.refunded_cents,
+            "sellerReceivedCents": k.seller_received_cents, "reservedQty": k.reserved_qty,
+            "shipments": k.shipments.iter().map(|s| json!({ "index": s.index, "qty": s.qty, "dueTick": s.due_tick, "status": s.status, "deliveredTick": s.delivered_tick })).collect::<Vec<_>>(),
+            "status": k.status, "createdTick": k.created_tick, "destinationFormationId": k.destination_formation_id,
+        })).collect();
+        let mission_power_by_cat: BTreeMap<String, i64> = [
+            "equipment.fighter",
+            "equipment.helicopter",
+            "equipment.mbt",
+            "equipment.frigate",
+        ]
+        .iter()
+        .map(|cat| ((*cat).to_string(), mission_power(st, tag, cat)))
+        .collect();
+        let decision_states: Vec<Value> = defs.decisions.values().map(|d| {
+            let blocked = crate::events::decision_block_reason(st, defs, tag, &d.id, st.last_tick);
+            json!({
+                "id": d.id, "costCents": d.cost_cents, "cooldownDays": d.cooldown_days,
+                "lastUsedTick": ledger.decisions_used.get(&d.id), "blocked": blocked.map(|e| e.code),
+            })
+        }).collect();
+        eligible.insert(
+            tag.clone(),
+            json!(crate::events::eligible_events(st, defs, tag, st.last_tick)),
+        );
+        countries.insert(tag.clone(), json!({
+            "tag": tag, "budgetCents": ledger.budget_cents, "incomePerDay": ledger.income_per_day,
+            "stockpile": ledger.stockpile, "techs": ledger.techs, "designers": ledger.designers,
+            "agencyId": ledger.agency_id, "embargoes": ledger.embargoes, "flags": ledger.flags,
+            "modifiers": ledger.modifiers.iter().map(|m| json!({ "key": m.key, "value": m.value, "untilTick": m.until_tick })).collect::<Vec<_>>(),
+            "research": { "current": ledger.research.current, "progress": ledger.research.progress },
+            "formations": formations, "designs": designs, "lines": lines, "contracts": contracts,
+            "decisions": decision_states, "missionPower": mission_power_by_cat,
+            "offers": market::offer_view(st, defs, tag),
+        }));
+    }
+    let templates: Map<String, Value> = st.templates.iter().map(|(id, t)| {
+        let derived: BTreeMap<String, Value> = t.revisions.iter().map(|r| {
+            let totals = compute_totals(defs, &r.components);
+            (r.rev.to_string(), json!({
+                "personnel": totals.personnel, "equipment": totals.equipment, "fuelLitresPerDay": totals.fuel_litres_per_day,
+                "supplyTonsPerDay": totals.supply_tons_per_day, "trainingDays": totals.training_days,
+                "baseCostCents": totals.base_cost_cents, "estimatedEquipmentCostCents": totals.estimated_equipment_cost_cents,
+                "estimatedCostCents": totals.estimated_cost_cents, "speedKmh": totals.speed_kmh, "mode": totals.mode,
+                "attack": totals.attack, "defense": totals.defense, "breakthrough": totals.breakthrough,
+            }))
+        }).collect();
+        let active = template_revision(st, id, None);
+        (id.clone(), json!({
+            "id": t.id, "nameKey": t.name_key, "customName": t.custom_name, "availableFrom": t.available_from,
+            "tags": t.tags, "retired": t.retired, "activeRev": t.active_rev, "createdBy": t.created_by,
+            "revisions": t.revisions.iter().map(|r| json!({
+                "rev": r.rev, "label": r.label, "createdTick": r.created_tick,
+                "components": r.components.iter().map(|c| json!({ "type": c.r#type, "count": c.count })).collect::<Vec<_>>(),
+                "policy": { "category": r.equipment_policy.category, "allowOlderModels": r.equipment_policy.allow_older_models },
+            })).collect::<Vec<_>>(),
+            "derived": derived,
+            "activePolicy": active.map(|r| json!({ "category": r.equipment_policy.category, "allowOlderModels": r.equipment_policy.allow_older_models })),
+        }))
+    }).collect();
+    let intel: Map<String, Value> = st.intel.iter().map(|(id, a)| (id.clone(), json!({
+        "id": a.id, "tag": a.tag, "fundingLevel": a.funding_level, "security": a.security,
+        "agents": a.agents.iter().map(|g| json!({ "id": g.id, "code": g.code, "skill": g.skill, "status": g.status, "missionId": g.mission_id })).collect::<Vec<_>>(),
+        "networks": a.networks,
+        "missions": a.missions.iter().map(|m| json!({
+            "id": m.id, "missionId": m.mission_id, "agentId": m.agent_id, "targetTag": m.target_tag,
+            "startTick": m.start_tick, "endTick": m.end_tick, "status": m.status, "exposureBps": m.exposure_bps,
+            "outcome": m.outcome, "reportId": m.report_id,
+        })).collect::<Vec<_>>(),
+        "reports": a.reports.iter().rev().map(|r| json!({
+            "id": r.id, "targetTag": r.target_tag, "domain": r.domain, "tick": r.tick, "low": r.low, "high": r.high,
+            "confidence": r.confidence, "unit": r.unit, "reliability": report_reliability(r, st.last_tick), "ageDays": (st.last_tick - r.tick).max(0),
+        })).collect::<Vec<_>>(),
+    }))).collect();
+    json!({
+        "loaded": true,
+        "today": today,
+        "tick": st.last_tick,
+        "seed": st.seed,
+        "stateVersion": st.version,
+        "packId": defs.manifest.pack_id,
+        "startDate": defs.manifest.start_date,
+        "latestHistoricalDate": defs.manifest.latest_historical_date,
+        "catalog": catalog_json(defs),
+        "countries": countries,
+        "templates": templates,
+        "intel": intel,
+        "events": { "eligible": eligible, "resolved": st.events_resolved },
+        "log": st.log.iter().rev().take(30).map(|l| json!({ "tick": l.tick, "tag": l.tag, "key": l.key, "vars": l.vars })).collect::<Vec<_>>(),
+    })
+}
+
+/// Convenience for the wasm layer: projection for a single country's market view (unused by UI).
+pub fn offers_json(state: &CampaignState, defs: &Definitions, buyer: &str) -> Value {
+    Value::Array(market::offer_view(state, defs, buyer))
+}

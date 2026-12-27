@@ -1,0 +1,1209 @@
+//! Acceptance tests for the simulation-owned campaign systems.
+//! The pack fixture is generated from the editable YAML pack by
+//! `node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json`.
+
+use redline_campaign::Campaign;
+use redline_campaign::defs::Definitions;
+use redline_campaign::engine::{advance_days, dispatch_value, step_day};
+use redline_campaign::force::{assign_equipment, formation_readiness};
+use redline_campaign::intel::{
+    WorldFacts, confidence_for, estimate_band, report_reliability, start_mission,
+};
+use redline_campaign::state::CampaignState;
+use serde_json::{Value, json};
+
+const PACK: &str = include_str!("fixtures/pack.json");
+
+fn new_campaign(seed: u64) -> Campaign {
+    Campaign::from_pack_json(PACK, seed, 0).expect("pack fixture must validate")
+}
+fn no_ai() -> Vec<String> {
+    Vec::new()
+}
+fn all_tags(c: &Campaign) -> Vec<String> {
+    c.state.ledger.keys().cloned().collect()
+}
+fn facts(c: &Campaign) -> WorldFacts {
+    WorldFacts::from_defs(&c.defs)
+}
+fn tick_day(c: &mut Campaign, days: i64, ai: &[String]) {
+    let f = facts(c);
+    let from = c.state.last_tick;
+    advance_days(&mut c.state, &c.defs, from, from + days, &f, ai);
+}
+fn budget(c: &Campaign, tag: &str) -> i64 {
+    c.state
+        .ledger
+        .get(tag)
+        .map(|l| l.budget_cents)
+        .unwrap_or(-1)
+}
+fn stock(c: &Campaign, tag: &str, model: &str) -> i64 {
+    c.state
+        .ledger
+        .get(tag)
+        .and_then(|l| l.stockpile.get(model))
+        .copied()
+        .unwrap_or(0)
+}
+fn assigned(c: &Campaign, tag: &str, formation: &str, category: &str) -> i64 {
+    c.state
+        .ledger
+        .get(tag)
+        .and_then(|l| l.formations.get(formation))
+        .and_then(|f| f.equipment.get(category))
+        .map(|m| m.values().sum())
+        .unwrap_or(0)
+}
+
+/// The synthetic scenario from the brief: a formation requiring 30 vehicles with 20 assigned and
+/// none in reserve; buy 10 from a seller holding 15; six arrive first; save/reload; four arrive.
+#[test]
+fn required_scenario_buy_deliver_reload_and_clear_shortage() {
+    let mut c = new_campaign(42);
+    let ai = no_ai();
+    // Synthetic formation: template.synthetic.ifv_company requires exactly 30 IFVs.
+    let fid = dispatch_value(&mut c.state, &c.defs, "create_formation", &json!({ "tag": "USA", "template": "template.synthetic.ifv_company", "name": "Synthetic IFV Company" }), 0).unwrap()["id"].as_str().unwrap().to_string();
+    // 20 vehicles already assigned, nothing left in reserve.
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .stockpile
+        .insert("equipment.bradley".into(), 20);
+    assign_equipment(&mut c.state, &c.defs, "USA", &fid, "equipment.bradley", 20).unwrap();
+    // No reserve of IFVs.
+    for (m, q) in c.state.ledger.get_mut("USA").unwrap().stockpile.iter_mut() {
+        if c.defs.models.get(m).map(|d| d.category.as_str()) == Some("equipment.ifv") {
+            *q = 0;
+        }
+    }
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .stockpile
+        .retain(|_, q| *q > 0);
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 20);
+    // Another readiness problem that must survive fixing the equipment shortage.
+    {
+        let f = c
+            .state
+            .ledger
+            .get_mut("USA")
+            .unwrap()
+            .formations
+            .get_mut(&fid)
+            .unwrap();
+        f.supply = 60;
+        f.fuel = 80;
+        f.training = 90;
+    }
+    let r0 = formation_readiness(&c.state, &c.defs, "USA", &fid, 0);
+    assert_eq!(r0.categories.len(), 1);
+    assert_eq!(
+        (
+            r0.categories[0].required,
+            r0.categories[0].assigned,
+            r0.categories[0].short
+        ),
+        (30, 20, 10)
+    );
+    assert!(r0.equipment_penalty > 0);
+    assert!(r0.supply_penalty > 0 && r0.fuel_penalty > 0 && r0.training_penalty > 0);
+    let other_penalties = r0.supply_penalty + r0.fuel_penalty + r0.training_penalty;
+    assert_eq!(r0.readiness, 100 - r0.equipment_penalty - other_penalties);
+
+    // Seller RUS holds 15 BMP-3; the offer promises 15.
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 15);
+    let buyer_budget0 = budget(&c, "USA");
+    let unit_price = c
+        .defs
+        .offers
+        .get("offer.rus.bmp3_surplus")
+        .unwrap()
+        .unit_price_cents;
+    assert_eq!(unit_price, 265_000_000);
+
+    // Buy 10: deliver 6 first (day 3), then 4 (day 6).
+    let cid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 10, "destination": fid,
+            "schedule": [ { "qty": 6, "afterDays": 3 }, { "qty": 4, "afterDays": 6 } ],
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let contract = c.state.contracts.get(&cid).unwrap().clone();
+    assert_eq!(
+        (
+            contract.qty,
+            contract.reserved_qty,
+            contract.status.as_str()
+        ),
+        (10, 10, "active")
+    );
+    assert_eq!(contract.total_cents, 10 * unit_price);
+    assert_eq!(contract.paid_cents, 10 * unit_price);
+    assert_eq!(contract.seller_received_cents, 0);
+    // Reserved stock left the seller's unreserved stockpile: 5 remain and cannot be sold twice.
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+    assert_eq!(budget(&c, "USA"), buyer_budget0 - 10 * unit_price);
+    // A second buyer trying to buy more than the remaining 5 must be rejected.
+    let over = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 6,
+        }),
+        0,
+    );
+    assert!(
+        over.is_err(),
+        "seller must not be able to sell reserved stock again"
+    );
+    assert_eq!(over.unwrap_err().code, "contract.offer_exhausted");
+    // Offer view reports sellable = 5 for the remaining unreserved stock.
+    let offers = redline_campaign::market::offer_view(&c.state, &c.defs, "USA");
+    let view = offers
+        .iter()
+        .find(|o| o["id"] == "offer.rus.bmp3_surplus")
+        .unwrap();
+    assert_eq!(view["sellable"], 5);
+
+    // Day 3: first shipment of 6 arrives -> 26 of 30, 4 outstanding.
+    tick_day(&mut c, 3, &ai);
+    let r1 = formation_readiness(&c.state, &c.defs, "USA", &fid, 3);
+    assert_eq!(
+        (
+            r1.categories[0].assigned,
+            r1.categories[0].short,
+            r1.categories[0].pending
+        ),
+        (26, 4, 4)
+    );
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 26);
+    {
+        let k = c.state.contracts.get(&cid).unwrap();
+        assert_eq!(k.reserved_qty, 4);
+        assert_eq!(k.seller_received_cents, 6 * unit_price);
+        assert_eq!(k.status, "active");
+        assert_eq!(
+            k.shipments
+                .iter()
+                .filter(|s| s.status == "delivered")
+                .count(),
+            1
+        );
+    }
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+    let income = c.state.ledger["USA"].income_per_day;
+    // Daily net = procurement income minus the CIA's level-1 running cost (40M cents/day).
+    let agency_cost = c
+        .defs
+        .funding
+        .iter()
+        .find(|f| f.level == 1)
+        .unwrap()
+        .daily_cost_cents;
+    let net = income - agency_cost;
+    assert_eq!(
+        budget(&c, "USA"),
+        buyer_budget0 + net * 3 - 10 * unit_price,
+        "no extra charge on delivery"
+    );
+    // Equipment penalty is smaller but still present; other penalties unchanged.
+    assert!(
+        r1.equipment_penalty > 0 && r1.equipment_penalty < r0.equipment_penalty,
+        "r1 pen {} r0 pen {} r1 cats {:?}",
+        r1.equipment_penalty,
+        r0.equipment_penalty,
+        r1.categories
+    );
+    assert_eq!(
+        (r1.supply_penalty, r1.fuel_penalty, r1.training_penalty),
+        (r0.supply_penalty, r0.fuel_penalty, r0.training_penalty)
+    );
+
+    // Save and reload: state JSON round-trips through the snapshot sections.
+    let state_json = c.state_json();
+    let restored =
+        Campaign::from_snapshot(PACK, &state_json).expect("snapshot sections must restore");
+    // Compare the public projections of the two states at this tick.
+    assert_eq!(c.projection_value(None), restored.projection_value(None));
+
+    // Continue on the restored campaign: day 6 delivers the remaining 4.
+    let mut c = restored;
+    tick_day(&mut c, 3, &ai); // tick 6
+    let r2 = formation_readiness(&c.state, &c.defs, "USA", &fid, 6);
+    assert_eq!(
+        (
+            r2.categories[0].assigned,
+            r2.categories[0].short,
+            r2.categories[0].pending
+        ),
+        (30, 0, 0)
+    );
+    assert!(r2.fully_equipped);
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 30);
+    {
+        let k = c.state.contracts.get(&cid).unwrap();
+        assert_eq!(k.status, "completed");
+        assert_eq!(k.reserved_qty, 0);
+        assert_eq!(k.seller_received_cents, 10 * unit_price);
+        assert_eq!(k.refunded_cents, 0);
+        assert_eq!(
+            k.shipments
+                .iter()
+                .filter(|s| s.status == "delivered")
+                .count(),
+            2
+        );
+    }
+    // Five left with the seller; correct payments; no further charges.
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+    assert_eq!(budget(&c, "USA"), buyer_budget0 + net * 6 - 10 * unit_price);
+    // Equipment penalty removed, other readiness penalties remain.
+    assert_eq!(r2.equipment_penalty, 0);
+    assert!(r2.causes.iter().all(|k| k.key != "equipment"));
+    for key in ["supply", "fuel", "training"] {
+        assert!(
+            r2.causes.iter().any(|k| k.key == key),
+            "penalty {key} must remain"
+        );
+    }
+    assert_eq!(
+        (r2.supply_penalty, r2.fuel_penalty, r2.training_penalty),
+        (r0.supply_penalty, r0.fuel_penalty, r0.training_penalty)
+    );
+    assert_eq!(r2.readiness, 100 - other_penalties);
+
+    // Advancing further never duplicates deliveries or refunds.
+    tick_day(&mut c, 5, &ai);
+    assert_eq!(
+        assigned(&c, "USA", &fid, "equipment.ifv"),
+        30,
+        "deliveries must not repeat"
+    );
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+    let k = c.state.contracts.get(&cid).unwrap();
+    assert_eq!(
+        (k.status.as_str(), k.refunded_cents, k.seller_received_cents),
+        ("completed", 0, 10 * unit_price)
+    );
+}
+
+/// Interrupted shipment and cancellation rules: pending shipments are cancelled, the undelivered
+/// value is refunded once, reserved goods return to the seller, delivered units stay.
+#[test]
+fn interrupted_shipment_and_cancellation_rules() {
+    let mut c = new_campaign(7);
+    let ai = no_ai();
+    let fid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let price = c.defs.offers["offer.rus.bmp3_surplus"].unit_price_cents;
+    let b0 = budget(&c, "USA");
+    let cid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 10, "destination": fid,
+            "schedule": [ { "qty": 6, "afterDays": 2 }, { "qty": 4, "afterDays": 12 } ],
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+    tick_day(&mut c, 2, &ai);
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 6);
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+
+    // Interrupt while 4 units are still pending: refund 4 × price, return 4 units to RUS.
+    let res = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "interrupt_contract",
+        &json!({ "tag": "USA", "contract": cid }),
+        2,
+    )
+    .unwrap();
+    assert_eq!(res["status"], "interrupted");
+    assert_eq!(res["refundedCents"], 4 * price);
+    {
+        let k = c.state.contracts.get(&cid).unwrap();
+        assert_eq!(k.status, "interrupted");
+        assert_eq!(k.reserved_qty, 0);
+        assert_eq!(k.refunded_cents, 4 * price);
+        assert_eq!(k.seller_received_cents, 6 * price);
+        assert_eq!(k.paid_cents - k.refunded_cents, 6 * price);
+        assert_eq!(
+            k.shipments
+                .iter()
+                .filter(|s| s.status == "delivered")
+                .count(),
+            1
+        );
+        assert_eq!(
+            k.shipments
+                .iter()
+                .filter(|s| s.status == "cancelled")
+                .count(),
+            1
+        );
+    }
+    assert_eq!(
+        stock(&c, "RUS", "equipment.bmp3"),
+        9,
+        "4 reserved units return to the seller"
+    );
+    assert_eq!(
+        assigned(&c, "USA", &fid, "equipment.ifv"),
+        6,
+        "delivered units stay with the buyer"
+    );
+    // Budget: two days of net income (income minus agency running cost), minus the 6 units kept.
+    let agency_cost = c
+        .defs
+        .funding
+        .iter()
+        .find(|f| f.level == 1)
+        .unwrap()
+        .daily_cost_cents;
+    let net = c.state.ledger["USA"].income_per_day - agency_cost;
+    assert_eq!(budget(&c, "USA"), b0 + net * 2 - 6 * price);
+
+    // Idempotent settlement: retrying interrupt or cancel never refunds twice.
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "interrupt_contract",
+        &json!({ "tag": "USA", "contract": cid }),
+        3,
+    )
+    .unwrap();
+    assert_eq!(again["refundedCents"], 4 * price);
+    let _ = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "cancel_contract",
+        &json!({ "tag": "USA", "contract": cid }),
+        4,
+    )
+    .unwrap();
+    let k = c.state.contracts.get(&cid).unwrap();
+    assert_eq!(
+        (k.status.as_str(), k.refunded_cents, k.reserved_qty),
+        ("interrupted", 4 * price, 0)
+    );
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 9);
+    assert_eq!(budget(&c, "USA"), b0 + net * 2 - 6 * price);
+    // The cancelled shipment never arrives on day 12.
+    tick_day(&mut c, 12, &ai);
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 6);
+
+    // Buyer cancellation before any delivery: full refund and all stock released.
+    let b1 = budget(&c, "USA");
+    let cid2 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 5, "destination": fid,
+        }),
+        14,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 4);
+    assert_eq!(budget(&c, "USA"), b1 - 5 * price);
+    let res2 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "cancel_contract",
+        &json!({ "tag": "USA", "contract": cid2 }),
+        14,
+    )
+    .unwrap();
+    assert_eq!(res2["refundedCents"], 5 * price);
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 9);
+    assert_eq!(budget(&c, "USA"), b1);
+    assert_eq!(c.state.contracts.get(&cid2).unwrap().status, "cancelled");
+
+    // Embargo: active contracts are interrupted with refunds, and new ones are rejected.
+    let cid3 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 4, "destination": fid,
+            "schedule": [ { "qty": 4, "afterDays": 5 } ],
+        }),
+        14,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let b2 = budget(&c, "USA");
+    let emb = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "apply_embargo",
+        &json!({ "seller": "RUS", "target": "USA" }),
+        14,
+    )
+    .unwrap();
+    assert_eq!(emb["interrupted"], json!([cid3]));
+    assert_eq!(c.state.contracts.get(&cid3).unwrap().status, "interrupted");
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 9);
+    assert_eq!(budget(&c, "USA"), b2 + 4 * price);
+    let blocked = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 1 }),
+        14,
+    );
+    assert_eq!(blocked.unwrap_err().code, "contract.embargoed");
+
+    // Bad schedules are rejected with actionable codes.
+    let bad = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.usa.hemtt_surplus", "qty": 5,
+            "schedule": [ { "qty": 2, "afterDays": 1 }, { "qty": 2, "afterDays": 2 } ],
+        }),
+        14,
+    );
+    assert!(bad.is_err());
+}
+
+/// AI-only simulation: every country is driven by the Rust AI for 60 days, deterministically.
+#[test]
+fn ai_only_simulation_runs_and_is_deterministic() {
+    let run = || {
+        let mut c = new_campaign(7);
+        let ai = all_tags(&c);
+        // AI procurement needs a buyer-side shortage in a category that is on offer for export:
+        // USA 4th mech is short 28 IFVs (92 of 120) and RUS offers 15 BMP-3 (not embargoed to USA).
+        tick_day(&mut c, 60, &ai);
+        c
+    };
+    let a = run();
+    let b = run();
+    assert_eq!(
+        a.state_json(),
+        b.state_json(),
+        "AI-only run must be deterministic"
+    );
+
+    // Budgets never go negative and stockpiles/assignments stay non-negative.
+    for (tag, l) in &a.state.ledger {
+        assert!(l.budget_cents >= 0, "{tag} budget negative");
+        for (m, q) in &l.stockpile {
+            assert!(*q >= 0, "{tag} stockpile {m} negative");
+        }
+        for f in l.formations.values() {
+            for (cat, models) in &f.equipment {
+                for (m, q) in models {
+                    assert!(*q >= 0, "{tag}/{} {cat}/{m} negative", f.id);
+                }
+            }
+        }
+    }
+    // Research started for every country that still has a reachable tech (USA starts with all 8).
+    for (tag, l) in &a.state.ledger {
+        let available = a.defs.techs.values().any(|t| {
+            !l.techs.iter().any(|x| x == &t.id)
+                && t.prerequisites
+                    .iter()
+                    .all(|p| l.techs.iter().any(|x| x == p))
+        });
+        let progressed: i64 = l.research.progress.values().sum();
+        assert!(
+            !available || l.research.current.is_some() || progressed > 0,
+            "{tag} never researched"
+        );
+    }
+    // AI bought the offered BMP-3s for the USA shortage and they were delivered into the formation.
+    let contracts: Vec<_> = a
+        .state
+        .contracts
+        .values()
+        .filter(|k| k.buyer_tag == "USA" && k.seller_tag == "RUS")
+        .collect();
+    assert!(!contracts.is_empty(), "AI must sign procurement contracts");
+    assert!(
+        contracts.iter().any(|k| k.status == "completed"),
+        "contracts must deliver"
+    );
+    assert!(
+        assigned(&a, "USA", "formation.usa.4th_mech", "equipment.ifv") > 92,
+        "delivered IFVs must reach the shortage formation"
+    );
+    assert_eq!(stock(&a, "RUS", "equipment.bmp3"), 0);
+    // Intelligence: agents recruited and networks/missions progressed.
+    let agency = &a.state.intel["agency.usa.cia"];
+    assert!(!agency.agents.is_empty(), "AI recruits agents");
+    assert!(
+        agency
+            .missions
+            .iter()
+            .any(|m| m.status == "done" || m.status == "failed"),
+        "AI runs missions"
+    );
+    assert!(
+        agency.networks.values().any(|v| *v > 0),
+        "AI builds networks"
+    );
+    // At least one report exists with a valid band and confidence; no hidden truth is serialised.
+    let reports = &agency.reports;
+    assert!(!reports.is_empty(), "AI gathers reports");
+    for r in reports {
+        assert!(r.low <= r.high);
+        assert!(r.confidence >= 10 && r.confidence <= 95);
+        assert!(r.tick <= a.state.last_tick);
+    }
+    let json = a.state_json();
+    assert!(
+        !json.contains("trueValue") && !json.contains("true_value"),
+        "reports must not carry hidden truth"
+    );
+    // Events eligible for AI countries were resolved at least once when their window opened.
+    assert!(
+        a.state
+            .events_resolved
+            .contains_key("event.2000.budget_review"),
+        "AI resolves dated events"
+    );
+}
+
+/// Designers: modules change derived stats, cost and mission power; production delivers models.
+#[test]
+fn designers_modules_production_and_mission_power() {
+    let mut c = new_campaign(11);
+    let ai = no_ai();
+    // Incompatible module (naval module on a fighter platform) is rejected.
+    let bad = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+            "modules": { "airframe": "module.fighter.airframe.light_4gen", "radar": "module.naval.sensors.spy1d" },
+        }),
+        0,
+    );
+    let bad_msg = bad
+        .expect_err("naval sensor on a fighter platform must be rejected")
+        .to_string();
+    assert!(bad_msg.contains("module"), "unexpected error: {bad_msg}");
+
+    let base = dispatch_value(&mut c.state, &c.defs, "create_design", &json!({
+        "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+        "modules": { "airframe": "module.fighter.airframe.light_4gen", "radar": "module.fighter.radar.mech_scan" },
+        "label": "Falcon A",
+    }), 0).unwrap()["id"].as_str().unwrap().to_string();
+    let d1 = c.state.designs[&base].clone();
+    assert_eq!(d1.rev, 1);
+    assert_eq!(d1.status, "prototype");
+    // Extra payload module raises payload and cost (derived trade-off).
+    let improved = dispatch_value(&mut c.state, &c.defs, "upgrade_design", &json!({
+        "tag": "USA", "design": base, "addModules": { "payload": "module.fighter.payload.amraam_pylon" }, "label": "Falcon B",
+    }), 0).unwrap()["id"].as_str().unwrap().to_string();
+    let d2 = c.state.designs[&improved].clone();
+    assert_eq!(d2.rev, 2);
+    assert_eq!(d2.base_design_id.as_deref(), Some(base.as_str()));
+    assert!(d2.stats.stats["payload"] > d1.stats.stats["payload"]);
+    assert!(d2.stats.cost_cents > d1.stats.cost_cents);
+    // Retiring the parent keeps the new revision alive; parent stops accepting production.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "retire_design",
+        &json!({ "tag": "USA", "design": base }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.designs[&base].status, "retired");
+    assert_eq!(c.state.designs[&improved].status, "prototype");
+
+    // Production: start a line at 2/week; after 7 days two aircraft are built and paid for.
+    let budget0 = budget(&c, "USA");
+    let f16_before = stock(&c, "USA", "equipment.f16c");
+    let line = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": improved, "rate": 2 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(c.state.designs[&improved].status, "production");
+    assert!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_production",
+            &json!({ "tag": "USA", "design": improved, "rate": 2 }),
+            0
+        )
+        .is_err(),
+        "one active line per design"
+    );
+    tick_day(&mut c, 7, &ai);
+    // Net income for 7 days was added; spending is 2 × unit cost and two airframes reached the stockpile.
+    let spent = 2 * c.state.designs[&improved].stats.cost_cents;
+    let agency_cost = c
+        .defs
+        .funding
+        .iter()
+        .find(|f| f.level == 1)
+        .unwrap()
+        .daily_cost_cents;
+    let net = c.state.ledger["USA"].income_per_day - agency_cost;
+    assert_eq!(budget(&c, "USA"), budget0 + net * 7 - spent);
+    assert_eq!(stock(&c, "USA", "equipment.f16c"), f16_before + 2);
+    assert_eq!(c.state.lines[&line].produced, 2);
+    // Mission results depend on the design's modules: power uses produced units × module stats.
+    let power = redline_campaign::design::mission_power(&c.state, "USA", "equipment.fighter");
+    assert!(power > 0);
+    let old_power_per_unit =
+        redline_campaign::design::design_mission_power(&d1.category, &d1.stats.stats);
+    let new_power_per_unit =
+        redline_campaign::design::design_mission_power(&d2.category, &d2.stats.stats);
+    assert!(new_power_per_unit > old_power_per_unit);
+    assert_eq!(power, 2 * new_power_per_unit);
+
+    // Refit: move a newer model from reserve into a formation; old models return to reserve.
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .stockpile
+        .insert("equipment.bmp3".into(), 3);
+    let before_bradley = assigned(&c, "USA", "formation.usa.4th_mech", "equipment.ifv");
+    let replaced = dispatch_value(&mut c.state, &c.defs, "refit", &json!({ "tag": "USA", "formation": "formation.usa.4th_mech", "category": "equipment.ifv", "toModel": "equipment.bmp3", "qty": 3 }), 7).unwrap();
+    assert_eq!(replaced["replaced"], 3);
+    let f = &c.state.ledger["USA"].formations["formation.usa.4th_mech"];
+    assert_eq!(f.equipment["equipment.ifv"]["equipment.bmp3"], 3);
+    assert_eq!(
+        f.equipment["equipment.ifv"]["equipment.bradley"],
+        before_bradley - 3
+    );
+    assert_eq!(
+        stock(&c, "USA", "equipment.bradley"),
+        15 + 3,
+        "original 15 offer stock plus 3 returned"
+    );
+    assert_eq!(stock(&c, "USA", "equipment.bmp3"), 0);
+}
+
+/// Research, intelligence reports: better networks narrow estimates; older reports decay.
+#[test]
+fn intelligence_reports_narrow_with_better_intel_and_decay_with_age() {
+    // Confidence and band width respond monotonically to better networks/skill/funding/security.
+    let low = confidence_for(0, 1, 0, 0);
+    let high = confidence_for(100, 3, 3, 100);
+    assert!(high > low);
+    let truth = 1_000;
+    let (l_lo, l_hi) = estimate_band(truth, low);
+    let (h_lo, h_hi) = estimate_band(truth, high);
+    assert!(l_lo <= truth && truth <= l_hi);
+    assert!(h_lo <= truth && truth <= h_hi);
+    assert!(
+        (h_hi - h_lo) < (l_hi - l_lo),
+        "better intel must narrow the estimate band"
+    );
+
+    let mut c = new_campaign(5);
+    let ai = no_ai();
+    let mut facts = facts(&c);
+    facts.economy.insert("RUS".into(), 400_000);
+    // Give the CIA a strong network so the first gather succeeds reliably; recruit one agent.
+    {
+        let a = c.state.intel.get_mut("agency.usa.cia").unwrap();
+        a.networks.insert("RUS".into(), 80);
+        a.agents.push(redline_campaign::state::IntelAgent {
+            id: "agent.9".into(),
+            code: "A-09".into(),
+            skill: 3,
+            status: "idle".into(),
+            mission_id: None,
+        });
+    }
+    let b0 = budget(&c, "USA");
+    start_mission(
+        &mut c.state,
+        &c.defs,
+        "USA",
+        "mission.gather.economy",
+        Some("agent.9".into()),
+        Some("RUS".into()),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        budget(&c, "USA"),
+        b0 - c.defs.missions["mission.gather.economy"].cost_cents
+    );
+    for day in 1..=14 {
+        step_day(&mut c.state, &c.defs, day, &facts, &ai);
+    }
+    let agency = c.state.intel["agency.usa.cia"].clone();
+    let mission = agency
+        .missions
+        .iter()
+        .find(|m| m.mission_id == "mission.gather.economy")
+        .unwrap();
+    if mission.outcome.as_deref() == Some("success") {
+        let r = agency.reports.last().unwrap();
+        assert_eq!(r.target_tag, "RUS");
+        assert_eq!(r.domain, "economy");
+        assert!(
+            r.low <= 400_000 && 400_000 <= r.high,
+            "estimate band must contain the true value"
+        );
+        assert!(r.confidence > low);
+        // Reliability starts near confidence and decays with age; old reports are less reliable.
+        let rel0 = report_reliability(r, r.tick);
+        let rel30 = report_reliability(r, r.tick + 30);
+        let rel90 = report_reliability(r, r.tick + 90);
+        assert_eq!(rel0, r.confidence);
+        assert!(rel30 < rel0 && rel90 < rel30);
+        assert!(rel90 >= 5);
+        // The report never stores the hidden true value.
+        let serialized = serde_json::to_string(r).unwrap();
+        assert!(!serialized.contains("true"));
+    } else {
+        // Even on the rare compromised/failure roll the mission must have settled and freed the agent.
+        assert!(mission.status == "failed" || mission.status == "done");
+    }
+    // Research: unknown techs and missing prerequisites are rejected; valid projects progress
+    // day by day and complete.
+    let unknown = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "RUS", "tech": "tech.does_not_exist" }),
+        14,
+    );
+    assert_eq!(unknown.unwrap_err().code, "research.unknown_tech");
+    c.state
+        .ledger
+        .get_mut("RUS")
+        .unwrap()
+        .techs
+        .retain(|t| t != "tech.fighter_3gen");
+    let locked = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "RUS", "tech": "tech.fighter_4gen" }),
+        14,
+    );
+    assert_eq!(locked.unwrap_err().code, "research.prerequisite_missing");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "RUS", "tech": "tech.fighter_3gen" }),
+        14,
+    )
+    .unwrap();
+    tick_day(&mut c, 18, &ai);
+    assert!(
+        c.state.ledger["RUS"]
+            .techs
+            .iter()
+            .any(|t| t == "tech.fighter_3gen"),
+        "18-day project completes"
+    );
+    let now = c.state.last_tick;
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "RUS", "tech": "tech.fighter_4gen" }),
+        now,
+    )
+    .unwrap();
+    tick_day(&mut c, 30, &ai);
+    assert!(
+        c.state.ledger["RUS"]
+            .techs
+            .iter()
+            .any(|t| t == "tech.fighter_4gen"),
+        "30-day follow-up completes"
+    );
+}
+
+/// Templates: create, duplicate, rename, revise, preview surplus, apply selectively, retire.
+#[test]
+fn template_editing_revisions_and_surplus_equipment() {
+    let mut c = new_campaign(3);
+    let created = dispatch_value(&mut c.state, &c.defs, "create_template", &json!({
+        "byTag": "USA", "name": "Test Mech Team",
+        "components": [ { "type": "unit.mechanized_infantry", "count": 2 }, { "type": "unit.engineers", "count": 1 } ],
+        "policy": { "category": "equipment.ifv", "allowOlderModels": true },
+    }), 0).unwrap();
+    let tid = created["id"].as_str().unwrap().to_string();
+    let id2 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "duplicate_template",
+        &json!({ "template": tid, "byTag": "USA" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "rename_template",
+        &json!({ "template": id2, "name": "Renamed Copy" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        c.state.templates[&id2].custom_name.as_deref(),
+        Some("Renamed Copy")
+    );
+    // Invalid template (policy not required by components) is rejected.
+    let bad = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_template",
+        &json!({
+            "byTag": "USA", "components": [ { "type": "unit.engineers", "count": 1 } ],
+            "policy": { "category": "equipment.fighter", "allowOlderModels": true },
+        }),
+        0,
+    );
+    assert_eq!(bad.unwrap_err().code, "template.policy_not_required");
+
+    // Derived totals match the components: 2 mech + 1 engineers = 1540 personnel, 120 IFV, 12 trucks, 1200 rifles.
+    let p = c.projection_value(None);
+    let d = &p["templates"][&tid]["derived"]["1"];
+    assert_eq!(d["personnel"], 2 * 620 + 300);
+    assert_eq!(d["equipment"]["equipment.ifv"], 80);
+    assert_eq!(d["equipment"]["equipment.truck"], 12);
+    assert_eq!(d["equipment"]["equipment.rifle"], 2 * 480 + 240);
+
+    let fid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": tid }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // Give the formation equipment for the r1 requirement.
+    for (model, qty) in [
+        ("equipment.bradley", 80),
+        ("equipment.hemtt", 12),
+        ("equipment.m4_carbine", 1200),
+    ] {
+        c.state
+            .ledger
+            .get_mut("USA")
+            .unwrap()
+            .stockpile
+            .insert(model.into(), qty);
+        assign_equipment(&mut c.state, &c.defs, "USA", &fid, model, qty).unwrap();
+    }
+    // Revise to 1 mech + 1 engineers (IFV 40, trucks 12, rifles 720): surplus IFV 40 & rifles 480.
+    let rev = dispatch_value(&mut c.state, &c.defs, "revise_template", &json!({
+        "template": tid, "label": "lean",
+        "components": [ { "type": "unit.mechanized_infantry", "count": 1 }, { "type": "unit.engineers", "count": 1 } ],
+        "policy": { "category": "equipment.ifv", "allowOlderModels": true },
+    }), 0).unwrap();
+    assert_eq!(rev["rev"], 2);
+    // The existing formation keeps r1 until the revision is applied.
+    assert_eq!(c.state.ledger["USA"].formations[&fid].template_rev, 1);
+    // Preview matches apply: surplus bradley 40 and m4 480 returned to the stockpile.
+    let preview = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "preview_revision",
+        &json!({ "tag": "USA", "formation": fid, "rev": 2 }),
+        0,
+    )
+    .unwrap();
+    let ifv = preview["deltas"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["category"] == "equipment.ifv")
+        .unwrap();
+    assert_eq!(ifv["surplusModelQty"], json!([["equipment.bradley", 40]]));
+    assert_eq!(ifv["shortageAfter"], 0);
+    let bud_before = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "apply_revision",
+        &json!({ "tag": "USA", "formation": fid, "rev": 2 }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.ledger["USA"].formations[&fid].template_rev, 2);
+    assert_eq!(
+        stock(&c, "USA", "equipment.bradley"),
+        40,
+        "surplus IFVs return to stockpile"
+    );
+    assert_eq!(
+        stock(&c, "USA", "equipment.m4_carbine"),
+        480,
+        "surplus rifles return to stockpile"
+    );
+    assert_eq!(assigned(&c, "USA", &fid, "equipment.ifv"), 40);
+    assert_eq!(budget(&c, "USA"), bud_before, "revision is free");
+    // New formations use the active revision.
+    let fid2 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": tid }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(c.state.ledger["USA"].formations[&fid2].template_rev, 2);
+    // Retire: existing formations keep operating; revisions are refused.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "retire_template",
+        &json!({ "template": tid }),
+        0,
+    )
+    .unwrap();
+    assert!(c.state.templates[&tid].retired);
+    assert!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "create_formation",
+            &json!({ "tag": "USA", "template": tid }),
+            0
+        )
+        .is_err()
+    );
+    // Auto-fill uses the returned reserve to equip the new formation.
+    let res = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "auto_fill",
+        &json!({ "tag": "USA", "formation": fid2 }),
+        0,
+    )
+    .unwrap();
+    assert!(res["remainingShort"].as_i64().unwrap() >= 40);
+    assert_eq!(assigned(&c, "USA", &fid2, "equipment.ifv"), 40);
+}
+
+/// Editing the data pack (as YAML would be edited) changes results with no Rust change.
+#[test]
+fn editing_pack_data_changes_the_game_without_code_changes() {
+    let mut pack: Value = serde_json::from_str(PACK).unwrap();
+    let files = pack["files"].as_array_mut().unwrap();
+    // 1 · raise the BMP-3 offer price by 100M cents in markets/offers.yaml
+    for f in files.iter_mut() {
+        if f["entry"] == "markets/offers.yaml" {
+            for o in f["data"]["offers"].as_array_mut().unwrap() {
+                if o["id"] == "offer.rus.bmp3_surplus" {
+                    o["unit_price_cents"] = json!(365_000_000);
+                }
+            }
+        }
+        // 2 · change the synthetic unit type to require 31 vehicles instead of 30 in templates/unit_types.yaml
+        if f["entry"] == "templates/unit_types.yaml" {
+            for u in f["data"]["unit_types"].as_array_mut().unwrap() {
+                if u["id"] == "unit.synthetic_ifv_company" {
+                    u["equipment"][0]["count"] = json!(31);
+                }
+            }
+        }
+    }
+    let edited = serde_json::to_string(&pack).unwrap();
+    let mut c = Campaign::from_pack_json(&edited, 1, 0).expect("edited pack must validate");
+    let fid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let cid = dispatch_value(&mut c.state, &c.defs, "sign_contract", &json!({ "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 10, "destination": fid, "schedule": [ { "qty": 10, "afterDays": 1 } ] }), 0).unwrap()["id"].as_str().unwrap().to_string();
+    assert_eq!(c.state.contracts[&cid].unit_price_cents, 365_000_000);
+    assert_eq!(c.state.contracts[&cid].total_cents, 3_650_000_000);
+    let req = redline_campaign::force::formation_required(
+        &c.state,
+        &c.defs,
+        &c.state.ledger["USA"].formations[&fid],
+    );
+    assert_eq!(
+        req["equipment.ifv"], 31,
+        "edited unit type requirement flows into the game"
+    );
+    // And the pristine pack rejects impossible data (e.g. negative inventory).
+    let mut broken: Value = serde_json::from_str(PACK).unwrap();
+    for f in broken["files"].as_array_mut().unwrap() {
+        if f["entry"] == "countries/RUS.yaml" {
+            f["data"]["inventory"]["stockpile"]["equipment.bmp3"] = json!(-4);
+        }
+    }
+    let errs = Definitions::from_pack_json(&broken.to_string()).unwrap_err();
+    assert!(
+        errs.iter().any(|e| e.contains("non-negative")),
+        "negative inventory must be rejected: {errs:?}"
+    );
+}
+
+/// Events and decisions: dated window, once-only resolution, modifier effects and cooldowns.
+#[test]
+fn events_and_decisions_apply_once_and_respect_cooldowns() {
+    let mut c = new_campaign(9);
+    let ai = no_ai();
+    // Before 1 Feb 2000 the budget review is not yet eligible.
+    tick_day(&mut c, 20, &ai);
+    assert!(c.state.events_resolved.is_empty());
+    tick_day(&mut c, 12, &ai); // tick 32 -> 2000-02-02
+    let eligible =
+        redline_campaign::events::eligible_events(&c.state, &c.defs, "USA", c.state.last_tick);
+    assert!(eligible.contains(&"event.2000.budget_review".to_string()));
+    let f = "formation.usa.4th_mech";
+    let now = c.state.last_tick;
+    let r_before = formation_readiness(&c.state, &c.defs, "USA", f, now);
+    let b0 = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_event",
+        &json!({ "tag": "USA", "event": "event.2000.budget_review", "choice": "expand" }),
+        now,
+    )
+    .unwrap();
+    assert_eq!(budget(&c, "USA"), b0 - 2_000_000_000);
+    let r_after = formation_readiness(&c.state, &c.defs, "USA", f, now);
+    assert_eq!(r_after.modifier_bonus, r_before.modifier_bonus + 4);
+    assert_eq!(r_after.readiness, r_before.readiness + 4);
+    // Once resolved, it cannot fire again and no other choice can overwrite it.
+    assert!(
+        redline_campaign::events::eligible_events(&c.state, &c.defs, "USA", now)
+            .iter()
+            .all(|e| e != "event.2000.budget_review")
+    );
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_event",
+        &json!({ "tag": "USA", "event": "event.2000.budget_review", "choice": "defer" }),
+        now,
+    );
+    assert_eq!(again.unwrap_err().code, "event.already_resolved");
+    // The modifier expires after its 60-day window.
+    let r_later = formation_readiness(&c.state, &c.defs, "USA", f, now + 61);
+    assert_eq!(r_later.modifier_bonus, r_before.modifier_bonus);
+
+    // Decisions: cost, cooldown and effect.
+    let b1 = budget(&c, "USA");
+    let cost = c.defs.decisions["decision.2000.mobilization_exercise"].cost_cents;
+    let now = c.state.last_tick;
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "use_decision",
+        &json!({ "tag": "USA", "decision": "decision.2000.mobilization_exercise" }),
+        now,
+    )
+    .unwrap();
+    assert_eq!(budget(&c, "USA"), b1 - cost);
+    let blocked = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "use_decision",
+        &json!({ "tag": "USA", "decision": "decision.2000.mobilization_exercise" }),
+        now + 10,
+    );
+    assert_eq!(blocked.unwrap_err().code, "decision.cooldown");
+    let second = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "use_decision",
+        &json!({ "tag": "USA", "decision": "decision.2000.mobilization_exercise" }),
+        now + 90,
+    );
+    assert!(second.is_ok(), "usable again after the cooldown");
+    // Unknown ids fail cleanly.
+    assert!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "use_decision",
+            &json!({ "tag": "USA", "decision": "decision.nope" }),
+            0
+        )
+        .is_err()
+    );
+}
+
+/// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and
+/// date track deterministically.
+#[test]
+fn long_run_invariants_and_dates() {
+    let mut c = new_campaign(123);
+    let ai = no_ai();
+    tick_day(&mut c, 365, &ai);
+    assert_eq!(c.state.last_tick, 365);
+    let p = c.projection_value(None);
+    assert_eq!(p["today"], "2000-12-31");
+    assert_eq!(p["tick"], 365);
+    for l in c.state.ledger.values() {
+        assert!(l.budget_cents > 0);
+    }
+    // Serialization round-trip keeps the state identical.
+    let restored = Campaign::from_snapshot(PACK, &c.state_json()).unwrap();
+    assert_eq!(c.projection_value(None), restored.projection_value(None));
+    let _ = CampaignState::from_defs(&c.defs, 123);
+}

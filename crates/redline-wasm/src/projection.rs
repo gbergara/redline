@@ -47,7 +47,7 @@ pub const AIR_MISSION_KEYS: [&str; 5] = [
 /// Stable keys for naval theatre missions (0..4).
 pub const NAVAL_MISSION_KEYS: [&str; 5] = ["patrol", "strike", "convoyRaid", "escort", "mineLay"];
 
-fn tag_string(tag: &[u8]) -> String {
+pub(crate) fn tag_string(tag: &[u8]) -> String {
     let end = tag.iter().position(|b| *b == 0).unwrap_or(tag.len());
     String::from_utf8_lossy(&tag[..end]).into_owned()
 }
@@ -252,7 +252,7 @@ fn country_slot(raw: u32, country_count: usize) -> u32 {
 }
 
 /// Full UI projection of the current world.
-pub fn projection_json(session: &Session<RedlineRules>) -> String {
+pub fn projection_value(session: &Session<RedlineRules>) -> Value {
     let w: &World = session.world();
     let tick = session.tick();
     let country_count = w.countries.len();
@@ -657,7 +657,21 @@ pub fn projection_json(session: &Session<RedlineRules>) -> String {
             "nuclearFractionMaxBps": nuclear::NUC_FRACTION_MAX_BPS,
         },
     })
-    .to_string()
+}
+
+/// Engine projection as JSON text (no campaign section); used by projection tests.
+#[cfg(test)]
+pub fn projection_json(session: &Session<RedlineRules>) -> String {
+    projection_value(session).to_string()
+}
+
+/// Engine projection with the campaign systems projection attached as `campaign`.
+pub fn projection_json_with_campaign(session: &Session<RedlineRules>, campaign: Value) -> String {
+    let mut v = projection_value(session);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("campaign".to_string(), campaign);
+    }
+    v.to_string()
 }
 
 fn hex(bytes: &[u8]) -> String {

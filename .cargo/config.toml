@@ -1,0 +1,4 @@
+# Optimise the WebAssembly bundle for size (the worker bundle budget is measured in gzip bytes).
+# Native engine builds keep the workspace release profile unchanged.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "opt-level=z"]

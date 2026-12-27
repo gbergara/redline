@@ -314,6 +314,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "redline-campaign"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "redline-rules"
 version = "0.0.0"
 dependencies = [
@@ -344,6 +352,7 @@ dependencies = [
  "dzygar-flow",
  "dzygar-proto",
  "dzygar-snapshot",
+ "redline-campaign",
  "redline-rules",
  "serde_json",
  "wasm-bindgen",

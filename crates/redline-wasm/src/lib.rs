@@ -13,6 +13,10 @@ mod projection;
 use dzygar_bridge::{BridgeError, Session};
 use dzygar_core::{Bps, Cents};
 use dzygar_flow::{Command, RejectCode};
+use redline_campaign::Campaign as CampaignSystems;
+use redline_campaign::ai::ai_tags;
+use redline_campaign::engine::advance_days;
+use redline_campaign::intel::WorldFacts;
 use redline_rules::{
     Cmd, CountryId, FrontId, RedlineRules, Rung, World, hash_hex, synthetic_config,
 };
@@ -305,6 +309,27 @@ pub struct GameSession {
     inner: Session<RedlineRules>,
     last_delta: Vec<u8>,
     last_delta_bytes: u32,
+    /// Authoritative campaign systems (force, market, designers, intel, research, events).
+    campaign: Option<CampaignSystems>,
+    player_tag: Option<String>,
+}
+
+/// Snapshot wrapper magic: [magic 4][defs_len u32][state_len u32][defs JSON][state JSON][engine bundle].
+const CAMPAIGN_MAGIC: &[u8; 4] = b"RLC1";
+
+fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFacts {
+    let mut facts = WorldFacts::from_defs(&camp.defs);
+    let w = inner.world();
+    for slot in w.country_slots.iter_alive() {
+        let s = slot as usize;
+        let tag = projection::tag_string(&w.countries.tag[s]);
+        if facts.economy.contains_key(&tag) {
+            let gdp_musd =
+                dzygar_core::div_round(w.countries.gdp_micro[s].0, 1_000_000_000_000).max(0);
+            facts.economy.insert(tag, gdp_musd);
+        }
+    }
+    facts
 }
 
 #[wasm_bindgen]
@@ -317,6 +342,37 @@ impl GameSession {
             inner: Session::new(world, cfg, SOLO_WASM_HASH, 0),
             last_delta: Vec::new(),
             last_delta_bytes: 0,
+            campaign: None,
+            player_tag: Some("USA".to_string()),
+        }
+    }
+
+    /// Load the campaign definitions pack (JSON produced from the editable YAML pack).
+    /// Returns `{ok:true}` or `{ok:false, errors:[...]}`. An invalid pack is rejected and never
+    /// enters authoritative state.
+    #[wasm_bindgen(js_name = loadCampaignDefs)]
+    pub fn load_campaign_defs(&mut self, pack_json: &str) -> String {
+        let tick = self.inner.tick() as i64;
+        let seed = self.inner.config().seed;
+        match CampaignSystems::from_pack_json(pack_json, seed, tick) {
+            Ok(c) => {
+                self.campaign = Some(c);
+                serde_json::json!({ "ok": true }).to_string()
+            }
+            Err(errors) => serde_json::json!({ "ok": false, "errors": errors }).to_string(),
+        }
+    }
+
+    /// True when the session has no campaign pack yet (legacy save restored, or not loaded).
+    #[wasm_bindgen(js_name = needsCampaignDefs)]
+    pub fn needs_campaign_defs(&self) -> bool {
+        self.campaign.is_none()
+    }
+
+    fn campaign_value(&self) -> serde_json::Value {
+        match &self.campaign {
+            Some(c) => c.projection_value(self.player_tag.as_deref()),
+            None => serde_json::json!({ "loaded": false }),
         }
     }
 
@@ -325,15 +381,43 @@ impl GameSession {
         projection::header_json(&self.inner)
     }
 
-    /// JSON projection of the current world for the UI mirror.
+    /// JSON projection of the current world for the UI mirror, including the campaign systems
+    /// projection (`campaign` key; `{loaded:false}` for legacy saves without a campaign pack).
     pub fn projection(&self) -> String {
-        projection::projection_json(&self.inner)
+        projection::projection_json_with_campaign(&self.inner, self.campaign_value())
     }
 
     /// Queue one JSON command envelope (`{seat, seq, tickGuard, action, ...}`). Commands are
     /// applied in `(seat, seq)` order at the next `advance`; validation rejections surface in
     /// that advance's `rejected` array as language-neutral keys.
     pub fn submit(&mut self, envelope_json: &str) -> String {
+        // Campaign commands are applied immediately to simulation-owned campaign state by the
+        // same worker; they never touch engine world state and are not queued to the next tick.
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(envelope_json) {
+            if v.get("action").and_then(serde_json::Value::as_str) == Some("campaign") {
+                if v.get("op").and_then(serde_json::Value::as_str) == Some("set_player") {
+                    self.player_tag = v
+                        .get("tag")
+                        .and_then(serde_json::Value::as_str)
+                        .map(|s| s.to_string());
+                    return serde_json::json!({ "ok": true, "queued": false }).to_string();
+                }
+                let Some(camp) = self.campaign.as_mut() else {
+                    return serde_json::json!({ "ok": false, "code": "campaign.not_loaded" })
+                        .to_string();
+                };
+                return match camp.apply_json(&v) {
+                    Ok(payload) => {
+                        serde_json::json!({ "ok": true, "queued": false, "result": payload })
+                            .to_string()
+                    }
+                    Err(e) => {
+                        serde_json::json!({ "ok": false, "code": e.code, "detail": e.detail })
+                            .to_string()
+                    }
+                };
+            }
+        }
         match parse_envelope(envelope_json) {
             Ok(cmd) => {
                 self.inner.enqueue(cmd);
@@ -350,6 +434,17 @@ impl GameSession {
             .inner
             .advance(ticks)
             .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        // Step the campaign systems once per simulated day after the engine advanced.
+        if let Some(camp) = self.campaign.as_mut() {
+            let new_tick = self.inner.tick() as i64;
+            let facts = {
+                let inner = &self.inner;
+                world_facts(inner, camp)
+            };
+            let ai = ai_tags(&camp.state, self.player_tag.as_deref());
+            let from = camp.state.last_tick;
+            advance_days(&mut camp.state, &camp.defs, from, new_tick, &facts, &ai);
+        }
         self.last_delta = out.delta;
         self.last_delta_bytes = out.report.delta_bytes;
         let rejected: Vec<&'static str> = out
@@ -400,10 +495,27 @@ impl GameSession {
             .inner
             .snapshot_bundle(if cfg!(feature = "zstd") { 3 } else { 0 })
             .map_err(|e: BridgeError| JsValue::from_str(&e.to_string()))?;
-        Ok(bundle)
+        match &self.campaign {
+            Some(c) => {
+                let defs = c.pack_json.as_bytes();
+                let state = c.state_json().into_bytes();
+                let mut out = Vec::with_capacity(12 + defs.len() + state.len() + bundle.len());
+                out.extend_from_slice(CAMPAIGN_MAGIC);
+                out.extend_from_slice(&(defs.len() as u32).to_le_bytes());
+                out.extend_from_slice(&(state.len() as u32).to_le_bytes());
+                out.extend_from_slice(defs);
+                out.extend_from_slice(&state);
+                out.extend_from_slice(&bundle);
+                Ok(out)
+            }
+            // No campaign pack loaded: emit the plain engine bundle (legacy-compatible).
+            None => Ok(bundle),
+        }
     }
 
-    /// Restore a session from a snapshot bundle; refuses mismatched build pins (D10).
+    /// Restore a session from a snapshot; refuses mismatched build pins (D10). Snapshots written
+    /// with campaign state carry it inside the wrapper; older plain bundles load with the engine
+    /// state intact and `needsCampaignDefs() == true` so the worker can attach a fresh campaign.
     #[wasm_bindgen(js_name = restore)]
     pub fn restore(bytes: &[u8]) -> Result<GameSession, JsValue> {
         Self::restore_from_bytes(bytes).map_err(|e| JsValue::from_str(&e.to_string()))
@@ -412,6 +524,34 @@ impl GameSession {
 
 impl GameSession {
     fn restore_from_bytes(bytes: &[u8]) -> Result<GameSession, BridgeError> {
+        if bytes.len() >= 12 && &bytes[0..4] == CAMPAIGN_MAGIC {
+            let defs_len = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+            let state_len = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]) as usize;
+            let defs_start: usize = 12;
+            let corrupt = || BridgeError::Snapshot(dzygar_snapshot::SnapshotError::BadLength);
+            let state_start = defs_start.checked_add(defs_len).ok_or_else(corrupt)?;
+            let bundle_start = state_start.checked_add(state_len).ok_or_else(corrupt)?;
+            if bundle_start > bytes.len() {
+                return Err(corrupt());
+            }
+            let defs = String::from_utf8(bytes[defs_start..state_start].to_vec())
+                .map_err(|_| corrupt())?;
+            let state = String::from_utf8(bytes[state_start..bundle_start].to_vec())
+                .map_err(|_| corrupt())?;
+            let bundle = &bytes[bundle_start..];
+            let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bundle)?;
+            let cfg = synthetic_config(manifest.seed);
+            let inner = Session::<RedlineRules>::restore_bundle(bundle, cfg, SOLO_WASM_HASH)?;
+            // Campaign state restore errors surface as corrupt snapshots (typed error path).
+            let campaign = CampaignSystems::from_snapshot(&defs, &state).map_err(|_| corrupt())?;
+            return Ok(GameSession {
+                inner,
+                last_delta: Vec::new(),
+                last_delta_bytes: 0,
+                campaign: Some(campaign),
+                player_tag: Some("USA".to_string()),
+            });
+        }
         let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
         let cfg = synthetic_config(manifest.seed);
         let inner = Session::<RedlineRules>::restore_bundle(bytes, cfg, SOLO_WASM_HASH)?;
@@ -419,6 +559,8 @@ impl GameSession {
             inner,
             last_delta: Vec::new(),
             last_delta_bytes: 0,
+            campaign: None,
+            player_tag: Some("USA".to_string()),
         })
     }
 }
@@ -707,5 +849,96 @@ mod game_tests {
             .unwrap();
         assert_eq!(state_a["supplyBps"], front["stateSupplyA"]);
         assert!(state_a["supplyBps"].as_i64().unwrap() > 0);
+    }
+
+    const PACK_JSON: &str = include_str!("../../redline-campaign/tests/fixtures/pack.json");
+
+    #[test]
+    fn game_session_campaign_defs_commands_projection_and_snapshot_wrapper() {
+        let mut s = GameSession::new(42);
+        // Before the pack is loaded the campaign section is empty but the engine still works.
+        let p0: serde_json::Value = serde_json::from_str(&s.projection()).unwrap();
+        assert_eq!(p0["campaign"]["loaded"], false);
+        assert!(s.needs_campaign_defs());
+        // Invalid packs are rejected with errors and never enter state.
+        let bad = s.load_campaign_defs("{\"manifest\":{\"schema_version\":1,\"start_date\":\"2000-01-01\"},\"files\":[{\"entry\":\"countries/X.yaml\",\"data\":{\"kind\":\"country\",\"id\":\"country.x\",\"tag\":\"xx\"}}]}");
+        assert!(bad.contains("\"ok\":false"));
+        assert!(s.needs_campaign_defs());
+        // Valid pack loads.
+        let ok = s.load_campaign_defs(PACK_JSON);
+        assert!(ok.contains("\"ok\":true"), "{ok}");
+        assert!(!s.needs_campaign_defs());
+        // Campaign command: create the synthetic formation and buy 10 BMP-3 with 6+4 deliveries.
+        let env = |v: serde_json::Value| v.to_string();
+        let r = s.submit(&env(serde_json::json!({"action":"campaign","op":"create_formation","tag":"USA","template":"template.synthetic.ifv_company"})));
+        let r: serde_json::Value = serde_json::from_str(&r).unwrap();
+        assert_eq!(r["ok"], true);
+        let fid = r["result"]["id"].as_str().unwrap().to_string();
+        let r = s.submit(&env(serde_json::json!({
+            "action":"campaign","op":"sign_contract","buyer":"USA","offer":"offer.rus.bmp3_surplus","qty":10,"destination":fid,
+            "schedule":[{"qty":6,"afterDays":1},{"qty":4,"afterDays":3}]
+        })));
+        let r: serde_json::Value = serde_json::from_str(&r).unwrap();
+        assert_eq!(r["ok"], true, "{r}");
+        let cid = r["result"]["id"].as_str().unwrap().to_string();
+        // Invalid command returns a language-neutral code.
+        let r: serde_json::Value = serde_json::from_str(&s.submit(&env(serde_json::json!({"action":"campaign","op":"sign_contract","buyer":"USA","offer":"offer.rus.bmp3_surplus","qty":99})))).unwrap();
+        assert_eq!(r["ok"], false);
+        assert_eq!(r["code"], "contract.offer_exhausted");
+
+        // Advance one day: engine tick 1 + first shipment of 6 delivered into the campaign.
+        let summary: serde_json::Value = serde_json::from_str(&s.advance(1).unwrap()).unwrap();
+        assert_eq!(summary["tickAfter"], 1, "summary: {summary}");
+        let p1: serde_json::Value = serde_json::from_str(&s.projection()).unwrap();
+        assert_eq!(p1["tick"], 1);
+        assert_eq!(p1["campaign"]["loaded"], true);
+        assert_eq!(p1["campaign"]["today"], "2000-01-02");
+        let c1 = &p1["campaign"]["countries"]["USA"]["contracts"][0];
+        assert_eq!(c1["id"], cid.as_str());
+        assert_eq!(c1["status"], "active");
+        assert_eq!(c1["shipments"][0]["status"], "delivered");
+        assert_eq!(c1["shipments"][1]["status"], "pending");
+        let form = &p1["campaign"]["countries"]["USA"]["formations"][0];
+        assert_eq!(form["equipment"]["equipment.ifv"]["equipment.bmp3"], 6);
+        // Campaign projection carries no hidden truth fields.
+        let text = p1["campaign"].to_string();
+        assert!(!text.contains("trueValue") && !text.contains("true_value"));
+
+        // Snapshot wrapper round-trips both engine and campaign; a fresh session continues at day 2.
+        let bytes = s.snapshot().unwrap();
+        assert_eq!(&bytes[0..4], b"RLC1");
+        let mut s2 = GameSession::restore(&bytes).unwrap();
+        assert!(!s2.needs_campaign_defs());
+        let p2: serde_json::Value = serde_json::from_str(&s2.projection()).unwrap();
+        assert_eq!(p2["tick"], 1);
+        assert_eq!(
+            p2["campaign"]["countries"]["USA"]["contracts"][0]["reservedQty"],
+            4
+        );
+        s2.advance(2).unwrap(); // tick 3 -> remaining 4 delivered
+        let p3: serde_json::Value = serde_json::from_str(&s2.projection()).unwrap();
+        let c3 = &p3["campaign"]["countries"]["USA"]["contracts"][0];
+        assert_eq!(c3["status"], "completed");
+        assert_eq!(c3["reservedQty"], 0);
+        assert_eq!(c3["sellerReceivedCents"], 10 * 265_000_000i64);
+        let form3 = &p3["campaign"]["countries"]["USA"]["formations"][0];
+        assert_eq!(form3["equipment"]["equipment.ifv"]["equipment.bmp3"], 10);
+        // Determinism: the engine hash is the same as a session that never loaded a campaign pack.
+        let mut plain = GameSession::new(42);
+        plain.advance(3).unwrap();
+        assert_eq!(plain.hash(), s2.hash());
+
+        // Legacy snapshot (plain engine bundle from a session without campaign defs) still restores.
+        let legacy = GameSession::new(42).snapshot().unwrap();
+        assert_ne!(&legacy[0..4], b"RLC1");
+        let mut leg = GameSession::restore(&legacy).unwrap();
+        assert!(leg.needs_campaign_defs());
+        assert!(leg.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        let pl: serde_json::Value = serde_json::from_str(&leg.projection()).unwrap();
+        assert_eq!(pl["campaign"]["loaded"], true);
+        assert_eq!(
+            pl["campaign"]["countries"]["USA"]["formations"][0]["id"],
+            "formation.usa.1st_armored"
+        );
     }
 }
