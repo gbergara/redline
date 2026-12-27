@@ -1,0 +1,50 @@
+# Changelog
+
+What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
+
+## 1.0.0 (2026-12-27)
+
+### Features
+
+* **ai:** add GOAP-lite front commander and event responder ([537ed3e](https://github.com/gbergara/redline/commit/537ed3e25532e4ad91de364c5ffbcc83e26dddbe))
+* **ai:** add L0 posture beam search and L1 fiscal/influence planners ([f0df4e2](https://github.com/gbergara/redline/commit/f0df4e22a8305b025b0d8c5b8cd997a3ee7ef083))
+* **assets:** add reproducible map, unit-miniature and portrait pipelines ([04e5c02](https://github.com/gbergara/redline/commit/04e5c02e891c31c8ae8c954549787897e3dccaa1))
+* **bench:** add soak subcommand with per-tick invariants, p95 budget and flatness gate ([c7e2e5b](https://github.com/gbergara/redline/commit/c7e2e5b3adac8ae79e33455f5029e099c17ea20c))
+* **campaign-data:** add editable YAML 2000 pack, validator and coverage report ([ddb291e](https://github.com/gbergara/redline/commit/ddb291ef72a1eeaaf40b73d2baad87df1af9f8a3))
+* **campaign-engine:** own force, market, designer, intel and research systems in Rust ([ac6e447](https://github.com/gbergara/redline/commit/ac6e447814ca4eb999ebdbf36e2d50bd18ea1fed))
+* **campaign:** add the map-first command layer, characters, events and sound ([05f00fd](https://github.com/gbergara/redline/commit/05f00fdbe3be2798f92de9a66b6c4b8fa2c0de3f))
+* **content:** compile TOML packs with validation, rlpack build and authored content ([6dc97f7](https://github.com/gbergara/redline/commit/6dc97f704b098f888d30e57923607a4932766ba6))
+* **content:** complete seven-pack set with 193-nation map, major DAGs and decisions ([827f8be](https://github.com/gbergara/redline/commit/827f8beaa29c8b21eb576681b48790d56461dcfb))
+* **economy:** add Phase 1 economy core, influence actions and 12-nation scenario ([c3c89a4](https://github.com/gbergara/redline/commit/c3c89a44fe91480127f93d83db0443e5bd000f21))
+* **kernel:** add Phase 0 Dzygar kernel and deterministic eight-phase skeleton ([910383a](https://github.com/gbergara/redline/commit/910383a47675420de14110862f96ac163aff6c1d))
+* **kernel:** add snapshots, deltas, worker bridge and remaining Phase 0 crates ([7c0b452](https://github.com/gbergara/redline/commit/7c0b4527d5152d08880084a8de0c5b9d2c2cc8d7))
+* **map:** highlight capitals with star markers ([b7443a1](https://github.com/gbergara/redline/commit/b7443a12fd61996c31baed249d795c1a197b2ff1))
+* **map:** rebuild the strategic map with real geography and a terrain shader ([e23ea07](https://github.com/gbergara/redline/commit/e23ea07f49f2197a481b75d3c168f1d13db2e171))
+* **protocol:** add template shocks, wasm GameSession projections and worker protocol ([0f5c5bd](https://github.com/gbergara/redline/commit/0f5c5bd559c5c1d4c00f6762cbfae8da0aa81b85))
+* **release:** add semantic-release pipeline, version writer and Pages deploy ([01d09cb](https://github.com/gbergara/redline/commit/01d09cbe687bd380acb2a9ce2e5e9e9543f05861))
+* **scripts:** add check-budgets gate for app shell, wasm and first-load gzip sizes ([3a41077](https://github.com/gbergara/redline/commit/3a4107750d8af96bc32a0d5abb7a54ee1081a56f))
+* **site:** stage built web app at site root and gate web build and app smoke in CI ([432e90e](https://github.com/gbergara/redline/commit/432e90e653e8c368b3fc2f85b32ca3f60d7ef48e))
+* **statecraft:** add compiled history runtime, tech/industry, corruption, sanctions and decisions ([ab8198d](https://github.com/gbergara/redline/commit/ab8198d9c5378276233649465484927f0439bd5b))
+* **statecraft:** add policy programs, crisis cards, land front model and timed reduce-autonomy ([f0f5b9b](https://github.com/gbergara/redline/commit/f0f5b9b8af4586706577e7d928e1aba9a67282a9))
+* **statecraft:** add politics, UN, NATO and subject core with parity fixtures ([85b041f](https://github.com/gbergara/redline/commit/85b041fef5e58b0573dc08e57b9db57d6b13b8db))
+* **tools:** add i18n catalogue checks, bench ledger publisher and browser worker smoke ([aa5a8bc](https://github.com/gbergara/redline/commit/aa5a8bcddee33564217574098e9480fded587554))
+* **tools:** add parity report and provenance audit with docs/parity.md ([9a8892e](https://github.com/gbergara/redline/commit/9a8892ea9adaf6dd0fe0cceccadacf75561ebb66))
+* **tools:** refresh parity matrix and scan parity fixtures across merged crates ([d1a1c9f](https://github.com/gbergara/redline/commit/d1a1c9ff3e07763d81e4b057f2fe2ec861ac1c88))
+* **war:** add air/naval mission budgets and nuclear deterrence score ([b313dac](https://github.com/gbergara/redline/commit/b313dace86ba1465e4feaa05fdf903331c9e414b))
+* **war:** add state supply network, front anchors, reserves and occupation ([630d06b](https://github.com/gbergara/redline/commit/630d06b3101b526ce87571305648da48074498d0))
+* **war:** drive L2/L3 AI, signal wake-ups and mission pools from ticks ([6f77288](https://github.com/gbergara/redline/commit/6f772882e1bf46f186c07821a3aa0cc6647ef07b))
+* **wasm:** expose Phase 2 statecraft and Phase 3 war projections and command envelopes ([511880b](https://github.com/gbergara/redline/commit/511880be3aff34cd113033e588f22d7985413e8f))
+* **web:** add lazy PixiJS v8 map canvas, delta revision fence and map data module ([9f4072a](https://github.com/gbergara/redline/commit/9f4072a8c855fe01b3383c2e43d35dab8a71f98c))
+* **web:** add politics, diplomacy, war and supply panels with crisis desk, brief and timeline ([2860bbe](https://github.com/gbergara/redline/commit/2860bbe00776f72067bf48f7393293e1b2fe2295))
+* **web:** add React Vite vertical-slice app, mirror store, saves, SVG map and Token Lab ([a3813a9](https://github.com/gbergara/redline/commit/a3813a99dbd4d60782c425cfe65749ad56bf2363))
+* **web:** surface campaign systems, landing, Game Guide, walkthrough and audio buses ([e6732de](https://github.com/gbergara/redline/commit/e6732dede72ddbdf4cbe1142ce0e6ce05103758f))
+
+### Fixes
+
+* **bench:** apply an explicit 0.5ms noise floor to the soak flatness gate ([0cdce20](https://github.com/gbergara/redline/commit/0cdce20733b7218a7d95a4e8f2fb6c8c393e906f))
+* **map:** keep city labels visible at maximum zoom ([2745508](https://github.com/gbergara/redline/commit/27455080e0f3eae2c5a14cbac2a78ccf6b69675e))
+* **map:** render software-mode maps on demand so the worker and UI stay responsive ([3a29b8c](https://github.com/gbergara/redline/commit/3a29b8c8d63b7056d994078defabbc77100c5f8f))
+* **provenance:** point AI planner fixture rows at parity_ai.rs basenames ([612265e](https://github.com/gbergara/redline/commit/612265e8a060221b3c28187f5f4a74ca2f6a54f8))
+* **stability:** align workflow with merged scripts and harden soak/budget checks ([0e81814](https://github.com/gbergara/redline/commit/0e81814056a9ae851318885d56331dbb0b0eda5f))
+* **tools:** format micro-rung ledger row without stray comma ([8b6b800](https://github.com/gbergara/redline/commit/8b6b80079abc9256a4ff1f191adda0f112cba78c))
+* **tools:** order bench reports by full timestamp so same-day runs pick the newest ([a989228](https://github.com/gbergara/redline/commit/a989228110f54536f0d6322425ac689ff739b683))
