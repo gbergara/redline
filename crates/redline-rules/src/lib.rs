@@ -6,11 +6,13 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::disallowed_types)]
 
+pub mod airnav;
 pub mod arenas;
 pub mod crisis;
 pub mod economy;
 pub mod ids;
 pub mod influence;
+pub mod nuclear;
 pub mod occupation;
 pub mod phases;
 pub mod policy;
