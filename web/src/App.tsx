@@ -133,8 +133,22 @@ function AppInner() {
 
   useEffect(() => {
     if (!autoRun) return undefined;
-    const interval = Math.max(70, Math.round(AUTO_TICK_MS / speed));
-    const timer = window.setInterval(() => { void store.advance(1); }, interval);
+    const stepMs = Math.max(70, Math.round(AUTO_TICK_MS / speed));
+    const started = performance.now();
+    let done = 0;
+    let inFlight = false;
+    // Sample finer than one tick and catch up after long frames (e.g. first shader compile on a
+    // software renderer) by advancing up to four days in one worker slice, so the wall-clock
+    // cadence stays ≈ 1 tick / stepMs instead of silently dropping beats.
+    const timer = window.setInterval(() => {
+      if (inFlight) return;
+      const due = Math.floor((performance.now() - started) / stepMs) - done;
+      if (due <= 0) return;
+      const n = Math.min(4, due);
+      inFlight = true;
+      done += n;
+      void store.advance(n).finally(() => { inFlight = false; });
+    }, Math.max(25, Math.floor(stepMs / 6)));
     return () => window.clearInterval(timer);
   }, [autoRun, speed, store]);
 

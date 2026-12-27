@@ -89,6 +89,39 @@ void main() {
   vec2 mapPx = (vScreen - 0.5 * uViewport) / uScale + uCam;
   vec2 uv = mapPx / MAP;
 
+  // Software-rasteriser fast path (uQuality 0): albedo + political tint + coast-distance ocean
+  // with a handful of texture taps. Keeps SwiftShader/llvmpipe browsers responsive; hardware GPUs
+  // and explicit quality selections always take the full shader below.
+  if (uQuality < 0.25) {
+    float idL = idPx(mapPx);
+    float coastL = texture(uCoast, uv).r * 255.0;
+    float cs = (coastL - 128.0) * (24.0 / 127.0);
+    vec3 albL = texture(uAlbedo, uv).rgb;
+    vec3 pcL = politicalTint(idL);
+    vec3 landCol = pow(max(albL * 1.54, 0.0), vec3(0.92));
+    float blL = lum(landCol);
+    vec3 tintL = clamp(landCol * (0.50 + 1.00 * pcL) * 1.16, 0.0, 1.6);
+    landCol = mix(landCol, mix(tintL, pcL * (0.42 + 0.95 * blL), 0.34), uTint * 0.92);
+    float dSea = clamp(-cs / 42.0, 0.0, 1.0);
+    vec3 oc = mix(vec3(0.150, 0.318, 0.300), vec3(0.040, 0.116, 0.150), smoothstep(0.0, 0.34, dSea));
+    oc = mix(oc, vec3(0.020, 0.058, 0.094), smoothstep(0.28, 0.68, dSea));
+    oc = mix(oc, vec3(0.012, 0.028, 0.052), smoothstep(0.62, 1.0, dSea));
+    oc = mix(oc, vec3(0.62, 0.78, 0.80), (1.0 - smoothstep(0.0, 1.3, max(0.0, -cs))) * 0.16);
+    oc = mix(oc, oc * vec3(1.0, 0.84, 0.76) + vec3(0.025, 0.012, 0.020), uDusk * 0.55);
+    landCol = mix(landCol, landCol * vec3(1.03, 0.86, 0.72) + vec3(0.028, 0.011, 0.016), uDusk * 0.62);
+    if (uNight > 0.001) {
+      vec3 nl = landCol * vec3(0.14, 0.22, 0.37) + vec3(0.003, 0.006, 0.014);
+      nl += vec3(1.0, 0.62, 0.30) * texture(uLights, uv).r * 1.25;
+      landCol = mix(landCol, nl, uNight);
+      vec3 no = oc * vec3(0.16, 0.22, 0.35) + vec3(0.002, 0.005, 0.012);
+      oc = mix(oc, no, uNight);
+    }
+    vec3 liteCol = mix(oc, landCol, smoothstep(-1.2, 1.2, cs));
+    liteCol = mix(liteCol, vec3(0.105, 0.145, 0.170), uHaze);
+    finalColor = vec4(clamp(liteCol, 0.0, 1.0), 1.0);
+    return;
+  }
+
   // --- Base samples --------------------------------------------------------------------
   float hC = texture(uHeight, uv).r;
   float elev = elevAt(uv);

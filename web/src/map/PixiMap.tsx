@@ -132,6 +132,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
   const hostRef = useRef<HTMLDivElement | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
+  const wakeRef = useRef<((urgent?: boolean) => void) | null>(null);
   const ctrlRef = useRef<{
     reset: () => void;
     zoomBy: (f: number) => void;
@@ -153,11 +154,40 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
     },
   }), []);
 
+  // Interaction signature: selection, modes, plan draft, order states, toggles. Changes wake an
+  // idle software-mode map immediately; plain tick/projection updates only request a throttled
+  // repaint so the map never starves the UI or simulation worker.
+  const campSnap = props.campaign;
+  const orderSig = campSnap
+    ? Object.values(campSnap.state.units).map((u) => `${u.status}${u.order?.kind ?? ''}${u.orderQueue.length}`).join(',')
+    : '';
+  const visualSig = [
+    props.selected, props.mode, props.showLabels ? 1 : 0, props.atmosphere, props.quality, props.reducedMotion ? 1 : 0,
+    props.preview ? `${props.preview.kind}:${props.preview.valid ? 1 : 0}:${props.preview.path.length}` : '',
+    campSnap?.mode ?? '', campSnap?.constructionKind ?? '', campSnap?.planKind ?? '', campSnap?.planDraft.length ?? 0,
+    campSnap?.selectedUnitIds.join(',') ?? '', campSnap?.selectedArmyId ?? '', campSnap?.hoverUnitId ?? '',
+    campSnap?.state.activeTag ?? '', orderSig,
+  ].join('|');
+  const visualSigRef = useRef(visualSig);
+  useEffect(() => {
+    if (visualSigRef.current !== visualSig) {
+      visualSigRef.current = visualSig;
+      wakeRef.current?.(true);
+    } else {
+      wakeRef.current?.(false);
+    }
+  });
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
     let alive = true;
     let app: Application | null = null;
+    let idleStopped = false;
+    let nextFrameTimer: number | null = null;
+    let userHoldUntil = 0;
+    let lastFrameAt = 0;
+    let touch: (urgent?: boolean) => void = () => undefined;
     let terrain: TerrainLayer | null = null;
     let labelLayer: LabelLayer | null = null;
     let overlay: CampaignOverlay | null = null;
@@ -182,13 +212,46 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
       }
     } catch { /* probe is best-effort */ }
     const spec = (q: Quality) => {
-      if (softwareLite && !explicitQuality && !forceGfx) return { dpr: 0.62, uniform: 0 };
+      if (softwareLite && !explicitQuality && !forceGfx) return { dpr: 0.34, uniform: 0 };
       return qualitySpec(q);
     };
 
     const fail = (reason: string) => {
       if (alive) propsRef.current.onFallback(reason);
     };
+    const liteMode = () => softwareLite && !explicitQuality && !forceGfx;
+
+    // Software-rasteriser (SwiftShader / llvmpipe) render scheduling: draw on demand instead of
+    // animating continuously, so the simulation worker and the UI stay responsive.
+    touch = (urgent = true) => {
+      const now = performance.now();
+      if (urgent) userHoldUntil = now + 320;
+      if (!liteMode()) {
+        if (idleStopped && app?.ticker) {
+          idleStopped = false;
+          app.ticker.start();
+        }
+        return;
+      }
+      if (urgent) {
+        if (nextFrameTimer !== null) { window.clearTimeout(nextFrameTimer); nextFrameTimer = null; }
+        if (app && idleStopped) {
+          idleStopped = false;
+          app.ticker.start();
+        }
+      } else if (idleStopped && nextFrameTimer === null && app) {
+        // Non-interactive update (tick, projection, campaign progress): coalesce repaints.
+        const delay = Math.max(0, 620 - (now - lastFrameAt));
+        nextFrameTimer = window.setTimeout(() => {
+          nextFrameTimer = null;
+          if (app && idleStopped) {
+            idleStopped = false;
+            app.ticker.start();
+          }
+        }, delay);
+      }
+    };
+    wakeRef.current = touch;
     const failureReason = (err: unknown) => (err instanceof Error && err.message ? err.message : typeof err === 'string' ? err : 'WebGL unavailable');
 
     const setup = async () => {
@@ -775,6 +838,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           current = clampCamera(current, vp);
           if (terrain) { terrain.uniforms.uViewport[0] = w; terrain.uniforms.uViewport[1] = h; }
           forceOverlay = true;
+          touch(true);
         };
         app.renderer.resize(vp.width, vp.height, spec(effectiveQuality()).dpr);
         resizeObs = new ResizeObserver(applyResize);
@@ -810,6 +874,18 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           lutFading = true;
           if (terrain) terrain.uniforms.uLutMix = 0;
           forceOverlay = true;
+        };
+
+        const campaignBusy = (): boolean => {
+          const c = propsRef.current.campaign;
+          if (!c) return false;
+          if (propsRef.current.preview) return true;
+          const units = Object.values(c.state.units);
+          for (const u of units) {
+            if (u.orderQueue.length > 0) return true;
+            if (u.order && u.order.etaTicks > 0 && u.order.progress < 1) return true;
+          }
+          return false;
         };
 
         // ---- Frame loop --------------------------------------------------------------------
@@ -965,6 +1041,30 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             textures: atlas ? 10 : 9,
             resolution: spec(effectiveQuality()).dpr,
           };
+
+          if (liteMode()) {
+            lastFrameAt = performance.now();
+            const moving = Math.abs(current.x - target.x) + Math.abs(current.y - target.y) > 0.02 || Math.abs(current.zoom - target.zoom) > 0.002;
+            const recentInput = lastFrameAt < userHoldUntil;
+            if (!moving && !recentInput) {
+              // One frame per wake: stop now (this frame still renders). While formations are in
+              // motion the campaign loop re-arms a throttled frame.
+              idleStopped = true;
+              app?.ticker.stop();
+              if (campaignBusy() && nextFrameTimer === null) {
+                nextFrameTimer = window.setTimeout(() => {
+                  nextFrameTimer = null;
+                  if (app && idleStopped) {
+                    idleStopped = false;
+                    app.ticker.start();
+                  }
+                }, 650);
+              }
+            } else if (app?.ticker) {
+              const want = moving ? 30 : 12;
+              if (app.ticker.maxFPS !== want) app.ticker.maxFPS = want;
+            }
+          }
         };
 
         // ---- Prop sync (polled in the ticker; cheap identity comparisons) -----------------
@@ -1039,6 +1139,16 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
 
         app.ticker.add(tick, undefined, UPDATE_PRIORITY.HIGH);
         app.ticker.add(syncProps, undefined, UPDATE_PRIORITY.NORMAL);
+        if (liteMode() && app.ticker) app.ticker.maxFPS = 30;
+
+        const onUserInput = () => touch(true);
+        const wakeEvents: Array<keyof HTMLElementEventMap> = ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'touchstart'];
+        for (const ev of wakeEvents) host.addEventListener(ev, onUserInput, { passive: true });
+        window.addEventListener('keydown', onUserInput, { passive: true });
+        disposers.push(() => {
+          for (const ev of wakeEvents) host.removeEventListener(ev, onUserInput);
+          window.removeEventListener('keydown', onUserInput);
+        });
 
         // Initial draws
         rebuildBorders(viewRef().scale);
@@ -1047,10 +1157,11 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
 
         hook = {
           ready: true,
-          setCamera: (cam: { x?: number; y?: number; zoom?: number }) => setCamera(cam, true),
+          setCamera: (cam: { x?: number; y?: number; zoom?: number }) => { touch(); setCamera(cam, true); },
           getCamera: () => ({ ...current }),
-          setMode: (m: MapMode) => applyMode(m, true),
+          setMode: (m: MapMode) => { touch(); applyMode(m, true); },
           setAtmosphere: (a: Atmosphere) => {
+            touch();
             atmoOverride = a;
             const [n, d] = a === 'night' ? [1, 0] : a === 'dusk' ? [0, 0.9] : [0, 0];
             atmoNight = n; atmoDusk = d;
@@ -1059,6 +1170,8 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           setQuality: (q: Quality) => {
             localQuality = q;
             explicitQuality = true;
+            touch();
+            if (app?.ticker) app.ticker.maxFPS = 0;
             app?.renderer.resize(vp.width, vp.height, spec(effectiveQuality()).dpr);
             forceOverlay = true;
           },
@@ -1079,6 +1192,8 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
 
     return () => {
       alive = false;
+      if (wakeRef.current === touch) wakeRef.current = null;
+      if (nextFrameTimer !== null) { window.clearTimeout(nextFrameTimer); nextFrameTimer = null; }
       resizeObs?.disconnect();
       for (const d of disposers) d();
       try { overlay?.destroy(); } catch { /* noop */ }
