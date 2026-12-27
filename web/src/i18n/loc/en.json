@@ -16,5 +16,19 @@
   "phase.ai": "AI cabinet",
   "phase.supply": "Supply",
   "phase.combat": "Combat",
-  "phase.events": "Events"
+  "phase.events": "Events",
+  "policy.fiscalConsolidation": "Fiscal Consolidation",
+  "policy.publicInvestment": "Public Investment Program",
+  "policy.monetaryTightening": "Monetary Tightening",
+  "policy.taxReform": "Tax Reform",
+  "policy.socialCompact": "Social Compact",
+  "policy.defenseBuildUp": "Defense Build-up",
+  "policy.energyModernization": "Energy Modernization",
+  "policy.tradeLiberalization": "Trade Liberalization",
+  "crisis.bondMarket": "Bond-market stress",
+  "crisis.inflationSpike": "Inflation spike",
+  "crisis.recessionSlump": "Recession slump",
+  "crisis.socialUnrest": "Social unrest wave",
+  "crisis.securityCrisis": "External security crisis",
+  "crisis.currencyStrain": "Currency strain"
 }

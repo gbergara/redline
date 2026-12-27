@@ -24,11 +24,13 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> PoliticsPatch {
     let stability = c.stability[s].0;
     let war_support = c.war_support[s].0;
 
-    let stability_delta = (5_000 - stability).clamp(-2, 2);
+    let mut stability_delta = (5_000 - stability).clamp(-2, 2);
     let mut war_support_delta = (4_000 - war_support).clamp(-2, 2);
     if cx.day().is_stagger_day(slot) {
-        // Monthly faction confidence / decay tick.
+        // Monthly faction confidence / decay tick plus active-policy social effects.
         war_support_delta = war_support_delta.saturating_add((4_000 - war_support).clamp(-8, 8));
+        let modifiers = crate::policy::policy_modifiers(world, s, cx.tick);
+        stability_delta = stability_delta.saturating_add(modifiers.stability_per_month_bps);
     }
     PoliticsPatch {
         slot,

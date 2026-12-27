@@ -9,8 +9,8 @@ use redline_rules::influence::{
     REDUCE_AUTONOMY_COOLDOWN_DAYS, REDUCE_AUTONOMY_DURATION_DAYS, REDUCE_AUTONOMY_GATE_BPS,
     REDUCE_AUTONOMY_PP_COST, REDUCE_AUTONOMY_STEP_BPS, SATELLITE_GATE_BPS, attempt_coup,
     can_reduce_autonomy, coup_unlocked, domestic_share, edge_share, foreign_share_total,
-    manual_spread_bps, power_rank_slots, rank_influence_modifier, reduce_autonomy_step,
-    satellite_unlocked, slots_used, spread_influence,
+    manual_spread_bps, power_rank_slots, rank_influence_modifier, reduce_autonomy,
+    reduce_autonomy_step, satellite_unlocked, slots_used, spread_influence,
 };
 use redline_rules::{Cmd, CountryId, EdgeId, RedlineRules, World};
 
@@ -356,4 +356,108 @@ fn parity_coup_direct_action_and_unknown_targets() {
     // Direct call with enough share succeeds.
     add_edge(&mut w, usa().raw(), chn().raw(), Bps(5_000));
     assert_eq!(attempt_coup(&mut w, usa(), chn()), Ok(()));
+}
+
+#[test]
+fn parity_reduce_autonomy_action_costs_50_pp_steps_12_percent_and_stacks() {
+    let mut w = World::scenario_s12();
+    add_edge(&mut w, usa().raw(), chn().raw(), Bps(500)); // exactly the 5% gate
+    let first = start_tick();
+    assert_eq!(reduce_autonomy(&mut w, usa(), chn(), first), Ok(()));
+    assert_eq!(w.countries.pp[0], 450);
+    assert_eq!(w.countries.autonomy_bps[1], Bps(8_800));
+    assert_eq!(w.countries.autonomy_restore_bps[1], Bps(10_000));
+    assert_eq!(w.countries.autonomy_until[1], first + 30);
+    assert_eq!(w.countries.last_autonomy_tick[1], first);
+    assert_eq!(w.autonomy_expiries, vec![(first + 30, 1u32)]);
+
+    // 15-day cooldown: tick + 14 is closed, tick + 15 is open and stacks the step (×0.88 again).
+    assert_eq!(
+        reduce_autonomy(&mut w, usa(), chn(), first + 14),
+        Err(RejectCode::CooldownActive)
+    );
+    assert_eq!(reduce_autonomy(&mut w, usa(), chn(), first + 15), Ok(()));
+    assert_eq!(w.countries.autonomy_bps[1], Bps(7_744));
+    assert_eq!(w.countries.autonomy_restore_bps[1], Bps(10_000));
+    assert_eq!(w.countries.autonomy_until[1], first + 45);
+    assert_eq!(w.countries.pp[0], 400);
+    assert_eq!(
+        w.autonomy_expiries,
+        vec![(first + 30, 1u32), (first + 45, 1u32)]
+    );
+}
+
+#[test]
+fn parity_reduce_autonomy_gates_share_pp_and_targets() {
+    let mut w = World::scenario_s12();
+    add_edge(&mut w, usa().raw(), chn().raw(), Bps(499));
+    assert_eq!(
+        reduce_autonomy(&mut w, usa(), chn(), 10),
+        Err(RejectCode::GateClosed)
+    );
+
+    let mut w = World::scenario_s12();
+    add_edge(&mut w, usa().raw(), chn().raw(), Bps(500));
+    w.countries.pp[0] = 49;
+    assert_eq!(
+        reduce_autonomy(&mut w, usa(), chn(), 10),
+        Err(RejectCode::InsufficientPp)
+    );
+
+    let mut w = World::scenario_s12();
+    add_edge(&mut w, usa().raw(), chn().raw(), Bps(500));
+    assert_eq!(
+        reduce_autonomy(&mut w, usa(), usa(), 10),
+        Err(RejectCode::InvalidTarget)
+    );
+    let stale = CountryId::new(1, 3);
+    assert_eq!(
+        reduce_autonomy(&mut w, usa(), stale, 10),
+        Err(RejectCode::InvalidTarget)
+    );
+}
+
+#[test]
+fn parity_reduce_autonomy_expiry_restores_original_autonomy_at_tick_plus_30() {
+    let mut w = World::scenario_s12();
+    add_edge(&mut w, usa().raw(), chn().raw(), Bps(500));
+    let first = start_tick();
+    let mut sched = Scheduler::new(first);
+    let mut q = CommandQueue::<Cmd>::new();
+    q.push(Command::new(
+        0,
+        1,
+        first,
+        Cmd::ReduceAutonomy {
+            from: usa(),
+            to: chn(),
+        },
+    ));
+    let cfg = redline_rules::synthetic_config(42);
+    let report = advance_tick::<RedlineRules>(&mut w, &mut sched, &mut q, &cfg).unwrap();
+    assert_eq!(report.rejected, [RejectCode::None; 4]);
+    assert_eq!(w.countries.autonomy_bps[1], Bps(8_800));
+    assert_eq!(w.countries.autonomy_until[1], first + 30);
+
+    // Run through tick first + 29 (30 ticks later the expiry is processed).
+    let mut q = CommandQueue::<Cmd>::new();
+    while sched.tick() < first + 30 {
+        advance_tick::<RedlineRules>(&mut w, &mut sched, &mut q, &cfg).unwrap();
+    }
+    assert_eq!(sched.tick(), first + 30);
+    assert_eq!(
+        w.countries.autonomy_bps[1],
+        Bps(8_800),
+        "still reduced before expiry tick"
+    );
+    assert_eq!(w.autonomy_expiry_head, 0);
+
+    advance_tick::<RedlineRules>(&mut w, &mut sched, &mut q, &cfg).unwrap();
+    assert_eq!(
+        w.countries.autonomy_bps[1],
+        Bps(10_000),
+        "restored after 30 days"
+    );
+    assert_eq!(w.countries.autonomy_until[1], 0);
+    assert_eq!(w.autonomy_expiry_head, 1);
 }

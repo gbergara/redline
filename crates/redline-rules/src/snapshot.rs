@@ -11,10 +11,10 @@ use dzygar_world::{BitSet, Slots};
 use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena};
 use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
-/// Magic + layout version of the Redline world snapshot body. v2 adds the Phase 1 economy
-/// columns and bloc records.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW2";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 2;
+/// Magic + layout version of the Redline world snapshot body. v3 adds policy slots, crisis
+/// masks, the subject-autonomy columns and expiry queue, and front posture/status.
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW3";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 3;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -97,6 +97,12 @@ pub fn encode_world(world: &World) -> Vec<u8> {
         w.write_raw(&bloc.tag);
         w.write_u16(bloc.member_mask);
     }
+    w.write_u64(world.autonomy_expiry_head as u64);
+    w.write_u32(world.autonomy_expiries.len() as u32);
+    for (tick, slot) in &world.autonomy_expiries {
+        w.write_u64(*tick);
+        w.write_u32(*slot);
+    }
     w.write_u64(world.due_head as u64);
     w.write_u32(world.due_rows.len() as u32);
     for row in &world.due_rows {
@@ -140,6 +146,23 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     write_i32s(&mut w, &c.last_balance_bps, |v| v.0).expect("fits u32");
     w.write_blob(&c.restructuring_flag).expect("fits u32");
     w.write_u64_slice(&c.last_spread_tick).expect("fits u32");
+    for row in &c.active_policy_id {
+        for id in row {
+            w.write_u16(*id);
+        }
+    }
+    for row in &c.active_policy_until {
+        for until in row {
+            w.write_u64(*until);
+        }
+    }
+    w.write_blob(&c.crisis_resolved).expect("fits u32");
+    w.write_blob(&c.crisis_armed).expect("fits u32");
+    w.write_blob(&c.crisis_alt).expect("fits u32");
+    write_i32s(&mut w, &c.autonomy_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.autonomy_restore_bps, |v| v.0).expect("fits u32");
+    w.write_u64_slice(&c.autonomy_until).expect("fits u32");
+    w.write_u64_slice(&c.last_autonomy_tick).expect("fits u32");
     write_bitset(&mut w, &c.dirty).expect("fits u32");
 
     // States.
@@ -161,6 +184,8 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_i32_slice(&f.strength_b).expect("fits u32");
     write_i32s(&mut w, &f.supply_a, |v| v.0).expect("fits u32");
     write_i32s(&mut w, &f.supply_b, |v| v.0).expect("fits u32");
+    w.write_blob(&f.posture).expect("fits u32");
+    w.write_blob(&f.status).expect("fits u32");
     write_bitset(&mut w, &f.dirty).expect("fits u32");
 
     // Influence edges.
@@ -199,6 +224,19 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         tag.copy_from_slice(raw);
         let member_mask = r.read_u16()?;
         blocs.push(BlocRecord { tag, member_mask });
+    }
+    let autonomy_expiry_head =
+        usize::try_from(r.read_u64()?).map_err(|_| SnapshotError::BadLength)?;
+    let expiry_count = r.read_u32()? as usize;
+    if expiry_count.saturating_mul(16) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut autonomy_expiries = Vec::with_capacity(expiry_count);
+    for _ in 0..expiry_count {
+        autonomy_expiries.push((r.read_u64()?, r.read_u32()?));
+    }
+    if autonomy_expiry_head > autonomy_expiries.len() {
+        return Err(SnapshotError::Corrupt("autonomy_expiry_head"));
     }
     let due_head = usize::try_from(r.read_u64()?).map_err(|_| SnapshotError::BadLength)?;
     let due_count = r.read_u32()? as usize;
@@ -263,6 +301,29 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let last_balance_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let restructuring_flag = r.read_blob()?.to_vec();
     let last_spread_tick = r.read_u64_vec()?;
+    let mut active_policy_id = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 4];
+        for id in &mut row {
+            *id = r.read_u16()?;
+        }
+        active_policy_id.push(row);
+    }
+    let mut active_policy_until = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u64; 4];
+        for until in &mut row {
+            *until = r.read_u64()?;
+        }
+        active_policy_until.push(row);
+    }
+    let crisis_resolved = r.read_blob()?.to_vec();
+    let crisis_armed = r.read_blob()?.to_vec();
+    let crisis_alt = r.read_blob()?.to_vec();
+    let autonomy_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let autonomy_restore_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let autonomy_until = r.read_u64_vec()?;
+    let last_autonomy_tick = r.read_u64_vec()?;
     let country_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("treasury", treasury.len()),
@@ -290,6 +351,14 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("last_balance_bps", last_balance_bps.len()),
         ("restructuring_flag", restructuring_flag.len()),
         ("last_spread_tick", last_spread_tick.len()),
+        ("active_policy_until", active_policy_until.len()),
+        ("crisis_resolved", crisis_resolved.len()),
+        ("crisis_armed", crisis_armed.len()),
+        ("crisis_alt", crisis_alt.len()),
+        ("autonomy_bps", autonomy_bps.len()),
+        ("autonomy_restore_bps", autonomy_restore_bps.len()),
+        ("autonomy_until", autonomy_until.len()),
+        ("last_autonomy_tick", last_autonomy_tick.len()),
     ] {
         check_len(c_rows, len, name)?;
     }
@@ -317,6 +386,15 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         last_balance_bps,
         restructuring_flag,
         last_spread_tick,
+        active_policy_id,
+        active_policy_until,
+        crisis_resolved,
+        crisis_armed,
+        crisis_alt,
+        autonomy_bps,
+        autonomy_restore_bps,
+        autonomy_until,
+        last_autonomy_tick,
         dirty: country_dirty,
     };
 
@@ -360,6 +438,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let strength_b = r.read_i32_vec()?;
     let supply_a = i32_vec_to_bps(r.read_i32_vec()?);
     let supply_b = i32_vec_to_bps(r.read_i32_vec()?);
+    let posture = r.read_blob()?.to_vec();
+    let status = r.read_blob()?.to_vec();
     let front_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("front a", a.len()),
@@ -368,6 +448,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("strength_b", strength_b.len()),
         ("supply_a", supply_a.len()),
         ("supply_b", supply_b.len()),
+        ("posture", posture.len()),
+        ("status", status.len()),
     ] {
         check_len(f_rows, len, name)?;
     }
@@ -378,6 +460,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         strength_b,
         supply_a,
         supply_b,
+        posture,
+        status,
         dirty: front_dirty,
     };
 
@@ -417,6 +501,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         due_head,
         dormant_cards,
         blocs,
+        autonomy_expiries,
+        autonomy_expiry_head,
     };
     world.rebuild_influence_buckets();
     Ok(world)

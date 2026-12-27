@@ -101,6 +101,19 @@ pub struct CountryArena {
     pub restructuring_flag: Vec<u8>,
     /// Tick of the last manual influence spread (`influence::NO_TICK` = never).
     pub last_spread_tick: Vec<u64>,
+    /// Active policy slots (4 per country): policy id (0 = empty) and expiry tick.
+    pub active_policy_id: Vec<[u16; 4]>,
+    pub active_policy_until: Vec<[u64; 4]>,
+    /// Crisis-card state: one bit per built-in card (6 cards).
+    pub crisis_resolved: Vec<u8>,
+    pub crisis_armed: Vec<u8>,
+    pub crisis_alt: Vec<u8>,
+    /// Subject autonomy ladder: current autonomy, value to restore when the timed effect ends,
+    /// expiry tick (0 = no effect) and the last reduce-autonomy action tick (`NO_TICK` = never).
+    pub autonomy_bps: Vec<Bps>,
+    pub autonomy_restore_bps: Vec<Bps>,
+    pub autonomy_until: Vec<u64>,
+    pub last_autonomy_tick: Vec<u64>,
     pub dirty: BitSet,
 }
 
@@ -137,6 +150,15 @@ impl CountryArena {
             last_balance_bps: Vec::with_capacity(n),
             restructuring_flag: Vec::with_capacity(n),
             last_spread_tick: Vec::with_capacity(n),
+            active_policy_id: Vec::with_capacity(n),
+            active_policy_until: Vec::with_capacity(n),
+            crisis_resolved: Vec::with_capacity(n),
+            crisis_armed: Vec::with_capacity(n),
+            crisis_alt: Vec::with_capacity(n),
+            autonomy_bps: Vec::with_capacity(n),
+            autonomy_restore_bps: Vec::with_capacity(n),
+            autonomy_until: Vec::with_capacity(n),
+            last_autonomy_tick: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -177,6 +199,15 @@ impl CountryArena {
         self.last_balance_bps.push(Bps(0));
         self.restructuring_flag.push(0);
         self.last_spread_tick.push(crate::influence::NO_TICK);
+        self.active_policy_id.push([0; 4]);
+        self.active_policy_until.push([0; 4]);
+        self.crisis_resolved.push(0);
+        self.crisis_armed.push(0);
+        self.crisis_alt.push(0);
+        self.autonomy_bps.push(Bps(10_000));
+        self.autonomy_restore_bps.push(Bps(10_000));
+        self.autonomy_until.push(0);
+        self.last_autonomy_tick.push(crate::influence::NO_TICK);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -202,7 +233,16 @@ impl CountryArena {
             self.cycle_stage,
             self.last_balance_bps,
             self.restructuring_flag,
-            self.last_spread_tick
+            self.last_spread_tick,
+            self.active_policy_id,
+            self.active_policy_until,
+            self.crisis_resolved,
+            self.crisis_armed,
+            self.crisis_alt,
+            self.autonomy_bps,
+            self.autonomy_restore_bps,
+            self.autonomy_until,
+            self.last_autonomy_tick
         ) + self
             .inflation_ring
             .iter()
@@ -248,6 +288,24 @@ impl CountryArena {
         self.last_balance_bps.write_canonical(w);
         self.restructuring_flag.write_canonical(w);
         self.last_spread_tick.write_canonical(w);
+        // Fixed-size per-country arrays: hashed explicitly in column order.
+        for row in &self.active_policy_id {
+            for id in row {
+                w.write_u16(*id);
+            }
+        }
+        for row in &self.active_policy_until {
+            for until in row {
+                w.write_u64(*until);
+            }
+        }
+        self.crisis_resolved.write_canonical(w);
+        self.crisis_armed.write_canonical(w);
+        self.crisis_alt.write_canonical(w);
+        self.autonomy_bps.write_canonical(w);
+        self.autonomy_restore_bps.write_canonical(w);
+        self.autonomy_until.write_canonical(w);
+        self.last_autonomy_tick.write_canonical(w);
     }
 }
 
@@ -341,6 +399,10 @@ pub struct FrontArena {
     pub strength_b: Vec<i32>,
     pub supply_a: Vec<Bps>,
     pub supply_b: Vec<Bps>,
+    /// Attacker posture (see `crate::war`: Hold / Push / Encircle / Withdraw / Reinforce).
+    pub posture: Vec<u8>,
+    /// 0 = active, 1 = broken (defender collapsed or attacker withdrew).
+    pub status: Vec<u8>,
     pub dirty: BitSet,
 }
 
@@ -354,6 +416,8 @@ impl FrontArena {
             strength_b: Vec::with_capacity(n),
             supply_a: Vec::with_capacity(n),
             supply_b: Vec::with_capacity(n),
+            posture: Vec::with_capacity(n),
+            status: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -368,6 +432,7 @@ impl FrontArena {
         self.a.is_empty()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn push(
         &mut self,
         a: u32,
@@ -376,6 +441,8 @@ impl FrontArena {
         strength_b: i32,
         supply_a: Bps,
         supply_b: Bps,
+        posture: u8,
+        status: u8,
     ) {
         self.a.push(a);
         self.b.push(b);
@@ -383,6 +450,8 @@ impl FrontArena {
         self.strength_b.push(strength_b);
         self.supply_a.push(supply_a);
         self.supply_b.push(supply_b);
+        self.posture.push(posture);
+        self.status.push(status);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -403,6 +472,8 @@ impl FrontArena {
         self.strength_b.write_canonical(w);
         self.supply_a.write_canonical(w);
         self.supply_b.write_canonical(w);
+        self.posture.write_canonical(w);
+        self.status.write_canonical(w);
     }
 }
 

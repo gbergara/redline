@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 3;
+pub const RULE_VERSION: u16 = 4;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -47,6 +47,21 @@ pub enum Cmd {
     AttemptCoup {
         from: CountryId,
         to: CountryId,
+    },
+    /// Reduce the target's autonomy by one step (5% share, 50 PP, 15-day cooldown, 30 days).
+    ReduceAutonomy {
+        from: CountryId,
+        to: CountryId,
+    },
+    /// Enact one of the eight authored policy programs.
+    EnactPolicy {
+        country: CountryId,
+        policy: u16,
+    },
+    /// Set the attacker posture on a land front (see `crate::war`).
+    SetFrontPosture {
+        front: crate::ids::FrontId,
+        posture: u8,
     },
 }
 
@@ -231,6 +246,24 @@ impl RuleSet for RedlineRules {
                 crate::influence::spread_influence(world, *from, *to, cx.tick).map(|_| ())
             }
             Cmd::AttemptCoup { from, to } => crate::influence::attempt_coup(world, *from, *to),
+            Cmd::ReduceAutonomy { from, to } => {
+                crate::influence::reduce_autonomy(world, *from, *to, cx.tick)
+            }
+            Cmd::EnactPolicy { country, policy } => {
+                crate::policy::enact_policy(world, *country, *policy, cx.tick)
+            }
+            Cmd::SetFrontPosture { front, posture } => {
+                if !world.front_slots.is_valid(*front) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if *posture >= crate::war::POSTURE_COUNT {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let s = front.slot();
+                world.fronts.posture[s] = *posture;
+                world.fronts.dirty.set(s as u32);
+                Ok(())
+            }
         }
     }
 

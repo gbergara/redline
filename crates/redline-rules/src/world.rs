@@ -50,6 +50,10 @@ pub struct World {
     pub dormant_cards: u32,
     /// Authored blocs (Phase 1 slice: 3). Empty for the synthetic Scale-Lab worlds.
     pub blocs: Vec<BlocRecord>,
+    /// Timed reduce-autonomy expiries sorted by `(expiry_tick, country_slot)`; consumed from
+    /// `autonomy_expiry_head` by the Events phase (no whole-country scans).
+    pub autonomy_expiries: Vec<(u64, u32)>,
+    pub autonomy_expiry_head: usize,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -224,6 +228,8 @@ impl World {
             due_head: 0,
             dormant_cards: counts.event_cards,
             blocs: Vec::new(),
+            autonomy_expiries: Vec::new(),
+            autonomy_expiry_head: 0,
         };
 
         for i in 0..counts.nations {
@@ -305,6 +311,8 @@ impl World {
                 3_000 + val(seed, i, 31, 6_000) as i32,
                 Bps(6_000 + val(seed, i, 32, 4_001) as i32),
                 Bps(6_000 + val(seed, i, 33, 4_001) as i32),
+                crate::war::POSTURE_HOLD,
+                0,
             );
         }
 
@@ -573,17 +581,19 @@ impl World {
         let mut w = Self {
             countries: CountryArena::with_capacity(12),
             states: StateArena::with_capacity(60),
-            fronts: FrontArena::with_capacity(0),
+            fronts: FrontArena::with_capacity(1),
             influence: InfluenceArena::with_capacity(0),
             influence_buckets: vec![Vec::new(); STAGGER_BUCKETS],
             country_slots: Slots::with_capacity(12),
             state_slots: Slots::with_capacity(60),
-            front_slots: Slots::with_capacity(0),
+            front_slots: Slots::with_capacity(1),
             edge_slots: Slots::with_capacity(0),
             due_rows: Vec::new(),
             due_head: 0,
             dormant_cards: 6,
             blocs: Vec::with_capacity(3),
+            autonomy_expiries: Vec::new(),
+            autonomy_expiry_head: 0,
         };
 
         for (i, n) in S12.iter().enumerate() {
@@ -632,6 +642,21 @@ impl World {
                 (i % 5) as u8,
             );
         }
+
+        // One authored land front for the slice: RUS (slot 2) facing POL (slot 10) on the
+        // border, standing at Hold until a posture order changes it.
+        let front_id = w.front_slots.alloc::<FrontKind>();
+        debug_assert_eq!(front_id.slot(), 0);
+        w.fronts.push(
+            2,
+            10,
+            6_000,
+            5_000,
+            Bps(8_500),
+            Bps(9_000),
+            crate::war::POSTURE_HOLD,
+            0,
+        );
 
         let mut bloc = |tag: &[u8; 8], members: &[u8]| {
             let mut mask = 0u16;
@@ -683,6 +708,7 @@ impl World {
             + self.due_rows.capacity() * core::mem::size_of::<DueRow>()
             + buckets
             + self.blocs.capacity() * core::mem::size_of::<BlocRecord>()
+            + self.autonomy_expiries.capacity() * core::mem::size_of::<(u64, u32)>()
     }
 }
 
@@ -693,6 +719,14 @@ impl CanonicalState for World {
         for b in &self.blocs {
             w.update(&b.tag);
             w.write_u16(b.member_mask);
+        }
+        w.write_u64(self.autonomy_expiry_head as u64);
+        let exp_start = self.autonomy_expiry_head.min(self.autonomy_expiries.len());
+        let expiries = &self.autonomy_expiries[exp_start..];
+        w.write_u64(expiries.len() as u64);
+        for (tick, slot) in expiries {
+            w.write_u64(*tick);
+            w.write_u32(*slot);
         }
         // Only the unconsumed suffix of the due table describes future behaviour.
         let head = self.due_head.min(self.due_rows.len());
@@ -751,7 +785,7 @@ mod tests {
         let counts = w.live_counts();
         assert_eq!(counts.nations, 12);
         assert_eq!(counts.states, 60);
-        assert_eq!(counts.fronts, 0);
+        assert_eq!(counts.fronts, 1);
         assert_eq!(counts.event_cards, 6);
         assert_eq!(counts.influence_edges, 0);
         assert_eq!(w.blocs.len(), 3);
@@ -762,6 +796,11 @@ mod tests {
         assert_eq!(w.countries.tag[0], *b"USA");
         assert_eq!(w.countries.power_rank[0], 0);
         assert_eq!(w.countries.tag[11], *b"ZAF");
+        assert_eq!(w.fronts.a[0], 2);
+        assert_eq!(w.fronts.b[0], 10);
+        assert_eq!(w.fronts.strength_a[0], 6_000);
+        assert_eq!(w.fronts.posture[0], crate::war::POSTURE_HOLD);
+        assert_eq!(w.fronts.status[0], 0);
         // Deterministic: two builds hash identically.
         let w2 = World::scenario_s12();
         assert_eq!(dzygar_world::write_hash(&w), dzygar_world::write_hash(&w2));

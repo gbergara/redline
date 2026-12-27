@@ -198,6 +198,54 @@ pub fn spread_influence(
     Ok(amount)
 }
 
+/// INFL.AUTONOMY — the tick-boundary reduce-autonomy action: requires ≥ 5% share, 50 PP and a
+/// 15-day cooldown per target; multiplies the target's autonomy by 0.88 for 30 days (the
+/// original value is restored by an Events-phase expiry entry; repeated actions inside the
+/// window stack the step and extend the expiry).
+pub fn reduce_autonomy(
+    world: &mut World,
+    from: CountryId,
+    to: CountryId,
+    tick: u64,
+) -> Result<(), RejectCode> {
+    if !world.country_slots.is_valid(from) || !world.country_slots.is_valid(to) || from == to {
+        return Err(RejectCode::InvalidTarget);
+    }
+    let share = edge_share(world, from.raw(), to.raw());
+    if !can_reduce_autonomy(share) {
+        return Err(RejectCode::GateClosed);
+    }
+    let fs = from.slot();
+    let ts = to.slot();
+    if world.countries.pp[fs] < REDUCE_AUTONOMY_PP_COST {
+        return Err(RejectCode::InsufficientPp);
+    }
+    let last = world.countries.last_autonomy_tick[ts];
+    if last != NO_TICK && tick < last.saturating_add(REDUCE_AUTONOMY_COOLDOWN_DAYS) {
+        return Err(RejectCode::CooldownActive);
+    }
+    let c = &mut world.countries;
+    if c.autonomy_until[ts] == 0 {
+        c.autonomy_restore_bps[ts] = c.autonomy_bps[ts];
+    }
+    c.autonomy_bps[ts] = reduce_autonomy_step(c.autonomy_bps[ts]);
+    c.autonomy_until[ts] = tick.saturating_add(REDUCE_AUTONOMY_DURATION_DAYS);
+    c.last_autonomy_tick[ts] = tick;
+    c.pp[fs] = c.pp[fs].saturating_sub(REDUCE_AUTONOMY_PP_COST);
+    c.dirty.set(fs as u32);
+    c.dirty.set(ts as u32);
+    let expiry = (
+        tick.saturating_add(REDUCE_AUTONOMY_DURATION_DAYS),
+        ts as u32,
+    );
+    let pos = world
+        .autonomy_expiries
+        .binary_search(&expiry)
+        .unwrap_or_else(|e| e);
+    world.autonomy_expiries.insert(pos, expiry);
+    Ok(())
+}
+
 /// INFL.GATES — the tick-boundary coup action. Refused with `GateClosed` below 50% share.
 /// A successful coup shakes the target's stability and war support.
 pub fn attempt_coup(world: &mut World, from: CountryId, to: CountryId) -> Result<(), RejectCode> {

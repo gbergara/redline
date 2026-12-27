@@ -292,6 +292,7 @@ name = "redline-rules"
 version = "0.0.0"
 dependencies = [
  "dzygar-core",
+ "dzygar-events",
  "dzygar-flow",
  "dzygar-proto",
  "dzygar-snapshot",

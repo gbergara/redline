@@ -16,7 +16,7 @@ pub use cadence::{Cadence, PhaseMask};
 pub use command::{Command, CommandQueue, IntakeReport};
 pub use driver::{advance_tick, advance_tick_with_delta, advance_ticks, run_phase};
 pub use rule::{
-    MAX_PHASES, MergeOutcome, PhaseCost, PhaseWrites, RejectCode, RuleSet, SimError, TickConfig,
-    TickCtx, TickReport,
+    MAX_PHASES, MergeOutcome, PhaseCost, PhaseWrites, RejectCode, RuleSet, SimError, TickBudget,
+    TickConfig, TickCtx, TickReport,
 };
 pub use scheduler::Scheduler;

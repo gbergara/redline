@@ -62,6 +62,7 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> EconomyPatch {
     }
 
     let c = &world.countries;
+    let modifiers = crate::policy::policy_modifiers(world, s, cx.tick);
     let gdp_micro = c.gdp_micro[s].0;
     let gdp_cents = div_round(gdp_micro, 10_000).max(1);
     let debt = c.debt[s].0.max(0);
@@ -85,7 +86,11 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> EconomyPatch {
     // Monthly budget close on the country's staggered day.
     if monthly {
         let monthly_revenue = div_round(annual_revenue, 12);
-        let monthly_spending = mul_bps(monthly_revenue, c.baseline_spend[s]);
+        let spend_bps = Bps(c.baseline_spend[s]
+            .0
+            .saturating_add(modifiers.spending_offset_bps)
+            .clamp(500, 15_000));
+        let monthly_spending = mul_bps(monthly_revenue, spend_bps);
         let balance = monthly_revenue.saturating_sub(monthly_spending);
         cashflow = cashflow.saturating_add(balance);
         patch.pp_delta = c.stability[s].0 / 1_000;
@@ -133,13 +138,12 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> EconomyPatch {
         });
         let shock =
             substream(cx.seed, cx.tick, slot, PURP_ECONOMY_GROWTH).next_below(21) as i32 - 10;
-        let growth = Bps(
-            (growth_base.0 + shock).clamp(economy::GROWTH_Q_MIN_BPS, economy::GROWTH_Q_MAX_BPS)
-        );
+        let growth = Bps((growth_base.0 + modifiers.growth_bps + shock)
+            .clamp(economy::GROWTH_Q_MIN_BPS, economy::GROWTH_Q_MAX_BPS));
         patch.gdp_delta_micro = Micro(mul_bps(gdp_micro, Bps(growth.0)));
         let stage = economy::cycle_stage_for(growth, potential_q);
         patch.cycle_stage = Some(stage);
-        patch.inflation_q = Some(economy::quarterly_inflation_bps(&InflationDrivers {
+        let pi = economy::quarterly_inflation_bps(&InflationDrivers {
             gdp_growth_q_bps: growth,
             potential_q_bps: potential_q,
             tax_rate_bps: tax_rate,
@@ -147,7 +151,9 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> EconomyPatch {
             cycle_stage: stage,
             balance_bps: c.last_balance_bps[s],
             fx_bps: c.fx_factor[s],
-        }));
+        });
+        patch.inflation_q = Some(Bps((pi.0 + modifiers.inflation_bps)
+            .clamp(economy::INFLATION_Q_MIN_BPS, economy::INFLATION_Q_MAX_BPS)));
     }
 
     patch

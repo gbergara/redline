@@ -90,6 +90,8 @@ pub enum RejectCode {
     SlotsFull,
     PoolExhausted,
     GateClosed,
+    UnknownPolicy,
+    AlreadyActive,
 }
 
 impl RejectCode {
@@ -106,6 +108,8 @@ impl RejectCode {
             Self::SlotsFull => "reject.slotsFull",
             Self::PoolExhausted => "reject.poolExhausted",
             Self::GateClosed => "reject.gateClosed",
+            Self::UnknownPolicy => "reject.unknownPolicy",
+            Self::AlreadyActive => "reject.alreadyActive",
         }
     }
 }
