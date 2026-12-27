@@ -545,10 +545,10 @@ fn parity_diplomacy_un_membership_bonus_power_ranks_and_snapshot() {
     assert_eq!(power_rank_key(4), "minor_power");
     assert_eq!(power_rank_key(99), "minor_power");
 
-    // Snapshot magic/version bumped (Phase 2 state + Phase 3 supply/occupation merged → RLW5)
-    // and new state columns round-trip.
-    assert_eq!(WORLD_SNAPSHOT_MAGIC, *b"RLW5");
-    assert_eq!(WORLD_SNAPSHOT_VERSION, 5);
+    // Snapshot magic/version bumped (history + tech/industry/corruption/sanctions → RLW7) and
+    // new state columns round-trip.
+    assert_eq!(WORLD_SNAPSHOT_MAGIC, *b"RLW7");
+    assert_eq!(WORLD_SNAPSHOT_VERSION, 7);
     let mut w = World::scenario_s12();
     w.countries.subject_tier[1] = SUBJECT_SATELLITE;
     w.countries.nato_status[1] = NATO_PENDING;

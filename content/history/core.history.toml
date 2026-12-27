@@ -166,3 +166,519 @@ title = "loc:event.liquidity_contagion.alt"
 effects = [
   { kind = "add_war_support", country = "DEU", delta_bps = -50 },
 ]
+
+[[events]]
+id = "majors.usa.crisis"
+title = "loc:event.major.usa.title"
+summary = "loc:event.major.usa.summary"
+tags = ["major", "historical:2005"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 320
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "USA", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "USA", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.usa.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "USA", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.usa.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "USA", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.usa.alt"
+effects = [{ kind = "add_stability", country = "USA", delta_bps = -40 }]
+
+[[events]]
+id = "majors.chn.crisis"
+title = "loc:event.major.chn.title"
+summary = "loc:event.major.chn.summary"
+tags = ["major", "historical:2006"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 350
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "CHN", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "CHN", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.chn.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.chn.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "CHN", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.chn.alt"
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = -40 }]
+
+[[events]]
+id = "majors.rus.crisis"
+title = "loc:event.major.rus.title"
+summary = "loc:event.major.rus.summary"
+tags = ["major", "historical:2007"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 380
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "RUS", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "RUS", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.rus.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.rus.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "RUS", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.rus.alt"
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = -40 }]
+
+[[events]]
+id = "majors.deu.crisis"
+title = "loc:event.major.deu.title"
+summary = "loc:event.major.deu.summary"
+tags = ["major", "historical:2008"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 320
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "DEU", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "DEU", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.deu.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.deu.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "DEU", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.deu.alt"
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = -40 }]
+
+[[events]]
+id = "majors.jpn.crisis"
+title = "loc:event.major.jpn.title"
+summary = "loc:event.major.jpn.summary"
+tags = ["major", "historical:2009"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 350
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "JPN", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "JPN", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.jpn.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.jpn.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "JPN", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.jpn.alt"
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = -40 }]
+
+[[events]]
+id = "majors.gbr.crisis"
+title = "loc:event.major.gbr.title"
+summary = "loc:event.major.gbr.summary"
+tags = ["major", "historical:2010"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 380
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "GBR", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "GBR", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.gbr.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.gbr.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "GBR", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.gbr.alt"
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = -40 }]
+
+[[events]]
+id = "majors.fra.crisis"
+title = "loc:event.major.fra.title"
+summary = "loc:event.major.fra.summary"
+tags = ["major", "historical:2005"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 320
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "FRA", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "FRA", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.fra.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.fra.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "FRA", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.fra.alt"
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = -40 }]
+
+[[events]]
+id = "majors.ind.crisis"
+title = "loc:event.major.ind.title"
+summary = "loc:event.major.ind.summary"
+tags = ["major", "historical:2006"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 350
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "IND", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "IND", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.ind.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "IND", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.ind.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "IND", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.ind.alt"
+effects = [{ kind = "add_stability", country = "IND", delta_bps = -40 }]
+
+[[events]]
+id = "majors.bra.crisis"
+title = "loc:event.major.bra.title"
+summary = "loc:event.major.bra.summary"
+tags = ["major", "historical:2007"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 380
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "BRA", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "BRA", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.bra.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.bra.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "BRA", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.bra.alt"
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = -40 }]
+
+[[events]]
+id = "majors.tur.crisis"
+title = "loc:event.major.tur.title"
+summary = "loc:event.major.tur.summary"
+tags = ["major", "historical:2008"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 320
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "TUR", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "TUR", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.tur.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.tur.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "TUR", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.tur.alt"
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = -40 }]
+
+[[events]]
+id = "majors.pol.crisis"
+title = "loc:event.major.pol.title"
+summary = "loc:event.major.pol.summary"
+tags = ["major", "historical:2009"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 350
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "POL", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "POL", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.pol.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "POL", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.pol.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "POL", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.pol.alt"
+effects = [{ kind = "add_stability", country = "POL", delta_bps = -40 }]
+
+[[events]]
+id = "majors.zaf.crisis"
+title = "loc:event.major.zaf.title"
+summary = "loc:event.major.zaf.summary"
+tags = ["major", "historical:2010"]
+
+[events.window]
+earliest = "2005-01-01"
+latest = "2012-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 380
+min_mtth_days = 45
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "country_stability_gte", country = "ZAF", bps = 4000 },
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "ZAF", posture = "assert" }
+factor_bps = 7500
+
+[[events.choices]]
+id = "reform"
+title = "loc:event.major.zaf.choice.reform"
+ai_weight = 50
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = 90 }]
+
+[[events.choices]]
+id = "order"
+title = "loc:event.major.zaf.choice.order"
+ai_weight = 50
+effects = [{ kind = "add_war_support", country = "ZAF", delta_bps = 90 }]
+
+[events.alt]
+title = "loc:event.major.zaf.alt"
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = -40 }]

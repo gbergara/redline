@@ -1,32 +1,72 @@
 {
-  "packHash": "1131424da618668355082616d2206895f589e8ecd146861c7be1969d902a248e",
+  "packHash": "f5e8063d7e57f85d6bc457dfbbf38fb2f09775d116bd8ae1979a6c8dc1f674a8",
   "packs": [
     {
-      "bytes": 1521,
-      "contentHash": "d5bd67bbb3a0529e7cc0c0223bbc3a1789ce3cdec453afbbacc55a87e9a05c72",
+      "bytes": 541,
+      "contentHash": "9986ba62d728ee0c21eef335f9ff9c047e8f46622e29b31dc7ef18bed2d5eb5f",
+      "id": "core.blocs",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "d8b325c880df8aee1876926562a5d7722449dfe212475d36169396db9f5ba560",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 1201,
+      "contentHash": "e9ebe3c231857f48c72602d7320bc4cefd2b503dab9d4ebbb73820f5613ef0dd",
+      "id": "core.econ",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "5222d8a45f2b323562ada5c6ba2abb376d25bcad547c419097959c3fd7ddfd61",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 6020,
+      "contentHash": "99a95808ecbcc8a81047ad91a46897b9cf23d26706a8ec39662ebcf83ad8e401",
       "id": "core.history",
-      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
-      "manifestHash": "2237474ed495ce0460065a1ce086d19cca10af62315dd118a45e80e86899e7eb",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "c171230f943f50bc6303f528f3a218e67d3b752f839c2d312d23494993cf3439",
       "ruleVersion": 1,
       "schema": 1,
       "version": 1
     },
     {
-      "bytes": 1210,
-      "contentHash": "2d7b9ac14eeb98f446f2a99a5570d162473647943a276d0f157de273b409d9cd",
+      "bytes": 38591,
+      "contentHash": "6d84a64ca206322afca23fb64ffe4f5ea9c1d8f9180891c9ca02b0cbb53afce7",
       "id": "core.policy",
-      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
-      "manifestHash": "1e26d15de268f28cc7e5b91061c9b36a91a2dc1bf4b5b9b4dab88e35d8ae130a",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "c5c995b40f0eb5b2b8dcee75eb72d79f6393a568d219931d1fe550b86c0d1973",
       "ruleVersion": 1,
       "schema": 1,
       "version": 1
     },
     {
-      "bytes": 500,
-      "contentHash": "4471d0ddbda1718e67de6201db1d05a861b7cd09987dec97bebd14d05bc4e060",
+      "bytes": 6359,
+      "contentHash": "85093ee7e1d441716a96a265b42acf302334c2b53f45a4dcf365f67bdf7ee265",
+      "id": "core.politics",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "30319f6ed7e9840efc9ebcdbd1c4bd34d7b5f858f951943686827aafafb9a37a",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 3669,
+      "contentHash": "540926c9030bf6fc7b3be6b263a22928f285c08fdb73d52dcaa35e91ef03595f",
+      "id": "core.tech",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "3c7c994204851f7171c4501a61576f038f96764ccf4a51928ff3c8174c07c967",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 28588,
+      "contentHash": "b819c3627f7e322c4667f29a7bb90008966bfc2a8b6df7afb1c317e0a6033a4f",
       "id": "core.world",
-      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
-      "manifestHash": "e8d0252f3d828e841fba1ebb3ec893fab07400701d3cbe393313eba6d3e77019",
+      "locHash": "6b030ca7b6d828212a4046952685175725ca647e4c0aa5276fde5c7d26874df7",
+      "manifestHash": "805fda249d7c75dbc19aa0d20aeb9e75d870a1ec87f6e0ab270af4c471286b76",
       "ruleVersion": 1,
       "schema": 1,
       "version": 1

@@ -1,0 +1,120 @@
+schema = 1
+id = "core.econ"
+kind = "econ"
+version = 1
+
+[[commodities]]
+key = "grain"
+name = "loc:econ.commodity.grain"
+base_price_cents = 1200
+
+[[commodities]]
+key = "livestock"
+name = "loc:econ.commodity.livestock"
+base_price_cents = 1800
+
+[[commodities]]
+key = "timber"
+name = "loc:econ.commodity.timber"
+base_price_cents = 900
+
+[[commodities]]
+key = "coal"
+name = "loc:econ.commodity.coal"
+base_price_cents = 700
+
+[[commodities]]
+key = "crude_oil"
+name = "loc:econ.commodity.crude_oil"
+base_price_cents = 6500
+
+[[commodities]]
+key = "natural_gas"
+name = "loc:econ.commodity.natural_gas"
+base_price_cents = 3200
+
+[[commodities]]
+key = "iron_ore"
+name = "loc:econ.commodity.iron_ore"
+base_price_cents = 1100
+
+[[commodities]]
+key = "copper"
+name = "loc:econ.commodity.copper"
+base_price_cents = 7800
+
+[[commodities]]
+key = "rare_earths"
+name = "loc:econ.commodity.rare_earths"
+base_price_cents = 14500
+
+[[commodities]]
+key = "steel"
+name = "loc:econ.commodity.steel"
+base_price_cents = 5400
+
+[[commodities]]
+key = "chemicals"
+name = "loc:econ.commodity.chemicals"
+base_price_cents = 4300
+
+[[commodities]]
+key = "semiconductors"
+name = "loc:econ.commodity.semiconductors"
+base_price_cents = 32000
+
+[[buildings]]
+key = "farm"
+name = "loc:econ.building.farm"
+cost_cents = 4500000
+output_bps = 1800
+jobs_bps = 4200
+
+[[buildings]]
+key = "mine"
+name = "loc:econ.building.mine"
+cost_cents = 7200000
+output_bps = 1600
+jobs_bps = 3600
+
+[[buildings]]
+key = "power_plant"
+name = "loc:econ.building.power_plant"
+cost_cents = 9800000
+output_bps = 2100
+jobs_bps = 2400
+
+[[buildings]]
+key = "steel_mill"
+name = "loc:econ.building.steel_mill"
+cost_cents = 11500000
+output_bps = 1900
+jobs_bps = 3100
+
+[[buildings]]
+key = "refinery"
+name = "loc:econ.building.refinery"
+cost_cents = 13200000
+output_bps = 2200
+jobs_bps = 2700
+
+[[buildings]]
+key = "factory"
+name = "loc:econ.building.factory"
+cost_cents = 8600000
+output_bps = 2000
+jobs_bps = 4500
+
+[[buildings]]
+key = "port"
+name = "loc:econ.building.port"
+cost_cents = 10400000
+output_bps = 1500
+jobs_bps = 2200
+
+[[buildings]]
+key = "data_center"
+name = "loc:econ.building.data_center"
+cost_cents = 14500000
+output_bps = 2600
+jobs_bps = 1800

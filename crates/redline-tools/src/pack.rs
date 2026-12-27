@@ -111,11 +111,11 @@ mod tests {
             .join("..")
             .join("content");
         let msg = validate_dir(&root).unwrap();
-        assert!(msg.contains("3 packs"), "{msg}");
-        assert!(msg.contains("12 countries"), "{msg}");
-        assert!(msg.contains("8 policies"), "{msg}");
-        assert!(msg.contains("3 events"), "{msg}");
-        assert!(msg.contains("43 loc keys"), "{msg}");
+        assert!(msg.contains("7 packs"), "{msg}");
+        assert!(msg.contains("193 countries"), "{msg}");
+        assert!(msg.contains("224 policies"), "{msg}");
+        assert!(msg.contains("15 events"), "{msg}");
+        assert!(msg.contains("956 loc keys"), "{msg}");
 
         let out1 = temp_dir("build1");
         let out2 = temp_dir("build2");

@@ -16,8 +16,8 @@ use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 /// columns (policy slots, crisis masks, autonomy, front posture/status) with the Phase 2
 /// statecraft state (politics, UN, NATO, subjects) and the Phase 3 state-level supply network,
 /// occupation set, front anchors and reserves.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW5";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 5;
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW7";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 7;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -234,6 +234,61 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u64_slice(&c.ga_cooldown_until).expect("fits u32");
     w.write_blob(&c.subject_tier).expect("fits u32");
     w.write_u32_slice(&c.subject_overlord).expect("fits u32");
+    w.write_u64_slice(&c.flags).expect("fits u32");
+    w.write_blob(&c.posture).expect("fits u32");
+    w.write_u64_slice(&c.tech_unlocked).expect("fits u32");
+    for row in &c.research_tech {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    for row in &c.research_progress_bps {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    w.write_u32_slice(&c.equipment_unlocked).expect("fits u32");
+    w.write_u32_slice(&c.buildings_unlocked).expect("fits u32");
+    for v in &c.laws_unlocked {
+        w.write_u16(*v);
+    }
+    for row in &c.line_equipment {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    for row in &c.line_capacity_bps {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    for row in &c.line_efficiency_bps {
+        for v in row {
+            w.write_u16(*v);
+        }
+    }
+    for row in &c.stockpiles {
+        for v in row {
+            w.write_u32(*v);
+        }
+    }
+    for row in &c.resources {
+        for v in row {
+            w.write_i32(*v);
+        }
+    }
+    for row in &c.doctrine_axis {
+        for v in row {
+            w.write_u8(*v);
+        }
+    }
+    for row in &c.doctrine_xp {
+        for v in row {
+            w.write_i32(*v);
+        }
+    }
+    w.write_blob(&c.training_level).expect("fits u32");
+    write_i32s(&mut w, &c.corruption_bps, |v| v.0).expect("fits u32");
     write_bitset(&mut w, &c.dirty).expect("fits u32");
 
     // States.
@@ -280,6 +335,48 @@ pub fn encode_world(world: &World) -> Vec<u8> {
         .expect("fits u32");
     write_i32s(&mut w, &world.network.rail_bps, |v| v.0).expect("fits u32");
     w.write_u32_slice(&world.occupied_states).expect("fits u32");
+    w.write_i32(world.world_tension_bps.0);
+    w.write_u8(world.campaign_mode);
+    w.write_u32(world.active_modifiers.len() as u32);
+    for (slot, modifier, days) in &world.active_modifiers {
+        w.write_u32(*slot);
+        w.write_u16(*modifier);
+        w.write_u16(*days);
+    }
+    w.write_u32(world.history.cursors.len() as u32);
+    for c in &world.history.cursors {
+        w.write_u8(c.state);
+        w.write_u64(c.armed_tick);
+        w.write_u64(c.next_eval_tick);
+        w.write_u8(c.fired_choice);
+        w.write_u8(c.alt_fired);
+        w.write_u64(c.resolved_tick);
+    }
+    w.write_u64(world.history.scheduled_head as u64);
+    w.write_u32(world.history.scheduled.len() as u32);
+    for d in &world.history.scheduled {
+        w.write_u64(d.tick);
+        w.write_u32(d.event_id);
+        w.write_u8(d.kind);
+    }
+    w.write_u32(world.history.dirty.len() as u32);
+    for id in &world.history.dirty {
+        w.write_u32(*id);
+    }
+    w.write_u32(world.decision_cooldowns.len() as u32);
+    for (slot, decision, until) in &world.decision_cooldowns {
+        w.write_u32(*slot);
+        w.write_u32(*decision);
+        w.write_u64(*until);
+    }
+    w.write_u32(world.sanctions.len() as u32);
+    for e in &world.sanctions {
+        w.write_u32(e.target);
+        w.write_u32(e.sender);
+        w.write_u8(e.kind);
+        w.write_u64(e.until_tick);
+        w.write_u16(e.compliance_bps);
+    }
 
     w.into_vec()
 }
@@ -496,6 +593,89 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let ga_cooldown_until = r.read_u64_vec()?;
     let subject_tier = r.read_blob()?.to_vec();
     let subject_overlord = r.read_u32_vec()?;
+    let flags = r.read_u64_vec()?;
+    let posture = r.read_blob()?.to_vec();
+    let tech_unlocked = r.read_u64_vec()?;
+    let mut research_tech = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 3];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        research_tech.push(row);
+    }
+    let mut research_progress_bps = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 3];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        research_progress_bps.push(row);
+    }
+    let equipment_unlocked = r.read_u32_vec()?;
+    let buildings_unlocked = r.read_u32_vec()?;
+    let mut laws_unlocked = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        laws_unlocked.push(r.read_u16()?);
+    }
+    let mut line_equipment = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 4];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        line_equipment.push(row);
+    }
+    let mut line_capacity_bps = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 4];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        line_capacity_bps.push(row);
+    }
+    let mut line_efficiency_bps = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u16; 4];
+        for v in &mut row {
+            *v = r.read_u16()?;
+        }
+        line_efficiency_bps.push(row);
+    }
+    let mut stockpiles = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u32; 8];
+        for v in &mut row {
+            *v = r.read_u32()?;
+        }
+        stockpiles.push(row);
+    }
+    let mut resources = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0i32; 4];
+        for v in &mut row {
+            *v = r.read_i32()?;
+        }
+        resources.push(row);
+    }
+    let mut doctrine_axis = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0u8; 3];
+        for v in &mut row {
+            *v = r.read_u8()?;
+        }
+        doctrine_axis.push(row);
+    }
+    let mut doctrine_xp = Vec::with_capacity(c_rows);
+    for _ in 0..c_rows {
+        let mut row = [0i32; 3];
+        for v in &mut row {
+            *v = r.read_i32()?;
+        }
+        doctrine_xp.push(row);
+    }
+    let training_level = r.read_blob()?.to_vec();
+    let corruption_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let country_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("treasury", treasury.len()),
@@ -552,6 +732,23 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("ga_cooldown_until", ga_cooldown_until.len()),
         ("subject_tier", subject_tier.len()),
         ("subject_overlord", subject_overlord.len()),
+        ("flags", flags.len()),
+        ("posture", posture.len()),
+        ("tech_unlocked", tech_unlocked.len()),
+        ("research_tech", research_tech.len()),
+        ("research_progress_bps", research_progress_bps.len()),
+        ("equipment_unlocked", equipment_unlocked.len()),
+        ("buildings_unlocked", buildings_unlocked.len()),
+        ("laws_unlocked", laws_unlocked.len()),
+        ("line_equipment", line_equipment.len()),
+        ("line_capacity_bps", line_capacity_bps.len()),
+        ("line_efficiency_bps", line_efficiency_bps.len()),
+        ("stockpiles", stockpiles.len()),
+        ("resources", resources.len()),
+        ("doctrine_axis", doctrine_axis.len()),
+        ("doctrine_xp", doctrine_xp.len()),
+        ("training_level", training_level.len()),
+        ("corruption_bps", corruption_bps.len()),
     ] {
         check_len(c_rows, len, name)?;
     }
@@ -609,6 +806,23 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ga_cooldown_until,
         subject_tier,
         subject_overlord,
+        flags,
+        posture,
+        tech_unlocked,
+        research_tech,
+        research_progress_bps,
+        equipment_unlocked,
+        buildings_unlocked,
+        laws_unlocked,
+        line_equipment,
+        line_capacity_bps,
+        line_efficiency_bps,
+        stockpiles,
+        resources,
+        doctrine_axis,
+        doctrine_xp,
+        training_level,
+        corruption_bps,
         dirty: country_dirty,
     };
 
@@ -758,6 +972,77 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         neighbors,
         rail_bps,
     };
+    let world_tension_bps = Bps(r.read_i32()?);
+    let campaign_mode = r.read_u8()?;
+    let mod_len = r.read_u32()? as usize;
+    if mod_len.saturating_mul(8) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut active_modifiers = Vec::with_capacity(mod_len);
+    for _ in 0..mod_len {
+        active_modifiers.push((r.read_u32()?, r.read_u16()?, r.read_u16()?));
+    }
+    let cursor_len = r.read_u32()? as usize;
+    if cursor_len.saturating_mul(28) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut cursors = Vec::with_capacity(cursor_len);
+    for _ in 0..cursor_len {
+        cursors.push(crate::history::HistoryCursor {
+            state: r.read_u8()?,
+            armed_tick: r.read_u64()?,
+            next_eval_tick: r.read_u64()?,
+            fired_choice: r.read_u8()?,
+            alt_fired: r.read_u8()?,
+            resolved_tick: r.read_u64()?,
+        });
+    }
+    let scheduled_head = usize::try_from(r.read_u64()?).map_err(|_| SnapshotError::BadLength)?;
+    let sched_len = r.read_u32()? as usize;
+    if sched_len.saturating_mul(13) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut scheduled = Vec::with_capacity(sched_len);
+    for _ in 0..sched_len {
+        scheduled.push(crate::history::HistoryDue {
+            tick: r.read_u64()?,
+            event_id: r.read_u32()?,
+            kind: r.read_u8()?,
+        });
+    }
+    if scheduled_head > scheduled.len() {
+        return Err(SnapshotError::Corrupt("history scheduled_head"));
+    }
+    let dirty_len = r.read_u32()? as usize;
+    if dirty_len.saturating_mul(4) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut dirty = Vec::with_capacity(dirty_len);
+    for _ in 0..dirty_len {
+        dirty.push(r.read_u32()?);
+    }
+    let cd_len = r.read_u32()? as usize;
+    if cd_len.saturating_mul(16) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut decision_cooldowns = Vec::with_capacity(cd_len);
+    for _ in 0..cd_len {
+        decision_cooldowns.push((r.read_u32()?, r.read_u32()?, r.read_u64()?));
+    }
+    let sanction_len = r.read_u32()? as usize;
+    if sanction_len.saturating_mul(19) > r.remaining() {
+        return Err(SnapshotError::Truncated);
+    }
+    let mut sanctions = Vec::with_capacity(sanction_len);
+    for _ in 0..sanction_len {
+        sanctions.push(crate::sanctions::SanctionEdge {
+            target: r.read_u32()?,
+            sender: r.read_u32()?,
+            kind: r.read_u8()?,
+            until_tick: r.read_u64()?,
+            compliance_bps: r.read_u16()?,
+        });
+    }
 
     r.expect_end()?;
 
@@ -799,8 +1084,21 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         un_last_result_tick,
         network,
         occupied_states,
+        world_tension_bps,
+        campaign_mode,
+        active_modifiers,
+        history: crate::history::HistoryRuntime {
+            cursors,
+            scheduled,
+            scheduled_head,
+            dirty,
+            tag_slots: Vec::new(),
+        },
+        decision_cooldowns,
+        sanctions,
     };
     world.rebuild_influence_buckets();
+    world.history.rebuild_tag_slots(&world.countries.tag);
     Ok(world)
 }
 

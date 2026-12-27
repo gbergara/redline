@@ -265,3 +265,108 @@ fn parity_ai_l1_influence_slot_allocation_deterministic_and_bounded() {
     rev.reverse();
     assert_eq!(allocate_influence(&rev, 3, 60), alloc);
 }
+
+#[test]
+fn parity_ai_l1_politics_minister_laws_coalition_and_campaign() {
+    use redline_ai::planner::{
+        BlocGoal, CAMPAIGN_WINDOW_DAYS, CoalitionAction, CoalitionState, LawCandidate,
+        bloc_goal_score, campaign_spend_pp, choose_bloc_goal, choose_law, coalition_minister,
+        law_agenda_utility,
+    };
+    // Utility per PP: 800 bps value at 80 PP => 10 000 (×1000 scaling); 500 at 100 => 5 000.
+    assert_eq!(law_agenda_utility(800, 80), 10_000);
+    assert_eq!(law_agenda_utility(500, 100), 5_000);
+    assert_eq!(law_agenda_utility(500, 0), 0);
+    let candidates = [
+        LawCandidate {
+            law: 2,
+            stance: 0,
+            value_bps: 500,
+            cost_pp: 100,
+        },
+        LawCandidate {
+            law: 1,
+            stance: 2,
+            value_bps: 800,
+            cost_pp: 80,
+        },
+        LawCandidate {
+            law: 1,
+            stance: 1,
+            value_bps: 800,
+            cost_pp: 80,
+        },
+        LawCandidate {
+            law: 3,
+            stance: 0,
+            value_bps: 9_000,
+            cost_pp: 200,
+        },
+    ];
+    assert_eq!(
+        choose_law(&candidates, 100),
+        Some(LawCandidate {
+            law: 1,
+            stance: 1,
+            value_bps: 800,
+            cost_pp: 80
+        })
+    );
+    assert_eq!(choose_law(&candidates, 79), None);
+    // Coalition minister boundaries.
+    let minority = CoalitionState {
+        current_seats_bps: 5_000,
+        seats_with_partner_bps: 5_001,
+        seats_without_partner_bps: 5_000,
+        invite_cost_pp: 200,
+        dismiss_refund_pp: 0,
+        pp: 200,
+    };
+    assert_eq!(coalition_minister(&minority), CoalitionAction::Invite);
+    let mut poor = minority;
+    poor.pp = 199;
+    assert_eq!(coalition_minister(&poor), CoalitionAction::Hold);
+    let dismiss = CoalitionState {
+        current_seats_bps: 6_000,
+        seats_with_partner_bps: 6_000,
+        seats_without_partner_bps: 5_001,
+        invite_cost_pp: 0,
+        dismiss_refund_pp: 150,
+        pp: 10,
+    };
+    assert_eq!(coalition_minister(&dismiss), CoalitionAction::Dismiss);
+    let mut tied = dismiss;
+    tied.seats_without_partner_bps = 5_000;
+    assert_eq!(coalition_minister(&tied), CoalitionAction::Hold);
+    // Campaign spending: 121 days left = 0; 120 days with gain 2000 (200 PP desire) and pp 400
+    // cap = 100 PP => 100.
+    assert_eq!(CAMPAIGN_WINDOW_DAYS, 120);
+    assert_eq!(campaign_spend_pp(400, 121, 2_000), 0);
+    assert_eq!(campaign_spend_pp(400, 120, 2_000), 100);
+    assert_eq!(campaign_spend_pp(400, 120, 500), 50);
+    assert_eq!(campaign_spend_pp(400, 120, 0), 0);
+    // Bloc goal agent: score = progress × weight / 10 000 − cost × 10, blocked = 0.
+    let g1 = BlocGoal {
+        id: 1,
+        progress_bps: 5_000,
+        weight_bps: 8_000,
+        cost_pp: 10,
+        blocked: false,
+    };
+    assert_eq!(bloc_goal_score(&g1), 3_900); // 4000 - 100
+    let g1b = BlocGoal {
+        blocked: true,
+        ..g1
+    };
+    assert_eq!(bloc_goal_score(&g1b), 0);
+    let g2 = BlocGoal {
+        id: 2,
+        progress_bps: 9_000,
+        weight_bps: 6_000,
+        cost_pp: 5,
+        blocked: false,
+    };
+    assert_eq!(bloc_goal_score(&g2), 5_350); // 5400 - 50
+    assert_eq!(choose_bloc_goal(&[g1, g2]), Some(g2));
+    assert_eq!(choose_bloc_goal(&[g1b]), None);
+}

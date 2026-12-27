@@ -62,6 +62,8 @@ pub fn merge(world: &mut World, patches: Vec<DiplomacyPatch>, cx: &TickCtx) -> M
         signals = signals.saturating_add(cast);
         let tier_changes = crate::diplomacy::refresh_subject_tiers(world);
         signals = signals.saturating_add(tier_changes);
+        let expired = crate::sanctions::expire(world, cx.tick);
+        signals = signals.saturating_add(expired);
     }
     MergeOutcome { signals }
 }

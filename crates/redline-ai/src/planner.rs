@@ -380,3 +380,154 @@ pub fn allocate_influence(
 pub fn weighted_value(value_bps: Bps, weight_bps: Bps) -> Bps {
     Bps(mul_bps(i64::from(value_bps.0), weight_bps) as i32)
 }
+
+// ---------------------------------------------------------------------------------------------
+// L1 Politics Minister and Diplomacy/Bloc Agent planners (paper §06 L1).
+// ---------------------------------------------------------------------------------------------
+
+/// Utility-per-PP scale (bps of value per 1 PP × 1000).
+pub const LAW_UTILITY_SCALE: i64 = 1_000;
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct LawCandidate {
+    pub law: u8,
+    pub stance: u8,
+    pub value_bps: i32,
+    pub cost_pp: i32,
+}
+
+/// Law agenda utility per PP: `round(value_bps × 1000 / cost_pp)`.
+pub fn law_agenda_utility(value_bps: i32, cost_pp: i32) -> i32 {
+    if cost_pp <= 0 || value_bps <= 0 {
+        0
+    } else {
+        div_round(i64::from(value_bps) * LAW_UTILITY_SCALE, i64::from(cost_pp)) as i32
+    }
+}
+
+/// Choose the highest utility-per-PP law/stance among affordable candidates; ties break by
+/// lower law id then lower stance id. Unaffordable or non-positive-value candidates are skipped.
+pub fn choose_law(candidates: &[LawCandidate], pp: i32) -> Option<LawCandidate> {
+    let mut best: Option<(i32, LawCandidate)> = None;
+    for c in candidates {
+        if c.cost_pp < 0 || c.cost_pp > pp || c.value_bps <= 0 {
+            continue;
+        }
+        let utility = law_agenda_utility(c.value_bps, c.cost_pp);
+        if utility <= 0 {
+            continue;
+        }
+        let better = match best {
+            None => true,
+            Some((best_u, best_c)) => {
+                utility > best_u
+                    || (utility == best_u && (c.law, c.stance) < (best_c.law, best_c.stance))
+            }
+        };
+        if better {
+            best = Some((utility, *c));
+        }
+    }
+    best.map(|(_, c)| c)
+}
+
+pub const CAMPAIGN_WINDOW_DAYS: u32 = 120;
+pub const CAMPAIGN_PP_CAP_BPS: i32 = 2_500;
+pub const CAMPAIGN_MARGINAL_GAIN_DIV: i32 = 10;
+pub const COALITION_MAJORITY_BPS: u16 = 5_000;
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum CoalitionAction {
+    Hold,
+    Invite,
+    Dismiss,
+}
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct CoalitionState {
+    pub current_seats_bps: u16,
+    pub seats_with_partner_bps: u16,
+    pub seats_without_partner_bps: u16,
+    pub invite_cost_pp: i32,
+    pub dismiss_refund_pp: i32,
+    pub pp: i32,
+}
+
+/// Coalition minister: invite when ending a minority and affordable, dismiss an unneeded
+/// partner for a positive refund only while the government still strictly exceeds 50%.
+pub fn coalition_minister(state: &CoalitionState) -> CoalitionAction {
+    if state.current_seats_bps <= COALITION_MAJORITY_BPS
+        && state.seats_with_partner_bps > COALITION_MAJORITY_BPS
+        && state.invite_cost_pp > 0
+        && state.pp >= state.invite_cost_pp
+    {
+        CoalitionAction::Invite
+    } else if state.current_seats_bps > COALITION_MAJORITY_BPS
+        && state.seats_without_partner_bps > COALITION_MAJORITY_BPS
+        && state.dismiss_refund_pp > 0
+    {
+        CoalitionAction::Dismiss
+    } else {
+        CoalitionAction::Hold
+    }
+}
+
+/// Campaign spending: only inside the 120-day window and with positive marginal gain; capped
+/// at 25% of available PP and `marginal_gain_bps / 10` PP.
+pub fn campaign_spend_pp(pp: i32, days_to_election: u32, marginal_gain_bps: i32) -> i32 {
+    if days_to_election > CAMPAIGN_WINDOW_DAYS || marginal_gain_bps <= 0 || pp <= 0 {
+        return 0;
+    }
+    let cap = div_round(i64::from(pp) * i64::from(CAMPAIGN_PP_CAP_BPS), 10_000) as i32;
+    let desired = div_round(
+        i64::from(marginal_gain_bps),
+        i64::from(CAMPAIGN_MARGINAL_GAIN_DIV),
+    ) as i32;
+    cap.min(desired).max(0)
+}
+
+pub const BLOC_GOAL_PP_SHADOW_BPS: i32 = 10;
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct BlocGoal {
+    pub id: u32,
+    pub progress_bps: i32,
+    pub weight_bps: i32,
+    pub cost_pp: i32,
+    pub blocked: bool,
+}
+
+/// Collective bloc-goal score: progress × weight minus the PP shadow price; blocked goals
+/// score 0.
+pub fn bloc_goal_score(goal: &BlocGoal) -> i32 {
+    if goal.blocked {
+        return 0;
+    }
+    let progress = goal.progress_bps.clamp(0, 10_000);
+    let weight = goal.weight_bps.clamp(0, 10_000);
+    let gross = mul_bps(i64::from(progress), Bps(weight)) as i32;
+    gross
+        .saturating_sub(goal.cost_pp.max(0).saturating_mul(BLOC_GOAL_PP_SHADOW_BPS))
+        .max(0)
+}
+
+/// Pick the highest scoring unblocked bloc goal; ties break by lower goal id.
+pub fn choose_bloc_goal(goals: &[BlocGoal]) -> Option<BlocGoal> {
+    let mut best: Option<(i32, BlocGoal)> = None;
+    for g in goals {
+        let score = bloc_goal_score(g);
+        if score <= 0 {
+            continue;
+        }
+        let better = match best {
+            None => true,
+            Some((best_score, best_goal)) => {
+                score > best_score || (score == best_score && g.id < best_goal.id)
+            }
+        };
+        if better {
+            best = Some((score, *g));
+        }
+    }
+    best.map(|(_, g)| g)
+}

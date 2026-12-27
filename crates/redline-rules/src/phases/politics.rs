@@ -70,8 +70,11 @@ pub fn merge(world: &mut World, patches: Vec<PoliticsPatch>, cx: &TickCtx) -> Me
         }
         if day.is_stagger_day(p.slot) {
             crate::politics::drift_faction_opinions(world, s);
+            crate::tech::advance_doctrine_month(world, s);
+            crate::corruption::advance_monthly(world, s);
             signals = signals.saturating_add(1);
         }
+        crate::tech::advance_research_day(world, s, cx.tick);
         world.countries.dirty.set(p.slot);
     }
     MergeOutcome { signals }

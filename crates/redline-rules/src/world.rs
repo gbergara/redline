@@ -7,8 +7,10 @@ use dzygar_core::{Bps, Cents, Micro, div_round, mul_q32};
 use dzygar_world::{CanonicalState, Slots};
 
 use crate::arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
+use crate::history::HistoryRuntime;
 use crate::ids::{CountryKind, EdgeKind, FrontKind, StateKind};
 use crate::occupation::OCC_DEFAULT_GARRISON_BPS;
+use crate::sanctions::SanctionEdge;
 use crate::supply::{SUPPLY_DEPOT_CAPACITY_BPS, StateNetwork};
 use crate::un::UnProposal;
 use crate::war::RESERVE_INITIAL;
@@ -71,6 +73,19 @@ pub struct World {
     pub network: StateNetwork,
     /// Sorted list of state slots controlled by a foreign power (active occupation set).
     pub occupied_states: Vec<u32>,
+    // --- Phase 2 statecraft: compiled history runtime --------------------------------------
+    /// Global world tension in bps used by compiled `Cond::WorldTensionBetween`.
+    pub world_tension_bps: Bps,
+    /// Campaign mode selector: 0 Historical, 1 Dynamic (default), 2 Sandbox.
+    pub campaign_mode: u8,
+    /// Active compiled modifiers `(country slot, modifier id, days)` sorted.
+    pub active_modifiers: Vec<(u32, u16, u16)>,
+    /// Compiled history runtime state (cursors, timing wheel, signal dirty queue).
+    pub history: HistoryRuntime,
+    /// Sparse decision cooldowns `(country slot, decision id, until tick)` sorted.
+    pub decision_cooldowns: Vec<(u32, u32, u64)>,
+    /// Sparse active/expired sanction edges sorted by `(target, sender, kind)`.
+    pub sanctions: Vec<SanctionEdge>,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -255,6 +270,12 @@ impl World {
             un_last_result_tick: 0,
             network: StateNetwork::default(),
             occupied_states: Vec::new(),
+            world_tension_bps: Bps(0),
+            campaign_mode: crate::history::MODE_DYNAMIC,
+            active_modifiers: Vec::new(),
+            history: HistoryRuntime::default(),
+            decision_cooldowns: Vec::new(),
+            sanctions: Vec::new(),
         };
 
         for i in 0..counts.nations {
@@ -407,6 +428,8 @@ impl World {
             });
         }
         debug_assert!(w.due_rows.windows(2).all(|p| p[0] <= p[1]));
+        w.world_tension_bps = Bps(w.countries.tension.iter().map(|b| b.0).max().unwrap_or(0));
+        w.history = HistoryRuntime::new_with_mode(&w.countries.tag, w.campaign_mode);
 
         w
     }
@@ -671,6 +694,12 @@ impl World {
             un_last_result_tick: 0,
             network: StateNetwork::default(),
             occupied_states: Vec::new(),
+            world_tension_bps: Bps(0),
+            campaign_mode: crate::history::MODE_DYNAMIC,
+            active_modifiers: Vec::new(),
+            history: HistoryRuntime::default(),
+            decision_cooldowns: Vec::new(),
+            sanctions: Vec::new(),
         };
 
         for (i, n) in S12.iter().enumerate() {
@@ -795,7 +824,40 @@ impl World {
         bloc(b"NATO\0\0\0\0", &NATO_MEMBERS);
         bloc(b"EU\0\0\0\0\0\0", &EU_MEMBERS);
         bloc(b"BRICS\0\0\0", &BRICS_MEMBERS);
+        w.world_tension_bps = Bps(w.countries.tension.iter().map(|b| b.0).max().unwrap_or(0));
+        w.history = HistoryRuntime::new_with_mode(&w.countries.tag, w.campaign_mode);
         w
+    }
+
+    /// Reinitialise the compiled-history runtime (used after world generation and by tests
+    /// that switch campaign mode before the first tick).
+    pub fn init_history(&mut self) {
+        self.history = HistoryRuntime::new_with_mode(&self.countries.tag, self.campaign_mode);
+    }
+
+    /// Select a campaign mode before the first tick (0 Historical, 1 Dynamic, 2 Sandbox) and
+    /// rebuild the history timing wheel with that mode's padded windows.
+    pub fn set_campaign_mode(&mut self, mode: u8) {
+        self.campaign_mode = mode;
+        self.init_history();
+    }
+
+    /// Apply a compiled modifier for `days` (stored sorted; idempotent per country/modifier).
+    pub fn apply_modifier(&mut self, slot: u32, modifier: u16, days: u16) {
+        if let Some(existing) = self
+            .active_modifiers
+            .iter_mut()
+            .find(|(s, m, _)| *s == slot && *m == modifier)
+        {
+            existing.2 = existing.2.saturating_add(days);
+            return;
+        }
+        let entry = (slot, modifier, days);
+        let pos = self
+            .active_modifiers
+            .binary_search(&entry)
+            .unwrap_or_else(|p| p);
+        self.active_modifiers.insert(pos, entry);
     }
 
     /// Insert a state into the sorted occupied set (no-op when already present).
@@ -849,6 +911,14 @@ impl World {
             + self.autonomy_expiries.capacity() * core::mem::size_of::<(u64, u32)>()
             + self.network.heap_bytes()
             + self.occupied_states.capacity() * core::mem::size_of::<u32>()
+            + self.active_modifiers.capacity() * core::mem::size_of::<(u32, u16, u16)>()
+            + self.history.cursors.capacity()
+                * core::mem::size_of::<crate::history::HistoryCursor>()
+            + self.history.scheduled.capacity() * core::mem::size_of::<crate::history::HistoryDue>()
+            + self.history.dirty.capacity() * core::mem::size_of::<u32>()
+            + self.history.tag_slots.capacity() * core::mem::size_of::<u32>()
+            + self.decision_cooldowns.capacity() * core::mem::size_of::<(u32, u32, u64)>()
+            + self.sanctions.capacity() * core::mem::size_of::<SanctionEdge>()
     }
 }
 
@@ -888,6 +958,53 @@ impl CanonicalState for World {
         for (tick, slot) in expiries {
             w.write_u64(*tick);
             w.write_u32(*slot);
+        }
+        w.write_i32(self.world_tension_bps.0);
+        w.write_u8(self.campaign_mode);
+        w.write_u32(self.active_modifiers.len() as u32);
+        for (slot, modifier, days) in &self.active_modifiers {
+            w.write_u32(*slot);
+            w.write_u16(*modifier);
+            w.write_u16(*days);
+        }
+        w.write_u32(self.history.cursors.len() as u32);
+        for c in &self.history.cursors {
+            w.write_u8(c.state);
+            w.write_u64(c.armed_tick);
+            w.write_u64(c.next_eval_tick);
+            w.write_u8(c.fired_choice);
+            w.write_u8(c.alt_fired);
+            w.write_u64(c.resolved_tick);
+        }
+        let sched_head = self
+            .history
+            .scheduled_head
+            .min(self.history.scheduled.len());
+        w.write_u64(sched_head as u64);
+        let sched_rest = &self.history.scheduled[sched_head..];
+        w.write_u64(sched_rest.len() as u64);
+        for d in sched_rest {
+            w.write_u64(d.tick);
+            w.write_u32(d.event_id);
+            w.write_u8(d.kind);
+        }
+        w.write_u32(self.history.dirty.len() as u32);
+        for id in &self.history.dirty {
+            w.write_u32(*id);
+        }
+        w.write_u32(self.decision_cooldowns.len() as u32);
+        for (slot, decision, until) in &self.decision_cooldowns {
+            w.write_u32(*slot);
+            w.write_u32(*decision);
+            w.write_u64(*until);
+        }
+        w.write_u32(self.sanctions.len() as u32);
+        for e in &self.sanctions {
+            w.write_u32(e.target);
+            w.write_u32(e.sender);
+            w.write_u8(e.kind);
+            w.write_u64(e.until_tick);
+            w.write_u16(e.compliance_bps);
         }
         // Only the unconsumed suffix of the due table describes future behaviour.
         let head = self.due_head.min(self.due_rows.len());

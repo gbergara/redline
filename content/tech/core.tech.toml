@@ -1,0 +1,407 @@
+schema = 1
+id = "core.tech"
+kind = "tech"
+version = 1
+
+[[techs]]
+id = 1
+key = "energy_0"
+title = "loc:tech.energy_0"
+category = "energy"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "equipment", key = "mbt" }]
+
+[[techs]]
+id = 2
+key = "energy_1"
+title = "loc:tech.energy_1"
+category = "energy"
+era = 1
+year = 2008
+slot_days = 240
+requires = [1]
+unlocks = [{ kind = "equipment", key = "ifv" }]
+
+[[techs]]
+id = 3
+key = "energy_2"
+title = "loc:tech.energy_2"
+category = "energy"
+era = 2
+year = 2016
+slot_days = 300
+requires = [2]
+unlocks = [{ kind = "equipment", key = "fighter" }]
+
+[[techs]]
+id = 4
+key = "energy_3"
+title = "loc:tech.energy_3"
+category = "energy"
+era = 3
+year = 2024
+slot_days = 360
+requires = [3]
+unlocks = [{ kind = "equipment", key = "frigate" }]
+
+[[techs]]
+id = 5
+key = "manufacturing_0"
+title = "loc:tech.manufacturing_0"
+category = "manufacturing"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "equipment", key = "submarine" }]
+
+[[techs]]
+id = 6
+key = "manufacturing_1"
+title = "loc:tech.manufacturing_1"
+category = "manufacturing"
+era = 1
+year = 2008
+slot_days = 240
+requires = [5]
+unlocks = [{ kind = "equipment", key = "sam" }]
+
+[[techs]]
+id = 7
+key = "manufacturing_2"
+title = "loc:tech.manufacturing_2"
+category = "manufacturing"
+era = 2
+year = 2016
+slot_days = 300
+requires = [6]
+unlocks = [{ kind = "building", key = "farm" }]
+
+[[techs]]
+id = 8
+key = "manufacturing_3"
+title = "loc:tech.manufacturing_3"
+category = "manufacturing"
+era = 3
+year = 2024
+slot_days = 360
+requires = [7]
+unlocks = [{ kind = "building", key = "mine" }]
+
+[[techs]]
+id = 9
+key = "electronics_0"
+title = "loc:tech.electronics_0"
+category = "electronics"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "building", key = "power_plant" }]
+
+[[techs]]
+id = 10
+key = "electronics_1"
+title = "loc:tech.electronics_1"
+category = "electronics"
+era = 1
+year = 2008
+slot_days = 240
+requires = [9]
+unlocks = [{ kind = "building", key = "steel_mill" }]
+
+[[techs]]
+id = 11
+key = "electronics_2"
+title = "loc:tech.electronics_2"
+category = "electronics"
+era = 2
+year = 2016
+slot_days = 300
+requires = [10]
+unlocks = [{ kind = "building", key = "refinery" }]
+
+[[techs]]
+id = 12
+key = "electronics_3"
+title = "loc:tech.electronics_3"
+category = "electronics"
+era = 3
+year = 2024
+slot_days = 360
+requires = [11]
+unlocks = [{ kind = "building", key = "factory" }]
+
+[[techs]]
+id = 13
+key = "logistics_0"
+title = "loc:tech.logistics_0"
+category = "logistics"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "building", key = "port" }]
+
+[[techs]]
+id = 14
+key = "logistics_1"
+title = "loc:tech.logistics_1"
+category = "logistics"
+era = 1
+year = 2008
+slot_days = 240
+requires = [13]
+unlocks = [{ kind = "building", key = "data_center" }]
+
+[[techs]]
+id = 15
+key = "logistics_2"
+title = "loc:tech.logistics_2"
+category = "logistics"
+era = 2
+year = 2016
+slot_days = 300
+requires = [14]
+unlocks = [{ kind = "law", key = "fiscal_rule" }]
+
+[[techs]]
+id = 16
+key = "logistics_3"
+title = "loc:tech.logistics_3"
+category = "logistics"
+era = 3
+year = 2024
+slot_days = 360
+requires = [15]
+unlocks = [{ kind = "law", key = "tax_structure" }]
+
+[[techs]]
+id = 17
+key = "aerospace_0"
+title = "loc:tech.aerospace_0"
+category = "aerospace"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "law", key = "labour_market" }]
+
+[[techs]]
+id = 18
+key = "aerospace_1"
+title = "loc:tech.aerospace_1"
+category = "aerospace"
+era = 1
+year = 2008
+slot_days = 240
+requires = [17]
+unlocks = [{ kind = "law", key = "welfare_state" }]
+
+[[techs]]
+id = 19
+key = "aerospace_2"
+title = "loc:tech.aerospace_2"
+category = "aerospace"
+era = 2
+year = 2016
+slot_days = 300
+requires = [18]
+unlocks = [{ kind = "policy", key = "monetary_tightening" }]
+
+[[techs]]
+id = 20
+key = "aerospace_3"
+title = "loc:tech.aerospace_3"
+category = "aerospace"
+era = 3
+year = 2024
+slot_days = 360
+requires = [19]
+unlocks = [{ kind = "policy", key = "tax_base_reform" }]
+
+[[techs]]
+id = 21
+key = "arms_0"
+title = "loc:tech.arms_0"
+category = "arms"
+era = 0
+year = 2000
+slot_days = 180
+unlocks = [{ kind = "policy", key = "energy_modernization" }]
+
+[[techs]]
+id = 22
+key = "arms_1"
+title = "loc:tech.arms_1"
+category = "arms"
+era = 1
+year = 2008
+slot_days = 240
+requires = [21]
+unlocks = [{ kind = "policy", key = "trade_opening" }]
+
+[[techs]]
+id = 23
+key = "arms_2"
+title = "loc:tech.arms_2"
+category = "arms"
+era = 2
+year = 2016
+slot_days = 300
+requires = [22]
+unlocks = [{ kind = "policy", key = "social_compact" }]
+
+[[techs]]
+id = 24
+key = "arms_3"
+title = "loc:tech.arms_3"
+category = "arms"
+era = 3
+year = 2024
+slot_days = 360
+requires = [23]
+unlocks = [{ kind = "policy", key = "industrial_strategy" }]
+
+[[equipment]]
+key = "mbt"
+title = "loc:equipment.mbt"
+class = "armor"
+firepower = 800
+protection = 900
+mobility = 450
+variants = [
+  { key = "mbt_v1", title = "loc:equipment.mbt.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "mbt_v2", title = "loc:equipment.mbt.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[equipment]]
+key = "ifv"
+title = "loc:equipment.ifv"
+class = "armor"
+firepower = 520
+protection = 600
+mobility = 720
+variants = [
+  { key = "ifv_v1", title = "loc:equipment.ifv.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "ifv_v2", title = "loc:equipment.ifv.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[equipment]]
+key = "fighter"
+title = "loc:equipment.fighter"
+class = "air"
+firepower = 900
+protection = 420
+mobility = 950
+variants = [
+  { key = "fighter_v1", title = "loc:equipment.fighter.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "fighter_v2", title = "loc:equipment.fighter.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[equipment]]
+key = "frigate"
+title = "loc:equipment.frigate"
+class = "naval"
+firepower = 760
+protection = 680
+mobility = 620
+variants = [
+  { key = "frigate_v1", title = "loc:equipment.frigate.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "frigate_v2", title = "loc:equipment.frigate.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[equipment]]
+key = "submarine"
+title = "loc:equipment.submarine"
+class = "naval"
+firepower = 820
+protection = 450
+mobility = 540
+variants = [
+  { key = "submarine_v1", title = "loc:equipment.submarine.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "submarine_v2", title = "loc:equipment.submarine.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[equipment]]
+key = "sam"
+title = "loc:equipment.sam"
+class = "air_defense"
+firepower = 700
+protection = 520
+mobility = 480
+variants = [
+  { key = "sam_v1", title = "loc:equipment.sam.v1", firepower_bonus = 15, protection_bonus = 10, mobility_bonus = 5 },
+  { key = "sam_v2", title = "loc:equipment.sam.v2", firepower_bonus = 30, protection_bonus = 20, mobility_bonus = 10 },
+]
+
+[[doctrines]]
+key = "manoeuvre"
+title = "loc:doctrine.manoeuvre"
+axis = 0
+option = 0
+required_xp = 60
+
+[[doctrines]]
+key = "firepower"
+title = "loc:doctrine.firepower"
+axis = 0
+option = 1
+required_xp = 120
+
+[[doctrines]]
+key = "mass"
+title = "loc:doctrine.mass"
+axis = 0
+option = 2
+required_xp = 200
+
+[[doctrines]]
+key = "air_ground"
+title = "loc:doctrine.air_ground"
+axis = 1
+option = 0
+required_xp = 70
+
+[[doctrines]]
+key = "strategic"
+title = "loc:doctrine.strategic"
+axis = 1
+option = 1
+required_xp = 150
+
+[[doctrines]]
+key = "sea_denial"
+title = "loc:doctrine.sea_denial"
+axis = 2
+option = 0
+required_xp = 65
+
+[[doctrines]]
+key = "sea_control"
+title = "loc:doctrine.sea_control"
+axis = 2
+option = 1
+required_xp = 140
+
+[[training_levels]]
+key = "basic"
+title = "loc:training.basic"
+level = 0
+xp_per_month = 10
+
+[[training_levels]]
+key = "standard"
+title = "loc:training.standard"
+level = 1
+xp_per_month = 25
+
+[[training_levels]]
+key = "advanced"
+title = "loc:training.advanced"
+level = 2
+xp_per_month = 50
+
+[[training_levels]]
+key = "elite"
+title = "loc:training.elite"
+level = 3
+xp_per_month = 80

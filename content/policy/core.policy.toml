@@ -97,3 +97,2467 @@ effects = [
   { kind = "add_stability", country = "USA", delta_bps = 150 },
   { kind = "add_war_support", country = "USA", delta_bps = 100 },
 ]
+
+[[policies]]
+id = "usa_fiscal_foundation"
+major = "USA"
+title = "loc:policy.usa_fiscal_foundation.title"
+description = "loc:policy.usa_fiscal_foundation.description"
+cost_pp = 60
+duration_days = 180
+effects = [{ kind = "add_stability", country = "USA", delta_bps = 80 }, { kind = "add_treasury", country = "USA", cents = -1500000 }]
+
+[[policies]]
+id = "usa_tax_reform"
+major = "USA"
+title = "loc:policy.usa_tax_reform.title"
+description = "loc:policy.usa_tax_reform.description"
+cost_pp = 77
+duration_days = 217
+effects = [{ kind = "add_war_support", country = "USA", delta_bps = 70 }]
+
+[[policies]]
+id = "usa_public_investment"
+major = "USA"
+title = "loc:policy.usa_public_investment.title"
+description = "loc:policy.usa_public_investment.description"
+cost_pp = 94
+duration_days = 254
+effects = [{ kind = "add_treasury", country = "USA", cents = 2000000 }]
+
+[[policies]]
+id = "usa_energy_grid"
+major = "USA"
+title = "loc:policy.usa_energy_grid.title"
+description = "loc:policy.usa_energy_grid.description"
+cost_pp = 111
+duration_days = 291
+requires = ["usa_fiscal_foundation"]
+effects = [{ kind = "change_tax", country = "USA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "usa_trade_corridors"
+major = "USA"
+title = "loc:policy.usa_trade_corridors.title"
+description = "loc:policy.usa_trade_corridors.description"
+cost_pp = 128
+duration_days = 328
+requires = ["usa_fiscal_foundation", "usa_tax_reform"]
+effects = [{ kind = "apply_modifier", country = "USA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "usa_industrial_base"
+major = "USA"
+title = "loc:policy.usa_industrial_base.title"
+description = "loc:policy.usa_industrial_base.description"
+cost_pp = 145
+duration_days = 365
+requires = ["usa_tax_reform", "usa_public_investment"]
+gate = { kind = "country_stability_gte", country = "USA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "USA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "usa_education_pact"
+major = "USA"
+title = "loc:policy.usa_education_pact.title"
+description = "loc:policy.usa_education_pact.description"
+cost_pp = 162
+duration_days = 402
+requires = ["usa_industrial_base", "usa_trade_corridors"]
+effects = [{ kind = "add_stability", country = "USA", delta_bps = 80 }, { kind = "add_treasury", country = "USA", cents = -1500000 }]
+
+[[policies]]
+id = "usa_health_network"
+major = "USA"
+title = "loc:policy.usa_health_network.title"
+description = "loc:policy.usa_health_network.description"
+cost_pp = 179
+duration_days = 439
+requires = ["usa_education_pact", "usa_industrial_base"]
+effects = [{ kind = "add_war_support", country = "USA", delta_bps = 70 }]
+
+[[policies]]
+id = "usa_defence_reform"
+major = "USA"
+title = "loc:policy.usa_defence_reform.title"
+description = "loc:policy.usa_defence_reform.description"
+cost_pp = 75
+duration_days = 476
+requires = ["usa_health_network", "usa_education_pact"]
+effects = [{ kind = "add_treasury", country = "USA", cents = 2000000 }]
+
+[[policies]]
+id = "usa_research_push"
+major = "USA"
+title = "loc:policy.usa_research_push.title"
+description = "loc:policy.usa_research_push.description"
+cost_pp = 92
+duration_days = 513
+requires = ["usa_defence_reform", "usa_health_network"]
+effects = [{ kind = "change_tax", country = "USA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "usa_digital_ports"
+major = "USA"
+title = "loc:policy.usa_digital_ports.title"
+description = "loc:policy.usa_digital_ports.description"
+cost_pp = 109
+duration_days = 189
+requires = ["usa_research_push", "usa_defence_reform"]
+effects = [{ kind = "apply_modifier", country = "USA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "usa_rail_upgrade"
+major = "USA"
+title = "loc:policy.usa_rail_upgrade.title"
+description = "loc:policy.usa_rail_upgrade.description"
+cost_pp = 126
+duration_days = 226
+requires = ["usa_digital_ports", "usa_research_push"]
+gate = { kind = "country_stability_gte", country = "USA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "USA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "usa_housing_plan"
+major = "USA"
+title = "loc:policy.usa_housing_plan.title"
+description = "loc:policy.usa_housing_plan.description"
+cost_pp = 143
+duration_days = 263
+requires = ["usa_rail_upgrade", "usa_digital_ports"]
+effects = [{ kind = "add_stability", country = "USA", delta_bps = 80 }, { kind = "add_treasury", country = "USA", cents = -1500000 }]
+
+[[policies]]
+id = "usa_regional_grants"
+major = "USA"
+title = "loc:policy.usa_regional_grants.title"
+description = "loc:policy.usa_regional_grants.description"
+cost_pp = 160
+duration_days = 300
+requires = ["usa_housing_plan", "usa_rail_upgrade"]
+effects = [{ kind = "add_war_support", country = "USA", delta_bps = 70 }]
+
+[[policies]]
+id = "usa_labour_compact"
+major = "USA"
+title = "loc:policy.usa_labour_compact.title"
+description = "loc:policy.usa_labour_compact.description"
+cost_pp = 177
+duration_days = 337
+requires = ["usa_regional_grants", "usa_housing_plan"]
+effects = [{ kind = "add_treasury", country = "USA", cents = 2000000 }]
+
+[[policies]]
+id = "usa_antitrust_review"
+major = "USA"
+title = "loc:policy.usa_antitrust_review.title"
+description = "loc:policy.usa_antitrust_review.description"
+cost_pp = 73
+duration_days = 374
+requires = ["usa_labour_compact", "usa_regional_grants"]
+effects = [{ kind = "change_tax", country = "USA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "usa_export_credit"
+major = "USA"
+title = "loc:policy.usa_export_credit.title"
+description = "loc:policy.usa_export_credit.description"
+cost_pp = 90
+duration_days = 411
+requires = ["usa_antitrust_review", "usa_labour_compact"]
+effects = [{ kind = "apply_modifier", country = "USA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "usa_strategic_reserve"
+major = "USA"
+title = "loc:policy.usa_strategic_reserve.title"
+description = "loc:policy.usa_strategic_reserve.description"
+cost_pp = 107
+duration_days = 448
+requires = ["usa_export_credit", "usa_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "USA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "USA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "chn_fiscal_foundation"
+major = "CHN"
+title = "loc:policy.chn_fiscal_foundation.title"
+description = "loc:policy.chn_fiscal_foundation.description"
+cost_pp = 71
+duration_days = 203
+effects = [{ kind = "add_war_support", country = "CHN", delta_bps = 70 }]
+
+[[policies]]
+id = "chn_tax_reform"
+major = "CHN"
+title = "loc:policy.chn_tax_reform.title"
+description = "loc:policy.chn_tax_reform.description"
+cost_pp = 88
+duration_days = 240
+effects = [{ kind = "add_treasury", country = "CHN", cents = 2000000 }]
+
+[[policies]]
+id = "chn_public_investment"
+major = "CHN"
+title = "loc:policy.chn_public_investment.title"
+description = "loc:policy.chn_public_investment.description"
+cost_pp = 105
+duration_days = 277
+effects = [{ kind = "change_tax", country = "CHN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "chn_energy_grid"
+major = "CHN"
+title = "loc:policy.chn_energy_grid.title"
+description = "loc:policy.chn_energy_grid.description"
+cost_pp = 122
+duration_days = 314
+requires = ["chn_fiscal_foundation"]
+effects = [{ kind = "apply_modifier", country = "CHN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "chn_trade_corridors"
+major = "CHN"
+title = "loc:policy.chn_trade_corridors.title"
+description = "loc:policy.chn_trade_corridors.description"
+cost_pp = 139
+duration_days = 351
+requires = ["chn_fiscal_foundation", "chn_tax_reform"]
+effects = [{ kind = "set_flag", country = "CHN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "chn_industrial_base"
+major = "CHN"
+title = "loc:policy.chn_industrial_base.title"
+description = "loc:policy.chn_industrial_base.description"
+cost_pp = 156
+duration_days = 388
+requires = ["chn_tax_reform", "chn_public_investment"]
+gate = { kind = "country_stability_gte", country = "CHN", bps = 3000 }
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = 80 }, { kind = "add_treasury", country = "CHN", cents = -1500000 }]
+
+[[policies]]
+id = "chn_education_pact"
+major = "CHN"
+title = "loc:policy.chn_education_pact.title"
+description = "loc:policy.chn_education_pact.description"
+cost_pp = 173
+duration_days = 425
+requires = ["chn_industrial_base", "chn_trade_corridors"]
+effects = [{ kind = "add_war_support", country = "CHN", delta_bps = 70 }]
+
+[[policies]]
+id = "chn_health_network"
+major = "CHN"
+title = "loc:policy.chn_health_network.title"
+description = "loc:policy.chn_health_network.description"
+cost_pp = 69
+duration_days = 462
+requires = ["chn_education_pact", "chn_industrial_base"]
+effects = [{ kind = "add_treasury", country = "CHN", cents = 2000000 }]
+
+[[policies]]
+id = "chn_defence_reform"
+major = "CHN"
+title = "loc:policy.chn_defence_reform.title"
+description = "loc:policy.chn_defence_reform.description"
+cost_pp = 86
+duration_days = 499
+requires = ["chn_health_network", "chn_education_pact"]
+effects = [{ kind = "change_tax", country = "CHN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "chn_research_push"
+major = "CHN"
+title = "loc:policy.chn_research_push.title"
+description = "loc:policy.chn_research_push.description"
+cost_pp = 103
+duration_days = 536
+requires = ["chn_defence_reform", "chn_health_network"]
+effects = [{ kind = "apply_modifier", country = "CHN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "chn_digital_ports"
+major = "CHN"
+title = "loc:policy.chn_digital_ports.title"
+description = "loc:policy.chn_digital_ports.description"
+cost_pp = 120
+duration_days = 212
+requires = ["chn_research_push", "chn_defence_reform"]
+effects = [{ kind = "set_flag", country = "CHN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "chn_rail_upgrade"
+major = "CHN"
+title = "loc:policy.chn_rail_upgrade.title"
+description = "loc:policy.chn_rail_upgrade.description"
+cost_pp = 137
+duration_days = 249
+requires = ["chn_digital_ports", "chn_research_push"]
+gate = { kind = "country_stability_gte", country = "CHN", bps = 3000 }
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = 80 }, { kind = "add_treasury", country = "CHN", cents = -1500000 }]
+
+[[policies]]
+id = "chn_housing_plan"
+major = "CHN"
+title = "loc:policy.chn_housing_plan.title"
+description = "loc:policy.chn_housing_plan.description"
+cost_pp = 154
+duration_days = 286
+requires = ["chn_rail_upgrade", "chn_digital_ports"]
+effects = [{ kind = "add_war_support", country = "CHN", delta_bps = 70 }]
+
+[[policies]]
+id = "chn_regional_grants"
+major = "CHN"
+title = "loc:policy.chn_regional_grants.title"
+description = "loc:policy.chn_regional_grants.description"
+cost_pp = 171
+duration_days = 323
+requires = ["chn_housing_plan", "chn_rail_upgrade"]
+effects = [{ kind = "add_treasury", country = "CHN", cents = 2000000 }]
+
+[[policies]]
+id = "chn_labour_compact"
+major = "CHN"
+title = "loc:policy.chn_labour_compact.title"
+description = "loc:policy.chn_labour_compact.description"
+cost_pp = 67
+duration_days = 360
+requires = ["chn_regional_grants", "chn_housing_plan"]
+effects = [{ kind = "change_tax", country = "CHN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "chn_antitrust_review"
+major = "CHN"
+title = "loc:policy.chn_antitrust_review.title"
+description = "loc:policy.chn_antitrust_review.description"
+cost_pp = 84
+duration_days = 397
+requires = ["chn_labour_compact", "chn_regional_grants"]
+effects = [{ kind = "apply_modifier", country = "CHN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "chn_export_credit"
+major = "CHN"
+title = "loc:policy.chn_export_credit.title"
+description = "loc:policy.chn_export_credit.description"
+cost_pp = 101
+duration_days = 434
+requires = ["chn_antitrust_review", "chn_labour_compact"]
+effects = [{ kind = "set_flag", country = "CHN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "chn_strategic_reserve"
+major = "CHN"
+title = "loc:policy.chn_strategic_reserve.title"
+description = "loc:policy.chn_strategic_reserve.description"
+cost_pp = 118
+duration_days = 471
+requires = ["chn_export_credit", "chn_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "CHN", bps = 3000 }
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = 80 }, { kind = "add_treasury", country = "CHN", cents = -1500000 }]
+
+[[policies]]
+id = "rus_fiscal_foundation"
+major = "RUS"
+title = "loc:policy.rus_fiscal_foundation.title"
+description = "loc:policy.rus_fiscal_foundation.description"
+cost_pp = 82
+duration_days = 226
+effects = [{ kind = "add_treasury", country = "RUS", cents = 2000000 }]
+
+[[policies]]
+id = "rus_tax_reform"
+major = "RUS"
+title = "loc:policy.rus_tax_reform.title"
+description = "loc:policy.rus_tax_reform.description"
+cost_pp = 99
+duration_days = 263
+effects = [{ kind = "change_tax", country = "RUS", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "rus_public_investment"
+major = "RUS"
+title = "loc:policy.rus_public_investment.title"
+description = "loc:policy.rus_public_investment.description"
+cost_pp = 116
+duration_days = 300
+effects = [{ kind = "apply_modifier", country = "RUS", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "rus_energy_grid"
+major = "RUS"
+title = "loc:policy.rus_energy_grid.title"
+description = "loc:policy.rus_energy_grid.description"
+cost_pp = 133
+duration_days = 337
+requires = ["rus_fiscal_foundation"]
+effects = [{ kind = "set_flag", country = "RUS", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "rus_trade_corridors"
+major = "RUS"
+title = "loc:policy.rus_trade_corridors.title"
+description = "loc:policy.rus_trade_corridors.description"
+cost_pp = 150
+duration_days = 374
+requires = ["rus_fiscal_foundation", "rus_tax_reform"]
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = 80 }, { kind = "add_treasury", country = "RUS", cents = -1500000 }]
+
+[[policies]]
+id = "rus_industrial_base"
+major = "RUS"
+title = "loc:policy.rus_industrial_base.title"
+description = "loc:policy.rus_industrial_base.description"
+cost_pp = 167
+duration_days = 411
+requires = ["rus_tax_reform", "rus_public_investment"]
+gate = { kind = "country_stability_gte", country = "RUS", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "RUS", delta_bps = 70 }]
+
+[[policies]]
+id = "rus_education_pact"
+major = "RUS"
+title = "loc:policy.rus_education_pact.title"
+description = "loc:policy.rus_education_pact.description"
+cost_pp = 63
+duration_days = 448
+requires = ["rus_industrial_base", "rus_trade_corridors"]
+effects = [{ kind = "add_treasury", country = "RUS", cents = 2000000 }]
+
+[[policies]]
+id = "rus_health_network"
+major = "RUS"
+title = "loc:policy.rus_health_network.title"
+description = "loc:policy.rus_health_network.description"
+cost_pp = 80
+duration_days = 485
+requires = ["rus_education_pact", "rus_industrial_base"]
+effects = [{ kind = "change_tax", country = "RUS", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "rus_defence_reform"
+major = "RUS"
+title = "loc:policy.rus_defence_reform.title"
+description = "loc:policy.rus_defence_reform.description"
+cost_pp = 97
+duration_days = 522
+requires = ["rus_health_network", "rus_education_pact"]
+effects = [{ kind = "apply_modifier", country = "RUS", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "rus_research_push"
+major = "RUS"
+title = "loc:policy.rus_research_push.title"
+description = "loc:policy.rus_research_push.description"
+cost_pp = 114
+duration_days = 198
+requires = ["rus_defence_reform", "rus_health_network"]
+effects = [{ kind = "set_flag", country = "RUS", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "rus_digital_ports"
+major = "RUS"
+title = "loc:policy.rus_digital_ports.title"
+description = "loc:policy.rus_digital_ports.description"
+cost_pp = 131
+duration_days = 235
+requires = ["rus_research_push", "rus_defence_reform"]
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = 80 }, { kind = "add_treasury", country = "RUS", cents = -1500000 }]
+
+[[policies]]
+id = "rus_rail_upgrade"
+major = "RUS"
+title = "loc:policy.rus_rail_upgrade.title"
+description = "loc:policy.rus_rail_upgrade.description"
+cost_pp = 148
+duration_days = 272
+requires = ["rus_digital_ports", "rus_research_push"]
+gate = { kind = "country_stability_gte", country = "RUS", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "RUS", delta_bps = 70 }]
+
+[[policies]]
+id = "rus_housing_plan"
+major = "RUS"
+title = "loc:policy.rus_housing_plan.title"
+description = "loc:policy.rus_housing_plan.description"
+cost_pp = 165
+duration_days = 309
+requires = ["rus_rail_upgrade", "rus_digital_ports"]
+effects = [{ kind = "add_treasury", country = "RUS", cents = 2000000 }]
+
+[[policies]]
+id = "rus_regional_grants"
+major = "RUS"
+title = "loc:policy.rus_regional_grants.title"
+description = "loc:policy.rus_regional_grants.description"
+cost_pp = 61
+duration_days = 346
+requires = ["rus_housing_plan", "rus_rail_upgrade"]
+effects = [{ kind = "change_tax", country = "RUS", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "rus_labour_compact"
+major = "RUS"
+title = "loc:policy.rus_labour_compact.title"
+description = "loc:policy.rus_labour_compact.description"
+cost_pp = 78
+duration_days = 383
+requires = ["rus_regional_grants", "rus_housing_plan"]
+effects = [{ kind = "apply_modifier", country = "RUS", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "rus_antitrust_review"
+major = "RUS"
+title = "loc:policy.rus_antitrust_review.title"
+description = "loc:policy.rus_antitrust_review.description"
+cost_pp = 95
+duration_days = 420
+requires = ["rus_labour_compact", "rus_regional_grants"]
+effects = [{ kind = "set_flag", country = "RUS", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "rus_export_credit"
+major = "RUS"
+title = "loc:policy.rus_export_credit.title"
+description = "loc:policy.rus_export_credit.description"
+cost_pp = 112
+duration_days = 457
+requires = ["rus_antitrust_review", "rus_labour_compact"]
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = 80 }, { kind = "add_treasury", country = "RUS", cents = -1500000 }]
+
+[[policies]]
+id = "rus_strategic_reserve"
+major = "RUS"
+title = "loc:policy.rus_strategic_reserve.title"
+description = "loc:policy.rus_strategic_reserve.description"
+cost_pp = 129
+duration_days = 494
+requires = ["rus_export_credit", "rus_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "RUS", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "RUS", delta_bps = 70 }]
+
+[[policies]]
+id = "deu_fiscal_foundation"
+major = "DEU"
+title = "loc:policy.deu_fiscal_foundation.title"
+description = "loc:policy.deu_fiscal_foundation.description"
+cost_pp = 93
+duration_days = 249
+effects = [{ kind = "change_tax", country = "DEU", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "deu_tax_reform"
+major = "DEU"
+title = "loc:policy.deu_tax_reform.title"
+description = "loc:policy.deu_tax_reform.description"
+cost_pp = 110
+duration_days = 286
+effects = [{ kind = "apply_modifier", country = "DEU", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "deu_public_investment"
+major = "DEU"
+title = "loc:policy.deu_public_investment.title"
+description = "loc:policy.deu_public_investment.description"
+cost_pp = 127
+duration_days = 323
+effects = [{ kind = "set_flag", country = "DEU", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "deu_energy_grid"
+major = "DEU"
+title = "loc:policy.deu_energy_grid.title"
+description = "loc:policy.deu_energy_grid.description"
+cost_pp = 144
+duration_days = 360
+requires = ["deu_fiscal_foundation"]
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = 80 }, { kind = "add_treasury", country = "DEU", cents = -1500000 }]
+
+[[policies]]
+id = "deu_trade_corridors"
+major = "DEU"
+title = "loc:policy.deu_trade_corridors.title"
+description = "loc:policy.deu_trade_corridors.description"
+cost_pp = 161
+duration_days = 397
+requires = ["deu_fiscal_foundation", "deu_tax_reform"]
+effects = [{ kind = "add_war_support", country = "DEU", delta_bps = 70 }]
+
+[[policies]]
+id = "deu_industrial_base"
+major = "DEU"
+title = "loc:policy.deu_industrial_base.title"
+description = "loc:policy.deu_industrial_base.description"
+cost_pp = 178
+duration_days = 434
+requires = ["deu_tax_reform", "deu_public_investment"]
+gate = { kind = "country_stability_gte", country = "DEU", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "DEU", cents = 2000000 }]
+
+[[policies]]
+id = "deu_education_pact"
+major = "DEU"
+title = "loc:policy.deu_education_pact.title"
+description = "loc:policy.deu_education_pact.description"
+cost_pp = 74
+duration_days = 471
+requires = ["deu_industrial_base", "deu_trade_corridors"]
+effects = [{ kind = "change_tax", country = "DEU", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "deu_health_network"
+major = "DEU"
+title = "loc:policy.deu_health_network.title"
+description = "loc:policy.deu_health_network.description"
+cost_pp = 91
+duration_days = 508
+requires = ["deu_education_pact", "deu_industrial_base"]
+effects = [{ kind = "apply_modifier", country = "DEU", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "deu_defence_reform"
+major = "DEU"
+title = "loc:policy.deu_defence_reform.title"
+description = "loc:policy.deu_defence_reform.description"
+cost_pp = 108
+duration_days = 184
+requires = ["deu_health_network", "deu_education_pact"]
+effects = [{ kind = "set_flag", country = "DEU", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "deu_research_push"
+major = "DEU"
+title = "loc:policy.deu_research_push.title"
+description = "loc:policy.deu_research_push.description"
+cost_pp = 125
+duration_days = 221
+requires = ["deu_defence_reform", "deu_health_network"]
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = 80 }, { kind = "add_treasury", country = "DEU", cents = -1500000 }]
+
+[[policies]]
+id = "deu_digital_ports"
+major = "DEU"
+title = "loc:policy.deu_digital_ports.title"
+description = "loc:policy.deu_digital_ports.description"
+cost_pp = 142
+duration_days = 258
+requires = ["deu_research_push", "deu_defence_reform"]
+effects = [{ kind = "add_war_support", country = "DEU", delta_bps = 70 }]
+
+[[policies]]
+id = "deu_rail_upgrade"
+major = "DEU"
+title = "loc:policy.deu_rail_upgrade.title"
+description = "loc:policy.deu_rail_upgrade.description"
+cost_pp = 159
+duration_days = 295
+requires = ["deu_digital_ports", "deu_research_push"]
+gate = { kind = "country_stability_gte", country = "DEU", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "DEU", cents = 2000000 }]
+
+[[policies]]
+id = "deu_housing_plan"
+major = "DEU"
+title = "loc:policy.deu_housing_plan.title"
+description = "loc:policy.deu_housing_plan.description"
+cost_pp = 176
+duration_days = 332
+requires = ["deu_rail_upgrade", "deu_digital_ports"]
+effects = [{ kind = "change_tax", country = "DEU", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "deu_regional_grants"
+major = "DEU"
+title = "loc:policy.deu_regional_grants.title"
+description = "loc:policy.deu_regional_grants.description"
+cost_pp = 72
+duration_days = 369
+requires = ["deu_housing_plan", "deu_rail_upgrade"]
+effects = [{ kind = "apply_modifier", country = "DEU", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "deu_labour_compact"
+major = "DEU"
+title = "loc:policy.deu_labour_compact.title"
+description = "loc:policy.deu_labour_compact.description"
+cost_pp = 89
+duration_days = 406
+requires = ["deu_regional_grants", "deu_housing_plan"]
+effects = [{ kind = "set_flag", country = "DEU", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "deu_antitrust_review"
+major = "DEU"
+title = "loc:policy.deu_antitrust_review.title"
+description = "loc:policy.deu_antitrust_review.description"
+cost_pp = 106
+duration_days = 443
+requires = ["deu_labour_compact", "deu_regional_grants"]
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = 80 }, { kind = "add_treasury", country = "DEU", cents = -1500000 }]
+
+[[policies]]
+id = "deu_export_credit"
+major = "DEU"
+title = "loc:policy.deu_export_credit.title"
+description = "loc:policy.deu_export_credit.description"
+cost_pp = 123
+duration_days = 480
+requires = ["deu_antitrust_review", "deu_labour_compact"]
+effects = [{ kind = "add_war_support", country = "DEU", delta_bps = 70 }]
+
+[[policies]]
+id = "deu_strategic_reserve"
+major = "DEU"
+title = "loc:policy.deu_strategic_reserve.title"
+description = "loc:policy.deu_strategic_reserve.description"
+cost_pp = 140
+duration_days = 517
+requires = ["deu_export_credit", "deu_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "DEU", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "DEU", cents = 2000000 }]
+
+[[policies]]
+id = "jpn_fiscal_foundation"
+major = "JPN"
+title = "loc:policy.jpn_fiscal_foundation.title"
+description = "loc:policy.jpn_fiscal_foundation.description"
+cost_pp = 104
+duration_days = 272
+effects = [{ kind = "apply_modifier", country = "JPN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "jpn_tax_reform"
+major = "JPN"
+title = "loc:policy.jpn_tax_reform.title"
+description = "loc:policy.jpn_tax_reform.description"
+cost_pp = 121
+duration_days = 309
+effects = [{ kind = "set_flag", country = "JPN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "jpn_public_investment"
+major = "JPN"
+title = "loc:policy.jpn_public_investment.title"
+description = "loc:policy.jpn_public_investment.description"
+cost_pp = 138
+duration_days = 346
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = 80 }, { kind = "add_treasury", country = "JPN", cents = -1500000 }]
+
+[[policies]]
+id = "jpn_energy_grid"
+major = "JPN"
+title = "loc:policy.jpn_energy_grid.title"
+description = "loc:policy.jpn_energy_grid.description"
+cost_pp = 155
+duration_days = 383
+requires = ["jpn_fiscal_foundation"]
+effects = [{ kind = "add_war_support", country = "JPN", delta_bps = 70 }]
+
+[[policies]]
+id = "jpn_trade_corridors"
+major = "JPN"
+title = "loc:policy.jpn_trade_corridors.title"
+description = "loc:policy.jpn_trade_corridors.description"
+cost_pp = 172
+duration_days = 420
+requires = ["jpn_fiscal_foundation", "jpn_tax_reform"]
+effects = [{ kind = "add_treasury", country = "JPN", cents = 2000000 }]
+
+[[policies]]
+id = "jpn_industrial_base"
+major = "JPN"
+title = "loc:policy.jpn_industrial_base.title"
+description = "loc:policy.jpn_industrial_base.description"
+cost_pp = 68
+duration_days = 457
+requires = ["jpn_tax_reform", "jpn_public_investment"]
+gate = { kind = "country_stability_gte", country = "JPN", bps = 3000 }
+effects = [{ kind = "change_tax", country = "JPN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "jpn_education_pact"
+major = "JPN"
+title = "loc:policy.jpn_education_pact.title"
+description = "loc:policy.jpn_education_pact.description"
+cost_pp = 85
+duration_days = 494
+requires = ["jpn_industrial_base", "jpn_trade_corridors"]
+effects = [{ kind = "apply_modifier", country = "JPN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "jpn_health_network"
+major = "JPN"
+title = "loc:policy.jpn_health_network.title"
+description = "loc:policy.jpn_health_network.description"
+cost_pp = 102
+duration_days = 531
+requires = ["jpn_education_pact", "jpn_industrial_base"]
+effects = [{ kind = "set_flag", country = "JPN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "jpn_defence_reform"
+major = "JPN"
+title = "loc:policy.jpn_defence_reform.title"
+description = "loc:policy.jpn_defence_reform.description"
+cost_pp = 119
+duration_days = 207
+requires = ["jpn_health_network", "jpn_education_pact"]
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = 80 }, { kind = "add_treasury", country = "JPN", cents = -1500000 }]
+
+[[policies]]
+id = "jpn_research_push"
+major = "JPN"
+title = "loc:policy.jpn_research_push.title"
+description = "loc:policy.jpn_research_push.description"
+cost_pp = 136
+duration_days = 244
+requires = ["jpn_defence_reform", "jpn_health_network"]
+effects = [{ kind = "add_war_support", country = "JPN", delta_bps = 70 }]
+
+[[policies]]
+id = "jpn_digital_ports"
+major = "JPN"
+title = "loc:policy.jpn_digital_ports.title"
+description = "loc:policy.jpn_digital_ports.description"
+cost_pp = 153
+duration_days = 281
+requires = ["jpn_research_push", "jpn_defence_reform"]
+effects = [{ kind = "add_treasury", country = "JPN", cents = 2000000 }]
+
+[[policies]]
+id = "jpn_rail_upgrade"
+major = "JPN"
+title = "loc:policy.jpn_rail_upgrade.title"
+description = "loc:policy.jpn_rail_upgrade.description"
+cost_pp = 170
+duration_days = 318
+requires = ["jpn_digital_ports", "jpn_research_push"]
+gate = { kind = "country_stability_gte", country = "JPN", bps = 3000 }
+effects = [{ kind = "change_tax", country = "JPN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "jpn_housing_plan"
+major = "JPN"
+title = "loc:policy.jpn_housing_plan.title"
+description = "loc:policy.jpn_housing_plan.description"
+cost_pp = 66
+duration_days = 355
+requires = ["jpn_rail_upgrade", "jpn_digital_ports"]
+effects = [{ kind = "apply_modifier", country = "JPN", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "jpn_regional_grants"
+major = "JPN"
+title = "loc:policy.jpn_regional_grants.title"
+description = "loc:policy.jpn_regional_grants.description"
+cost_pp = 83
+duration_days = 392
+requires = ["jpn_housing_plan", "jpn_rail_upgrade"]
+effects = [{ kind = "set_flag", country = "JPN", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "jpn_labour_compact"
+major = "JPN"
+title = "loc:policy.jpn_labour_compact.title"
+description = "loc:policy.jpn_labour_compact.description"
+cost_pp = 100
+duration_days = 429
+requires = ["jpn_regional_grants", "jpn_housing_plan"]
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = 80 }, { kind = "add_treasury", country = "JPN", cents = -1500000 }]
+
+[[policies]]
+id = "jpn_antitrust_review"
+major = "JPN"
+title = "loc:policy.jpn_antitrust_review.title"
+description = "loc:policy.jpn_antitrust_review.description"
+cost_pp = 117
+duration_days = 466
+requires = ["jpn_labour_compact", "jpn_regional_grants"]
+effects = [{ kind = "add_war_support", country = "JPN", delta_bps = 70 }]
+
+[[policies]]
+id = "jpn_export_credit"
+major = "JPN"
+title = "loc:policy.jpn_export_credit.title"
+description = "loc:policy.jpn_export_credit.description"
+cost_pp = 134
+duration_days = 503
+requires = ["jpn_antitrust_review", "jpn_labour_compact"]
+effects = [{ kind = "add_treasury", country = "JPN", cents = 2000000 }]
+
+[[policies]]
+id = "jpn_strategic_reserve"
+major = "JPN"
+title = "loc:policy.jpn_strategic_reserve.title"
+description = "loc:policy.jpn_strategic_reserve.description"
+cost_pp = 151
+duration_days = 540
+requires = ["jpn_export_credit", "jpn_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "JPN", bps = 3000 }
+effects = [{ kind = "change_tax", country = "JPN", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "gbr_fiscal_foundation"
+major = "GBR"
+title = "loc:policy.gbr_fiscal_foundation.title"
+description = "loc:policy.gbr_fiscal_foundation.description"
+cost_pp = 115
+duration_days = 295
+effects = [{ kind = "set_flag", country = "GBR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "gbr_tax_reform"
+major = "GBR"
+title = "loc:policy.gbr_tax_reform.title"
+description = "loc:policy.gbr_tax_reform.description"
+cost_pp = 132
+duration_days = 332
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = 80 }, { kind = "add_treasury", country = "GBR", cents = -1500000 }]
+
+[[policies]]
+id = "gbr_public_investment"
+major = "GBR"
+title = "loc:policy.gbr_public_investment.title"
+description = "loc:policy.gbr_public_investment.description"
+cost_pp = 149
+duration_days = 369
+effects = [{ kind = "add_war_support", country = "GBR", delta_bps = 70 }]
+
+[[policies]]
+id = "gbr_energy_grid"
+major = "GBR"
+title = "loc:policy.gbr_energy_grid.title"
+description = "loc:policy.gbr_energy_grid.description"
+cost_pp = 166
+duration_days = 406
+requires = ["gbr_fiscal_foundation"]
+effects = [{ kind = "add_treasury", country = "GBR", cents = 2000000 }]
+
+[[policies]]
+id = "gbr_trade_corridors"
+major = "GBR"
+title = "loc:policy.gbr_trade_corridors.title"
+description = "loc:policy.gbr_trade_corridors.description"
+cost_pp = 62
+duration_days = 443
+requires = ["gbr_fiscal_foundation", "gbr_tax_reform"]
+effects = [{ kind = "change_tax", country = "GBR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "gbr_industrial_base"
+major = "GBR"
+title = "loc:policy.gbr_industrial_base.title"
+description = "loc:policy.gbr_industrial_base.description"
+cost_pp = 79
+duration_days = 480
+requires = ["gbr_tax_reform", "gbr_public_investment"]
+gate = { kind = "country_stability_gte", country = "GBR", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "GBR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "gbr_education_pact"
+major = "GBR"
+title = "loc:policy.gbr_education_pact.title"
+description = "loc:policy.gbr_education_pact.description"
+cost_pp = 96
+duration_days = 517
+requires = ["gbr_industrial_base", "gbr_trade_corridors"]
+effects = [{ kind = "set_flag", country = "GBR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "gbr_health_network"
+major = "GBR"
+title = "loc:policy.gbr_health_network.title"
+description = "loc:policy.gbr_health_network.description"
+cost_pp = 113
+duration_days = 193
+requires = ["gbr_education_pact", "gbr_industrial_base"]
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = 80 }, { kind = "add_treasury", country = "GBR", cents = -1500000 }]
+
+[[policies]]
+id = "gbr_defence_reform"
+major = "GBR"
+title = "loc:policy.gbr_defence_reform.title"
+description = "loc:policy.gbr_defence_reform.description"
+cost_pp = 130
+duration_days = 230
+requires = ["gbr_health_network", "gbr_education_pact"]
+effects = [{ kind = "add_war_support", country = "GBR", delta_bps = 70 }]
+
+[[policies]]
+id = "gbr_research_push"
+major = "GBR"
+title = "loc:policy.gbr_research_push.title"
+description = "loc:policy.gbr_research_push.description"
+cost_pp = 147
+duration_days = 267
+requires = ["gbr_defence_reform", "gbr_health_network"]
+effects = [{ kind = "add_treasury", country = "GBR", cents = 2000000 }]
+
+[[policies]]
+id = "gbr_digital_ports"
+major = "GBR"
+title = "loc:policy.gbr_digital_ports.title"
+description = "loc:policy.gbr_digital_ports.description"
+cost_pp = 164
+duration_days = 304
+requires = ["gbr_research_push", "gbr_defence_reform"]
+effects = [{ kind = "change_tax", country = "GBR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "gbr_rail_upgrade"
+major = "GBR"
+title = "loc:policy.gbr_rail_upgrade.title"
+description = "loc:policy.gbr_rail_upgrade.description"
+cost_pp = 60
+duration_days = 341
+requires = ["gbr_digital_ports", "gbr_research_push"]
+gate = { kind = "country_stability_gte", country = "GBR", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "GBR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "gbr_housing_plan"
+major = "GBR"
+title = "loc:policy.gbr_housing_plan.title"
+description = "loc:policy.gbr_housing_plan.description"
+cost_pp = 77
+duration_days = 378
+requires = ["gbr_rail_upgrade", "gbr_digital_ports"]
+effects = [{ kind = "set_flag", country = "GBR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "gbr_regional_grants"
+major = "GBR"
+title = "loc:policy.gbr_regional_grants.title"
+description = "loc:policy.gbr_regional_grants.description"
+cost_pp = 94
+duration_days = 415
+requires = ["gbr_housing_plan", "gbr_rail_upgrade"]
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = 80 }, { kind = "add_treasury", country = "GBR", cents = -1500000 }]
+
+[[policies]]
+id = "gbr_labour_compact"
+major = "GBR"
+title = "loc:policy.gbr_labour_compact.title"
+description = "loc:policy.gbr_labour_compact.description"
+cost_pp = 111
+duration_days = 452
+requires = ["gbr_regional_grants", "gbr_housing_plan"]
+effects = [{ kind = "add_war_support", country = "GBR", delta_bps = 70 }]
+
+[[policies]]
+id = "gbr_antitrust_review"
+major = "GBR"
+title = "loc:policy.gbr_antitrust_review.title"
+description = "loc:policy.gbr_antitrust_review.description"
+cost_pp = 128
+duration_days = 489
+requires = ["gbr_labour_compact", "gbr_regional_grants"]
+effects = [{ kind = "add_treasury", country = "GBR", cents = 2000000 }]
+
+[[policies]]
+id = "gbr_export_credit"
+major = "GBR"
+title = "loc:policy.gbr_export_credit.title"
+description = "loc:policy.gbr_export_credit.description"
+cost_pp = 145
+duration_days = 526
+requires = ["gbr_antitrust_review", "gbr_labour_compact"]
+effects = [{ kind = "change_tax", country = "GBR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "gbr_strategic_reserve"
+major = "GBR"
+title = "loc:policy.gbr_strategic_reserve.title"
+description = "loc:policy.gbr_strategic_reserve.description"
+cost_pp = 162
+duration_days = 202
+requires = ["gbr_export_credit", "gbr_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "GBR", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "GBR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "fra_fiscal_foundation"
+major = "FRA"
+title = "loc:policy.fra_fiscal_foundation.title"
+description = "loc:policy.fra_fiscal_foundation.description"
+cost_pp = 126
+duration_days = 318
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = 80 }, { kind = "add_treasury", country = "FRA", cents = -1500000 }]
+
+[[policies]]
+id = "fra_tax_reform"
+major = "FRA"
+title = "loc:policy.fra_tax_reform.title"
+description = "loc:policy.fra_tax_reform.description"
+cost_pp = 143
+duration_days = 355
+effects = [{ kind = "add_war_support", country = "FRA", delta_bps = 70 }]
+
+[[policies]]
+id = "fra_public_investment"
+major = "FRA"
+title = "loc:policy.fra_public_investment.title"
+description = "loc:policy.fra_public_investment.description"
+cost_pp = 160
+duration_days = 392
+effects = [{ kind = "add_treasury", country = "FRA", cents = 2000000 }]
+
+[[policies]]
+id = "fra_energy_grid"
+major = "FRA"
+title = "loc:policy.fra_energy_grid.title"
+description = "loc:policy.fra_energy_grid.description"
+cost_pp = 177
+duration_days = 429
+requires = ["fra_fiscal_foundation"]
+effects = [{ kind = "change_tax", country = "FRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "fra_trade_corridors"
+major = "FRA"
+title = "loc:policy.fra_trade_corridors.title"
+description = "loc:policy.fra_trade_corridors.description"
+cost_pp = 73
+duration_days = 466
+requires = ["fra_fiscal_foundation", "fra_tax_reform"]
+effects = [{ kind = "apply_modifier", country = "FRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "fra_industrial_base"
+major = "FRA"
+title = "loc:policy.fra_industrial_base.title"
+description = "loc:policy.fra_industrial_base.description"
+cost_pp = 90
+duration_days = 503
+requires = ["fra_tax_reform", "fra_public_investment"]
+gate = { kind = "country_stability_gte", country = "FRA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "FRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "fra_education_pact"
+major = "FRA"
+title = "loc:policy.fra_education_pact.title"
+description = "loc:policy.fra_education_pact.description"
+cost_pp = 107
+duration_days = 540
+requires = ["fra_industrial_base", "fra_trade_corridors"]
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = 80 }, { kind = "add_treasury", country = "FRA", cents = -1500000 }]
+
+[[policies]]
+id = "fra_health_network"
+major = "FRA"
+title = "loc:policy.fra_health_network.title"
+description = "loc:policy.fra_health_network.description"
+cost_pp = 124
+duration_days = 216
+requires = ["fra_education_pact", "fra_industrial_base"]
+effects = [{ kind = "add_war_support", country = "FRA", delta_bps = 70 }]
+
+[[policies]]
+id = "fra_defence_reform"
+major = "FRA"
+title = "loc:policy.fra_defence_reform.title"
+description = "loc:policy.fra_defence_reform.description"
+cost_pp = 141
+duration_days = 253
+requires = ["fra_health_network", "fra_education_pact"]
+effects = [{ kind = "add_treasury", country = "FRA", cents = 2000000 }]
+
+[[policies]]
+id = "fra_research_push"
+major = "FRA"
+title = "loc:policy.fra_research_push.title"
+description = "loc:policy.fra_research_push.description"
+cost_pp = 158
+duration_days = 290
+requires = ["fra_defence_reform", "fra_health_network"]
+effects = [{ kind = "change_tax", country = "FRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "fra_digital_ports"
+major = "FRA"
+title = "loc:policy.fra_digital_ports.title"
+description = "loc:policy.fra_digital_ports.description"
+cost_pp = 175
+duration_days = 327
+requires = ["fra_research_push", "fra_defence_reform"]
+effects = [{ kind = "apply_modifier", country = "FRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "fra_rail_upgrade"
+major = "FRA"
+title = "loc:policy.fra_rail_upgrade.title"
+description = "loc:policy.fra_rail_upgrade.description"
+cost_pp = 71
+duration_days = 364
+requires = ["fra_digital_ports", "fra_research_push"]
+gate = { kind = "country_stability_gte", country = "FRA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "FRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "fra_housing_plan"
+major = "FRA"
+title = "loc:policy.fra_housing_plan.title"
+description = "loc:policy.fra_housing_plan.description"
+cost_pp = 88
+duration_days = 401
+requires = ["fra_rail_upgrade", "fra_digital_ports"]
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = 80 }, { kind = "add_treasury", country = "FRA", cents = -1500000 }]
+
+[[policies]]
+id = "fra_regional_grants"
+major = "FRA"
+title = "loc:policy.fra_regional_grants.title"
+description = "loc:policy.fra_regional_grants.description"
+cost_pp = 105
+duration_days = 438
+requires = ["fra_housing_plan", "fra_rail_upgrade"]
+effects = [{ kind = "add_war_support", country = "FRA", delta_bps = 70 }]
+
+[[policies]]
+id = "fra_labour_compact"
+major = "FRA"
+title = "loc:policy.fra_labour_compact.title"
+description = "loc:policy.fra_labour_compact.description"
+cost_pp = 122
+duration_days = 475
+requires = ["fra_regional_grants", "fra_housing_plan"]
+effects = [{ kind = "add_treasury", country = "FRA", cents = 2000000 }]
+
+[[policies]]
+id = "fra_antitrust_review"
+major = "FRA"
+title = "loc:policy.fra_antitrust_review.title"
+description = "loc:policy.fra_antitrust_review.description"
+cost_pp = 139
+duration_days = 512
+requires = ["fra_labour_compact", "fra_regional_grants"]
+effects = [{ kind = "change_tax", country = "FRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "fra_export_credit"
+major = "FRA"
+title = "loc:policy.fra_export_credit.title"
+description = "loc:policy.fra_export_credit.description"
+cost_pp = 156
+duration_days = 188
+requires = ["fra_antitrust_review", "fra_labour_compact"]
+effects = [{ kind = "apply_modifier", country = "FRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "fra_strategic_reserve"
+major = "FRA"
+title = "loc:policy.fra_strategic_reserve.title"
+description = "loc:policy.fra_strategic_reserve.description"
+cost_pp = 173
+duration_days = 225
+requires = ["fra_export_credit", "fra_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "FRA", bps = 3000 }
+effects = [{ kind = "set_flag", country = "FRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "ind_fiscal_foundation"
+major = "IND"
+title = "loc:policy.ind_fiscal_foundation.title"
+description = "loc:policy.ind_fiscal_foundation.description"
+cost_pp = 137
+duration_days = 341
+effects = [{ kind = "add_war_support", country = "IND", delta_bps = 70 }]
+
+[[policies]]
+id = "ind_tax_reform"
+major = "IND"
+title = "loc:policy.ind_tax_reform.title"
+description = "loc:policy.ind_tax_reform.description"
+cost_pp = 154
+duration_days = 378
+effects = [{ kind = "add_treasury", country = "IND", cents = 2000000 }]
+
+[[policies]]
+id = "ind_public_investment"
+major = "IND"
+title = "loc:policy.ind_public_investment.title"
+description = "loc:policy.ind_public_investment.description"
+cost_pp = 171
+duration_days = 415
+effects = [{ kind = "change_tax", country = "IND", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "ind_energy_grid"
+major = "IND"
+title = "loc:policy.ind_energy_grid.title"
+description = "loc:policy.ind_energy_grid.description"
+cost_pp = 67
+duration_days = 452
+requires = ["ind_fiscal_foundation"]
+effects = [{ kind = "apply_modifier", country = "IND", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "ind_trade_corridors"
+major = "IND"
+title = "loc:policy.ind_trade_corridors.title"
+description = "loc:policy.ind_trade_corridors.description"
+cost_pp = 84
+duration_days = 489
+requires = ["ind_fiscal_foundation", "ind_tax_reform"]
+effects = [{ kind = "set_flag", country = "IND", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "ind_industrial_base"
+major = "IND"
+title = "loc:policy.ind_industrial_base.title"
+description = "loc:policy.ind_industrial_base.description"
+cost_pp = 101
+duration_days = 526
+requires = ["ind_tax_reform", "ind_public_investment"]
+gate = { kind = "country_stability_gte", country = "IND", bps = 3000 }
+effects = [{ kind = "add_stability", country = "IND", delta_bps = 80 }, { kind = "add_treasury", country = "IND", cents = -1500000 }]
+
+[[policies]]
+id = "ind_education_pact"
+major = "IND"
+title = "loc:policy.ind_education_pact.title"
+description = "loc:policy.ind_education_pact.description"
+cost_pp = 118
+duration_days = 202
+requires = ["ind_industrial_base", "ind_trade_corridors"]
+effects = [{ kind = "add_war_support", country = "IND", delta_bps = 70 }]
+
+[[policies]]
+id = "ind_health_network"
+major = "IND"
+title = "loc:policy.ind_health_network.title"
+description = "loc:policy.ind_health_network.description"
+cost_pp = 135
+duration_days = 239
+requires = ["ind_education_pact", "ind_industrial_base"]
+effects = [{ kind = "add_treasury", country = "IND", cents = 2000000 }]
+
+[[policies]]
+id = "ind_defence_reform"
+major = "IND"
+title = "loc:policy.ind_defence_reform.title"
+description = "loc:policy.ind_defence_reform.description"
+cost_pp = 152
+duration_days = 276
+requires = ["ind_health_network", "ind_education_pact"]
+effects = [{ kind = "change_tax", country = "IND", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "ind_research_push"
+major = "IND"
+title = "loc:policy.ind_research_push.title"
+description = "loc:policy.ind_research_push.description"
+cost_pp = 169
+duration_days = 313
+requires = ["ind_defence_reform", "ind_health_network"]
+effects = [{ kind = "apply_modifier", country = "IND", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "ind_digital_ports"
+major = "IND"
+title = "loc:policy.ind_digital_ports.title"
+description = "loc:policy.ind_digital_ports.description"
+cost_pp = 65
+duration_days = 350
+requires = ["ind_research_push", "ind_defence_reform"]
+effects = [{ kind = "set_flag", country = "IND", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "ind_rail_upgrade"
+major = "IND"
+title = "loc:policy.ind_rail_upgrade.title"
+description = "loc:policy.ind_rail_upgrade.description"
+cost_pp = 82
+duration_days = 387
+requires = ["ind_digital_ports", "ind_research_push"]
+gate = { kind = "country_stability_gte", country = "IND", bps = 3000 }
+effects = [{ kind = "add_stability", country = "IND", delta_bps = 80 }, { kind = "add_treasury", country = "IND", cents = -1500000 }]
+
+[[policies]]
+id = "ind_housing_plan"
+major = "IND"
+title = "loc:policy.ind_housing_plan.title"
+description = "loc:policy.ind_housing_plan.description"
+cost_pp = 99
+duration_days = 424
+requires = ["ind_rail_upgrade", "ind_digital_ports"]
+effects = [{ kind = "add_war_support", country = "IND", delta_bps = 70 }]
+
+[[policies]]
+id = "ind_regional_grants"
+major = "IND"
+title = "loc:policy.ind_regional_grants.title"
+description = "loc:policy.ind_regional_grants.description"
+cost_pp = 116
+duration_days = 461
+requires = ["ind_housing_plan", "ind_rail_upgrade"]
+effects = [{ kind = "add_treasury", country = "IND", cents = 2000000 }]
+
+[[policies]]
+id = "ind_labour_compact"
+major = "IND"
+title = "loc:policy.ind_labour_compact.title"
+description = "loc:policy.ind_labour_compact.description"
+cost_pp = 133
+duration_days = 498
+requires = ["ind_regional_grants", "ind_housing_plan"]
+effects = [{ kind = "change_tax", country = "IND", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "ind_antitrust_review"
+major = "IND"
+title = "loc:policy.ind_antitrust_review.title"
+description = "loc:policy.ind_antitrust_review.description"
+cost_pp = 150
+duration_days = 535
+requires = ["ind_labour_compact", "ind_regional_grants"]
+effects = [{ kind = "apply_modifier", country = "IND", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "ind_export_credit"
+major = "IND"
+title = "loc:policy.ind_export_credit.title"
+description = "loc:policy.ind_export_credit.description"
+cost_pp = 167
+duration_days = 211
+requires = ["ind_antitrust_review", "ind_labour_compact"]
+effects = [{ kind = "set_flag", country = "IND", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "ind_strategic_reserve"
+major = "IND"
+title = "loc:policy.ind_strategic_reserve.title"
+description = "loc:policy.ind_strategic_reserve.description"
+cost_pp = 63
+duration_days = 248
+requires = ["ind_export_credit", "ind_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "IND", bps = 3000 }
+effects = [{ kind = "add_stability", country = "IND", delta_bps = 80 }, { kind = "add_treasury", country = "IND", cents = -1500000 }]
+
+[[policies]]
+id = "bra_fiscal_foundation"
+major = "BRA"
+title = "loc:policy.bra_fiscal_foundation.title"
+description = "loc:policy.bra_fiscal_foundation.description"
+cost_pp = 148
+duration_days = 364
+effects = [{ kind = "add_treasury", country = "BRA", cents = 2000000 }]
+
+[[policies]]
+id = "bra_tax_reform"
+major = "BRA"
+title = "loc:policy.bra_tax_reform.title"
+description = "loc:policy.bra_tax_reform.description"
+cost_pp = 165
+duration_days = 401
+effects = [{ kind = "change_tax", country = "BRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "bra_public_investment"
+major = "BRA"
+title = "loc:policy.bra_public_investment.title"
+description = "loc:policy.bra_public_investment.description"
+cost_pp = 61
+duration_days = 438
+effects = [{ kind = "apply_modifier", country = "BRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "bra_energy_grid"
+major = "BRA"
+title = "loc:policy.bra_energy_grid.title"
+description = "loc:policy.bra_energy_grid.description"
+cost_pp = 78
+duration_days = 475
+requires = ["bra_fiscal_foundation"]
+effects = [{ kind = "set_flag", country = "BRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "bra_trade_corridors"
+major = "BRA"
+title = "loc:policy.bra_trade_corridors.title"
+description = "loc:policy.bra_trade_corridors.description"
+cost_pp = 95
+duration_days = 512
+requires = ["bra_fiscal_foundation", "bra_tax_reform"]
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = 80 }, { kind = "add_treasury", country = "BRA", cents = -1500000 }]
+
+[[policies]]
+id = "bra_industrial_base"
+major = "BRA"
+title = "loc:policy.bra_industrial_base.title"
+description = "loc:policy.bra_industrial_base.description"
+cost_pp = 112
+duration_days = 188
+requires = ["bra_tax_reform", "bra_public_investment"]
+gate = { kind = "country_stability_gte", country = "BRA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "BRA", delta_bps = 70 }]
+
+[[policies]]
+id = "bra_education_pact"
+major = "BRA"
+title = "loc:policy.bra_education_pact.title"
+description = "loc:policy.bra_education_pact.description"
+cost_pp = 129
+duration_days = 225
+requires = ["bra_industrial_base", "bra_trade_corridors"]
+effects = [{ kind = "add_treasury", country = "BRA", cents = 2000000 }]
+
+[[policies]]
+id = "bra_health_network"
+major = "BRA"
+title = "loc:policy.bra_health_network.title"
+description = "loc:policy.bra_health_network.description"
+cost_pp = 146
+duration_days = 262
+requires = ["bra_education_pact", "bra_industrial_base"]
+effects = [{ kind = "change_tax", country = "BRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "bra_defence_reform"
+major = "BRA"
+title = "loc:policy.bra_defence_reform.title"
+description = "loc:policy.bra_defence_reform.description"
+cost_pp = 163
+duration_days = 299
+requires = ["bra_health_network", "bra_education_pact"]
+effects = [{ kind = "apply_modifier", country = "BRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "bra_research_push"
+major = "BRA"
+title = "loc:policy.bra_research_push.title"
+description = "loc:policy.bra_research_push.description"
+cost_pp = 180
+duration_days = 336
+requires = ["bra_defence_reform", "bra_health_network"]
+effects = [{ kind = "set_flag", country = "BRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "bra_digital_ports"
+major = "BRA"
+title = "loc:policy.bra_digital_ports.title"
+description = "loc:policy.bra_digital_ports.description"
+cost_pp = 76
+duration_days = 373
+requires = ["bra_research_push", "bra_defence_reform"]
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = 80 }, { kind = "add_treasury", country = "BRA", cents = -1500000 }]
+
+[[policies]]
+id = "bra_rail_upgrade"
+major = "BRA"
+title = "loc:policy.bra_rail_upgrade.title"
+description = "loc:policy.bra_rail_upgrade.description"
+cost_pp = 93
+duration_days = 410
+requires = ["bra_digital_ports", "bra_research_push"]
+gate = { kind = "country_stability_gte", country = "BRA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "BRA", delta_bps = 70 }]
+
+[[policies]]
+id = "bra_housing_plan"
+major = "BRA"
+title = "loc:policy.bra_housing_plan.title"
+description = "loc:policy.bra_housing_plan.description"
+cost_pp = 110
+duration_days = 447
+requires = ["bra_rail_upgrade", "bra_digital_ports"]
+effects = [{ kind = "add_treasury", country = "BRA", cents = 2000000 }]
+
+[[policies]]
+id = "bra_regional_grants"
+major = "BRA"
+title = "loc:policy.bra_regional_grants.title"
+description = "loc:policy.bra_regional_grants.description"
+cost_pp = 127
+duration_days = 484
+requires = ["bra_housing_plan", "bra_rail_upgrade"]
+effects = [{ kind = "change_tax", country = "BRA", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "bra_labour_compact"
+major = "BRA"
+title = "loc:policy.bra_labour_compact.title"
+description = "loc:policy.bra_labour_compact.description"
+cost_pp = 144
+duration_days = 521
+requires = ["bra_regional_grants", "bra_housing_plan"]
+effects = [{ kind = "apply_modifier", country = "BRA", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "bra_antitrust_review"
+major = "BRA"
+title = "loc:policy.bra_antitrust_review.title"
+description = "loc:policy.bra_antitrust_review.description"
+cost_pp = 161
+duration_days = 197
+requires = ["bra_labour_compact", "bra_regional_grants"]
+effects = [{ kind = "set_flag", country = "BRA", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "bra_export_credit"
+major = "BRA"
+title = "loc:policy.bra_export_credit.title"
+description = "loc:policy.bra_export_credit.description"
+cost_pp = 178
+duration_days = 234
+requires = ["bra_antitrust_review", "bra_labour_compact"]
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = 80 }, { kind = "add_treasury", country = "BRA", cents = -1500000 }]
+
+[[policies]]
+id = "bra_strategic_reserve"
+major = "BRA"
+title = "loc:policy.bra_strategic_reserve.title"
+description = "loc:policy.bra_strategic_reserve.description"
+cost_pp = 74
+duration_days = 271
+requires = ["bra_export_credit", "bra_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "BRA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "BRA", delta_bps = 70 }]
+
+[[policies]]
+id = "tur_fiscal_foundation"
+major = "TUR"
+title = "loc:policy.tur_fiscal_foundation.title"
+description = "loc:policy.tur_fiscal_foundation.description"
+cost_pp = 159
+duration_days = 387
+effects = [{ kind = "change_tax", country = "TUR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "tur_tax_reform"
+major = "TUR"
+title = "loc:policy.tur_tax_reform.title"
+description = "loc:policy.tur_tax_reform.description"
+cost_pp = 176
+duration_days = 424
+effects = [{ kind = "apply_modifier", country = "TUR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "tur_public_investment"
+major = "TUR"
+title = "loc:policy.tur_public_investment.title"
+description = "loc:policy.tur_public_investment.description"
+cost_pp = 72
+duration_days = 461
+effects = [{ kind = "set_flag", country = "TUR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "tur_energy_grid"
+major = "TUR"
+title = "loc:policy.tur_energy_grid.title"
+description = "loc:policy.tur_energy_grid.description"
+cost_pp = 89
+duration_days = 498
+requires = ["tur_fiscal_foundation"]
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = 80 }, { kind = "add_treasury", country = "TUR", cents = -1500000 }]
+
+[[policies]]
+id = "tur_trade_corridors"
+major = "TUR"
+title = "loc:policy.tur_trade_corridors.title"
+description = "loc:policy.tur_trade_corridors.description"
+cost_pp = 106
+duration_days = 535
+requires = ["tur_fiscal_foundation", "tur_tax_reform"]
+effects = [{ kind = "add_war_support", country = "TUR", delta_bps = 70 }]
+
+[[policies]]
+id = "tur_industrial_base"
+major = "TUR"
+title = "loc:policy.tur_industrial_base.title"
+description = "loc:policy.tur_industrial_base.description"
+cost_pp = 123
+duration_days = 211
+requires = ["tur_tax_reform", "tur_public_investment"]
+gate = { kind = "country_stability_gte", country = "TUR", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "TUR", cents = 2000000 }]
+
+[[policies]]
+id = "tur_education_pact"
+major = "TUR"
+title = "loc:policy.tur_education_pact.title"
+description = "loc:policy.tur_education_pact.description"
+cost_pp = 140
+duration_days = 248
+requires = ["tur_industrial_base", "tur_trade_corridors"]
+effects = [{ kind = "change_tax", country = "TUR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "tur_health_network"
+major = "TUR"
+title = "loc:policy.tur_health_network.title"
+description = "loc:policy.tur_health_network.description"
+cost_pp = 157
+duration_days = 285
+requires = ["tur_education_pact", "tur_industrial_base"]
+effects = [{ kind = "apply_modifier", country = "TUR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "tur_defence_reform"
+major = "TUR"
+title = "loc:policy.tur_defence_reform.title"
+description = "loc:policy.tur_defence_reform.description"
+cost_pp = 174
+duration_days = 322
+requires = ["tur_health_network", "tur_education_pact"]
+effects = [{ kind = "set_flag", country = "TUR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "tur_research_push"
+major = "TUR"
+title = "loc:policy.tur_research_push.title"
+description = "loc:policy.tur_research_push.description"
+cost_pp = 70
+duration_days = 359
+requires = ["tur_defence_reform", "tur_health_network"]
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = 80 }, { kind = "add_treasury", country = "TUR", cents = -1500000 }]
+
+[[policies]]
+id = "tur_digital_ports"
+major = "TUR"
+title = "loc:policy.tur_digital_ports.title"
+description = "loc:policy.tur_digital_ports.description"
+cost_pp = 87
+duration_days = 396
+requires = ["tur_research_push", "tur_defence_reform"]
+effects = [{ kind = "add_war_support", country = "TUR", delta_bps = 70 }]
+
+[[policies]]
+id = "tur_rail_upgrade"
+major = "TUR"
+title = "loc:policy.tur_rail_upgrade.title"
+description = "loc:policy.tur_rail_upgrade.description"
+cost_pp = 104
+duration_days = 433
+requires = ["tur_digital_ports", "tur_research_push"]
+gate = { kind = "country_stability_gte", country = "TUR", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "TUR", cents = 2000000 }]
+
+[[policies]]
+id = "tur_housing_plan"
+major = "TUR"
+title = "loc:policy.tur_housing_plan.title"
+description = "loc:policy.tur_housing_plan.description"
+cost_pp = 121
+duration_days = 470
+requires = ["tur_rail_upgrade", "tur_digital_ports"]
+effects = [{ kind = "change_tax", country = "TUR", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "tur_regional_grants"
+major = "TUR"
+title = "loc:policy.tur_regional_grants.title"
+description = "loc:policy.tur_regional_grants.description"
+cost_pp = 138
+duration_days = 507
+requires = ["tur_housing_plan", "tur_rail_upgrade"]
+effects = [{ kind = "apply_modifier", country = "TUR", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "tur_labour_compact"
+major = "TUR"
+title = "loc:policy.tur_labour_compact.title"
+description = "loc:policy.tur_labour_compact.description"
+cost_pp = 155
+duration_days = 183
+requires = ["tur_regional_grants", "tur_housing_plan"]
+effects = [{ kind = "set_flag", country = "TUR", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "tur_antitrust_review"
+major = "TUR"
+title = "loc:policy.tur_antitrust_review.title"
+description = "loc:policy.tur_antitrust_review.description"
+cost_pp = 172
+duration_days = 220
+requires = ["tur_labour_compact", "tur_regional_grants"]
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = 80 }, { kind = "add_treasury", country = "TUR", cents = -1500000 }]
+
+[[policies]]
+id = "tur_export_credit"
+major = "TUR"
+title = "loc:policy.tur_export_credit.title"
+description = "loc:policy.tur_export_credit.description"
+cost_pp = 68
+duration_days = 257
+requires = ["tur_antitrust_review", "tur_labour_compact"]
+effects = [{ kind = "add_war_support", country = "TUR", delta_bps = 70 }]
+
+[[policies]]
+id = "tur_strategic_reserve"
+major = "TUR"
+title = "loc:policy.tur_strategic_reserve.title"
+description = "loc:policy.tur_strategic_reserve.description"
+cost_pp = 85
+duration_days = 294
+requires = ["tur_export_credit", "tur_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "TUR", bps = 3000 }
+effects = [{ kind = "add_treasury", country = "TUR", cents = 2000000 }]
+
+[[policies]]
+id = "pol_fiscal_foundation"
+major = "POL"
+title = "loc:policy.pol_fiscal_foundation.title"
+description = "loc:policy.pol_fiscal_foundation.description"
+cost_pp = 170
+duration_days = 410
+effects = [{ kind = "apply_modifier", country = "POL", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "pol_tax_reform"
+major = "POL"
+title = "loc:policy.pol_tax_reform.title"
+description = "loc:policy.pol_tax_reform.description"
+cost_pp = 66
+duration_days = 447
+effects = [{ kind = "set_flag", country = "POL", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "pol_public_investment"
+major = "POL"
+title = "loc:policy.pol_public_investment.title"
+description = "loc:policy.pol_public_investment.description"
+cost_pp = 83
+duration_days = 484
+effects = [{ kind = "add_stability", country = "POL", delta_bps = 80 }, { kind = "add_treasury", country = "POL", cents = -1500000 }]
+
+[[policies]]
+id = "pol_energy_grid"
+major = "POL"
+title = "loc:policy.pol_energy_grid.title"
+description = "loc:policy.pol_energy_grid.description"
+cost_pp = 100
+duration_days = 521
+requires = ["pol_fiscal_foundation"]
+effects = [{ kind = "add_war_support", country = "POL", delta_bps = 70 }]
+
+[[policies]]
+id = "pol_trade_corridors"
+major = "POL"
+title = "loc:policy.pol_trade_corridors.title"
+description = "loc:policy.pol_trade_corridors.description"
+cost_pp = 117
+duration_days = 197
+requires = ["pol_fiscal_foundation", "pol_tax_reform"]
+effects = [{ kind = "add_treasury", country = "POL", cents = 2000000 }]
+
+[[policies]]
+id = "pol_industrial_base"
+major = "POL"
+title = "loc:policy.pol_industrial_base.title"
+description = "loc:policy.pol_industrial_base.description"
+cost_pp = 134
+duration_days = 234
+requires = ["pol_tax_reform", "pol_public_investment"]
+gate = { kind = "country_stability_gte", country = "POL", bps = 3000 }
+effects = [{ kind = "change_tax", country = "POL", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "pol_education_pact"
+major = "POL"
+title = "loc:policy.pol_education_pact.title"
+description = "loc:policy.pol_education_pact.description"
+cost_pp = 151
+duration_days = 271
+requires = ["pol_industrial_base", "pol_trade_corridors"]
+effects = [{ kind = "apply_modifier", country = "POL", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "pol_health_network"
+major = "POL"
+title = "loc:policy.pol_health_network.title"
+description = "loc:policy.pol_health_network.description"
+cost_pp = 168
+duration_days = 308
+requires = ["pol_education_pact", "pol_industrial_base"]
+effects = [{ kind = "set_flag", country = "POL", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "pol_defence_reform"
+major = "POL"
+title = "loc:policy.pol_defence_reform.title"
+description = "loc:policy.pol_defence_reform.description"
+cost_pp = 64
+duration_days = 345
+requires = ["pol_health_network", "pol_education_pact"]
+effects = [{ kind = "add_stability", country = "POL", delta_bps = 80 }, { kind = "add_treasury", country = "POL", cents = -1500000 }]
+
+[[policies]]
+id = "pol_research_push"
+major = "POL"
+title = "loc:policy.pol_research_push.title"
+description = "loc:policy.pol_research_push.description"
+cost_pp = 81
+duration_days = 382
+requires = ["pol_defence_reform", "pol_health_network"]
+effects = [{ kind = "add_war_support", country = "POL", delta_bps = 70 }]
+
+[[policies]]
+id = "pol_digital_ports"
+major = "POL"
+title = "loc:policy.pol_digital_ports.title"
+description = "loc:policy.pol_digital_ports.description"
+cost_pp = 98
+duration_days = 419
+requires = ["pol_research_push", "pol_defence_reform"]
+effects = [{ kind = "add_treasury", country = "POL", cents = 2000000 }]
+
+[[policies]]
+id = "pol_rail_upgrade"
+major = "POL"
+title = "loc:policy.pol_rail_upgrade.title"
+description = "loc:policy.pol_rail_upgrade.description"
+cost_pp = 115
+duration_days = 456
+requires = ["pol_digital_ports", "pol_research_push"]
+gate = { kind = "country_stability_gte", country = "POL", bps = 3000 }
+effects = [{ kind = "change_tax", country = "POL", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "pol_housing_plan"
+major = "POL"
+title = "loc:policy.pol_housing_plan.title"
+description = "loc:policy.pol_housing_plan.description"
+cost_pp = 132
+duration_days = 493
+requires = ["pol_rail_upgrade", "pol_digital_ports"]
+effects = [{ kind = "apply_modifier", country = "POL", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "pol_regional_grants"
+major = "POL"
+title = "loc:policy.pol_regional_grants.title"
+description = "loc:policy.pol_regional_grants.description"
+cost_pp = 149
+duration_days = 530
+requires = ["pol_housing_plan", "pol_rail_upgrade"]
+effects = [{ kind = "set_flag", country = "POL", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "pol_labour_compact"
+major = "POL"
+title = "loc:policy.pol_labour_compact.title"
+description = "loc:policy.pol_labour_compact.description"
+cost_pp = 166
+duration_days = 206
+requires = ["pol_regional_grants", "pol_housing_plan"]
+effects = [{ kind = "add_stability", country = "POL", delta_bps = 80 }, { kind = "add_treasury", country = "POL", cents = -1500000 }]
+
+[[policies]]
+id = "pol_antitrust_review"
+major = "POL"
+title = "loc:policy.pol_antitrust_review.title"
+description = "loc:policy.pol_antitrust_review.description"
+cost_pp = 62
+duration_days = 243
+requires = ["pol_labour_compact", "pol_regional_grants"]
+effects = [{ kind = "add_war_support", country = "POL", delta_bps = 70 }]
+
+[[policies]]
+id = "pol_export_credit"
+major = "POL"
+title = "loc:policy.pol_export_credit.title"
+description = "loc:policy.pol_export_credit.description"
+cost_pp = 79
+duration_days = 280
+requires = ["pol_antitrust_review", "pol_labour_compact"]
+effects = [{ kind = "add_treasury", country = "POL", cents = 2000000 }]
+
+[[policies]]
+id = "pol_strategic_reserve"
+major = "POL"
+title = "loc:policy.pol_strategic_reserve.title"
+description = "loc:policy.pol_strategic_reserve.description"
+cost_pp = 96
+duration_days = 317
+requires = ["pol_export_credit", "pol_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "POL", bps = 3000 }
+effects = [{ kind = "change_tax", country = "POL", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "zaf_fiscal_foundation"
+major = "ZAF"
+title = "loc:policy.zaf_fiscal_foundation.title"
+description = "loc:policy.zaf_fiscal_foundation.description"
+cost_pp = 60
+duration_days = 433
+effects = [{ kind = "set_flag", country = "ZAF", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "zaf_tax_reform"
+major = "ZAF"
+title = "loc:policy.zaf_tax_reform.title"
+description = "loc:policy.zaf_tax_reform.description"
+cost_pp = 77
+duration_days = 470
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = 80 }, { kind = "add_treasury", country = "ZAF", cents = -1500000 }]
+
+[[policies]]
+id = "zaf_public_investment"
+major = "ZAF"
+title = "loc:policy.zaf_public_investment.title"
+description = "loc:policy.zaf_public_investment.description"
+cost_pp = 94
+duration_days = 507
+effects = [{ kind = "add_war_support", country = "ZAF", delta_bps = 70 }]
+
+[[policies]]
+id = "zaf_energy_grid"
+major = "ZAF"
+title = "loc:policy.zaf_energy_grid.title"
+description = "loc:policy.zaf_energy_grid.description"
+cost_pp = 111
+duration_days = 183
+requires = ["zaf_fiscal_foundation"]
+effects = [{ kind = "add_treasury", country = "ZAF", cents = 2000000 }]
+
+[[policies]]
+id = "zaf_trade_corridors"
+major = "ZAF"
+title = "loc:policy.zaf_trade_corridors.title"
+description = "loc:policy.zaf_trade_corridors.description"
+cost_pp = 128
+duration_days = 220
+requires = ["zaf_fiscal_foundation", "zaf_tax_reform"]
+effects = [{ kind = "change_tax", country = "ZAF", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "zaf_industrial_base"
+major = "ZAF"
+title = "loc:policy.zaf_industrial_base.title"
+description = "loc:policy.zaf_industrial_base.description"
+cost_pp = 145
+duration_days = 257
+requires = ["zaf_tax_reform", "zaf_public_investment"]
+gate = { kind = "country_stability_gte", country = "ZAF", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "ZAF", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "zaf_education_pact"
+major = "ZAF"
+title = "loc:policy.zaf_education_pact.title"
+description = "loc:policy.zaf_education_pact.description"
+cost_pp = 162
+duration_days = 294
+requires = ["zaf_industrial_base", "zaf_trade_corridors"]
+effects = [{ kind = "set_flag", country = "ZAF", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "zaf_health_network"
+major = "ZAF"
+title = "loc:policy.zaf_health_network.title"
+description = "loc:policy.zaf_health_network.description"
+cost_pp = 179
+duration_days = 331
+requires = ["zaf_education_pact", "zaf_industrial_base"]
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = 80 }, { kind = "add_treasury", country = "ZAF", cents = -1500000 }]
+
+[[policies]]
+id = "zaf_defence_reform"
+major = "ZAF"
+title = "loc:policy.zaf_defence_reform.title"
+description = "loc:policy.zaf_defence_reform.description"
+cost_pp = 75
+duration_days = 368
+requires = ["zaf_health_network", "zaf_education_pact"]
+effects = [{ kind = "add_war_support", country = "ZAF", delta_bps = 70 }]
+
+[[policies]]
+id = "zaf_research_push"
+major = "ZAF"
+title = "loc:policy.zaf_research_push.title"
+description = "loc:policy.zaf_research_push.description"
+cost_pp = 92
+duration_days = 405
+requires = ["zaf_defence_reform", "zaf_health_network"]
+effects = [{ kind = "add_treasury", country = "ZAF", cents = 2000000 }]
+
+[[policies]]
+id = "zaf_digital_ports"
+major = "ZAF"
+title = "loc:policy.zaf_digital_ports.title"
+description = "loc:policy.zaf_digital_ports.description"
+cost_pp = 109
+duration_days = 442
+requires = ["zaf_research_push", "zaf_defence_reform"]
+effects = [{ kind = "change_tax", country = "ZAF", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "zaf_rail_upgrade"
+major = "ZAF"
+title = "loc:policy.zaf_rail_upgrade.title"
+description = "loc:policy.zaf_rail_upgrade.description"
+cost_pp = 126
+duration_days = 479
+requires = ["zaf_digital_ports", "zaf_research_push"]
+gate = { kind = "country_stability_gte", country = "ZAF", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "ZAF", modifier = "oil_shock", days = 90 }]
+
+[[policies]]
+id = "zaf_housing_plan"
+major = "ZAF"
+title = "loc:policy.zaf_housing_plan.title"
+description = "loc:policy.zaf_housing_plan.description"
+cost_pp = 143
+duration_days = 516
+requires = ["zaf_rail_upgrade", "zaf_digital_ports"]
+effects = [{ kind = "set_flag", country = "ZAF", flag = "global_security_mandate" }]
+
+[[policies]]
+id = "zaf_regional_grants"
+major = "ZAF"
+title = "loc:policy.zaf_regional_grants.title"
+description = "loc:policy.zaf_regional_grants.description"
+cost_pp = 160
+duration_days = 192
+requires = ["zaf_housing_plan", "zaf_rail_upgrade"]
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = 80 }, { kind = "add_treasury", country = "ZAF", cents = -1500000 }]
+
+[[policies]]
+id = "zaf_labour_compact"
+major = "ZAF"
+title = "loc:policy.zaf_labour_compact.title"
+description = "loc:policy.zaf_labour_compact.description"
+cost_pp = 177
+duration_days = 229
+requires = ["zaf_regional_grants", "zaf_housing_plan"]
+effects = [{ kind = "add_war_support", country = "ZAF", delta_bps = 70 }]
+
+[[policies]]
+id = "zaf_antitrust_review"
+major = "ZAF"
+title = "loc:policy.zaf_antitrust_review.title"
+description = "loc:policy.zaf_antitrust_review.description"
+cost_pp = 73
+duration_days = 266
+requires = ["zaf_labour_compact", "zaf_regional_grants"]
+effects = [{ kind = "add_treasury", country = "ZAF", cents = 2000000 }]
+
+[[policies]]
+id = "zaf_export_credit"
+major = "ZAF"
+title = "loc:policy.zaf_export_credit.title"
+description = "loc:policy.zaf_export_credit.description"
+cost_pp = 90
+duration_days = 303
+requires = ["zaf_antitrust_review", "zaf_labour_compact"]
+effects = [{ kind = "change_tax", country = "ZAF", tax = "corporate", delta_bps = 100 }]
+
+[[policies]]
+id = "zaf_strategic_reserve"
+major = "ZAF"
+title = "loc:policy.zaf_strategic_reserve.title"
+description = "loc:policy.zaf_strategic_reserve.description"
+cost_pp = 107
+duration_days = 340
+requires = ["zaf_export_credit", "zaf_antitrust_review"]
+gate = { kind = "country_stability_gte", country = "ZAF", bps = 3000 }
+effects = [{ kind = "apply_modifier", country = "ZAF", modifier = "oil_shock", days = 90 }]
+
+[[decisions]]
+id = 1
+key = "usa_decision_rearm_program"
+title = "loc:decision.usa_decision_rearm_program.title"
+summary = "loc:decision.usa_decision_rearm_program.summary"
+major = "USA"
+cost_pp = 40
+cooldown_days = 60
+visible = { kind = "country_stability_gte", country = "USA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "USA", delta_bps = 120 }, { kind = "add_treasury", country = "USA", cents = -1000000 }]
+
+[[decisions]]
+id = 2
+key = "usa_decision_investment_drive"
+title = "loc:decision.usa_decision_investment_drive.title"
+summary = "loc:decision.usa_decision_investment_drive.summary"
+major = "USA"
+cost_pp = 53
+cooldown_days = 77
+visible = { kind = "country_stability_gte", country = "USA", bps = 3000 }
+effects = [{ kind = "add_stability", country = "USA", delta_bps = 90 }, { kind = "add_treasury", country = "USA", cents = -1200000 }]
+
+[[decisions]]
+id = 3
+key = "chn_decision_rearm_program"
+title = "loc:decision.chn_decision_rearm_program.title"
+summary = "loc:decision.chn_decision_rearm_program.summary"
+major = "CHN"
+cost_pp = 47
+cooldown_days = 71
+visible = { kind = "country_stability_gte", country = "CHN", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "CHN", delta_bps = 120 }, { kind = "add_treasury", country = "CHN", cents = -1000000 }]
+
+[[decisions]]
+id = 4
+key = "chn_decision_investment_drive"
+title = "loc:decision.chn_decision_investment_drive.title"
+summary = "loc:decision.chn_decision_investment_drive.summary"
+major = "CHN"
+cost_pp = 60
+cooldown_days = 88
+visible = { kind = "country_stability_gte", country = "CHN", bps = 3000 }
+effects = [{ kind = "add_stability", country = "CHN", delta_bps = 90 }, { kind = "add_treasury", country = "CHN", cents = -1200000 }]
+
+[[decisions]]
+id = 5
+key = "rus_decision_rearm_program"
+title = "loc:decision.rus_decision_rearm_program.title"
+summary = "loc:decision.rus_decision_rearm_program.summary"
+major = "RUS"
+cost_pp = 54
+cooldown_days = 82
+visible = { kind = "country_stability_gte", country = "RUS", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "RUS", delta_bps = 120 }, { kind = "add_treasury", country = "RUS", cents = -1000000 }]
+
+[[decisions]]
+id = 6
+key = "rus_decision_investment_drive"
+title = "loc:decision.rus_decision_investment_drive.title"
+summary = "loc:decision.rus_decision_investment_drive.summary"
+major = "RUS"
+cost_pp = 67
+cooldown_days = 99
+visible = { kind = "country_stability_gte", country = "RUS", bps = 3000 }
+effects = [{ kind = "add_stability", country = "RUS", delta_bps = 90 }, { kind = "add_treasury", country = "RUS", cents = -1200000 }]
+
+[[decisions]]
+id = 7
+key = "deu_decision_rearm_program"
+title = "loc:decision.deu_decision_rearm_program.title"
+summary = "loc:decision.deu_decision_rearm_program.summary"
+major = "DEU"
+cost_pp = 61
+cooldown_days = 93
+visible = { kind = "country_stability_gte", country = "DEU", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "DEU", delta_bps = 120 }, { kind = "add_treasury", country = "DEU", cents = -1000000 }]
+
+[[decisions]]
+id = 8
+key = "deu_decision_investment_drive"
+title = "loc:decision.deu_decision_investment_drive.title"
+summary = "loc:decision.deu_decision_investment_drive.summary"
+major = "DEU"
+cost_pp = 74
+cooldown_days = 110
+visible = { kind = "country_stability_gte", country = "DEU", bps = 3000 }
+effects = [{ kind = "add_stability", country = "DEU", delta_bps = 90 }, { kind = "add_treasury", country = "DEU", cents = -1200000 }]
+
+[[decisions]]
+id = 9
+key = "jpn_decision_rearm_program"
+title = "loc:decision.jpn_decision_rearm_program.title"
+summary = "loc:decision.jpn_decision_rearm_program.summary"
+major = "JPN"
+cost_pp = 68
+cooldown_days = 104
+visible = { kind = "country_stability_gte", country = "JPN", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "JPN", delta_bps = 120 }, { kind = "add_treasury", country = "JPN", cents = -1000000 }]
+
+[[decisions]]
+id = 10
+key = "jpn_decision_investment_drive"
+title = "loc:decision.jpn_decision_investment_drive.title"
+summary = "loc:decision.jpn_decision_investment_drive.summary"
+major = "JPN"
+cost_pp = 81
+cooldown_days = 121
+visible = { kind = "country_stability_gte", country = "JPN", bps = 3000 }
+effects = [{ kind = "add_stability", country = "JPN", delta_bps = 90 }, { kind = "add_treasury", country = "JPN", cents = -1200000 }]
+
+[[decisions]]
+id = 11
+key = "gbr_decision_rearm_program"
+title = "loc:decision.gbr_decision_rearm_program.title"
+summary = "loc:decision.gbr_decision_rearm_program.summary"
+major = "GBR"
+cost_pp = 75
+cooldown_days = 115
+visible = { kind = "country_stability_gte", country = "GBR", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "GBR", delta_bps = 120 }, { kind = "add_treasury", country = "GBR", cents = -1000000 }]
+
+[[decisions]]
+id = 12
+key = "gbr_decision_investment_drive"
+title = "loc:decision.gbr_decision_investment_drive.title"
+summary = "loc:decision.gbr_decision_investment_drive.summary"
+major = "GBR"
+cost_pp = 88
+cooldown_days = 132
+visible = { kind = "country_stability_gte", country = "GBR", bps = 3000 }
+effects = [{ kind = "add_stability", country = "GBR", delta_bps = 90 }, { kind = "add_treasury", country = "GBR", cents = -1200000 }]
+
+[[decisions]]
+id = 13
+key = "fra_decision_rearm_program"
+title = "loc:decision.fra_decision_rearm_program.title"
+summary = "loc:decision.fra_decision_rearm_program.summary"
+major = "FRA"
+cost_pp = 82
+cooldown_days = 126
+visible = { kind = "country_stability_gte", country = "FRA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "FRA", delta_bps = 120 }, { kind = "add_treasury", country = "FRA", cents = -1000000 }]
+
+[[decisions]]
+id = 14
+key = "fra_decision_investment_drive"
+title = "loc:decision.fra_decision_investment_drive.title"
+summary = "loc:decision.fra_decision_investment_drive.summary"
+major = "FRA"
+cost_pp = 95
+cooldown_days = 143
+visible = { kind = "country_stability_gte", country = "FRA", bps = 3000 }
+effects = [{ kind = "add_stability", country = "FRA", delta_bps = 90 }, { kind = "add_treasury", country = "FRA", cents = -1200000 }]
+
+[[decisions]]
+id = 15
+key = "ind_decision_rearm_program"
+title = "loc:decision.ind_decision_rearm_program.title"
+summary = "loc:decision.ind_decision_rearm_program.summary"
+major = "IND"
+cost_pp = 89
+cooldown_days = 137
+visible = { kind = "country_stability_gte", country = "IND", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "IND", delta_bps = 120 }, { kind = "add_treasury", country = "IND", cents = -1000000 }]
+
+[[decisions]]
+id = 16
+key = "ind_decision_investment_drive"
+title = "loc:decision.ind_decision_investment_drive.title"
+summary = "loc:decision.ind_decision_investment_drive.summary"
+major = "IND"
+cost_pp = 41
+cooldown_days = 154
+visible = { kind = "country_stability_gte", country = "IND", bps = 3000 }
+effects = [{ kind = "add_stability", country = "IND", delta_bps = 90 }, { kind = "add_treasury", country = "IND", cents = -1200000 }]
+
+[[decisions]]
+id = 17
+key = "bra_decision_rearm_program"
+title = "loc:decision.bra_decision_rearm_program.title"
+summary = "loc:decision.bra_decision_rearm_program.summary"
+major = "BRA"
+cost_pp = 96
+cooldown_days = 148
+visible = { kind = "country_stability_gte", country = "BRA", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "BRA", delta_bps = 120 }, { kind = "add_treasury", country = "BRA", cents = -1000000 }]
+
+[[decisions]]
+id = 18
+key = "bra_decision_investment_drive"
+title = "loc:decision.bra_decision_investment_drive.title"
+summary = "loc:decision.bra_decision_investment_drive.summary"
+major = "BRA"
+cost_pp = 48
+cooldown_days = 165
+visible = { kind = "country_stability_gte", country = "BRA", bps = 3000 }
+effects = [{ kind = "add_stability", country = "BRA", delta_bps = 90 }, { kind = "add_treasury", country = "BRA", cents = -1200000 }]
+
+[[decisions]]
+id = 19
+key = "tur_decision_rearm_program"
+title = "loc:decision.tur_decision_rearm_program.title"
+summary = "loc:decision.tur_decision_rearm_program.summary"
+major = "TUR"
+cost_pp = 42
+cooldown_days = 159
+visible = { kind = "country_stability_gte", country = "TUR", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "TUR", delta_bps = 120 }, { kind = "add_treasury", country = "TUR", cents = -1000000 }]
+
+[[decisions]]
+id = 20
+key = "tur_decision_investment_drive"
+title = "loc:decision.tur_decision_investment_drive.title"
+summary = "loc:decision.tur_decision_investment_drive.summary"
+major = "TUR"
+cost_pp = 55
+cooldown_days = 176
+visible = { kind = "country_stability_gte", country = "TUR", bps = 3000 }
+effects = [{ kind = "add_stability", country = "TUR", delta_bps = 90 }, { kind = "add_treasury", country = "TUR", cents = -1200000 }]
+
+[[decisions]]
+id = 21
+key = "pol_decision_rearm_program"
+title = "loc:decision.pol_decision_rearm_program.title"
+summary = "loc:decision.pol_decision_rearm_program.summary"
+major = "POL"
+cost_pp = 49
+cooldown_days = 170
+visible = { kind = "country_stability_gte", country = "POL", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "POL", delta_bps = 120 }, { kind = "add_treasury", country = "POL", cents = -1000000 }]
+
+[[decisions]]
+id = 22
+key = "pol_decision_investment_drive"
+title = "loc:decision.pol_decision_investment_drive.title"
+summary = "loc:decision.pol_decision_investment_drive.summary"
+major = "POL"
+cost_pp = 62
+cooldown_days = 66
+visible = { kind = "country_stability_gte", country = "POL", bps = 3000 }
+effects = [{ kind = "add_stability", country = "POL", delta_bps = 90 }, { kind = "add_treasury", country = "POL", cents = -1200000 }]
+
+[[decisions]]
+id = 23
+key = "zaf_decision_rearm_program"
+title = "loc:decision.zaf_decision_rearm_program.title"
+summary = "loc:decision.zaf_decision_rearm_program.summary"
+major = "ZAF"
+cost_pp = 56
+cooldown_days = 60
+visible = { kind = "country_stability_gte", country = "ZAF", bps = 3000 }
+effects = [{ kind = "add_war_support", country = "ZAF", delta_bps = 120 }, { kind = "add_treasury", country = "ZAF", cents = -1000000 }]
+
+[[decisions]]
+id = 24
+key = "zaf_decision_investment_drive"
+title = "loc:decision.zaf_decision_investment_drive.title"
+summary = "loc:decision.zaf_decision_investment_drive.summary"
+major = "ZAF"
+cost_pp = 69
+cooldown_days = 77
+visible = { kind = "country_stability_gte", country = "ZAF", bps = 3000 }
+effects = [{ kind = "add_stability", country = "ZAF", delta_bps = 90 }, { kind = "add_treasury", country = "ZAF", cents = -1200000 }]
+
+[[decisions]]
+id = 25
+key = "global_emergency_budget"
+title = "loc:decision.global_emergency_budget.title"
+summary = "loc:decision.global_emergency_budget.summary"
+cost_pp = 60
+cooldown_days = 120
+visible = { kind = "always" }
+effects = [ { kind = "add_treasury", country = "USA", cents = 5000000 } ]
+
+[[decisions]]
+id = 26
+key = "global_trade_mission"
+title = "loc:decision.global_trade_mission.title"
+summary = "loc:decision.global_trade_mission.summary"
+cost_pp = 60
+cooldown_days = 120
+visible = { kind = "always" }
+effects = [ { kind = "add_stability", country = "GBR", delta_bps = 50 } ]
+
+[[decisions]]
+id = 27
+key = "global_tech_mission"
+title = "loc:decision.global_tech_mission.title"
+summary = "loc:decision.global_tech_mission.summary"
+cost_pp = 60
+cooldown_days = 120
+visible = { kind = "always" }
+effects = [ { kind = "add_stability", country = "DEU", delta_bps = 60 } ]
+
+[[decisions]]
+id = 28
+key = "global_anti_corruption_drive"
+title = "loc:decision.global_anti_corruption_drive.title"
+summary = "loc:decision.global_anti_corruption_drive.summary"
+cost_pp = 60
+cooldown_days = 120
+visible = { kind = "always" }
+effects = [ { kind = "add_stability", country = "BRA", delta_bps = 80 } ]
