@@ -1,0 +1,53 @@
+# Sample alternate-history world reference table (clean-room original data).
+# A pack directory needs exactly one world pack with exactly five P5 states.
+schema = 1
+id = "alt.world"
+kind = "world"
+version = 1
+
+flags = ["alt_energy_charter", "alt_pacific_pact"]
+modifiers = ["alt_energy_shock", "alt_tariff_shock"]
+
+[[countries]]
+tag = "USA"
+name = "loc:alt.country.usa"
+rank = 0
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "CHN"
+name = "loc:alt.country.chn"
+rank = 1
+p5 = true
+
+[[countries]]
+tag = "RUS"
+name = "loc:alt.country.rus"
+rank = 1
+p5 = true
+
+[[countries]]
+tag = "GBR"
+name = "loc:alt.country.gbr"
+rank = 2
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "FRA"
+name = "loc:alt.country.fra"
+rank = 2
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "DEU"
+name = "loc:alt.country.deu"
+rank = 2
+nato_founder = true
+
+[[countries]]
+tag = "JPN"
+name = "loc:alt.country.jpn"
+rank = 2

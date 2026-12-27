@@ -1,0 +1,111 @@
+# Sample alternate-history cards: diverging premises with wide windows, conditional MTTH
+# modifiers, weighted choices and an explicit fallback if the window closes while armed.
+schema = 1
+id = "alt.history"
+kind = "history"
+version = 1
+
+[[events]]
+id = "alt.2004.pacific_currency_pact"
+title = "loc:alt.event.pacific_pact.title"
+summary = "loc:alt.event.pacific_pact.summary"
+tags = ["alternate", "trade", "history"]
+
+[events.window]
+earliest = "2004-01-01"
+latest = "2010-12-31"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 300
+min_mtth_days = 30
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 7000 },
+  { kind = "country_stability_gte", country = "USA", bps = 4500 },
+  { kind = "not", of = { kind = "flag", country = "CHN", flag = "alt_pacific_pact" } },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "CHN", posture = "build" }
+factor_bps = 8000
+
+[[events.choices]]
+id = "join"
+title = "loc:alt.event.pacific_pact.choice.join"
+ai_weight = 55
+effects = [
+  { kind = "add_stability", country = "CHN", delta_bps = 120 },
+  { kind = "set_flag", country = "CHN", flag = "alt_pacific_pact" },
+  { kind = "add_influence", from = "USA", to = "CHN", delta_bps = 80 },
+]
+
+[[events.choices]]
+id = "decline"
+title = "loc:alt.event.pacific_pact.choice.decline"
+ai_weight = 45
+effects = [
+  { kind = "add_war_support", country = "CHN", delta_bps = 150 },
+  { kind = "add_stability", country = "USA", delta_bps = -80 },
+]
+
+[events.alt]
+title = "loc:alt.event.pacific_pact.alt"
+effects = [
+  { kind = "apply_modifier", country = "USA", modifier = "alt_tariff_shock", days = 180 },
+]
+
+[[events]]
+id = "alt.2007.energy_charter_reform"
+title = "loc:alt.event.energy_charter.title"
+summary = "loc:alt.event.energy_charter.summary"
+tags = ["alternate", "energy", "history"]
+
+[events.window]
+earliest = "2006-01-01"
+latest = "2014-12-31"
+
+[events.scheduling]
+cadence = "monthly"
+base_mtth_days = 480
+min_mtth_days = 60
+max_mtth_days = 1200
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "world_tension_between", lo_bps = 2000, hi_bps = 9000 },
+  { kind = "country_stability_gte", country = "RUS", bps = 4000 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "flag", country = "RUS", flag = "alt_energy_charter" }
+factor_bps = 7000
+
+[[events.choices]]
+id = "compromise"
+title = "loc:alt.event.energy_charter.choice.compromise"
+ai_weight = 50
+effects = [
+  { kind = "add_stability", country = "RUS", delta_bps = 90 },
+  { kind = "set_flag", country = "RUS", flag = "alt_energy_charter" },
+  { kind = "add_influence", from = "RUS", to = "DEU", delta_bps = 100 },
+]
+
+[[events.choices]]
+id = "hardline"
+title = "loc:alt.event.energy_charter.choice.hardline"
+ai_weight = 50
+effects = [
+  { kind = "add_treasury", country = "RUS", cents = 2000000 },
+  { kind = "apply_modifier", country = "DEU", modifier = "alt_energy_shock", days = 240 },
+]
+
+[events.alt]
+title = "loc:alt.event.energy_charter.alt"
+effects = [
+  { kind = "add_war_support", country = "RUS", delta_bps = -80 },
+]

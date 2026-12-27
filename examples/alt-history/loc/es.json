@@ -1,0 +1,19 @@
+{
+  "alt.country.usa": "Estados Unidos",
+  "alt.country.chn": "China",
+  "alt.country.rus": "Rusia",
+  "alt.country.gbr": "Reino Unido",
+  "alt.country.fra": "Francia",
+  "alt.country.deu": "Alemania",
+  "alt.country.jpn": "Japón",
+  "alt.event.pacific_pact.title": "Pacto monetario del Pacífico",
+  "alt.event.pacific_pact.summary": "Una propuesta sorpresa enlaza los sistemas de liquidación del dólar y del yuan; Washington y Pekín deben decidir si anclan el acuerdo.",
+  "alt.event.pacific_pact.choice.join": "Unirse al pacto monetario",
+  "alt.event.pacific_pact.choice.decline": "Rechazar y mantener reservas separadas",
+  "alt.event.pacific_pact.alt": "Las conversaciones se apagan y llega una sacudida arancelaria",
+  "alt.event.energy_charter.title": "Reforma de la carta energética",
+  "alt.event.energy_charter.summary": "Los exportadores redactan una nueva carta de suministro que ataría los contratos a largo plazo a reglas comunes de inversión.",
+  "alt.event.energy_charter.choice.compromise": "Firmar una carta de compromiso",
+  "alt.event.energy_charter.choice.hardline": "Mantener solo contratos bilaterales",
+  "alt.event.energy_charter.alt": "La carta se derrumba sin acuerdo"
+}
