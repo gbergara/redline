@@ -29,6 +29,7 @@ export function InfluencePanel({ state, store }: { state: MirrorState; store: Mi
   const constants = projection.constants;
   const coupUnlocked = shareBps >= constants.coupGateBps;
   const autonomyUnlocked = shareBps >= constants.reduceAutonomyGateBps;
+  const satelliteUnlocked = shareBps >= constants.satelliteGateBps;
   const tagOf = (slot: number) => projection.countries.find((c) => c.slot === slot)?.tag ?? `#${slot}`;
   const nameOf = (slot: number) => {
     const tag = tagOf(slot);
@@ -132,6 +133,22 @@ export function InfluencePanel({ state, store }: { state: MirrorState; store: Mi
           >
             {t('influence.action.autonomy')}
           </button>
+          <button
+            type="button"
+            className="btn"
+            data-testid="influence-satellite"
+            disabled={!ready || !satelliteUnlocked}
+            title={satelliteUnlocked ? undefined : t('influence.satellite.locked')}
+            onClick={() =>
+              void store.submit({
+                action: 'makeSatellite',
+                from: selected,
+                to: effectiveTarget,
+              })
+            }
+          >
+            {t('influence.action.satellite')}
+          </button>
         </div>
 
         <ul className="hint-list muted small">
@@ -152,6 +169,12 @@ export function InfluencePanel({ state, store }: { state: MirrorState; store: Mi
             {autonomyUnlocked
               ? t('influence.gate.autonomy', { share: pct(constants.reduceAutonomyGateBps) })
               : t('influence.gate.autonomy', { share: pct(constants.reduceAutonomyGateBps) })}
+          </li>
+          <li>
+            {t('influence.cost.satellite', {
+              pp: num(constants.makeSatellitePpCost),
+              share: pct(constants.satelliteGateBps),
+            })}
           </li>
         </ul>
       </div>

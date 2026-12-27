@@ -35,6 +35,7 @@ export interface CountryProjection {
   warSupportBps: number;
   pp: number;
   powerRank: number;
+  powerRankKey: string;
   policyRateBps: number;
   threatBps: number;
   tensionBps: number;
@@ -52,6 +53,66 @@ export interface CountryProjection {
   lastAutonomyTick: number | null;
   policies: ActivePolicy[];
   crisis: CrisisMasks;
+  ideologyGroup: number;
+  ideologyGroupKey: string;
+  subideology: number;
+  subideologyKey: string;
+  parties: PartyProjection[];
+  coalitionMask: number;
+  coalitionSeatsBps: number;
+  coalitionGoverns: boolean;
+  campaignFunding: number;
+  factions: FactionProjection[];
+  laws: LawStateProjection[];
+  natoStatus: number;
+  natoStatusKey: string;
+  natoAppliedTick: number;
+  natoReapplyAfter: number;
+  natoBlacklisted: boolean;
+  natoArticle5Until: number;
+  article5Active: boolean;
+  unMember: boolean;
+  unScSeat: number;
+  unscCooldownUntil: number;
+  gaCooldownUntil: number;
+  subjectTier: number;
+  subjectTierKey: string;
+  subjectOverlord: number | null;
+  nuclearDeterrence: number;
+}
+
+export interface PartyProjection {
+  slot: number;
+  subideology: number;
+  subideologyKey: string;
+  seatsBps: number;
+  inCoalition: boolean;
+  eligible: boolean;
+  distanceBps: number;
+  inviteCostPp: number;
+  costPaidPp: number;
+}
+
+export interface FactionProjection {
+  slot: number;
+  archetype: number;
+  key: string;
+  preferredGroup: number;
+  opinion: number;
+  tier: string;
+  electionFunding: number;
+}
+
+export interface LawStateProjection {
+  law: number;
+  key: string;
+  stance: number;
+  stanceKey: string;
+  costPp: number;
+  lockoutDays: number;
+  unlocked: boolean;
+  changedTick: number | null;
+  cooldownUntil: number | null;
 }
 
 export interface BlocProjection {
@@ -69,6 +130,141 @@ export interface FrontProjection {
   supplyB: number;
   posture: number;
   status: number;
+  stateA: number;
+  stateB: number;
+  reservesA: number;
+  reservesB: number;
+  stateSupplyA: number;
+  stateSupplyB: number;
+  networkSupplyA: number;
+  networkSupplyB: number;
+}
+
+export interface StateProjection {
+  slot: number;
+  owner: number;
+  controller: number;
+  occupied: boolean;
+  supplyBps: number;
+  controlBps: number;
+  resistanceBps: number;
+  garrisonBps: number;
+  depotBps: number;
+  infraBps: number;
+  unrestBps: number;
+  terrain: number;
+}
+
+export interface UnProjection {
+  active: boolean;
+  motion: number;
+  motionKey: string;
+  chamber: string;
+  proposer: number;
+  target: number;
+  rateBps: number;
+  openedTick: number;
+  closesTick: number;
+  yes: number;
+  no: number;
+  abstain: number;
+  p5Veto: boolean;
+  seatsTotal: number;
+  pendingVoters: number;
+  lastResultPassed: boolean;
+  lastResultTick: number;
+  gaMembers: number;
+  budgetRateBps: number;
+}
+
+export interface NatoProjection {
+  leader: number;
+  members: number[];
+  pending: number[];
+  blacklisted: number[];
+}
+
+export interface SubideologyDef {
+  id: number;
+  key: string;
+  group: number;
+  groupKey: string;
+}
+
+export interface LawStanceDef {
+  stance: number;
+  key: string;
+  stabilityPerMonthBps: number;
+  warSupportPerMonthBps: number;
+}
+
+export interface LawDef {
+  law: number;
+  key: string;
+  allowedGroupMask: number;
+  costPp: number;
+  lockoutDays: number;
+  stances: LawStanceDef[];
+}
+
+export interface FactionDef {
+  id: number;
+  key: string;
+  preferredGroup: number;
+  preferredGroupKey: string;
+}
+
+export interface UnMotionDef {
+  motion: number;
+  key: string;
+  chamber: string;
+  ppCost: number;
+  cooldownDays: number;
+}
+
+export interface SubjectTierDef {
+  tier: number;
+  key: string;
+  civilianIndustryBps: number;
+  militaryIndustryBps: number;
+  extraTradeBps: number;
+  tradeCostReductionBps: number;
+  manpowerShareBps: number;
+  canDeclareWar: boolean;
+}
+
+export interface PowerRankDef {
+  rank: number;
+  key: string;
+}
+
+export interface WarRules {
+  airMissions: string[];
+  navalMissions: string[];
+  airNav: {
+    missionBudgetMaxBps: number;
+    airAttritionRateBps: number;
+    navalAttritionRateBps: number;
+  };
+  nuclear: {
+    survivableCapWarheads: number;
+    fractionMaxBps: number;
+    inputWarheadCap: number;
+  };
+  supply: Record<string, number>;
+  occupation: Record<string, number>;
+}
+
+export interface CatalogsProjection {
+  ideologyGroups: Array<{ id: number; key: string }>;
+  subideologies: SubideologyDef[];
+  laws: LawDef[];
+  factions: FactionDef[];
+  unMotions: UnMotionDef[];
+  subjectTiers: SubjectTierDef[];
+  natoStatuses: string[];
+  powerRanks: PowerRankDef[];
+  war: WarRules;
 }
 
 export interface InfluenceEdge {
@@ -113,6 +309,36 @@ export interface SimConstants {
   postureCount: number;
   crisisCount: number;
   restructuringGateBps: number;
+  partySlots: number;
+  seatThresholdBps: number;
+  coalitionMajorityBps: number;
+  coalitionRefundBps: number;
+  factionSlots: number;
+  factionSeatPpCost: number;
+  factionArchetypeCount: number;
+  lawCount: number;
+  natoApplyPpCost: number;
+  natoProcessingDays: number;
+  natoReapplyCooldownDays: number;
+  natoLeavePpCost: number;
+  natoArticle5Days: number;
+  unVotingWindowDays: number;
+  unVoteCloseDay: number;
+  unUnscCooldownDays: number;
+  unGaCooldownDays: number;
+  unBudgetRateMinBps: number;
+  unBudgetRateMaxBps: number;
+  unAscensionEligibilityBps: number;
+  associatedShareGateBps: number;
+  makeSatellitePpCost: number;
+  subjectTierCount: number;
+  airMissionCount: number;
+  navalMissionCount: number;
+  missionBudgetMaxBps: number;
+  airAttritionRateBps: number;
+  navalAttritionRateBps: number;
+  nuclearSurvivableCapWarheads: number;
+  nuclearFractionMaxBps: number;
 }
 
 export interface Projection {
@@ -123,8 +349,14 @@ export interface Projection {
   countries: CountryProjection[];
   blocs: BlocProjection[];
   fronts: FrontProjection[];
+  states: StateProjection[];
+  statesTruncated: boolean;
+  occupiedStates: number[];
   influenceEdges: InfluenceEdge[];
   policyCatalog: PolicyCatalogEntry[];
+  un: UnProjection;
+  nato: NatoProjection;
+  catalogs: CatalogsProjection;
   constants: SimConstants;
 }
 

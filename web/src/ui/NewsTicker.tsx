@@ -1,16 +1,6 @@
 import { useI18n } from '../i18n';
-import type { MirrorState, NewsEntry } from '../sim/mirror';
-
-function entryText(entry: NewsEntry, t: (key: string, vars?: Record<string, string | number>) => string): string {
-  if (entry.key === 'news.rejected') {
-    return t('news.rejected', { label: t(entry.labelKey ?? 'reject.unknown') });
-  }
-  if (entry.key.startsWith('news.crisis') || entry.key === 'news.template') {
-    const country = entry.countryTag ? t(`country.${entry.countryTag}`) : t('common.none');
-    return t(entry.key, { label: t(entry.labelKey ?? 'reject.unknown'), country });
-  }
-  return t(entry.key, entry.vars);
-}
+import type { MirrorState } from '../sim/mirror';
+import { entryText } from './newsText';
 
 export function NewsTicker({ state }: { state: MirrorState }) {
   const { t } = useI18n();

@@ -35,6 +35,7 @@ export interface MirrorState {
   advancing: boolean;
   selected: number;
   news: NewsEntry[];
+  timeline: NewsEntry[];
   lastRejection: { code: string; tick: number | null } | null;
   lastDelta: (DeltaFrame & { fenced: boolean }) | null;
   /** What last changed the tick: drives autosave only on real advances. */
@@ -57,6 +58,17 @@ const TEMPLATE_KEYS = [
 ];
 
 const MAX_NEWS = 60;
+const MAX_TIMELINE = 200;
+
+/** Events that belong in the world timeline (not routine ticks or command rejects). */
+function isTimelineKey(key: string): boolean {
+  return (
+    key.startsWith('news.crisis') ||
+    key === 'news.template' ||
+    key.startsWith('news.un.') ||
+    key === 'news.occupied'
+  );
+}
 
 function errorCodeOf(error: unknown): string {
   if (error instanceof SimError) return error.code;
@@ -138,6 +150,31 @@ export function inferNews(
     }
   }
 
+  if (prev) {
+    if (prev.un.active && !next.un.active) {
+      out.push({
+        id: allocateId(),
+        tick: displayTick,
+        key: next.un.lastResultPassed ? 'news.un.passed' : 'news.un.failed',
+        labelKey: `diplomacy.motion.${next.un.motionKey}`,
+      });
+    }
+    const prevStates = new Map(prev.states.map((st) => [st.slot, st]));
+    for (const st of next.states) {
+      const before = prevStates.get(st.slot);
+      if (before && !before.occupied && st.occupied) {
+        const controller = next.countries.find((c) => c.slot === st.controller);
+        out.push({
+          id: allocateId(),
+          tick: displayTick,
+          key: 'news.occupied',
+          vars: { state: st.slot },
+          countryTag: controller?.tag,
+        });
+      }
+    }
+  }
+
   for (const code of report.rejected) {
     out.push({
       id: allocateId(),
@@ -163,6 +200,7 @@ export class MirrorStore {
     advancing: false,
     selected: 0,
     news: [],
+    timeline: [],
     lastRejection: null,
     lastDelta: null,
     tickSource: 'init',
@@ -201,7 +239,12 @@ export class MirrorStore {
       return;
     }
     const news = [...this.state.news, ...entries].slice(-MAX_NEWS);
-    this.set({ ...extra, news });
+    const notable = entries.filter((e) => isTimelineKey(e.key));
+    const timeline =
+      notable.length > 0
+        ? [...this.state.timeline, ...notable].slice(-MAX_TIMELINE)
+        : this.state.timeline;
+    this.set({ ...extra, news, timeline });
   }
 
   setSelected(slot: number): void {
@@ -241,6 +284,7 @@ export class MirrorStore {
         advancing: false,
         selected: 0,
         news,
+        timeline: [],
         lastRejection: null,
         lastDelta: null,
         tickSource: 'init',
