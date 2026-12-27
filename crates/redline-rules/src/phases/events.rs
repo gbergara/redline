@@ -7,13 +7,16 @@
 
 use dzygar_flow::{MergeOutcome, TickCtx};
 
-use crate::crisis::{self, CRISIS_COUNT, CrisisEvent};
+use crate::crisis::{self, CRISIS_COUNT, CrisisEffect, CrisisEvent};
+use crate::templates::{self, TEMPLATE_COUNT};
 use crate::world::World;
 
 /// Tag bit for crisis-card evaluation shards.
 pub const CRISIS_TAG: u32 = 1 << 31;
 /// Tag bit for autonomy-expiry shards.
 pub const EXPIRY_TAG: u32 = 1 << 30;
+/// Tag bit for procedural template shock shards.
+pub const TEMPLATE_TAG: u32 = 1 << 29;
 const INDEX_MASK: u32 = EXPIRY_TAG - 1;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -31,6 +34,11 @@ pub enum EventsPatch {
     AutonomyExpiry {
         slot: u32,
         index: u32,
+    },
+    Template {
+        slot: u32,
+        template: u8,
+        effect: Option<CrisisEffect>,
     },
 }
 
@@ -64,6 +72,14 @@ pub fn plan(world: &World, cx: &TickCtx) -> Vec<u32> {
             }
         }
     }
+    // Procedural template shocks: monthly, staggered per country on day (slot mod 28) + 1.
+    for slot in world.country_slots.iter_alive() {
+        if cx.day().is_stagger_day(slot) {
+            for template in 0..TEMPLATE_COUNT {
+                out.push(TEMPLATE_TAG | (slot << 8) | template as u32);
+            }
+        }
+    }
     out
 }
 
@@ -78,6 +94,15 @@ pub fn eval(world: &World, shard: u32, cx: &TickCtx) -> EventsPatch {
             slot,
             card: card as u8,
             event,
+        }
+    } else if shard & TEMPLATE_TAG != 0 {
+        let slot = (shard & !TEMPLATE_TAG) >> 8;
+        let template = (shard & 0xFF) as usize;
+        let effect = templates::evaluate(world, slot as usize, template, cx.tick, cx.seed);
+        EventsPatch::Template {
+            slot,
+            template: template as u8,
+            effect,
         }
     } else if shard & EXPIRY_TAG != 0 {
         let index = shard & INDEX_MASK;
@@ -152,6 +177,18 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, _cx: &TickCtx) -> Mer
                         world.countries.crisis_resolved[s] |= bit;
                         world.countries.dirty.set(slot);
                     }
+                }
+            }
+            EventsPatch::Template {
+                slot,
+                template,
+                effect,
+            } => {
+                if let Some(effect) = effect {
+                    debug_assert!((template as usize) < TEMPLATE_COUNT);
+                    crisis::apply_effect(world, slot as usize, &effect);
+                    world.countries.dirty.set(slot);
+                    signals = signals.saturating_add(1);
                 }
             }
             EventsPatch::AutonomyExpiry { slot, index } => {

@@ -30,5 +30,8 @@
   "crisis.recessionSlump": "Caída recesiva",
   "crisis.socialUnrest": "Ola de malestar social",
   "crisis.securityCrisis": "Crisis de seguridad externa",
-  "crisis.currencyStrain": "Tensión cambiaria"
+  "crisis.currencyStrain": "Tensión cambiaria",
+  "template.commoditySwing": "Oscilación de precios de materias primas",
+  "template.naturalDisaster": "Desastre natural",
+  "template.politicalScandal": "Escándalo político"
 }

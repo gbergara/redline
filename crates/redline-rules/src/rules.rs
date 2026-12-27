@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 4;
+pub const RULE_VERSION: u16 = 5;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;

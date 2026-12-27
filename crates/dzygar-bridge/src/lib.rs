@@ -138,13 +138,17 @@ impl<R: RuleSet> Session<R> {
     }
 
     /// Advance `ticks` days (1..=8 per worker slice is the UI convention; any count works).
-    /// Returns the last tick's report plus its delta frame.
+    /// Returns the last tick's report plus one delta frame covering the whole slice:
+    /// `rev_before` is the first tick's revision, `rev_after` the revision after the last
+    /// tick, and each section's row bitmap is the union of the ticks' dirty rows. A game that
+    /// emits non-`WorldDelta` bytes keeps the last tick's frame unchanged.
     pub fn advance(&mut self, ticks: u32) -> Result<AdvanceOutcome, BridgeError> {
         if ticks == 0 {
             return Err(SimError::Unsupported("sim.zeroTicks").into());
         }
         let mut last: Option<TickReport> = None;
-        let mut delta = Vec::new();
+        let mut merged: Option<WorldDelta> = None;
+        let mut last_frame = Vec::new();
         let mut delta_bytes_total = 0u32;
         for _ in 0..ticks {
             let (report, frame) = advance_tick_with_delta::<R>(
@@ -154,9 +158,27 @@ impl<R: RuleSet> Session<R> {
                 &self.cfg,
             )?;
             delta_bytes_total = delta_bytes_total.saturating_add(report.delta_bytes);
+            if !frame.is_empty() {
+                if let Ok(decoded) = WorldDelta::decode(&frame) {
+                    match &mut merged {
+                        None => merged = Some(decoded),
+                        Some(acc) => {
+                            acc.rev_after = decoded.rev_after;
+                            acc.tick = decoded.tick;
+                            for section in decoded.sections {
+                                match acc.sections.iter_mut().find(|s| s.kind == section.kind) {
+                                    Some(existing) => existing.rows.union_with(&section.rows),
+                                    None => acc.sections.push(section),
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             last = Some(report);
-            delta = frame;
+            last_frame = frame;
         }
+        let delta = merged.map_or(last_frame, |d| d.encode());
         Ok(AdvanceOutcome {
             report: last.expect("ticks >= 1"),
             delta,

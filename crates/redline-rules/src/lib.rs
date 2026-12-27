@@ -15,6 +15,7 @@ pub mod phases;
 pub mod policy;
 pub mod rules;
 pub mod snapshot;
+pub mod templates;
 pub mod war;
 pub mod world;
 

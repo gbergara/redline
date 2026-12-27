@@ -306,7 +306,10 @@ fn arm_economy_fixture(world: &mut World) {
     c.tax_corp[0] = Bps(2_000);
     c.tax_pop[0] = Bps(1_000);
     c.baseline_spend[0] = Bps(9_000);
-    c.stability[0] = Bps(5_000);
+    // Stability 7500 and superpower rank keep the three generic shock templates ineligible
+    // for slot 0 in these economy-only fixtures (templates run on the same stagger day).
+    c.stability[0] = Bps(7_500);
+    c.power_rank[0] = 0;
     c.pp[0] = 200;
     c.last_balance_bps[0] = Bps(1_000);
     c.last_spread_tick[0] = redline_rules::influence::NO_TICK;
@@ -343,7 +346,7 @@ fn parity_phase_monthly_budget_close_surplus_and_deficit() {
     assert_eq!(w.countries.debt[0], Cents(0));
     assert_eq!(w.countries.last_balance_bps[0], Bps(1_000));
     assert_eq!(w.countries.restructuring_flag[0], 0);
-    assert_eq!(w.countries.pp[0], 205); // 200 + 5000/1000 stability PP
+    assert_eq!(w.countries.pp[0], 207); // 200 + 7500/1000 stability PP
     assert_eq!(
         w.countries.dirty.count_ones(),
         0,
@@ -396,7 +399,7 @@ fn parity_phase_quarterly_revision_pushes_inflation_ring() {
     w.countries.treasury[0] = Cents(0);
     w.countries.policy_rate[0] = Bps(400);
     w.countries.threat[0] = Bps(0);
-    w.countries.stability[0] = Bps(6_000);
+    w.countries.stability[0] = Bps(8_000); // stability term +30 bps, above the template threshold
     w.countries.potential_growth[0] = Bps(200); // potential_q = 50
     w.countries.cycle_stage[0] = CYCLE_RECOVERY;
     w.countries.last_balance_bps[0] = Bps(1_000);
@@ -404,8 +407,8 @@ fn parity_phase_quarterly_revision_pushes_inflation_ring() {
     let gdp_before = w.countries.gdp_micro[0].0;
     let tick = Tick::from_ymd(2024, 3, 1).0;
     let shock = substream(42, tick, 0, PURP_ECONOMY_GROWTH).next_below(21) as i32 - 10;
-    // Growth: potential 50 + stability term +10 (6000 − 5000 = 1000 × 1%) + Recovery +10 = 70.
-    let growth = Bps((70 + shock).clamp(GROWTH_Q_MIN_BPS, GROWTH_Q_MAX_BPS));
+    // Growth: potential 50 + stability term +30 (8000 − 5000 = 3000 × 1%) + Recovery +10 = 90.
+    let growth = Bps((90 + shock).clamp(GROWTH_Q_MIN_BPS, GROWTH_Q_MAX_BPS));
     let expected_gdp_delta = dzygar_core::mul_bps(gdp_before, Bps(growth.0));
     let expected_stage = cycle_stage_for(growth, Bps(50));
     let expected_pi = quarterly_inflation_bps(&InflationDrivers {

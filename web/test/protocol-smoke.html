@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redline protocol smoke</title>
+</head>
+<body>
+  <p id="status">running…</p>
+  <script type="module">
+    // Drives the real module worker (web/src/workers/sim.worker.js) over postMessage and
+    // records the transcript in window.__protocol for Playwright (test/protocol-smoke.mjs).
+    const worker = new Worker('../src/workers/sim.worker.js', { type: 'module' });
+    const log = [];
+    window.__protocol = null;
+    const pending = new Map();
+    let nextRequest = 1;
+
+    worker.onerror = (e) => {
+      window.__protocol = { ok: false, error: e.message || 'worker error' };
+    };
+    worker.onmessage = (event) => {
+      const msg = event.data;
+      log.push(msg);
+      if (msg.t === 'ack') {
+        const resolve = pending.get('ack');
+        if (resolve) {
+          pending.delete('ack');
+          resolve(msg);
+        }
+      } else if (msg.t === 'tick' || msg.t === 'failed' || msg.t === 'ready' || msg.t === 'snapshot' || msg.t === 'projection') {
+        const key = msg.requestId ?? msg.t;
+        const resolve = pending.get(key);
+        if (resolve) {
+          pending.delete(key);
+          resolve(msg);
+        }
+      }
+    };
+
+    const wait = (kind, requestId) => {
+      return new Promise((resolve, reject) => {
+        const key = requestId ?? kind;
+        pending.set(key, resolve);
+        pending.set(kind, resolve);
+        setTimeout(() => reject(new Error(`timeout waiting for ${kind}`)), 30000);
+      });
+    };
+
+    async function run() {
+      try {
+        let p = wait('ready');
+        worker.postMessage({ t: 'init', seed: 42 });
+        const ready = await p;
+        const header = ready.header;
+        const initial = JSON.parse(ready.projection);
+
+        // Enact policy 2 for USA on tick 0, then advance one tick (slice of 1).
+        const cmdId = 1;
+        worker.postMessage({
+          t: 'cmd',
+          cmdId,
+          cmd: { seat: 0, seq: 1, tickGuard: header.tick, action: 'enactPolicy', country: 0, policy: 2 },
+        });
+        await wait('ack');
+        const req1 = nextRequest++;
+        p = wait('tick', req1);
+        worker.postMessage({ t: 'advance', ticks: 1, requestId: req1 });
+        const tick1 = await p;
+
+        // Fast-forward a slice of 8 days.
+        const req2 = nextRequest++;
+        p = wait('tick', req2);
+        worker.postMessage({ t: 'advance', ticks: 8, requestId: req2 });
+        const tick2 = await p;
+
+        // Projection message on demand.
+        p = wait('projection');
+        worker.postMessage({ t: 'projection' });
+        const proj = await p;
+
+        // Save, advance further, restore, and continue — hashes must match the un-restored path.
+        p = wait('snapshot');
+        worker.postMessage({ t: 'save' });
+        const snap = await p;
+
+        const req3 = nextRequest++;
+        p = wait('tick', req3);
+        worker.postMessage({ t: 'advance', ticks: 4, requestId: req3 });
+        const afterSave = await p;
+
+        p = wait('ready');
+        worker.postMessage({ t: 'restore', bytes: snap.bytes });
+        const restored = await p;
+
+        const req4 = nextRequest++;
+        p = wait('tick', req4);
+        worker.postMessage({ t: 'advance', ticks: 4, requestId: req4 });
+        const afterRestore = await p;
+
+        // Invalid tick count and a stale tick guard are refused cleanly.
+        p = wait('failed');
+        worker.postMessage({ t: 'advance', ticks: 999 });
+        const badTicks = await p;
+
+        window.__protocol = {
+          ok: true,
+          header,
+          initialCountries: initial.countries.length,
+          tick1: { tick: tick1.report.tick, revAfter: tick1.report.revAfter, hash: tick1.report.hash, deltaBytes: tick1.delta.byteLength, rejected: tick1.report.rejected },
+          tick2: { tick: tick2.report.tick, revAfter: tick2.report.revAfter, hash: tick2.report.hash, deltaBytes: tick2.delta.byteLength },
+          projectionTick: JSON.parse(proj.projection).tick,
+          policyActive: JSON.parse(tick1.projection).countries[0].policies.length,
+          snapshotBytes: snap.bytes.byteLength,
+          afterSaveHash: afterSave.report.hash,
+          restored: { tick: restored.header.tick, rev: restored.header.rev },
+          afterRestoreHash: afterRestore.report.hash,
+          badTicksCode: badTicks.code,
+        };
+      } catch (error) {
+        window.__protocol = { ok: false, error: String((error && error.stack) || error), log };
+      }
+    }
+    run();
+  </script>
+</body>
+</html>

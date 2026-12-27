@@ -7,8 +7,14 @@
 //! the headless browser smoke exercise the same Rust code path the worker runs.
 #![forbid(unsafe_code)]
 
+mod projection;
+
 use dzygar_bridge::{BridgeError, Session};
-use redline_rules::{RedlineRules, Rung, World, hash_hex, synthetic_config};
+use dzygar_core::{Bps, Cents};
+use dzygar_flow::{Command, RejectCode};
+use redline_rules::{
+    Cmd, CountryId, FrontId, RedlineRules, Rung, World, hash_hex, synthetic_config,
+};
 use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::*;
 
@@ -133,6 +139,227 @@ impl SoloSession {
     }
 }
 
+/// Native-testable JSON command envelope for [`GameSession::submit`].
+fn parse_envelope(text: &str) -> Result<Command<Cmd>, &'static str> {
+    let v: serde_json::Value = serde_json::from_str(text).map_err(|_| "reject.badJson")?;
+    let seat = v
+        .get("seat")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or("reject.badArgs")?;
+    let seq = v
+        .get("seq")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or("reject.badArgs")?;
+    let tick_guard = v
+        .get("tickGuard")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or("reject.badArgs")?;
+    let action = v
+        .get("action")
+        .and_then(serde_json::Value::as_str)
+        .ok_or("reject.badArgs")?;
+    let country = |key: &str| -> Result<CountryId, &'static str> {
+        let slot = v
+            .get(key)
+            .and_then(serde_json::Value::as_u64)
+            .ok_or("reject.badArgs")?;
+        u32::try_from(slot)
+            .map(|s| CountryId::new(s, 0))
+            .map_err(|_| "reject.badArgs")
+    };
+    let cmd = match action {
+        "noop" => Cmd::Noop,
+        "enactPolicy" => {
+            let c = country("country")?;
+            let policy = v
+                .get("policy")
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|p| u16::try_from(p).ok())
+                .ok_or("reject.badArgs")?;
+            Cmd::EnactPolicy { country: c, policy }
+        }
+        "spreadInfluence" => Cmd::SpreadInfluence {
+            from: country("from")?,
+            to: country("to")?,
+        },
+        "attemptCoup" => Cmd::AttemptCoup {
+            from: country("from")?,
+            to: country("to")?,
+        },
+        "reduceAutonomy" => Cmd::ReduceAutonomy {
+            from: country("from")?,
+            to: country("to")?,
+        },
+        "setFrontPosture" => {
+            let front = v
+                .get("front")
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|f| u32::try_from(f).ok())
+                .ok_or("reject.badArgs")?;
+            let posture = v
+                .get("posture")
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|p| u8::try_from(p).ok())
+                .ok_or("reject.badArgs")?;
+            Cmd::SetFrontPosture {
+                front: FrontId::new(front, 0),
+                posture,
+            }
+        }
+        "setStability" => {
+            let value = v
+                .get("value")
+                .and_then(serde_json::Value::as_i64)
+                .ok_or("reject.badArgs")?;
+            Cmd::SetStability {
+                country: country("country")?,
+                value: Bps(i32::try_from(value).map_err(|_| "reject.badArgs")?),
+            }
+        }
+        "addTreasury" => {
+            let delta = v
+                .get("delta")
+                .and_then(serde_json::Value::as_i64)
+                .ok_or("reject.badArgs")?;
+            Cmd::AddTreasury {
+                country: country("country")?,
+                delta: Cents(delta),
+            }
+        }
+        _ => return Err("reject.unknownAction"),
+    };
+    let seat = u16::try_from(seat).map_err(|_| "reject.badArgs")?;
+    let seq = u32::try_from(seq).map_err(|_| "reject.badArgs")?;
+    Ok(Command::new(seat, seq, tick_guard, cmd))
+}
+
+/// The 12-nation vertical-slice session behind the worker protocol: owns the scenario world,
+/// accepts revision-fenced commands, advances slices, emits a delta frame per slice and builds
+/// JSON projections for the UI mirror. Snapshots are full bundle bytes; `restore` enforces the
+/// manifest build pins (D10).
+#[wasm_bindgen]
+pub struct GameSession {
+    inner: Session<RedlineRules>,
+    last_delta: Vec<u8>,
+    last_delta_bytes: u32,
+}
+
+#[wasm_bindgen]
+impl GameSession {
+    #[wasm_bindgen(constructor)]
+    pub fn new(seed: u64) -> GameSession {
+        let world = World::scenario_s12();
+        let cfg = synthetic_config(seed);
+        Self {
+            inner: Session::new(world, cfg, SOLO_WASM_HASH, 0),
+            last_delta: Vec::new(),
+            last_delta_bytes: 0,
+        }
+    }
+
+    /// JSON header: tick, rev, seed and build pins.
+    pub fn header(&self) -> String {
+        projection::header_json(&self.inner)
+    }
+
+    /// JSON projection of the current world for the UI mirror.
+    pub fn projection(&self) -> String {
+        projection::projection_json(&self.inner)
+    }
+
+    /// Queue one JSON command envelope (`{seat, seq, tickGuard, action, ...}`). Commands are
+    /// applied in `(seat, seq)` order at the next `advance`; validation rejections surface in
+    /// that advance's `rejected` array as language-neutral keys.
+    pub fn submit(&mut self, envelope_json: &str) -> String {
+        match parse_envelope(envelope_json) {
+            Ok(cmd) => {
+                self.inner.enqueue(cmd);
+                serde_json::json!({ "ok": true, "queued": true }).to_string()
+            }
+            Err(code) => serde_json::json!({ "ok": false, "code": code }).to_string(),
+        }
+    }
+
+    /// Advance `ticks` days (the UI sends slices of 1..=8). Returns a JSON summary of the last
+    /// tick; `delta()` then holds one `WorldDelta` frame covering the whole slice.
+    pub fn advance(&mut self, ticks: u32) -> Result<String, JsValue> {
+        let out = self
+            .inner
+            .advance(ticks)
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+        self.last_delta = out.delta;
+        self.last_delta_bytes = out.report.delta_bytes;
+        let rejected: Vec<&'static str> = out
+            .report
+            .rejected
+            .iter()
+            .filter(|c| **c != RejectCode::None)
+            .map(|c| c.key())
+            .collect();
+        Ok(serde_json::json!({
+            "tick": out.report.tick,
+            "rev": out.report.rev,
+            "revAfter": self.inner.rev(),
+            "tickAfter": self.inner.tick(),
+            "hash": hash_hex(&out.report.hash),
+            "deltaBytes": self.last_delta_bytes,
+            "deltaBytesTotal": out.delta_bytes_total,
+            "signalsPublished": out.report.signals_published,
+            "rejected": rejected,
+        })
+        .to_string())
+    }
+
+    /// The last slice's encoded `WorldDelta` bytes.
+    pub fn delta(&self) -> Vec<u8> {
+        self.last_delta.clone()
+    }
+
+    pub fn delta_bytes(&self) -> u32 {
+        self.last_delta_bytes
+    }
+
+    pub fn hash(&self) -> String {
+        hash_hex(&self.inner.state_hash())
+    }
+
+    pub fn tick(&self) -> u64 {
+        self.inner.tick()
+    }
+
+    pub fn rev(&self) -> u32 {
+        self.inner.rev()
+    }
+
+    /// Save the session as a single-file snapshot bundle (Zstd when built with `zstd`).
+    pub fn snapshot(&self) -> Result<Vec<u8>, JsValue> {
+        let (bundle, _manifest) = self
+            .inner
+            .snapshot_bundle(if cfg!(feature = "zstd") { 3 } else { 0 })
+            .map_err(|e: BridgeError| JsValue::from_str(&e.to_string()))?;
+        Ok(bundle)
+    }
+
+    /// Restore a session from a snapshot bundle; refuses mismatched build pins (D10).
+    #[wasm_bindgen(js_name = restore)]
+    pub fn restore(bytes: &[u8]) -> Result<GameSession, JsValue> {
+        Self::restore_from_bytes(bytes).map_err(|e| JsValue::from_str(&e.to_string()))
+    }
+}
+
+impl GameSession {
+    fn restore_from_bytes(bytes: &[u8]) -> Result<GameSession, BridgeError> {
+        let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
+        let cfg = synthetic_config(manifest.seed);
+        let inner = Session::<RedlineRules>::restore_bundle(bytes, cfg, SOLO_WASM_HASH)?;
+        Ok(GameSession {
+            inner,
+            last_delta: Vec::new(),
+            last_delta_bytes: 0,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,5 +437,128 @@ mod tests {
         let tampered = dzygar_snapshot::encode_bundle(&m2, &c).unwrap();
         assert!(SoloSession::restore_from_bytes(&tampered).is_err());
         wrong.clear();
+    }
+}
+
+#[cfg(test)]
+mod game_tests {
+    use super::*;
+    use dzygar_proto::WorldDelta;
+    use serde_json::Value;
+
+    fn parse(text: &str) -> Value {
+        serde_json::from_str(text).unwrap()
+    }
+
+    #[test]
+    fn game_session_exposes_scenario_projection_and_advances_with_slice_delta() {
+        let mut g = GameSession::new(42);
+        let h = parse(&g.header());
+        assert_eq!(h["seed"], 42);
+        assert_eq!(h["ruleVersion"], redline_rules::RULE_VERSION);
+        assert_eq!(g.tick(), 0);
+        assert_eq!(g.rev(), 0);
+
+        let p = parse(&g.projection());
+        assert_eq!(p["countries"].as_array().unwrap().len(), 12);
+        assert_eq!(p["blocs"].as_array().unwrap().len(), 3);
+        assert_eq!(p["fronts"].as_array().unwrap().len(), 1);
+
+        // Submit a policy command for tick 0 and advance one tick (tick guard matches).
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":1,"tickGuard":0,"action":"enactPolicy","country":0,"policy":2}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["tick"], 0);
+        assert_eq!(summary["rev"], 0);
+        assert_eq!(summary["revAfter"], 1);
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        assert_eq!(g.tick(), 1);
+        assert_eq!(g.rev(), 1);
+        assert_eq!(summary["hash"], g.hash());
+
+        let p = parse(&g.projection());
+        assert_eq!(p["tick"], 1);
+        assert_eq!(p["countries"][0]["policies"].as_array().unwrap().len(), 1);
+        assert_eq!(p["countries"][0]["policies"][0]["id"], 2);
+
+        // Delta frame covers the slice: rev_before 0 → rev_after 1, tick 0.
+        let frame = WorldDelta::decode(&g.delta()).unwrap();
+        assert_eq!((frame.rev_before, frame.rev_after, frame.tick), (0, 1, 0));
+        assert!(frame.changed_rows() > 0);
+
+        // A multi-tick slice emits one frame spanning all committed revisions.
+        let summary = parse(&g.advance(8).unwrap());
+        assert_eq!(summary["tick"], 8);
+        assert_eq!(summary["revAfter"], 9);
+        let frame = WorldDelta::decode(&g.delta()).unwrap();
+        assert_eq!((frame.rev_before, frame.rev_after, frame.tick), (1, 9, 8));
+        assert_eq!(g.tick(), 9);
+
+        // Stale tick guard is rejected as a language-neutral key at the next advance.
+        let ack = parse(&g.submit(
+            r#"{"seat":0,"seq":2,"tickGuard":3,"action":"spreadInfluence","from":0,"to":1}"#,
+        ));
+        assert_eq!(ack["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(
+            summary["rejected"],
+            serde_json::json!(["reject.staleGuard"])
+        );
+        // Malformed / unknown actions are refused at submit time.
+        assert_eq!(parse(&g.submit("not json"))["code"], "reject.badJson");
+        assert_eq!(
+            parse(&g.submit(r#"{"seat":0,"seq":3,"tickGuard":9,"action":"nope"}"#))["code"],
+            "reject.unknownAction"
+        );
+    }
+
+    #[test]
+    fn game_session_commands_spread_and_front_posture_surface_in_projection() {
+        let mut g = GameSession::new(7);
+        // Find a tick whose weekday/day is quiet for USA (day 3 Wednesday from 2024-01-03).
+        // Advance to tick = Tick::from_ymd(2024,1,3) so guard matches.
+        let target = dzygar_core::Tick::from_ymd(2024, 1, 3).0;
+        while g.tick() < target {
+            g.advance(1).unwrap();
+        }
+        let tick = g.tick();
+        let ack = parse(&g.submit(&format!(
+            r#"{{"seat":0,"seq":1,"tickGuard":{tick},"action":"spreadInfluence","from":0,"to":1}}"#
+        )));
+        assert_eq!(ack["ok"], true);
+        let a2 = parse(&g.submit(&format!(
+            r#"{{"seat":0,"seq":2,"tickGuard":{tick},"action":"setFrontPosture","front":0,"posture":2}}"#
+        )));
+        assert_eq!(a2["ok"], true);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p = parse(&g.projection());
+        assert_eq!(p["influenceEdges"].as_array().unwrap().len(), 1);
+        assert_eq!(p["influenceEdges"][0]["owner"], 0);
+        assert_eq!(p["influenceEdges"][0]["target"], 1);
+        assert_eq!(p["influenceEdges"][0]["shareBps"], 225);
+        assert_eq!(p["fronts"][0]["posture"], 2);
+    }
+
+    #[test]
+    fn game_session_snapshot_restore_continues_identically() {
+        let mut a = GameSession::new(11);
+        a.advance(45).unwrap();
+        let bundle = a.snapshot().unwrap();
+        let mut b = GameSession::restore_from_bytes(&bundle).unwrap();
+        assert_eq!(b.tick(), a.tick());
+        assert_eq!(b.rev(), a.rev());
+        assert_eq!(b.hash(), a.hash());
+        let ha = parse(&a.advance(5).unwrap())["hash"].clone();
+        let hb = parse(&b.advance(5).unwrap())["hash"].clone();
+        assert_eq!(ha, hb);
+        assert_eq!(a.hash(), b.hash());
+        // Tampered bundle is a typed error, never a panic.
+        let mut corrupt = bundle;
+        let last = corrupt.len() - 1;
+        corrupt[last] ^= 0xFF;
+        assert!(GameSession::restore_from_bytes(&corrupt).is_err());
     }
 }

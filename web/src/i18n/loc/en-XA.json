@@ -30,5 +30,8 @@
   "policy.taxReform": "Taax Reefoorm",
   "policy.tradeLiberalization": "Traadee Liibeeraaliizaatiioon",
   "redline.crossed": "Reed liinee croosseed: {label}",
+  "template.commoditySwing": "Coommoodiity priicee swiing",
+  "template.naturalDisaster": "Naatuuraal diisaasteer",
+  "template.politicalScandal": "Pooliitiicaal scaandaal",
   "timeline.fired": "Haappeeneed oon {date}"
 }

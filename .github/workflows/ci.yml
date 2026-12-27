@@ -102,6 +102,8 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: WASM worker smoke — single-thread WASM hash equals native hash in three engines
         run: npm run e2e:smoke --workspace web
+      - name: Worker protocol smoke — init / cmd / advance / save / restore in three engines
+        run: npm run e2e:protocol --workspace web
       - name: Benchmark smoke — S rung, 1 year
         run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
       - name: Bench ledger in the paper is up to date

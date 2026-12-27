@@ -96,7 +96,12 @@ fn cadence_table_and_stagger_shapes() {
     assert_eq!(r0.phases[4].units, 7);
     assert_eq!(r0.phases[5].units, 96, "supply over active fronts");
     assert_eq!(r0.phases[6].units, 96, "combat over active fronts");
-    assert_eq!(r0.phases[7].units, 1, "one due event row at tick 0");
+    // Events: one due row at tick 0 + 3 procedural templates for each of the 7 staggered
+    // countries (slots 0, 28, …, 168) = 1 + 21 = 22 shards.
+    assert_eq!(
+        r0.phases[7].units, 22,
+        "due row + staggered template shocks"
+    );
     assert!(r0.signals_published > 0);
 
     // Commit advances rev and tick.
@@ -110,7 +115,8 @@ fn cadence_table_and_stagger_shapes() {
     assert_eq!(r1.tick, 1);
     assert_eq!(r1.rev, 1);
     assert_eq!(r1.phases[4].units, 7);
-    assert_eq!(r1.phases[7].units, 0);
+    // Day 2 staggers the next 7 slots: 3 templates each, no due row, not a Monday.
+    assert_eq!(r1.phases[7].units, 21);
     assert_eq!(
         r1.phases[3].units as usize,
         world.influence_buckets[1].len()
