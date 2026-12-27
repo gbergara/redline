@@ -7,37 +7,55 @@
 ## Design paper (v2.1)
 
 - **Read online:** <https://gbergara.github.io/redline/initial-design/> — one self-contained HTML file, works offline once loaded; the live Unit Token Lab is in §09.
-- **Repo site:** <https://gbergara.github.io/redline/> — a placeholder landing for now; the game will live at that root when it exists.
-- **Source:** [`docs/initial-design/index.html`](docs/initial-design/index.html) — GitHub Pages publishes this folder as-is (`.github/workflows/pages.yml`).
+- **Repo site:** <https://gbergara.github.io/redline/> — landing + worklog for now; the game will live at that root when it exists (`/latest/` serves `main`, see [Worklog, versioning and releases](#worklog-versioning-and-releases)).
+- **Source:** [`docs/initial-design/index.html`](docs/initial-design/index.html) — staged into Pages by `scripts/stage-site.sh` from `.github/workflows/release.yml` → `.github/workflows/deploy-pages.yml`.
 
 What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week solo-first roadmap and v1.x pack plan, static deployment and CI / semantic-release hardening, determinism and fixed-point rules, the dynamic history engine, the Redline brand system, the interactive Unit Token Lab (MBT, IFV, Frigate, Fighter across five renderers), `AGENTS.md` / `DESIGN.md` / skills, and the huge-N benchmark ledger (Appendix C).
 
 ## Status
 
-**Phase 0 — kernel truth (in progress).** The Cargo workspace now carries the first vertical slice of the paper's §04/§05 kernel:
+**Phase 0 — kernel truth (97%, see the [worklog](docs/worklog/index.html)).** The workspace carries the Phase-0 kernel, rule stubs, Scale-Lab reports and CI/release pipeline:
 
-- `crates/dzygar-core` — fixed-point arithmetic (rules O1–O5: `mul_bps`, `mul_micro`, `mul_q32`, `div_round`), generational handles, keyed RNG substreams (`substream(seed, tick, actor, purpose)`), Gregorian calendar math on `Tick` day numbers, canonical xxh3-128 hashing.
-- `crates/dzygar-world` — `BitSet`, generational `Slots`, canonical state encoding.
-- `crates/dzygar-flow` — cadence tiers (D/W/M/Q with monthly stagger), phase barriers, sequential and optional native-parallel `run_phase`, deterministic merge, revision-fenced `CommandQueue`, `Scheduler` and `advance_tick`.
-- `crates/redline-rules` — Redline's eight phases as Phase 0 budgeted stubs (Economy → Events), SoA arenas, the synthetic world generator for Scale-Lab rungs S/M/L/XL, commands and the canonical state hash.
-- `crates/dzygar-bench` — headless Scale-Lab CLI (`bench`, `replay`, `report`) writing Appendix-C JSON under `bench/reports/`.
-- `crates/redline-wasm` — wasm32 replay entry points (`replay_hash`) that match the native hash.
-
-Operating manual extracted from the paper: [`AGENTS.md`](AGENTS.md), [`DESIGN.md`](DESIGN.md) and [`skills/`](skills/).
+- **Engine (`dzygar-*`, never imports `redline-*`):**
+  - `dzygar-core` — fixed point O1–O5 (`mul_bps`, `mul_micro`, `mul_q32`, `div_round`), generational handles, keyed RNG substreams, calendar math, canonical xxh3-128 hashing.
+  - `dzygar-world` — `BitSet`, generational `Slots`, `CanonicalState` encoding.
+  - `dzygar-data` — closed `Cond` / `Effect` IR, `ModeProfile` (Historical / Dynamic / Sandbox), `PackManifest` / `PackSet` hashing, predicate-depth validation.
+  - `dzygar-flow` — cadence tiers (D/W/M/Q with monthly stagger), fork-join phase barrier, sequential + native `parallel` `run_phase`, deterministic merge, `CommandQueue`, `Scheduler`, `advance_tick` / `advance_tick_with_delta`.
+  - `dzygar-events` — MTTH hazard math (Appendix B card 7), padded tick windows, event cursor, signal index.
+  - `dzygar-ai` — fixed-point utility scorer and action tables.
+  - `dzygar-proto` — `CommandEnvelope`, `WorldDelta` row-bitmap frames, `WorldHeader`, `TickSummary`.
+  - `dzygar-snapshot` — Zstd/raw codec, 64 KiB chunking, `SaveManifest`, blake3 per chunk + raw snapshot, single-file bundles, build-pin checks, migration hooks.
+  - `dzygar-bridge` — game-agnostic `Session` (advance slices, deltas, snapshot bundle, pinned restore).
+  - `dzygar-bench` — dev-only Scale-Lab harness (`bench` / `replay` / `report`, rungs S/M/L/XL/E, snapshot + delta metrics, Appendix-C JSON).
+  - `dzygar-demo` — engine-boundary proof game (one entity, two phases, a weekly event card).
+- **Game (`redline-*`):**
+  - `redline-rules` — eight phases as budgeted Phase-0 stubs, SoA arenas + dirty bitsets, synthetic S/M/L/XL worlds, commands, lossless world snapshot, delta frame, canonical state hash (`RULE_VERSION = 2`).
+  - `redline-ai` — deterministic credit budget (`ceil(n/28)`), priority queue, postures, `dzygar-ai` scoring wrapper.
+  - `redline-wasm` — wasm-pack build (`SoloSession`: advance / hash / delta / snapshot / restore, plus replay entry points); 54 KB gz.
+  - `redline-tools` — `i18n check` / `i18n build`, `bench publish` (rewrites the paper's Appendix-C ledger block), `pack validate`.
+- **Web scaffolding:** `web/` npm workspace with `en`, `es`, `en-XA` catalogues (18 keys), `npm test --workspace web`, and the Playwright module-worker smoke test in Chromium, Firefox and WebKit (`web/test/worker-smoke.mjs`).
+- Operating manual extracted from the paper: [`AGENTS.md`](AGENTS.md), [`DESIGN.md`](DESIGN.md) and [`skills/`](skills/).
 
 ```sh
-cargo test --workspace
+cargo test --workspace                            # 105 tests
 cargo run --release -p dzygar-bench -- bench 20y --rung S --seed 42
-cargo run --release -p dzygar-bench -- replay --seed 42 --years 10
-cargo build -p redline-wasm --target wasm32-unknown-unknown --release
+cargo run --release -p dzygar-bench -- replay --seed 42 --years 10   # aeed3cafcd868c3852fea75bb49fb9bb
+cargo run -q -p redline-tools -- i18n check
+cargo run -q -p redline-tools -- bench publish    # regenerate the paper ledger from bench/reports/
+bash scripts/build-wasm.sh web                    # wasm-pack -> web/src/pkg
+npm ci && npm test --workspace web
+# worker smoke (needs `npx playwright install chromium firefox webkit`):
+REDLINE_EXPECTED_HASH_10Y=aeed3cafcd868c3852fea75bb49fb9bb \
+REDLINE_EXPECTED_HASH_365=e8ac45f7168cedc025e970489c616442 \
+  npm run e2e:smoke --workspace web
 ```
 
-Still to come in Phase 0: snapshot/restore (`dzygar-snapshot`), deltas and the worker bridge (`dzygar-proto`, `dzygar-bridge`), the browser WASM smoke in a Web Worker, and i18n scaffolding (`en`, `es`, `en-XA`). Phase 1 (the 12-nation vertical slice on GitHub Pages) starts after the Phase 0 exit criteria are green.
+Exit criteria proven on this machine: S-rung 20-year p95 0.065 ms (budget 12 ms), hot world 182 KB, snapshot 154 KB raw → 61 KB Zstd, typical delta 694 B, snapshot/restore continues to the identical hash, and the 10-year replay hash is identical in sequential native, native parallel with 1/4/8 Rayon threads, and single-thread WASM inside Chromium, Firefox and WebKit. Open Phase-0 polish: the cross-machine proof on the CI runner (first push to `main`) and Zstd inside the WASM build (browser currently uses the raw codec; 154 KB is still under the 250 KB budget). Phase 1 (the 12-nation vertical slice on GitHub Pages) starts next.
 
 ## Worklog, versioning and releases
 
 - **Worklog:** [`docs/worklog/index.html`](docs/worklog/index.html) — live at <https://gbergara.github.io/redline/worklog/>. Per-phase completion, the Phase 0 checklist, Scale-Lab numbers and what is left next; updated by hand until the game build can generate it.
-- **Versioning:** Conventional Commits on `main` drive [semantic-release](.releaserc.json): `feat` → minor, `fix`/`perf`/`revert` → patch, `type!`/`BREAKING CHANGE` → major. Release plumbing lives in `.github/workflows/release.yml` and the reusable `.github/workflows/deploy-pages.yml`; `scripts/setVersion.mjs` is the single writer of `package.json`, `package-lock.json`, `[workspace.package] version` in `Cargo.toml` and workspace packages in `Cargo.lock`; `scripts/stage-site.sh` builds the static site for both the release tarball (`redline-vX.Y.Z.tar.gz`) and Pages.
+- **Versioning:** Conventional Commits on `main` drive [semantic-release](.releaserc.json): `feat` → minor, `fix`/`perf`/`revert` → patch, `type!`/`BREAKING CHANGE` → major. Release plumbing lives in `.github/workflows/release.yml` and the reusable `.github/workflows/deploy-pages.yml`; `scripts/setVersion.mjs` is the single writer of root and web `package.json`, `package-lock.json`, `[workspace.package] version` in `Cargo.toml` and workspace packages in `Cargo.lock`; `scripts/stage-site.sh` builds the static site for both the release tarball (`redline-vX.Y.Z.tar.gz`) and Pages; `scripts/build-wasm.sh` wraps wasm-pack with an absolute output path.
 - **Pages layout:** `/redline/` serves the newest `stable/vX.Y.Z` release (or `main` until one exists) and `/redline/latest/` serves `main`. `docs/worklog/` and `docs/initial-design/` are staged under both roots.
 - **First release:** with no prior tags, the first `feat` commit merged to `main` cuts `v1.0.0` and creates `CHANGELOG.md`.
 
