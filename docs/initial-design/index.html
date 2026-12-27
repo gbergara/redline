@@ -453,7 +453,7 @@ footer b{color:var(--muted);font-weight:600}
     <div><span class="dot"></span><b>Read-only audit.</b> No file in Millennium-Dawn or startup-game was modified.</div>
     <div style="margin-top:8px"><b>Shipping target:</b> static files on GitHub Pages (prod) / Vercel (previews). No server, no database in v1.</div>
     <div style="margin-top:8px"><b>Languages:</b> English + Spanish from the first string (i18n-first, §05).</div>
-    <div style="margin-top:8px"><b>Repo:</b> docs/initial-design/index.html · <b>Live:</b> https://gbergara.github.io/redline/</div>
+    <div style="margin-top:8px"><b>Repo:</b> docs/initial-design/index.html · <b>Live:</b> https://gbergara.github.io/redline/initial-design/</div>
   </div>
 </aside>
 
@@ -3836,7 +3836,7 @@ pub struct PackManifest {
 
 Redline is a solo-first, browser-native grand strategy game: HOI4 + Millennium Dawn mechanic parity in a
 clean-room Rust simulation compiled to WebAssembly, running in a Web Worker behind a TypeScript + React + Vite UI.
-Read DESIGN.md first. Long-form rationale: docs/initial-design/index.html (§01–§14) · live: https://gbergara.github.io/redline/.
+Read DESIGN.md first. Long-form rationale: docs/initial-design/index.html (§01–§14) · live: https://gbergara.github.io/redline/initial-design/.
 
 ## Non-negotiables
 1. Clean room. No Clausewitz/Paradox script; no copied names, prose, localisation or assets from Millennium Dawn.
@@ -3913,7 +3913,7 @@ crates · hardcoded user-facing strings · skipping or weakening a gate to land 
 <pre class="code sm"><code data-lang="md"># DESIGN.md — Redline (canonical contract)
 
 Modern-era grand strategy in a browser tab. Mechanic parity with HOI4 + Millennium Dawn, clean-room
-implementation, solo-first, English + Spanish from day one. Long-form rationale and diagrams: docs/initial-design/index.html (live: https://gbergara.github.io/redline/).
+implementation, solo-first, English + Spanish from day one. Long-form rationale and diagrams: docs/initial-design/index.html (live: https://gbergara.github.io/redline/initial-design/).
 
 ## 1. Identity
 - Engine: Dzygar (crates dzygar-*, reusable, game-agnostic). Game: Redline (redline-*, web/, content/, brand/).
@@ -4577,7 +4577,7 @@ description: Use when building or shipping Redline to GitHub Pages or Vercel —
   Shipping target: <b>static files on GitHub Pages (production) / Vercel (previews)</b> — Rust→WASM in a Web Worker, saves in IndexedDB/OPFS, no server or database in v1.<br>
   Repo: <b>github.com/gbergara/redline</b> · game: <b>https://gbergara.github.io/redline/</b> (stable) · <b>/redline/latest/</b> (main) · releases by semantic-release, stable marked by a green Stability run (§04).<br>
   Audited read-only: <b>Millennium-Dawn</b> (mechanic inventory only; CC BY-SA 4.0, no text or assets copied) and <b>Stackforge Tycoon</b> (<code>~/Workspaces/startup-game</code>; failure modes and practices).<br>
-  Source: <b>docs/initial-design/index.html</b> · Live: <b>https://gbergara.github.io/redline/</b> · Open in any modern browser. The live Unit Token Lab is in §09; GitHub Pages / Vercel deployment is in §04.
+  Source: <b>docs/initial-design/index.html</b> · Live: <b>https://gbergara.github.io/redline/initial-design/</b> · Open in any modern browser. The live Unit Token Lab is in §09; GitHub Pages / Vercel deployment is in §04.
 </footer>
 
 </div>
