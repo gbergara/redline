@@ -12,7 +12,8 @@
     "e2e": "node test/app-smoke.mjs",
     "e2e:smoke": "node test/worker-smoke.mjs",
     "e2e:protocol": "node test/protocol-smoke.mjs",
-    "e2e:audit": "node test/exit-audit.mjs"
+    "e2e:audit": "node test/exit-audit.mjs",
+    "e2e:campaign": "node test/campaign-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",
@@ -24,6 +25,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
     "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.0",
     "vite": "^7.2.0"
   }

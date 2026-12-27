@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "description": "Real-world leader portraits added for the POC at the user's request. These are not fictional characters; sources and licences are recorded here and in docs/assets.md.",
+  "entries": [
+    {
+      "id": "UKR-leader",
+      "name": "Volodymyr Zelensky",
+      "country": "Ukraine",
+      "source": "Wikimedia Commons: Volodymyr Zelensky 2022 official portrait (cropped).jpg",
+      "author": "Press Service of the President of Ukraine",
+      "licence": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Volodymyr_Zelensky_2022_official_portrait_(cropped).jpg",
+      "processing": "Cropped 4:5, resized to 768x960 master and 384/192/96/48 WebP variants, mild grade"
+    },
+    {
+      "id": "ESP-leader",
+      "name": "Pedro Sánchez",
+      "country": "Spain",
+      "source": "Wikimedia Commons: Pedro Sánchez 2026 Portrait (3x4 cropped).jpg",
+      "author": "Pool Moncloa / Carlos Spottorno de las Morenas (La Moncloa)",
+      "licence": "Attribution (La Moncloa)",
+      "url": "https://commons.wikimedia.org/wiki/File:Pedro_S%C3%A1nchez_2026_Portrait_(3x4_cropped).jpg",
+      "processing": "Cropped 4:5, resized to 768x960 master and 384/192/96/48 WebP variants, mild grade"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "cell": 160,
+  "cols": 16,
+  "rows": 9,
+  "image": "units.webp",
+  "types": {
+    "mbt": {
+      "offset": 0,
+      "dirs": 16,
+      "label": "Main Battle Tank"
+    },
+    "ifv": {
+      "offset": 16,
+      "dirs": 16,
+      "label": "Infantry Fighting Vehicle"
+    },
+    "spg": {
+      "offset": 32,
+      "dirs": 16,
+      "label": "Self-Propelled Howitzer"
+    },
+    "mlrs": {
+      "offset": 48,
+      "dirs": 16,
+      "label": "Rocket Artillery Truck"
+    },
+    "sam": {
+      "offset": 64,
+      "dirs": 16,
+      "label": "Mobile Air-Defence System"
+    },
+    "truck": {
+      "offset": 80,
+      "dirs": 16,
+      "label": "Military Logistics Truck"
+    },
+    "fighter": {
+      "offset": 96,
+      "dirs": 8,
+      "label": "Multirole Fighter"
+    },
+    "heli": {
+      "offset": 104,
+      "dirs": 8,
+      "label": "Attack Helicopter"
+    },
+    "frigate": {
+      "offset": 112,
+      "dirs": 8,
+      "label": "Guided-Missile Frigate"
+    },
+    "carrier": {
+      "offset": 120,
+      "dirs": 8,
+      "label": "Aircraft Carrier"
+    },
+    "submarine": {
+      "offset": 128,
+      "dirs": 8,
+      "label": "Attack Submarine"
+    }
+  }
+}

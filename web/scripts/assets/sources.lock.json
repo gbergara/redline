@@ -1,0 +1,1620 @@
+{
+  "sources": {
+    "ne_50m_admin_0_countries": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+      "file": "ne_50m_admin_0_countries.geojson",
+      "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+      "bytes": 3083490,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_admin_1_states_provinces": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces.geojson",
+      "file": "ne_50m_admin_1_states_provinces.geojson",
+      "sha256": "69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9",
+      "bytes": 2325694,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_populated_places_simple": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson",
+      "file": "ne_50m_populated_places_simple.geojson",
+      "sha256": "8e70756b39fae9bcdc1e332bfc510c024c5edd3a13203ffd20092ee37b61d978",
+      "bytes": 850767,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_urban_areas": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_urban_areas.geojson",
+      "file": "ne_50m_urban_areas.geojson",
+      "sha256": "f134958140343a8e156d47805e4d0c362e244c194408c9d1a8e80e132fc67b48",
+      "bytes": 1232325,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_rivers_lake_centerlines": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_rivers_lake_centerlines.geojson",
+      "file": "ne_50m_rivers_lake_centerlines.geojson",
+      "sha256": "f286e0ce978fde999ca2d7a78c764be08542e19b63cded52b05c12d5173ccc51",
+      "bytes": 827318,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_lakes": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_lakes.geojson",
+      "file": "ne_50m_lakes.geojson",
+      "sha256": "d350b75978b26fe839b797c2c529b2fb8f47fb3983c03f4964e36d5df9378a52",
+      "bytes": 876018,
+      "license": "Natural Earth public domain"
+    },
+    "ne_10m_ports": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_ports.geojson",
+      "file": "ne_10m_ports.geojson",
+      "sha256": "c5a5028f5187a5e1b9fe7f0fab99804a8be7482099a2365d404fb7e9dd6b5457",
+      "bytes": 279075,
+      "license": "Natural Earth public domain"
+    },
+    "ne_10m_airports": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_airports.geojson",
+      "file": "ne_10m_airports.geojson",
+      "sha256": "28892a892f670f1cf654c62253c6169fdc2504b92c956addb4ac8224f50cebe0",
+      "bytes": 1217477,
+      "license": "Natural Earth public domain"
+    },
+    "ne_10m_geography_regions_points": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_regions_points.geojson",
+      "file": "ne_10m_geography_regions_points.geojson",
+      "sha256": "25821b530966e62756faebf53699f12bf73550f8228aa4bbdf3e4132dd7cf806",
+      "bytes": 276429,
+      "license": "Natural Earth public domain"
+    },
+    "ne_50m_geography_marine_polys": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_marine_polys.geojson",
+      "file": "ne_50m_geography_marine_polys.geojson",
+      "sha256": "6fe58083e0cc5c7fad9e396970e28a8580bbd8770cfa4d1d7b5a34423e912f97",
+      "bytes": 1163418,
+      "license": "Natural Earth public domain"
+    },
+    "blue_marble_2048": {
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg",
+      "file": "earth_atmos_2048.jpg",
+      "sha256": "2faa400d1eade3bc44caf6750d1b772bd9bbb6d87362c02bc7c3304e78fa0a9d",
+      "bytes": 512606,
+      "license": "NASA Visible Earth Blue Marble (public domain), mirrored by three.js (MIT)"
+    }
+  },
+  "terrarium": {
+    "0/0": {
+      "file": "terrarium-4-0-0.png",
+      "sha256": "2116dc681ae1dc5e958c679a044d71ee1c21f60f9b47a911843c93e5b2658d9c",
+      "bytes": 57630,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/1": {
+      "file": "terrarium-4-0-1.png",
+      "sha256": "f0ac20b0a1ff315b11f3f2b61f9627da5a9ad2c8766a774f62f64a09fb06ae24",
+      "bytes": 57131,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/2": {
+      "file": "terrarium-4-0-2.png",
+      "sha256": "299a6c5969132a8758389326ff9f0b9eae107c49ce9759002e462e6d3bac9c30",
+      "bytes": 71772,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/3": {
+      "file": "terrarium-4-0-3.png",
+      "sha256": "e197cc2697ff51c71a36d065cce0e6f1f482d129cfc984e2d6cc35e624a37a65",
+      "bytes": 44952,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/4": {
+      "file": "terrarium-4-0-4.png",
+      "sha256": "9ae7ad51dda049fb1a31455d2235abb9411e20df632b1d5e6cc91dbce6c33e56",
+      "bytes": 65035,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/5": {
+      "file": "terrarium-4-0-5.png",
+      "sha256": "9eca52c76c2efb5a934ed39d2ce29d45aefa41b2af10472031cb62327efe0d60",
+      "bytes": 93556,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/6": {
+      "file": "terrarium-4-0-6.png",
+      "sha256": "a0b32b33943f875602396645a8ad1e882f2cb3ee518d148480bb145739a068be",
+      "bytes": 98614,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/7": {
+      "file": "terrarium-4-0-7.png",
+      "sha256": "c9fe63fb1f0d1b83f7e30955fe93630102d62e8dd615a96237e1f3678a0653ec",
+      "bytes": 103350,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/8": {
+      "file": "terrarium-4-0-8.png",
+      "sha256": "13d6114b65b09346f9e406c12624448794ced68c42b9de2dd3ae3f85dc28ac47",
+      "bytes": 104155,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/9": {
+      "file": "terrarium-4-0-9.png",
+      "sha256": "5b3000fde8b8fef73cbdb1e77d95ef1db337ff73e4c5672f72caa9fa7a572c3d",
+      "bytes": 101404,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/10": {
+      "file": "terrarium-4-0-10.png",
+      "sha256": "a77129b2fef648b9b49e1cea74e478b20d74c206ffa2e6f4aed83ebf9212a61d",
+      "bytes": 95800,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/11": {
+      "file": "terrarium-4-0-11.png",
+      "sha256": "3a144e0b7b85a8628ad889f0e2e3113156b08ae235335f74864c319194f4e650",
+      "bytes": 97919,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/12": {
+      "file": "terrarium-4-0-12.png",
+      "sha256": "7927d05208a524daa5eb51d765588e4327c696b5cd76fe474b21f5da76396be5",
+      "bytes": 82279,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/13": {
+      "file": "terrarium-4-0-13.png",
+      "sha256": "b6145a0f8b1643f5c6443d91e0632e1b8fdd33fdb5bbf19697207378582f2c60",
+      "bytes": 53260,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/14": {
+      "file": "terrarium-4-0-14.png",
+      "sha256": "651027a9b1e66da09f16cbc8bed3f051c8f210e5b663d288fc45ce9a60c2e8b4",
+      "bytes": 15916,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "0/15": {
+      "file": "terrarium-4-0-15.png",
+      "sha256": "2a4f2039a45f13d3e81a1422592f28525d8d0bf17316498e22e931e606ff655f",
+      "bytes": 33290,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/0": {
+      "file": "terrarium-4-1-0.png",
+      "sha256": "dae9813e978c00d8470f9150b587da1337192f1d4018b6a25c1dbf66e296500b",
+      "bytes": 51257,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/1": {
+      "file": "terrarium-4-1-1.png",
+      "sha256": "d1375bb26bc776115d870a1bed6103863c580c18aca0bc9f4caaf790f9f55fd7",
+      "bytes": 42470,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/2": {
+      "file": "terrarium-4-1-2.png",
+      "sha256": "47981249e457057978ad0e3185f279142f9f9d0071be7ca2b949012e5978d433",
+      "bytes": 38798,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/3": {
+      "file": "terrarium-4-1-3.png",
+      "sha256": "bd60f00e7e68360964dc5de068f818b44ee95f9cbed3a17b7d6e5624e5dd7c13",
+      "bytes": 74823,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/4": {
+      "file": "terrarium-4-1-4.png",
+      "sha256": "eb13b45a63bdde8265507ac3b83495136d8d3e6b4c77785fe8167474ec3505c4",
+      "bytes": 96937,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/5": {
+      "file": "terrarium-4-1-5.png",
+      "sha256": "01161fa2430e49ae0263d7f9945910fc01c0808d789235a1e56e6f7d5c05c8c0",
+      "bytes": 88967,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/6": {
+      "file": "terrarium-4-1-6.png",
+      "sha256": "93e3196014c5cfa5b6cafb51881a7ec02ce1ad426b6b9ef17b1bcd975a9ccf92",
+      "bytes": 95344,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/7": {
+      "file": "terrarium-4-1-7.png",
+      "sha256": "445cd9280ff3bb2737b97d97e5c9e7a9840eea73470064c793e3572279691e33",
+      "bytes": 93754,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/8": {
+      "file": "terrarium-4-1-8.png",
+      "sha256": "1874bcda9a2a44e5c73fb5c74956bc3f5e7d91b10d2c6e6322c596738d566d98",
+      "bytes": 101726,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/9": {
+      "file": "terrarium-4-1-9.png",
+      "sha256": "fb165a4bf392eb455297d87fb0246b8ced2107bdb6d13d666a78ad432f5020d0",
+      "bytes": 101024,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/10": {
+      "file": "terrarium-4-1-10.png",
+      "sha256": "d4d813cd7da1978f53de61c52da18da3741d525631d3bde8e61f856b8aa8224f",
+      "bytes": 99389,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/11": {
+      "file": "terrarium-4-1-11.png",
+      "sha256": "20f6897f017335f55d98bc79bb079ada16b59ae99b264836b7cc29cfcdba924b",
+      "bytes": 95299,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/12": {
+      "file": "terrarium-4-1-12.png",
+      "sha256": "c2f460b218e2a7f79661071455780b2f65906971ff6a959d8a2284988c9399a4",
+      "bytes": 67828,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/13": {
+      "file": "terrarium-4-1-13.png",
+      "sha256": "a9921364986d668bd25bf816ac5f371d0c37114dd8712212c6fef65d7ef1a88b",
+      "bytes": 72207,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/14": {
+      "file": "terrarium-4-1-14.png",
+      "sha256": "1c441d826483d9d5a9e1892284455aacff27a63db584c4ee56e965ed02d0715c",
+      "bytes": 35127,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "1/15": {
+      "file": "terrarium-4-1-15.png",
+      "sha256": "1d4e85749bf5f00b2dec97c473e1ceeab1864ddd808bfa6a0aea225965355659",
+      "bytes": 28748,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/0": {
+      "file": "terrarium-4-2-0.png",
+      "sha256": "c7dec03901117c44d3f402c6346f77d39373f25df6ac34f45e0c3be045a51caa",
+      "bytes": 44317,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/1": {
+      "file": "terrarium-4-2-1.png",
+      "sha256": "f1f5808fa5ef90a8af4c0b3332897954324547ad44d92dfece88ca5e7125006f",
+      "bytes": 48272,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/2": {
+      "file": "terrarium-4-2-2.png",
+      "sha256": "71b96080fc05b24b281b997a7f0c7d2ffa631b5998c9e8090dcae28d314d8329",
+      "bytes": 61879,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/3": {
+      "file": "terrarium-4-2-3.png",
+      "sha256": "420734ff407a4914ee71e00e0645e00bfa67401b09fe255b2b81374e89df627e",
+      "bytes": 68959,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/4": {
+      "file": "terrarium-4-2-4.png",
+      "sha256": "565bb40782929affef383f7aa56de5878b93cd69415f73be3655689e79d59cc0",
+      "bytes": 91210,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/5": {
+      "file": "terrarium-4-2-5.png",
+      "sha256": "6ec0bd3a6c69ea641c8cc4067e404b4df2a97fedfbdb48609075ea1a8c92dfed",
+      "bytes": 100949,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/6": {
+      "file": "terrarium-4-2-6.png",
+      "sha256": "39ae0a533c389114011d3c82acda85c3f3d27e23a678f52402fec11d058f1a40",
+      "bytes": 99435,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/7": {
+      "file": "terrarium-4-2-7.png",
+      "sha256": "3e01593a5cd3e2b1632f1aa4a3f247445bef8a164269c20ce90d77057edffe7d",
+      "bytes": 91771,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/8": {
+      "file": "terrarium-4-2-8.png",
+      "sha256": "1ab7163057325fc30435b6c2ce61d40df30d23fd9fa524a7275ad4f778afe768",
+      "bytes": 94000,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/9": {
+      "file": "terrarium-4-2-9.png",
+      "sha256": "0938d4c83d66466277c59cf61adce15d81bf94ae65ffb648bc24e74daf4b3a14",
+      "bytes": 101655,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/10": {
+      "file": "terrarium-4-2-10.png",
+      "sha256": "8bd4962c13064769c66d6354b14b6dd354d377aeab0e2043f06b9fe1b4432cd7",
+      "bytes": 96212,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/11": {
+      "file": "terrarium-4-2-11.png",
+      "sha256": "6f49c6558a1f24c454ae9ee384960fb57cec52f00d6ed612d23a42fa14635013",
+      "bytes": 86149,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/12": {
+      "file": "terrarium-4-2-12.png",
+      "sha256": "beddc2c6ee42941bd00e52a9c3b47bfbbf9b16ede05176097304f13e20aaca1d",
+      "bytes": 84269,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/13": {
+      "file": "terrarium-4-2-13.png",
+      "sha256": "8c2320b20f123bfe76903be975d2e92651ad3063fa7444db890b7f3a0925215c",
+      "bytes": 57045,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/14": {
+      "file": "terrarium-4-2-14.png",
+      "sha256": "fa7ebbdf7bddcc1eb2bc5422215989bdca1f94f71b64d384623359848c5c7bb7",
+      "bytes": 38335,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "2/15": {
+      "file": "terrarium-4-2-15.png",
+      "sha256": "9eb67ecb6dd025ddfd4b4b162456f2d7c3c9086a3e7ff748f3ac23014964c586",
+      "bytes": 35206,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/0": {
+      "file": "terrarium-4-3-0.png",
+      "sha256": "a1ba00915831d6fef6807129c0e8864e6eef3a4f8282e10108f3cd3afc9885c4",
+      "bytes": 50886,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/1": {
+      "file": "terrarium-4-3-1.png",
+      "sha256": "e674c740b8ccafd7fec4418dea796f92a099272a2eb9b53886cdd6d46865581e",
+      "bytes": 60283,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/2": {
+      "file": "terrarium-4-3-2.png",
+      "sha256": "741aee565e28b4e8b44cef61ff01bcfe3d128355b5691e7f19ce8bb1d1a9e674",
+      "bytes": 66514,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/3": {
+      "file": "terrarium-4-3-3.png",
+      "sha256": "44c398b18d7a48d501b369425f5355af17e4991949efcd792e76d8f82bcf14bf",
+      "bytes": 66952,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/4": {
+      "file": "terrarium-4-3-4.png",
+      "sha256": "7017edbee61fee60de7d4fe3f01e81384a7c17c42d4ce71d8eb00fa97c41fd4c",
+      "bytes": 65314,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/5": {
+      "file": "terrarium-4-3-5.png",
+      "sha256": "29e266c65e662fa0c18245bad0d9f15588312c470877f2498877574b765cfc4e",
+      "bytes": 76523,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/6": {
+      "file": "terrarium-4-3-6.png",
+      "sha256": "7246606df4b2697b2851b3f653106ca21dbbe6348ab744225297af13fe4873e5",
+      "bytes": 91741,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/7": {
+      "file": "terrarium-4-3-7.png",
+      "sha256": "f53108501402d010aae476cd3b62f2b987d343e48a9b960ac35239f0417fab01",
+      "bytes": 97765,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/8": {
+      "file": "terrarium-4-3-8.png",
+      "sha256": "de968b9f9dbb5118ec48b3022799c9c6a32d60e546b71a6db389df1afb2cca8e",
+      "bytes": 95411,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/9": {
+      "file": "terrarium-4-3-9.png",
+      "sha256": "f3865e80865441bbea64ad892f49cc04a77d87af915333f9ba0505d5ed78f597",
+      "bytes": 100995,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/10": {
+      "file": "terrarium-4-3-10.png",
+      "sha256": "5954325f230ef2769e6744ebe227a7f132f8251c6f848fb1c2fffcfb901b0ef1",
+      "bytes": 95758,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/11": {
+      "file": "terrarium-4-3-11.png",
+      "sha256": "9388e7792edac2244c3419e6967b62588dd92faf5bf678367cccb044fa549b4a",
+      "bytes": 79756,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/12": {
+      "file": "terrarium-4-3-12.png",
+      "sha256": "0a3523994786068c60da874362145bb5f3c20837f0793489f857ab6c7cca95c5",
+      "bytes": 79141,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/13": {
+      "file": "terrarium-4-3-13.png",
+      "sha256": "d6ee4833ecaecd7b693dac84b9c4034172938b930b08b49dde74a0fc8d25341c",
+      "bytes": 53165,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/14": {
+      "file": "terrarium-4-3-14.png",
+      "sha256": "28c1665bec11c43f75b27b3907142b74af752559a1eca019f9ab34e42c78f8f1",
+      "bytes": 35325,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "3/15": {
+      "file": "terrarium-4-3-15.png",
+      "sha256": "3eedab41002d96bd8ad35aa233774b8b6e248492f25d0abfeca56b633789d723",
+      "bytes": 35644,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/0": {
+      "file": "terrarium-4-4-0.png",
+      "sha256": "4dfab56e8efbfa5d2226c541390d7674243968dec826b9a51fe96865072703a7",
+      "bytes": 50615,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/1": {
+      "file": "terrarium-4-4-1.png",
+      "sha256": "80df836ceeafa02a41fbc69d608e66b9b052084e7cf255dd4416b519f7bd6ef0",
+      "bytes": 89518,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/2": {
+      "file": "terrarium-4-4-2.png",
+      "sha256": "353ad86f974ac3aa7633615537d8a4a1253a0124fb6e0d1846ec68f894f64c75",
+      "bytes": 81938,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/3": {
+      "file": "terrarium-4-4-3.png",
+      "sha256": "70e3d7a40cdd8540d6de9f0245d224a38a7124beca4490b62f09bdaa1b05a630",
+      "bytes": 78419,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/4": {
+      "file": "terrarium-4-4-4.png",
+      "sha256": "6a7bddc24854939cc9998919a71ccd3004ecdcdd3973a27c53177b7ae1771ae1",
+      "bytes": 66322,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/5": {
+      "file": "terrarium-4-4-5.png",
+      "sha256": "2f1e7f8b30dd8d0d618915682e5b16502b6a3db7bb590ed7522949ec0c015921",
+      "bytes": 73773,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/6": {
+      "file": "terrarium-4-4-6.png",
+      "sha256": "6e4dc026dfd5b96d7ded1c57b42bc17ce5fe3119636ec63964e7cb99a52e8346",
+      "bytes": 81797,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/7": {
+      "file": "terrarium-4-4-7.png",
+      "sha256": "9116fe2ec13555f1a0d88dba46f3c6170b65745bc5a36c9af9eae64a367dd3db",
+      "bytes": 100838,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/8": {
+      "file": "terrarium-4-4-8.png",
+      "sha256": "0be50956c258631b6ee26b1a1eda82bbcff8f78ae9684a8478ca5f544e27e642",
+      "bytes": 98009,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/9": {
+      "file": "terrarium-4-4-9.png",
+      "sha256": "08a55d9b457f536280c6786bb15b72ef526d2585f7d5708f2e4cb374eba57b32",
+      "bytes": 102171,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/10": {
+      "file": "terrarium-4-4-10.png",
+      "sha256": "4786acdf3b29218e46563a0aa2de3c3ae0daccb842bf148bb1d6101fdca9aeaa",
+      "bytes": 96730,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/11": {
+      "file": "terrarium-4-4-11.png",
+      "sha256": "d10b9cdc447ee2743d0a2343bcd9030525f9ecdb253af4630265f3ee5287d7f2",
+      "bytes": 87249,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/12": {
+      "file": "terrarium-4-4-12.png",
+      "sha256": "7dae706ad3032300f8d59f08ff2c298250d96ef75705a790a1205a245ca89aa4",
+      "bytes": 81154,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/13": {
+      "file": "terrarium-4-4-13.png",
+      "sha256": "53c29f9e67b08d6c8d0faaf8b5796a6e3bfe67b7c1b8b53c037ceb2da43d1216",
+      "bytes": 59012,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/14": {
+      "file": "terrarium-4-4-14.png",
+      "sha256": "da7aeb522974e23fd91c86cd69a2fdb5ea8617289d3c12139db7ff3da8a3f9ee",
+      "bytes": 44151,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "4/15": {
+      "file": "terrarium-4-4-15.png",
+      "sha256": "0cd046892578d40e7a3054605e57e318052237b78e1a14f87653aeb522a289b7",
+      "bytes": 35334,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/0": {
+      "file": "terrarium-4-5-0.png",
+      "sha256": "a1ceaa5f6a72bd38e9023e2f7705adf1969495e672222c57292bfc98d2f6e4f1",
+      "bytes": 46942,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/1": {
+      "file": "terrarium-4-5-1.png",
+      "sha256": "be2a3be5925fa058fe2c4efd6f05cd567037f00653fe007b305ca4c73cf1986f",
+      "bytes": 70895,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/2": {
+      "file": "terrarium-4-5-2.png",
+      "sha256": "79e29c20b346fccf7b589d0539202f11e4b07d9753bb8936c580520fb697b041",
+      "bytes": 51019,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/3": {
+      "file": "terrarium-4-5-3.png",
+      "sha256": "0544c3096b93caa7f64a8b1acb5982a1af74b02f24b742c77c8a248ec098a4e0",
+      "bytes": 73625,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/4": {
+      "file": "terrarium-4-5-4.png",
+      "sha256": "414e7a54c02da9e06d4df9a3439b696d420a524064a71f8aebfed1d2ea08c097",
+      "bytes": 80974,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/5": {
+      "file": "terrarium-4-5-5.png",
+      "sha256": "e6cca352a7a17b276435ef39263b6040c094e1aa85be31d484ca709280a156cd",
+      "bytes": 85236,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/6": {
+      "file": "terrarium-4-5-6.png",
+      "sha256": "92ee1b7e80be43787673b166037284ee03760b54eef22447b6eaf647d37a32a1",
+      "bytes": 97870,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/7": {
+      "file": "terrarium-4-5-7.png",
+      "sha256": "ea5981ee12f3d07428dcfb476536c1b05fb9700e1c8fb3184418212f8c0ca80e",
+      "bytes": 94711,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/8": {
+      "file": "terrarium-4-5-8.png",
+      "sha256": "fbb4d06a33c844cd0b1ecf87912fae85390742e8a8befd1ed219c38d1a31bbde",
+      "bytes": 82408,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/9": {
+      "file": "terrarium-4-5-9.png",
+      "sha256": "d48429dbdd5097dfb29466f77a0a058f61b92266914dd5645783a16b7611cec4",
+      "bytes": 77522,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/10": {
+      "file": "terrarium-4-5-10.png",
+      "sha256": "004babd87b2a5d7bd42e577fa67e6aa7c57ae692ffa1678d44068be482ec144f",
+      "bytes": 82878,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/11": {
+      "file": "terrarium-4-5-11.png",
+      "sha256": "0416a455552e97ba26c6c2c4b760370a0d76545601cb930323438e7eaddf2d4f",
+      "bytes": 94017,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/12": {
+      "file": "terrarium-4-5-12.png",
+      "sha256": "a5c3ae4a3993530e5b97a9dfa1a44d95388af63c85e15462cb81b0eea608918a",
+      "bytes": 80409,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/13": {
+      "file": "terrarium-4-5-13.png",
+      "sha256": "05cbf1d9611f909af0519951d2958005c9f6b5e499cd93cbc87807e6f05cbc87",
+      "bytes": 37945,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/14": {
+      "file": "terrarium-4-5-14.png",
+      "sha256": "b3da35abcf852a367e39e1ec11da5f4fa3189dac8cd185abdfd11ef5248b1178",
+      "bytes": 31131,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "5/15": {
+      "file": "terrarium-4-5-15.png",
+      "sha256": "8e48d2ff40f327cb50964bfc466ea49fd014a6d79b682ce17f6a6b201f2578f4",
+      "bytes": 46151,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/0": {
+      "file": "terrarium-4-6-0.png",
+      "sha256": "5b4a3f3d4762c2377e84cb3f2204d820c2e11a942a1467535d430f9ad8f44a5f",
+      "bytes": 61331,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/1": {
+      "file": "terrarium-4-6-1.png",
+      "sha256": "408ffed984f589bb934253e747598be83cd6585dde318b03af4b9e794a458580",
+      "bytes": 64520,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/2": {
+      "file": "terrarium-4-6-2.png",
+      "sha256": "f03f81ea07630109346af22b4469150d60072900fb6e6154cf489f919aba0aba",
+      "bytes": 49434,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/3": {
+      "file": "terrarium-4-6-3.png",
+      "sha256": "c1b312975c0a7d30293b714f1d2f9557fc272d47bfb1543340116c444586b88f",
+      "bytes": 68631,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/4": {
+      "file": "terrarium-4-6-4.png",
+      "sha256": "1cabb2a6b35cd3cfe20961d4137c3130dee79b20af4cddf4dedf64ad674a4196",
+      "bytes": 85242,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/5": {
+      "file": "terrarium-4-6-5.png",
+      "sha256": "7ed389fa6b3c707067effd4ec876b44426c6ef1e404f20638a8d9fcf70dfdf6c",
+      "bytes": 96879,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/6": {
+      "file": "terrarium-4-6-6.png",
+      "sha256": "28fdc00ef5ac47f658207e1a17da3bfbf0a82f98bd6ac639509dc41e35c4811b",
+      "bytes": 102188,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/7": {
+      "file": "terrarium-4-6-7.png",
+      "sha256": "5342add2df2aaa363a396dd15f090de70f0400d0a8137bcc01b2f55d84c6a58d",
+      "bytes": 101548,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/8": {
+      "file": "terrarium-4-6-8.png",
+      "sha256": "3fcde4e3334c298030e7f25123fd84d8a6e8e2725e5eadb19599f82b03db728b",
+      "bytes": 96875,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/9": {
+      "file": "terrarium-4-6-9.png",
+      "sha256": "c81e5e323edf1b1ea82221d9d2af67179048d474ebb768569d6cc9da854a5bcb",
+      "bytes": 93424,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/10": {
+      "file": "terrarium-4-6-10.png",
+      "sha256": "fccf42294784076864e9be1be187934cdadda31c4325a434b5c80f4f70d0fb3a",
+      "bytes": 93177,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/11": {
+      "file": "terrarium-4-6-11.png",
+      "sha256": "cbef04e7bb1a385aa3b4a3b58aa1f306bc4f1641fea63201196976cbe7832953",
+      "bytes": 91560,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/12": {
+      "file": "terrarium-4-6-12.png",
+      "sha256": "9c490fc9a03485ba7cee3b05b5d49e3d211f39ace44c7cd69adfa744dba1ee9b",
+      "bytes": 63415,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/13": {
+      "file": "terrarium-4-6-13.png",
+      "sha256": "9c6d257f65c7fd3baabd18bfc2da4bca5ae248bd9012dff2816b77cd6e3c3fe9",
+      "bytes": 56716,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/14": {
+      "file": "terrarium-4-6-14.png",
+      "sha256": "f76b053411ebb6749eb45dcbfed4cab79ec7ca3fcee89f0aefc1e339c9480cb2",
+      "bytes": 45402,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "6/15": {
+      "file": "terrarium-4-6-15.png",
+      "sha256": "cc939fe071c1afb95fa796966b299ab9a5c6ec7b22061d1f9c893231e3ffb1d0",
+      "bytes": 30912,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/0": {
+      "file": "terrarium-4-7-0.png",
+      "sha256": "6014ca0b1fb07daebb4d07cc9feba8d4ab0a800ae32e514338fe960324ca3b07",
+      "bytes": 67916,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/1": {
+      "file": "terrarium-4-7-1.png",
+      "sha256": "3b2c8195074025cbb20fb5f6125985801ae60578346bd738e91810b9949437bf",
+      "bytes": 70539,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/2": {
+      "file": "terrarium-4-7-2.png",
+      "sha256": "de88464d5be7c74c787f78e08499fe8b70ca60d6ddb79cae0c6b76552babbceb",
+      "bytes": 67929,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/3": {
+      "file": "terrarium-4-7-3.png",
+      "sha256": "1d2b3da2864d1d834e87a278b2ca2c553c99d4e8c75bdf460014fbe9c391f65c",
+      "bytes": 81816,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/4": {
+      "file": "terrarium-4-7-4.png",
+      "sha256": "ac66892487f6ef02f9966de24856ec383404f771faef5eb10005fb24278e053d",
+      "bytes": 84762,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/5": {
+      "file": "terrarium-4-7-5.png",
+      "sha256": "75ceb55ea5f3c35063abec98a1b61cccee8a4fa4bf85c97188ba933fff89a1fc",
+      "bytes": 90828,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/6": {
+      "file": "terrarium-4-7-6.png",
+      "sha256": "5b50d1a9d0f7634f4f73ea546d0306404416e0d3387d183f22aa53cd1daa0baf",
+      "bytes": 91192,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/7": {
+      "file": "terrarium-4-7-7.png",
+      "sha256": "fb25aaef232c9102d6c2132c668daf0e4e7828367d85a112517b6b1dde9f9e09",
+      "bytes": 83646,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/8": {
+      "file": "terrarium-4-7-8.png",
+      "sha256": "332e9993fabdcec1fbf7f4e6a0adee2ba55d61cb09a45207d82eb2f897253053",
+      "bytes": 105286,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/9": {
+      "file": "terrarium-4-7-9.png",
+      "sha256": "0d80d7086f25e4ed8ddf1db8fc24de3b3da9fd2c54ed03c502a26b26a93b5ceb",
+      "bytes": 102318,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/10": {
+      "file": "terrarium-4-7-10.png",
+      "sha256": "f874aebe984572b9cca13bdff500548b3d79aaed94651cff3f0f0c7e9442df4a",
+      "bytes": 99384,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/11": {
+      "file": "terrarium-4-7-11.png",
+      "sha256": "1fa2276cc368057b43cf924e9ae76aeb4c2d00530d25fe89010306cb2924411d",
+      "bytes": 84791,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/12": {
+      "file": "terrarium-4-7-12.png",
+      "sha256": "9a12389822f761c4e8296d8ae3b5628fafbf95050e68234c2f0eea8ef33e54a6",
+      "bytes": 75050,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/13": {
+      "file": "terrarium-4-7-13.png",
+      "sha256": "f332d80aed19d5daadd1617cfcdf2269c2a58f63586094e3995383c7c81a56d8",
+      "bytes": 49667,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/14": {
+      "file": "terrarium-4-7-14.png",
+      "sha256": "472f24609c769e22e5972ec231ca58157e619543765c32dd8ca6dd34f9f77380",
+      "bytes": 40753,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "7/15": {
+      "file": "terrarium-4-7-15.png",
+      "sha256": "c3958128c86e8f2f08eb5553e4d507a885c46e73193890d999c43c7b006782fd",
+      "bytes": 30870,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/0": {
+      "file": "terrarium-4-8-0.png",
+      "sha256": "77afb6e0f051b854427298a87f026951abe8de4d6b5b506c40e928011453bf8c",
+      "bytes": 61443,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/1": {
+      "file": "terrarium-4-8-1.png",
+      "sha256": "230e97d10cf18512e3944ebcf35feb9ac9bce05aa74774892d6b998ffdd39b11",
+      "bytes": 72887,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/2": {
+      "file": "terrarium-4-8-2.png",
+      "sha256": "4d78c637a0795f109d8c7de8b6eeff5cf1d7369fa904162ffca394f9a5057560",
+      "bytes": 76712,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/3": {
+      "file": "terrarium-4-8-3.png",
+      "sha256": "1808d333e6ef26e0fdd4d2f2bbf1765ae7b8d298569db7ebd9d8da1374ba59ac",
+      "bytes": 74378,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/4": {
+      "file": "terrarium-4-8-4.png",
+      "sha256": "2ecca1bfeeff6338ed857744a04f828409818bc803642e36a171677feceaa7f0",
+      "bytes": 79447,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/5": {
+      "file": "terrarium-4-8-5.png",
+      "sha256": "3cd4ee20b0224ffe5ed8dd107359a8e32aca6999cca09ac72e443a15eb3c11d9",
+      "bytes": 84293,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/6": {
+      "file": "terrarium-4-8-6.png",
+      "sha256": "d45c4b6dc16a18f9f95344eccff894a6eaa2a8e629e7ca7f02cd6e6b22c190d9",
+      "bytes": 87654,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/7": {
+      "file": "terrarium-4-8-7.png",
+      "sha256": "83f03785488cf40bc69fc85bf26070dae29b3c31a89fc531846501b9a3818d9e",
+      "bytes": 80293,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/8": {
+      "file": "terrarium-4-8-8.png",
+      "sha256": "affdf81a10a50298d8b51eb12144226083a80034a024aa69dc95b95d837601c1",
+      "bytes": 90280,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/9": {
+      "file": "terrarium-4-8-9.png",
+      "sha256": "ba9753bfc6fdb95b3c2178e20699d198420dc617f415a5a14751c4d4bfbebd5d",
+      "bytes": 93297,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/10": {
+      "file": "terrarium-4-8-10.png",
+      "sha256": "7f3c2c18d506a8bfd1275f1934d23bbdbad144e1397c4f714ec0a6c8dc5d7939",
+      "bytes": 103014,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/11": {
+      "file": "terrarium-4-8-11.png",
+      "sha256": "7cd2e5217fac507d177cb9cb064fcf459c724f6233772c8934803c760898f42c",
+      "bytes": 94207,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/12": {
+      "file": "terrarium-4-8-12.png",
+      "sha256": "cb8d595befea18c974b3bfa9f0ccf7000331902f6ad45746db9832d0dac9e532",
+      "bytes": 76999,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/13": {
+      "file": "terrarium-4-8-13.png",
+      "sha256": "735c22cbba9a5bc85fcb0fb39e8eede5262763fab9708ae1846e5d6da7cf76c3",
+      "bytes": 36469,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/14": {
+      "file": "terrarium-4-8-14.png",
+      "sha256": "1e869980be5d4e57155b84bd2df7f825b5a11d2e65bb67efbca29962d6511b76",
+      "bytes": 34433,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "8/15": {
+      "file": "terrarium-4-8-15.png",
+      "sha256": "52dbda14b35eae7f24fc44b5bc38ff7f011c3e4bf3553cd4962348f52cbfc02d",
+      "bytes": 26928,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/0": {
+      "file": "terrarium-4-9-0.png",
+      "sha256": "621351f05e36584beeac2bb64740cc9280019de0c89317eee6e6c2f13fa6777b",
+      "bytes": 27209,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/1": {
+      "file": "terrarium-4-9-1.png",
+      "sha256": "f4debc3e741d65fc834a9dc4cd5dd38d20c645692834fc6c6bff096020dc4185",
+      "bytes": 54408,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/2": {
+      "file": "terrarium-4-9-2.png",
+      "sha256": "16f653faa26f80974cd78650bda27fdb03431d77500be4752cb7866eae5582bd",
+      "bytes": 40672,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/3": {
+      "file": "terrarium-4-9-3.png",
+      "sha256": "e4ceb8630988328e40848db816edf5fc6567e20b39e21a6c4104be5c724d535d",
+      "bytes": 59388,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/4": {
+      "file": "terrarium-4-9-4.png",
+      "sha256": "7c02e27fd7681feced90ee30416ad31aba21563309907d1693060dbfdb46b321",
+      "bytes": 62644,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/5": {
+      "file": "terrarium-4-9-5.png",
+      "sha256": "028a543a2211ff750952170fadf068d2d9f5067c436e1dbcf93671ac95a609a1",
+      "bytes": 77888,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/6": {
+      "file": "terrarium-4-9-6.png",
+      "sha256": "b177a5f9df4ae75d8eab27b4f96bb8add860a124f539cde2a9177a18d874b340",
+      "bytes": 92968,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/7": {
+      "file": "terrarium-4-9-7.png",
+      "sha256": "82c77165ce362efb460ab8343d9d389bd429fce69134e4961499cb00e51f87d4",
+      "bytes": 88387,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/8": {
+      "file": "terrarium-4-9-8.png",
+      "sha256": "073e47795369614f47d65c83525db688cd988c6bc95d6fddb9246c01c06c7709",
+      "bytes": 91582,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/9": {
+      "file": "terrarium-4-9-9.png",
+      "sha256": "f22cbcfede2014c2da588cc491eeb171cb691b5ce30f675aec208bf934db55b1",
+      "bytes": 95719,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/10": {
+      "file": "terrarium-4-9-10.png",
+      "sha256": "d53c78dc0b4427d2024eca7a6a522cd94b2afd25305e9e2aa7066c6741e6d20e",
+      "bytes": 101617,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/11": {
+      "file": "terrarium-4-9-11.png",
+      "sha256": "3be8af717967a04ee31b07e5ad7339f9cddf084cf0f544a4938aa07ea2df02ec",
+      "bytes": 72787,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/12": {
+      "file": "terrarium-4-9-12.png",
+      "sha256": "37ceb0eed359cbb7935364b2d7791f3697f2b6fea6586f1c03fa1093ae97eb88",
+      "bytes": 73589,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/13": {
+      "file": "terrarium-4-9-13.png",
+      "sha256": "449fe71aee5506e9ee83b0e16fc974606e9d4ca88cf8e4f6cde15f3e7686178e",
+      "bytes": 35262,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/14": {
+      "file": "terrarium-4-9-14.png",
+      "sha256": "b69ba886f1196cfd23bd498cb8e2849a388dd53b8dc0af59b7de2040b6f0b581",
+      "bytes": 32578,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "9/15": {
+      "file": "terrarium-4-9-15.png",
+      "sha256": "a33e97a18e2030882f50ccd8bde90829f7a78438fa1f1a04cc5e6e83ff01ab2c",
+      "bytes": 27160,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/0": {
+      "file": "terrarium-4-10-0.png",
+      "sha256": "a7df0cc93a7863374937ee44c3d1e1a456e43cc7fb8006ec7c9f22989ea29a8c",
+      "bytes": 36005,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/1": {
+      "file": "terrarium-4-10-1.png",
+      "sha256": "6b79e3ab871bb689712124d34b0ef5c18f69e33ea591bdaf35d3796e0ecb07a8",
+      "bytes": 58830,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/2": {
+      "file": "terrarium-4-10-2.png",
+      "sha256": "4a6822d61e5abee0e39d18b85a1a09fe40efcf485c129cfc1215b37138b3eeea",
+      "bytes": 50265,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/3": {
+      "file": "terrarium-4-10-3.png",
+      "sha256": "d6b9b05e41671cedb87eaf7c13d1a212d6bc0a795b6f7c8993ce8e8f212c9f54",
+      "bytes": 55277,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/4": {
+      "file": "terrarium-4-10-4.png",
+      "sha256": "52fa7e4e98c803a4d660f0efe81fa1bbd5f3c25a9fefded3a8fe4bbe4b6fa7f8",
+      "bytes": 70034,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/5": {
+      "file": "terrarium-4-10-5.png",
+      "sha256": "820e75125287ca758b332c3fd9981d484c3169efb6eb9a9cc13c502906f4dd11",
+      "bytes": 68356,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/6": {
+      "file": "terrarium-4-10-6.png",
+      "sha256": "32e420ee51a17f752167e8fe7bc1a862fc882358fcb97c5b196e533e34b30cb7",
+      "bytes": 91307,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/7": {
+      "file": "terrarium-4-10-7.png",
+      "sha256": "d22d80eb11d1f86fb40185e186d15423ed9c74b3b8cf141ed32c4b3e93c58b96",
+      "bytes": 93351,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/8": {
+      "file": "terrarium-4-10-8.png",
+      "sha256": "ce16b0755221662a7e66ac624a4a677f299bb4765b05b3886cf8ad3818615d54",
+      "bytes": 103577,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/9": {
+      "file": "terrarium-4-10-9.png",
+      "sha256": "3333354c57420487901248a254b2ba905560626974d5c972909441f32e8cc154",
+      "bytes": 102978,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/10": {
+      "file": "terrarium-4-10-10.png",
+      "sha256": "1ece904cec32f89f3f40b1291485341bfd1433d212a92c588afab463bb6df2dd",
+      "bytes": 94697,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/11": {
+      "file": "terrarium-4-10-11.png",
+      "sha256": "fe7da3c97211a1887a6e01061ea5c878933cff54595ff1407970f5610a34dde7",
+      "bytes": 79973,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/12": {
+      "file": "terrarium-4-10-12.png",
+      "sha256": "561b4dc524090b404e39d3df71afdfdb53bca5fc34c68101895108fa2649f9f6",
+      "bytes": 65449,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/13": {
+      "file": "terrarium-4-10-13.png",
+      "sha256": "ce5914eed99b67f20b8ad4f888649df0773c68ead89c3818d049d65f4d1bd545",
+      "bytes": 44898,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/14": {
+      "file": "terrarium-4-10-14.png",
+      "sha256": "76fe12095714c377d2e1e9ef4529fe98cb191e6e6b4c7fcfa383d238bc8ef77f",
+      "bytes": 27709,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "10/15": {
+      "file": "terrarium-4-10-15.png",
+      "sha256": "30db48f0d64ee107d1fca694ed554874fb3318a1de64ee5284c909cb7ba12b17",
+      "bytes": 26654,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/0": {
+      "file": "terrarium-4-11-0.png",
+      "sha256": "2c25b98e477bdefaf40d4993e14e605cfe9dc65442a35e0aee384e171ad04b57",
+      "bytes": 35357,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/1": {
+      "file": "terrarium-4-11-1.png",
+      "sha256": "5109ae0eaff36f0359b0c957ce9c70bfa316e4b19bd8719ef15a4be6780bce84",
+      "bytes": 41917,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/2": {
+      "file": "terrarium-4-11-2.png",
+      "sha256": "d9a5d186bf112c65d6b902fab6f0730b858d3e212605dfc4eaae7dd45ab59649",
+      "bytes": 37140,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/3": {
+      "file": "terrarium-4-11-3.png",
+      "sha256": "a430f74460be871cf24c49ea4aca0c4bdf7b90efe6731c9a9d72c67e32487ec4",
+      "bytes": 54681,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/4": {
+      "file": "terrarium-4-11-4.png",
+      "sha256": "6b9f70ef220b1e240677e91d9988b9e008266cbc623e34283bf91acb4b7dd1d5",
+      "bytes": 56650,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/5": {
+      "file": "terrarium-4-11-5.png",
+      "sha256": "075b49c0542c87a0cec39d3f92af3b07981f88d89f44a7cb00df3818147de7b5",
+      "bytes": 86382,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/6": {
+      "file": "terrarium-4-11-6.png",
+      "sha256": "48693b9929a44948d352ba5581baabb549be34299e591a39aa2efcbc29513236",
+      "bytes": 93266,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/7": {
+      "file": "terrarium-4-11-7.png",
+      "sha256": "cbeea6e227be980cc999553781534aa5f05ce9e47b2f24aa0bbbe3504d428eb4",
+      "bytes": 89687,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/8": {
+      "file": "terrarium-4-11-8.png",
+      "sha256": "e7c2ca649dc52c3172c17df746105aa5e9e29ab20fa3388a11658b2da6db3854",
+      "bytes": 101222,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/9": {
+      "file": "terrarium-4-11-9.png",
+      "sha256": "d00227ce75ede9532ee1ff61cbf7ddd4f53381dabbaf7ff3f5941840a8f69669",
+      "bytes": 102290,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/10": {
+      "file": "terrarium-4-11-10.png",
+      "sha256": "9e4c9e18a431e120afbdc1f70e9c774d5e2ff1b7df220ea2d5f0b9e99a1372aa",
+      "bytes": 94580,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/11": {
+      "file": "terrarium-4-11-11.png",
+      "sha256": "104720677195ad7526c82ada4f685f23f52b580741110edb1f31e085337d64b6",
+      "bytes": 85863,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/12": {
+      "file": "terrarium-4-11-12.png",
+      "sha256": "92f9b17b95f90b2f8fdd5842fa30dea0392f916bb1485e353df210e4f4281673",
+      "bytes": 64887,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/13": {
+      "file": "terrarium-4-11-13.png",
+      "sha256": "a5978b290309ebfe99b2abca5b34fa0eca6762d40cc0e93dc5d33de5dadb036c",
+      "bytes": 44043,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/14": {
+      "file": "terrarium-4-11-14.png",
+      "sha256": "9cec389992a746fb0ab0b31c52c148f3d3f9452c08fe05f9aa256eeca0330252",
+      "bytes": 29919,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "11/15": {
+      "file": "terrarium-4-11-15.png",
+      "sha256": "1fd5fc1653fac28e7303a21f72ec8b6753439e747e896036e03a13fac864f0b1",
+      "bytes": 24259,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/0": {
+      "file": "terrarium-4-12-0.png",
+      "sha256": "2ada552bab6bbf97e4663a28d1d9b29c2b386e32a94a251c522c99cf2b7990fe",
+      "bytes": 48695,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/1": {
+      "file": "terrarium-4-12-1.png",
+      "sha256": "32ec54c95ec99776a5bde65c8f10c90675b9bec44817075ccd564369e935a069",
+      "bytes": 57489,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/2": {
+      "file": "terrarium-4-12-2.png",
+      "sha256": "c30a258dcbc416b5be7b75a397fee6392838003d2bab3e1c5aafdcade82713c6",
+      "bytes": 62562,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/3": {
+      "file": "terrarium-4-12-3.png",
+      "sha256": "96f056a2d6a8889042ccf7aff99836a25caa722fda8a9e2228a080a2eb646f48",
+      "bytes": 79099,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/4": {
+      "file": "terrarium-4-12-4.png",
+      "sha256": "a94f215ae6819eae9a39d0fd354c6487bbb9ff4f801b7547f0d977fef8ed45e4",
+      "bytes": 87785,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/5": {
+      "file": "terrarium-4-12-5.png",
+      "sha256": "8c75af8b3da9f9d7c361dc70f81d0bb22445f64420f1a470073c5dee3f6390da",
+      "bytes": 98644,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/6": {
+      "file": "terrarium-4-12-6.png",
+      "sha256": "b197ed6a219fff8ec01e1a2a1c52f2a6548ce54936b1cbcc1005faffa2b9dbe3",
+      "bytes": 105566,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/7": {
+      "file": "terrarium-4-12-7.png",
+      "sha256": "d31db9a1e3ba45f2861f8c093dad4efcdd681e673806be346b8dc4fab544b736",
+      "bytes": 88553,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/8": {
+      "file": "terrarium-4-12-8.png",
+      "sha256": "4045ced5f74e3ff2907fdcd1b91faa1272dd1cbadf3186a41d5abee86d97657f",
+      "bytes": 97704,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/9": {
+      "file": "terrarium-4-12-9.png",
+      "sha256": "1dc8e37b51bb8605bc14269e12b6b825ff3ecfa37dfdca75c8dfb3b151473b42",
+      "bytes": 100334,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/10": {
+      "file": "terrarium-4-12-10.png",
+      "sha256": "09ecec7a4e3c3ad1dce1e988aa5ea5c102ee18ef8fb8233ffcb64b8b707fdced",
+      "bytes": 95227,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/11": {
+      "file": "terrarium-4-12-11.png",
+      "sha256": "5aa6a342de904501f97854bcd960576ed4c88ff5a98129d1381c27fe0cb6b992",
+      "bytes": 85353,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/12": {
+      "file": "terrarium-4-12-12.png",
+      "sha256": "fb0942185c348b811e98b24118bf65f4bf5b9d087448d39bd769e27e2544b228",
+      "bytes": 53421,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/13": {
+      "file": "terrarium-4-12-13.png",
+      "sha256": "511bd097a537600105ff88df3651267e9793f4afb4ba2889d88c6865b454dbcf",
+      "bytes": 31129,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/14": {
+      "file": "terrarium-4-12-14.png",
+      "sha256": "7e6d4c8b3da43a031d647692d0d4e096a84bac8c5b69429765c79ae1a1750d18",
+      "bytes": 25714,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "12/15": {
+      "file": "terrarium-4-12-15.png",
+      "sha256": "ca4e938726867ecffd44c031d61d13beea9ad77d889d440b3c20cc3d11d6becf",
+      "bytes": 19383,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/0": {
+      "file": "terrarium-4-13-0.png",
+      "sha256": "ae09aa4d360f44093356411490eceed564ec0d90bbdc91ebb3375cd19151eeaa",
+      "bytes": 42877,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/1": {
+      "file": "terrarium-4-13-1.png",
+      "sha256": "bf3e6257c55f48c66e023f70fecfdf0fa96c1eb52821f600659b21500d4373a6",
+      "bytes": 42049,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/2": {
+      "file": "terrarium-4-13-2.png",
+      "sha256": "8672b5c311f4f9e7089e00e367849d63713c3d3530d2e55b46a2ee81c0151916",
+      "bytes": 42958,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/3": {
+      "file": "terrarium-4-13-3.png",
+      "sha256": "721471fc4395b50de3ddd557e09f788dc50a28e134d68a7578d280a6f69f4975",
+      "bytes": 69469,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/4": {
+      "file": "terrarium-4-13-4.png",
+      "sha256": "8f0a39695ad87522a5c6834999d9204f8cd7832f73465c6c690fab17c73da89a",
+      "bytes": 87633,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/5": {
+      "file": "terrarium-4-13-5.png",
+      "sha256": "cff2fcc64706c0a9d085234cb5da36b8ea11b6f3da87ef7d4b4d5e2d859d103b",
+      "bytes": 92455,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/6": {
+      "file": "terrarium-4-13-6.png",
+      "sha256": "9864e9c55db3a7b0ec8ec7040c807d0655363aad74c7a9a10fd0a3881db65e83",
+      "bytes": 88754,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/7": {
+      "file": "terrarium-4-13-7.png",
+      "sha256": "6dd0a34011b3dcf9f27e91a0c024f5c44ed43c316dcccdf12c9dcfad79788bf8",
+      "bytes": 106520,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/8": {
+      "file": "terrarium-4-13-8.png",
+      "sha256": "c6937078e7540cb7482c332576874996d6578e5607b67f2b3a4be5b504362052",
+      "bytes": 94864,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/9": {
+      "file": "terrarium-4-13-9.png",
+      "sha256": "2d0ae8eceadfd4fc7273c7656da4996546af604f6a7219cec46b20402edb693b",
+      "bytes": 86846,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/10": {
+      "file": "terrarium-4-13-10.png",
+      "sha256": "069276def4e4da8017e87f34e7a5dc5390d22cde4f97283335277daec8cc0f62",
+      "bytes": 96108,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/11": {
+      "file": "terrarium-4-13-11.png",
+      "sha256": "9d5516e20ec30784f52abfc97378bbbffe659a7a09aa21554e333887e72fca8c",
+      "bytes": 72860,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/12": {
+      "file": "terrarium-4-13-12.png",
+      "sha256": "5bc1ffc8cded21ef7b6da9437021f77b9538fc2ba3e14e8c440716cde77fde6c",
+      "bytes": 53071,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/13": {
+      "file": "terrarium-4-13-13.png",
+      "sha256": "a7cd79ad49196b799991e1cc778e1bb86d04be261502b2628ee566efd8750548",
+      "bytes": 26621,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/14": {
+      "file": "terrarium-4-13-14.png",
+      "sha256": "ed980146896323742d697dbf7f2cf3ba272fc937e848a1a4534a7259d68fd7fd",
+      "bytes": 24389,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "13/15": {
+      "file": "terrarium-4-13-15.png",
+      "sha256": "678e1cc1be49b6391988ef412e790c05837d400d21e72570ba0f869a0ee53d23",
+      "bytes": 22953,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/0": {
+      "file": "terrarium-4-14-0.png",
+      "sha256": "3d49704320180d313634888633fddef6ca2930ca1c086c93571e914cdfba4f68",
+      "bytes": 56168,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/1": {
+      "file": "terrarium-4-14-1.png",
+      "sha256": "b33fc932061f436755d848aca363c38a35317f4b5d5efe5777c22afe39aff9b2",
+      "bytes": 53386,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/2": {
+      "file": "terrarium-4-14-2.png",
+      "sha256": "7632c90f53e881b66cd39bec41e8076426447ada4ac823b37a21b9f3b9a05c23",
+      "bytes": 26760,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/3": {
+      "file": "terrarium-4-14-3.png",
+      "sha256": "4f708a5e4210558459bee3f4d2ddc4e3ac44e7741145ffe2459eb1e0274359c5",
+      "bytes": 55977,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/4": {
+      "file": "terrarium-4-14-4.png",
+      "sha256": "594f0ede127f1f590788d2840f2ebaeac856d811f44cf9c97832343f2cdcc192",
+      "bytes": 92155,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/5": {
+      "file": "terrarium-4-14-5.png",
+      "sha256": "98baa1b96d377d442bf0f4e5ac0e317f44dd3b676bdc0c31d9e3406d662b0f87",
+      "bytes": 92609,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/6": {
+      "file": "terrarium-4-14-6.png",
+      "sha256": "4de703670abdf0ab655012ec56f1508ccfc013c10625f3529a97aab75f87fd1f",
+      "bytes": 98435,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/7": {
+      "file": "terrarium-4-14-7.png",
+      "sha256": "05b94eea349202647ad1d10fec458430552a96beb08dca2c440334c6a715b6bf",
+      "bytes": 105238,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/8": {
+      "file": "terrarium-4-14-8.png",
+      "sha256": "ebc1bfb7e871ff4f5dc52e737666fe04b3d660142667b2e2e743c58073c92c03",
+      "bytes": 92352,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/9": {
+      "file": "terrarium-4-14-9.png",
+      "sha256": "2cef4e81c0a23d645bd3c6b5c950bc746ad8a61a34afdbc9c6477733433a96ad",
+      "bytes": 87512,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/10": {
+      "file": "terrarium-4-14-10.png",
+      "sha256": "efef48f2ad6800bec23fc221ee592407f2c3cfe992a1094fded8842ad02028ff",
+      "bytes": 96956,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/11": {
+      "file": "terrarium-4-14-11.png",
+      "sha256": "77bff2641f19ae6c24af123bbd97cab1b06eef4635df79c9ebecca0b6b573044",
+      "bytes": 89060,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/12": {
+      "file": "terrarium-4-14-12.png",
+      "sha256": "4233ffc30249f6251a1397f4e0c026f9eb1fc8fd4afe403d83377e55c4916420",
+      "bytes": 59168,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/13": {
+      "file": "terrarium-4-14-13.png",
+      "sha256": "3398a8f84beffcf3863a9b5725d36c54ec808af081a7704f938427caf028846a",
+      "bytes": 39213,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/14": {
+      "file": "terrarium-4-14-14.png",
+      "sha256": "2e7746206a2243fb1ff5168fe7223a53277b7dc3c78eacd014bbc09ca0cbb341",
+      "bytes": 47229,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "14/15": {
+      "file": "terrarium-4-14-15.png",
+      "sha256": "291822006dad725e36fc77c88063cb11f61acc02f75cd8230bc4661f40c36361",
+      "bytes": 35481,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/0": {
+      "file": "terrarium-4-15-0.png",
+      "sha256": "c774edcb851cd25eae63420f15f235a9baa73a9df3a41d71f561d8298a1ada40",
+      "bytes": 47953,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/1": {
+      "file": "terrarium-4-15-1.png",
+      "sha256": "42d825584b650b73587e6fe207089a6d4e0a41fc593148ec4072216a53dd0c35",
+      "bytes": 41021,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/2": {
+      "file": "terrarium-4-15-2.png",
+      "sha256": "e55385ea3d1bf0511292c3f3e7b30508c27be1d807a42d6ba42099030554a99b",
+      "bytes": 38325,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/3": {
+      "file": "terrarium-4-15-3.png",
+      "sha256": "bc50e86256f9cc0d1b3d0b9c734f3fe0dc4cc7e235dcf34b6e5d61a93ce7d2ee",
+      "bytes": 48503,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/4": {
+      "file": "terrarium-4-15-4.png",
+      "sha256": "c8c18830d67b04690db85a3d921a29801e823ebc934932e4eca89382bb5fc44f",
+      "bytes": 90869,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/5": {
+      "file": "terrarium-4-15-5.png",
+      "sha256": "19f6bf256e406565648cae3ea3fde65b79fc403af3709baa17a10b4fa8aa2b57",
+      "bytes": 100799,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/6": {
+      "file": "terrarium-4-15-6.png",
+      "sha256": "eeed98d7238118e02f96aa8780d36238f2a16401e2612973fc80aa446a97d524",
+      "bytes": 98301,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/7": {
+      "file": "terrarium-4-15-7.png",
+      "sha256": "0fbb123c4383f2d997dc024d9a13e14abe20893463be4adb5bd8aeffb8ff3570",
+      "bytes": 101797,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/8": {
+      "file": "terrarium-4-15-8.png",
+      "sha256": "c0be8802a529ddecd60646102e597fad6c9b7d3a5139339e6045852655b41f57",
+      "bytes": 105321,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/9": {
+      "file": "terrarium-4-15-9.png",
+      "sha256": "56ed09f6a1704f200f7f6e512627bb02485c7fcb6e6b622f37789023c5156a11",
+      "bytes": 100390,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/10": {
+      "file": "terrarium-4-15-10.png",
+      "sha256": "f5e7afe1631b3dbc6e1cd30b46625907acbf21913e6dbedc9fcb53d01ea6ea7c",
+      "bytes": 96789,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/11": {
+      "file": "terrarium-4-15-11.png",
+      "sha256": "d4f75544b86a09342242272d15f346b6579c02430c300e84477f8fb04ce5ae5a",
+      "bytes": 97279,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/12": {
+      "file": "terrarium-4-15-12.png",
+      "sha256": "cb40298bbfca704178e560a0b8a0f009486ee4366561958e86f34f6427ca6a7b",
+      "bytes": 87153,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/13": {
+      "file": "terrarium-4-15-13.png",
+      "sha256": "bdb2f33aafddf6cbc986cda7b5a0d00c43337b08a802c3dac10fb9b7e8863c0d",
+      "bytes": 60443,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/14": {
+      "file": "terrarium-4-15-14.png",
+      "sha256": "af2065dd01dc629ef6c9aa2c66eed3ecb48c8372e2b714b46357e8d3aa37df11",
+      "bytes": 32025,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    },
+    "15/15": {
+      "file": "terrarium-4-15-15.png",
+      "sha256": "6d7a2d219212266debb746520ff5b51afb3d506c080ad8ba0a2cca6ca59f3840",
+      "bytes": 66436,
+      "license": "Mapzen / AWS Open Data terrain tiles (SRTM, ETOPO1, GMTED2010 public-domain sources)"
+    }
+  },
+  "terrariumSource": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/4/{x}/{y}.png"
+}
