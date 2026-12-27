@@ -70,8 +70,8 @@ Fonts: **Barlow**, **Barlow Condensed** and **IBM Plex Mono** under the SIL Open
   generated character, plus `-384.webp` for leaders and generals. `available.json` lists ready
   assets so the UI never requests missing files; missing/partial entries fall back to a painted
   vector bust until the generator finishes. The paced build runs at the public free-tier limit
-  (one image per ~45 s per network), so the collection can be topped up by rerunning
-  `build-portraits.mjs --paced` — cached characters are skipped.
+  (one image per ~45 s per network). All 84 fictional characters are now generated; rerunning
+  `build-portraits.mjs --paced` resumes from cached raws and skips them.
 - **POC real-world leaders:** per an explicit request for the POC, official portraits of
   **Volodymyr Zelensky** (President of Ukraine) and **Pedro Sánchez** (President of the Government
   of Spain) were added from Wikimedia Commons for the Spain/Ukraine map inspectors. They are real
@@ -86,11 +86,11 @@ Fonts: **Barlow**, **Barlow Condensed** and **IBM Plex Mono** under the SIL Open
 |---|---|
 | Map rasters + vectors (`assets/map`) | 1.35 MB raw |
 | Unit atlas + metadata (`assets/units`, incl. preview sheet) | 1.0 MB raw |
-| Portraits (`portraits`, responsive WebP + `available.json`) | ~1.5 MB raw and growing with the paced generator |
+| Portraits (`portraits`, 84 fictional roster + 2 real POC leaders, responsive WebP + `available.json`) | ~1.65 MB raw |
 | Fonts (8 woff2) | 120 KB raw |
 | JS/WASM app shell | 867 KiB raw / 241 KiB gzip (shell gate 300 KiB) |
-| Whole `dist` first load | 5.0 MiB raw / 3.3 MiB gzip (gate 5 MiB gzip) |
+| Whole `dist` first load | 5.1 MiB raw / 3.4 MiB gzip (gate 5 MiB gzip) |
 
 `scripts/check-budgets.sh` enforces the paper budgets after every build; current status is green
-(shell 241.3 KiB gz ≤ 300, WASM 194.7 KiB gz ≤ 1536, total 3339 KiB gz ≤ 5120). The remaining
-portrait top-up adds ~3 small WebP files per character and still fits inside the 5 MiB gzip gate.
+(shell 241.4 KiB gz ≤ 300, WASM 194.7 KiB gz ≤ 1536, total 3449 KiB gz ≤ 5120). All 86 runtime
+portrait ids (84 fictional + 2 real POC leaders) are generated.
