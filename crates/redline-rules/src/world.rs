@@ -229,8 +229,8 @@ impl World {
                 target & 0x00FF_FFFF,
                 Bps(10 + val(seed, i, 42, 1_490) as i32),
             );
-            w.influence_buckets[(i as usize) % STAGGER_BUCKETS].push(i);
         }
+        w.rebuild_influence_buckets();
 
         for k in 0..SYNTHETIC_DUE_ROWS {
             w.due_rows.push(DueRow {
@@ -242,6 +242,15 @@ impl World {
         debug_assert!(w.due_rows.windows(2).all(|p| p[0] <= p[1]));
 
         w
+    }
+
+    /// Rebuild the derived `slot % 28` buckets from live edge slots (called by the world
+    /// generator and after snapshot decode; never part of the canonical hash).
+    pub fn rebuild_influence_buckets(&mut self) {
+        self.influence_buckets = vec![Vec::new(); STAGGER_BUCKETS];
+        for slot in self.edge_slots.iter_alive() {
+            self.influence_buckets[(slot as usize) % STAGGER_BUCKETS].push(slot);
+        }
     }
 
     /// Live entity counts (for reports).

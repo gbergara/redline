@@ -2,14 +2,14 @@
 //! and tick-boundary command intake.
 
 use dzygar_core::{Bps, Cents};
-use dzygar_flow::{Cadence, Command, MergeOutcome, RejectCode, RuleSet, TickCtx};
+use dzygar_flow::{Cadence, Command, MergeOutcome, RejectCode, RuleSet, SimError, TickCtx};
 
 use crate::ids::CountryId;
 use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 1;
+pub const RULE_VERSION: u16 = 2;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -217,6 +217,26 @@ impl RuleSet for RedlineRules {
         // Commit boundary: dirty sets from this tick's merges are cleared for the next one.
         world.countries.dirty.clear_all();
         world.states.dirty.clear_all();
+        world.fronts.dirty.clear_all();
+        world.influence.dirty.clear_all();
+    }
+
+    fn encode_delta(world: &Self::World, cx: &TickCtx, out: &mut Vec<u8>) {
+        let mut delta = dzygar_proto::WorldDelta::for_tick(cx.rev, cx.tick);
+        delta.push_rows(dzygar_proto::KIND_COUNTRIES, &world.countries.dirty);
+        delta.push_rows(dzygar_proto::KIND_STATES, &world.states.dirty);
+        delta.push_rows(dzygar_proto::KIND_FRONTS, &world.fronts.dirty);
+        delta.push_rows(dzygar_proto::KIND_EDGES, &world.influence.dirty);
+        out.extend_from_slice(&delta.encode());
+    }
+
+    fn encode_snapshot(world: &Self::World) -> Vec<u8> {
+        crate::snapshot::encode_world(world)
+    }
+
+    fn decode_snapshot(bytes: &[u8]) -> Result<Self::World, SimError> {
+        crate::snapshot::decode_world(bytes)
+            .map_err(|_| SimError::Unsupported("sim.snapshotCorrupt"))
     }
 }
 

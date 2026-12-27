@@ -1,0 +1,11 @@
+[package]
+name = "redline-ai"
+description = "Redline's cabinet on Dzygar AI: deterministic credit budget, priority queue and postures (Phase 0 scaffold)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dzygar-core = { path = "../dzygar-core" }
+dzygar-ai = { path = "../dzygar-ai" }

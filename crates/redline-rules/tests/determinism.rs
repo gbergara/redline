@@ -1,11 +1,18 @@
 //! Determinism contract tests (paper §05, D1–D10) on Redline's RuleSet.
 
 use dzygar_core::{Bps, Cents, Tick};
-use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, TickConfig, advance_tick};
+use dzygar_flow::{
+    Command, CommandQueue, RejectCode, RuleSet, Scheduler, TickConfig, advance_tick,
+    advance_tick_with_delta,
+};
+use dzygar_proto::{KIND_COUNTRIES, KIND_EDGES, KIND_FRONTS, KIND_STATES, WorldDelta};
+use dzygar_snapshot::{
+    SnapshotMeta, decode_bundle, decode_snapshot, encode_bundle, encode_snapshot,
+};
 use dzygar_world::write_hash;
 use redline_rules::{
-    Cmd, CountryId, RULE_VERSION, RedlineRules, Rung, SYNTHETIC_PACK_HASH, World, hash_hex,
-    replay_hash, synthetic_config,
+    Cmd, CountryId, RULE_VERSION, RedlineRules, Rung, SYNTHETIC_PACK_HASH, World, decode_world,
+    encode_world, hash_hex, replay_hash, synthetic_config,
 };
 
 fn run(seed: u64, start_tick: u64, ticks: u32, cfg: &TickConfig) -> ([u8; 16], Scheduler) {
@@ -275,4 +282,112 @@ fn hash_hex_round_trips_length() {
     let hex = hash_hex(&h);
     assert_eq!(hex.len(), 32);
     assert!(hex.chars().all(|c| c.is_ascii_hexdigit()));
+}
+
+#[test]
+fn tick_deltas_are_compact_decodable_frames() {
+    let cfg = synthetic_config(42);
+    let mut world = World::synthetic(Rung::S.counts().unwrap(), 42);
+    let mut sched = Scheduler::new(0);
+    let mut cmds = CommandQueue::<Cmd>::new();
+    let mut max_typical = 0usize;
+    for i in 0..120 {
+        let (report, delta) =
+            advance_tick_with_delta::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
+                .unwrap();
+        assert_eq!(report.delta_bytes as usize, delta.len());
+        let frame = WorldDelta::decode(&delta).expect("delta decodes");
+        assert_eq!(frame.rev_before, report.rev);
+        assert_eq!(frame.rev_after, report.rev + 1);
+        assert_eq!(frame.tick, report.tick);
+        // Economy, politics and influence always mark rows; fronts are marked on every tick.
+        assert!(frame.section(KIND_COUNTRIES).unwrap().count_ones() > 0);
+        assert!(frame.section(KIND_STATES).is_some());
+        assert!(frame.section(KIND_FRONTS).unwrap().count_ones() > 0);
+        assert!(frame.section(KIND_EDGES).is_some());
+        if i >= 28 {
+            // Past the first stagger cycle the frame size is stable and well under 4 KB.
+            max_typical = max_typical.max(delta.len());
+        }
+    }
+    assert!(
+        max_typical <= 4 * 1024,
+        "typical S-rung delta was {max_typical} bytes"
+    );
+}
+
+#[test]
+fn snapshot_restore_mid_run_continues_to_the_same_hash() {
+    let cfg = synthetic_config(42);
+    let mut world = World::synthetic(Rung::S.counts().unwrap(), 42);
+    let mut sched = Scheduler::new(0);
+    let mut cmds = CommandQueue::<Cmd>::new();
+    for _ in 0..400 {
+        advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
+    }
+
+    // Snapshot: RuleSet hook → raw world bytes → compressed/chunked save envelope → single bundle.
+    let raw = RedlineRules::encode_snapshot(&world);
+    assert_eq!(raw, encode_world(&world));
+    let meta = SnapshotMeta::synthetic(
+        RULE_VERSION,
+        SYNTHETIC_PACK_HASH,
+        42,
+        sched.tick(),
+        sched.rev(),
+    );
+    let (manifest, chunks) = encode_snapshot(&raw, &meta, 0).unwrap();
+    manifest
+        .check_compatible(
+            dzygar_snapshot::SNAPSHOT_SCHEMA,
+            RULE_VERSION,
+            &SYNTHETIC_PACK_HASH,
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        manifest.check_compatible(
+            dzygar_snapshot::SNAPSHOT_SCHEMA,
+            RULE_VERSION,
+            &[1u8; 32],
+            None
+        ),
+        Err(dzygar_snapshot::SnapshotError::Mismatch("pack_hash"))
+    );
+    let bundle = encode_bundle(&manifest, &chunks).unwrap();
+
+    // "Reload": decode the bundle into a fresh session and continue both worlds 600 days.
+    let (m2, c2) = decode_bundle(&bundle).unwrap();
+    let raw2 = decode_snapshot(&m2, &c2).unwrap();
+    let mut restored = decode_world(&raw2).unwrap();
+    assert_eq!(write_hash(&restored), write_hash(&world));
+    let mut restored_sched = Scheduler::from_state(m2.tick, m2.rev);
+    let mut restored_cmds = CommandQueue::<Cmd>::new();
+    assert_eq!(restored_sched.tick(), sched.tick());
+    assert_eq!(restored_sched.rev(), sched.rev());
+
+    for _ in 0..300 {
+        let original = advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
+            .unwrap()
+            .hash;
+        let continued = advance_tick::<RedlineRules>(
+            &mut restored,
+            &mut restored_sched,
+            &mut restored_cmds,
+            &cfg,
+        )
+        .unwrap()
+        .hash;
+        assert_eq!(original, continued);
+    }
+    assert_eq!(write_hash(&restored), write_hash(&world));
+    assert_eq!(sched.tick(), restored_sched.tick());
+    assert_eq!(sched.rev(), restored_sched.rev());
+
+    // RuleSet decode hook agrees with the direct decoder.
+    let via_hook = <RedlineRules as RuleSet>::decode_snapshot(&raw2).unwrap();
+    assert_eq!(
+        write_hash(&via_hook),
+        write_hash(&decode_world(&raw2).unwrap())
+    );
 }

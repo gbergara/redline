@@ -15,3 +15,4 @@ dzygar-core = { path = "../dzygar-core" }
 dzygar-world = { path = "../dzygar-world" }
 dzygar-flow = { path = "../dzygar-flow" }
 redline-rules = { path = "../redline-rules" }
+dzygar-snapshot = { path = "../dzygar-snapshot", features = ["zstd"] }

@@ -226,6 +226,20 @@ pub trait RuleSet {
     /// Commit-boundary hook: clear dirty bitsets, rotate wheels (paper §04).
     fn on_commit(_world: &mut Self::World, _cx: &TickCtx) {}
 
+    /// Append the binary delta frame for the tick that is finishing. Called after every due
+    /// phase merged and before `on_commit` clears dirty sets; the default emits nothing.
+    fn encode_delta(_world: &Self::World, _cx: &TickCtx, _out: &mut Vec<u8>) {}
+
+    /// Lossless snapshot bytes of the world (used by saves and snapshot/restore tests).
+    fn encode_snapshot(_world: &Self::World) -> Vec<u8> {
+        Vec::new()
+    }
+
+    /// Rebuild a world from [`encode_snapshot`](Self::encode_snapshot) bytes.
+    fn decode_snapshot(_bytes: &[u8]) -> Result<Self::World, SimError> {
+        Err(SimError::Unsupported("sim.snapshot"))
+    }
+
     /// Canonical hash = xxh3-128 over LE column bytes + tick + rev + pack_hash + rule_version (D7).
     fn canonical_hash(world: &Self::World, cx: &TickCtx) -> StateHash {
         let mut h = CanonicalHasher::new();

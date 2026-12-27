@@ -40,6 +40,7 @@ pub fn merge(world: &mut World, patches: Vec<SupplyPatch>, _cx: &TickCtx) -> Mer
         f.supply_b[s] = f.supply_b[s]
             .saturating_add(Bps(p.supply_b_delta))
             .clamp(Bps(0), Bps(10_000));
+        f.dirty.set(p.front);
     }
     MergeOutcome::default()
 }

@@ -15,3 +15,5 @@ parallel = ["dzygar-flow/parallel"]
 dzygar-core = { path = "../dzygar-core" }
 dzygar-world = { path = "../dzygar-world" }
 dzygar-flow = { path = "../dzygar-flow" }
+dzygar-proto = { path = "../dzygar-proto" }
+dzygar-snapshot = { path = "../dzygar-snapshot" }

@@ -1,0 +1,11 @@
+[package]
+name = "dzygar-proto"
+description = "Dzygar wire types shared with the TypeScript worker boundary: command envelope, WorldDelta, world header and tick summary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dzygar-core = { path = "../dzygar-core" }
+dzygar-world = { path = "../dzygar-world" }

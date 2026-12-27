@@ -110,6 +110,13 @@ impl Slots {
     pub fn iter_alive(&self) -> impl Iterator<Item = u32> + '_ {
         self.alive.iter_ones()
     }
+
+    /// Rebuild a slot table from decoded snapshot parts. Keeps the snapshot layout exact:
+    /// generations, alive bitset and free stack are all restored.
+    pub fn from_parts(gens: Vec<u8>, alive: BitSet, free: Vec<u32>) -> Self {
+        debug_assert!(free.iter().all(|slot| (*slot as usize) < gens.len()));
+        Self { gens, alive, free }
+    }
 }
 
 #[cfg(test)]

@@ -28,6 +28,15 @@ impl Scheduler {
         }
     }
 
+    /// Resume a restored session at an exact `(tick, rev)` position (snapshot/restore equality).
+    pub const fn from_state(tick: u64, rev: u32) -> Self {
+        Self {
+            tick,
+            rev,
+            costs: [PhaseCost { nanos: 0, units: 0 }; MAX_PHASES],
+        }
+    }
+
     #[inline]
     pub const fn tick(&self) -> u64 {
         self.tick

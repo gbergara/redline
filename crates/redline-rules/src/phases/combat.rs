@@ -59,6 +59,7 @@ pub fn merge(world: &mut World, patches: Vec<CombatPatch>, _cx: &TickCtx) -> Mer
         f.strength_b[s] = f.strength_b[s]
             .saturating_add(p.strength_b_delta)
             .clamp(STRENGTH_MIN, STRENGTH_MAX);
+        f.dirty.set(p.front);
     }
     MergeOutcome::default()
 }

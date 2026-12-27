@@ -41,6 +41,13 @@ impl BitSet {
         &self.words
     }
 
+    /// Rebuild from raw little-endian words (e.g. a decoded delta frame) without touching bits.
+    /// Sets beyond `len` are the caller's responsibility to keep clear; `contains` still works.
+    #[inline]
+    pub fn from_words(words: Vec<u64>, len: u32) -> Self {
+        Self { words, len }
+    }
+
     #[inline]
     fn ensure(&mut self, bit: u32) {
         let word = bit as usize / 64;

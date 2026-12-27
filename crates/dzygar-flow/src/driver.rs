@@ -4,7 +4,7 @@
 //! intake commands (sorted, once) → plan due phases → for each phase in order:
 //!   plan active shards → eval over an immutable view (seq, or native rayon under `parallel`)
 //!   → merge patches in ascending shard order → collect signals
-//! → canonical hash → commit (rev++, tick++, game clears dirty state)
+//! → delta frame from dirty sets → canonical hash → commit (rev++, tick++, game clears dirty state)
 //! ```
 
 use crate::command::CommandQueue;
@@ -66,6 +66,17 @@ pub fn advance_tick<R: RuleSet>(
     cmds: &mut CommandQueue<R::Cmd>,
     cfg: &TickConfig,
 ) -> Result<TickReport, SimError> {
+    Ok(advance_tick_with_delta::<R>(world, sched, cmds, cfg)?.0)
+}
+
+/// Like [`advance_tick`], also returning the encoded delta frame for the UI mirror (empty when
+/// the game does not implement [`RuleSet::encode_delta`]).
+pub fn advance_tick_with_delta<R: RuleSet>(
+    world: &mut R::World,
+    sched: &mut Scheduler,
+    cmds: &mut CommandQueue<R::Cmd>,
+    cfg: &TickConfig,
+) -> Result<(TickReport, Vec<u8>), SimError> {
     if R::PHASES > crate::rule::MAX_PHASES {
         return Err(SimError::PhaseOutOfRange(R::PHASES));
     }
@@ -85,12 +96,16 @@ pub fn advance_tick<R: RuleSet>(
             .saturating_add(writes.outcome.signals);
     }
 
+    // Deltas are encoded while this tick's dirty sets are still intact (on_commit clears them).
+    let mut delta = Vec::new();
+    R::encode_delta(world, &cx, &mut delta);
+    report.delta_bytes = delta.len() as u32;
+
     let hash = R::canonical_hash(world, &cx);
     sched.commit::<R>(world, &cx, hash);
     report.hash = hash;
     report.phases = *sched.costs();
-    report.delta_bytes = 0; // WorldDelta encoding arrives with dzygar-proto/bridge in Phase 0 Week 2.
-    Ok(report)
+    Ok((report, delta))
 }
 
 /// Convenience: run `n` consecutive ticks, returning the report of the last one.

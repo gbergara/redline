@@ -44,6 +44,7 @@ pub fn merge(world: &mut World, patches: Vec<InfluencePatch>, _cx: &TickCtx) -> 
         let e = p.edge as usize;
         let next = inf.share_bps[e].saturating_add(p.share_delta);
         inf.share_bps[e] = next.clamp(Bps(0), Bps(10_000));
+        inf.dirty.set(p.edge);
         let target_slot = (p.target & 0x00FF_FFFF) as usize;
         if target_slot < world.countries.len() {
             world.countries.dirty.set(target_slot as u32);

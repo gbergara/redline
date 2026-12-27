@@ -116,7 +116,6 @@ impl CountryArena {
         self.pp.write_canonical(w);
         self.power_rank.write_canonical(w);
         self.ai_serial.write_canonical(w);
-        self.dirty.write_canonical(w);
     }
 }
 
@@ -198,7 +197,6 @@ impl StateArena {
         self.unrest_bps.write_canonical(w);
         self.supply_bps.write_canonical(w);
         self.terrain.write_canonical(w);
-        self.dirty.write_canonical(w);
     }
 }
 
@@ -211,6 +209,7 @@ pub struct FrontArena {
     pub strength_b: Vec<i32>,
     pub supply_a: Vec<Bps>,
     pub supply_b: Vec<Bps>,
+    pub dirty: BitSet,
 }
 
 impl FrontArena {
@@ -223,6 +222,7 @@ impl FrontArena {
             strength_b: Vec::with_capacity(n),
             supply_a: Vec::with_capacity(n),
             supply_b: Vec::with_capacity(n),
+            dirty: BitSet::with_capacity(rows),
         }
     }
 
@@ -280,6 +280,7 @@ pub struct InfluenceArena {
     pub owner: Vec<u32>,
     pub target: Vec<u32>,
     pub share_bps: Vec<Bps>,
+    pub dirty: BitSet,
 }
 
 impl InfluenceArena {
@@ -289,6 +290,7 @@ impl InfluenceArena {
             owner: Vec::with_capacity(n),
             target: Vec::with_capacity(n),
             share_bps: Vec::with_capacity(n),
+            dirty: BitSet::with_capacity(rows),
         }
     }
 
@@ -310,6 +312,7 @@ impl InfluenceArena {
 
     pub fn heap_bytes(&self) -> usize {
         heap_vec_bytes!(self.owner, self.target, self.share_bps)
+            + core::mem::size_of_val(self.dirty.words())
     }
 
     pub fn write_canonical(&self, w: &mut CanonicalHasher) {

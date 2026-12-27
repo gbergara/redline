@@ -8,9 +8,12 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use dzygar_core::rng::{PURP_AI_TIEBREAK, substream};
 use dzygar_core::{Bps, div_round, mul_bps, mul_q32};
-use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
+use dzygar_flow::{CommandQueue, Scheduler, advance_tick_with_delta};
+use dzygar_snapshot::{SnapshotMeta, decode_snapshot, encode_snapshot};
+use dzygar_world::write_hash;
 use redline_rules::{
-    Cmd, Counts, PHASE_KEYS, RedlineRules, Rung, World, hash_hex, synthetic_config,
+    Cmd, Counts, PHASE_KEYS, RULE_VERSION, RedlineRules, Rung, SYNTHETIC_PACK_HASH, World,
+    decode_world, encode_world, hash_hex, synthetic_config,
 };
 
 fn main() -> ExitCode {
@@ -214,30 +217,55 @@ struct Report {
     max_ms: f64,
     phases_ms: [f64; 8],
     hot_world: usize,
+    snapshot_raw: usize,
+    snapshot_zstd: usize,
+    snapshot_ms: f64,
+    delta_bytes_typical: u32,
     hash: String,
     rows: Option<(u32, u32)>,
 }
 
 impl Report {
     fn summary(&self) -> String {
-        let mut s = format!(
-            "rung={} seed={} ticks={} ticks/s={:.0} mean={:.3}ms p50={:.3}ms p95={:.3}ms p99={:.3}ms max={:.3}ms hot={}B hash={}",
-            self.rung,
-            self.seed,
-            self.ticks,
-            if self.mean_ns > 0.0 {
-                1e9 / self.mean_ns
-            } else {
-                0.0
-            },
-            self.mean_ns / 1e6,
-            self.p50_ms,
-            self.p95_ms,
-            self.p99_ms,
-            self.max_ms,
-            self.hot_world,
-            self.hash,
-        );
+        let mut s = if let Some((rows, passes)) = self.rows {
+            format!(
+                "rung={} seed={} rows={} passes={} row-ops={} per-pass mean={:.3}ms p50={:.3}ms p95={:.3}ms max={:.3}ms hot={}B hash={}",
+                self.rung,
+                self.seed,
+                rows,
+                passes,
+                self.ticks,
+                self.mean_ns / 1e6,
+                self.p50_ms,
+                self.p95_ms,
+                self.max_ms,
+                self.hot_world,
+                self.hash,
+            )
+        } else {
+            format!(
+                "rung={} seed={} ticks={} ticks/s={:.0} mean={:.3}ms p50={:.3}ms p95={:.3}ms p99={:.3}ms max={:.3}ms hot={}B hash={}",
+                self.rung,
+                self.seed,
+                self.ticks,
+                if self.mean_ns > 0.0 {
+                    1e9 / self.mean_ns
+                } else {
+                    0.0
+                },
+                self.mean_ns / 1e6,
+                self.p50_ms,
+                self.p95_ms,
+                self.p99_ms,
+                self.max_ms,
+                self.hot_world,
+                self.hash,
+            )
+        };
+        s.push_str(&format!(
+            "\ndelta_typical={}B snapshot={}B->{}B ({:.2}ms)",
+            self.delta_bytes_typical, self.snapshot_raw, self.snapshot_zstd, self.snapshot_ms
+        ));
         s.push_str("\nphases(ms/tick):");
         for (i, name) in PHASE_KEYS.iter().enumerate() {
             s.push_str(&format!(
@@ -279,7 +307,7 @@ impl Report {
             ));
         }
         format!(
-            "{{\n  \"schema\": 1,\n  \"commit\": \"{}\",\n  \"date\": \"{}\",\n  \"rung\": \"{}\",\n  \"seed\": {},\n  \"counts\": {{\"nations\": {}, \"states\": {}, \"fronts\": {}, \"event_cards\": {}, \"influence_edges\": {}}},\n  \"ticks\": {},\n  \"wall_ms\": {{\"mean\": {:.4}, \"p50\": {:.4}, \"p95\": {:.4}, \"p99\": {:.4}, \"max\": {:.4}}},\n  \"phases_ms\": {{{}}},\n  \"memory_bytes\": {{\"hot_world\": {}, \"rss_peak\": 0}},\n  \"snapshot\": {{\"raw\": 0, \"zstd\": 0, \"ms\": 0}},\n  \"delta_bytes_typical\": 0,\n  \"hash\": \"{}\",\n  \"target\": \"{}\",\n  \"flags\": \"{}\",\n  \"machine\": \"{}-{}\"{}\n}}\n",
+            "{{\n  \"schema\": 1,\n  \"commit\": \"{}\",\n  \"date\": \"{}\",\n  \"rung\": \"{}\",\n  \"seed\": {},\n  \"counts\": {{\"nations\": {}, \"states\": {}, \"fronts\": {}, \"event_cards\": {}, \"influence_edges\": {}}},\n  \"ticks\": {},\n  \"wall_ms\": {{\"mean\": {:.4}, \"p50\": {:.4}, \"p95\": {:.4}, \"p99\": {:.4}, \"max\": {:.4}}},\n  \"phases_ms\": {{{}}},\n  \"memory_bytes\": {{\"hot_world\": {}, \"rss_peak\": 0}},\n  \"snapshot\": {{\"raw\": {}, \"zstd\": {}, \"ms\": {:.2}}},\n  \"delta_bytes_typical\": {},\n  \"hash\": \"{}\",\n  \"target\": \"{}\",\n  \"flags\": \"{}\",\n  \"machine\": \"{}-{}\"{}\n}}\n",
             git_commit(),
             utc_now(),
             self.rung,
@@ -297,6 +325,10 @@ impl Report {
             self.max_ms,
             phases.join(", "),
             self.hot_world,
+            self.snapshot_raw,
+            self.snapshot_zstd,
+            self.snapshot_ms,
+            self.delta_bytes_typical,
             self.hash,
             env!("BUILD_TARGET"),
             if cfg!(debug_assertions) {
@@ -328,19 +360,50 @@ fn measure_world(o: &Options) -> Report {
     let ticks = o.ticks.unwrap_or_else(|| o.years.saturating_mul(365));
 
     let mut samples: Vec<u64> = Vec::with_capacity(ticks as usize);
+    let mut delta_sizes: Vec<u32> = Vec::with_capacity(ticks as usize);
     let mut phase_nanos = [0u64; 8];
     let mut hash = [0u8; 16];
 
     for _ in 0..ticks {
         let t0 = Instant::now();
-        let report = advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
-            .expect("synthetic tick cannot fail");
+        let (report, delta) =
+            advance_tick_with_delta::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
+                .expect("synthetic tick cannot fail");
         samples.push(t0.elapsed().as_nanos() as u64);
+        delta_sizes.push(delta.len() as u32);
         for (i, c) in report.phases.iter().enumerate() {
             phase_nanos[i] = phase_nanos[i].saturating_add(c.nanos);
         }
         hash = report.hash;
     }
+    delta_sizes.sort_unstable();
+    let delta_bytes_typical = if delta_sizes.is_empty() {
+        0
+    } else {
+        delta_sizes[delta_sizes.len() / 2]
+    };
+
+    // Snapshot the final state (Zstd when compiled in), verify the round trip and record sizes.
+    let raw = encode_world(&world);
+    let meta = SnapshotMeta::synthetic(
+        RULE_VERSION,
+        SYNTHETIC_PACK_HASH,
+        o.seed,
+        sched.tick(),
+        sched.rev(),
+    );
+    let snap_t0 = Instant::now();
+    let (manifest, chunks) = encode_snapshot(&raw, &meta, 3).expect("snapshot encodes");
+    let snapshot_ms = snap_t0.elapsed().as_nanos() as f64 / 1e6;
+    let restored_raw = decode_snapshot(&manifest, &chunks).expect("snapshot verifies");
+    let restored = decode_world(&restored_raw).expect("world decodes");
+    assert_eq!(
+        write_hash(&restored),
+        write_hash(&world),
+        "snapshot restore must be lossless"
+    );
+    let snapshot_raw = raw.len();
+    let snapshot_zstd = manifest.zstd_len as usize;
 
     let n = samples.len().max(1) as u64;
     let total: u64 = samples.iter().sum();
@@ -371,6 +434,10 @@ fn measure_world(o: &Options) -> Report {
         max_ms: sorted.last().copied().unwrap_or(0) as f64 / 1e6,
         phases_ms,
         hot_world,
+        snapshot_raw,
+        snapshot_zstd,
+        snapshot_ms,
+        delta_bytes_typical,
         hash: hash_hex(&hash),
         rows: None,
     }
@@ -409,7 +476,6 @@ fn measure_micro(o: &Options) -> Report {
     }
 
     let total: u64 = samples.iter().sum();
-    let mean_ns = total as f64 / passes as f64 / rows as f64;
     let mut sorted = samples;
     sorted.sort_unstable();
     let pct_ms = |p: u64| -> f64 {
@@ -417,6 +483,9 @@ fn measure_micro(o: &Options) -> Report {
         sorted[rank.min(sorted.len() - 1)] as f64 / 1e6
     };
     let mean_pass_ms = total as f64 / passes as f64 / 1e6;
+    // For the micro rung the report's wall clock is the mean/p50/p95 of one full pass over
+    // `rows` rows; `ticks` counts individual row-ops.
+    let mean_ns = mean_pass_ms * 1e6;
     Report {
         rung: "E",
         seed: o.seed,
@@ -444,6 +513,10 @@ fn measure_micro(o: &Options) -> Report {
             0.0,
         ],
         hot_world: n * (8 + 4 + 8),
+        snapshot_raw: 0,
+        snapshot_zstd: 0,
+        snapshot_ms: 0.0,
+        delta_bytes_typical: 0,
         hash: hash_hex(&checksum),
         rows: Some((rows, passes)),
     }

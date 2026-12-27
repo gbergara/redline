@@ -9,6 +9,14 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+# Zstd snapshot compression; needs an LLVM/clang toolchain able to target wasm32.
+zstd = ["dzygar-bridge/zstd", "dzygar-snapshot/zstd"]
+
 [dependencies]
 wasm-bindgen.workspace = true
+dzygar-bridge = { path = "../dzygar-bridge" }
+dzygar-proto = { path = "../dzygar-proto" }
+dzygar-snapshot = { path = "../dzygar-snapshot" }
 redline-rules = { path = "../redline-rules" }

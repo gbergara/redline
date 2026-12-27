@@ -1,0 +1,17 @@
+[package]
+name = "dzygar-snapshot"
+description = "Dzygar kernel: snapshot chunking, save manifests, blake3 verification, codec and migration hooks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Zstd compression (C zstd-sys). Native builds enable it; a wasm32 build needs an LLVM/clang
+# toolchain that can target wasm32. Without the feature snapshots use the raw codec (codec byte 0).
+zstd = ["dep:zstd"]
+
+[dependencies]
+blake3.workspace = true
+zstd = { workspace = true, optional = true }
