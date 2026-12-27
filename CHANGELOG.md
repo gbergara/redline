@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.1.0](https://github.com/gbergara/redline/compare/v1.0.1...v1.1.0) (2026-12-27)
+
+### Features
+
+* **campaign:** AI designers prototype variants and AI sellers list surplus offers ([a403c75](https://github.com/gbergara/redline/commit/a403c752df51fd5f65ac8ba5f9693effa3dd131d)), closes [#9](https://github.com/gbergara/redline/issues/9)
+
 ## [1.0.1](https://github.com/gbergara/redline/compare/v1.0.0...v1.0.1) (2026-12-27)
 
 ### Fixes
