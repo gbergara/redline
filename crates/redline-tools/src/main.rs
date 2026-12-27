@@ -4,10 +4,14 @@
 //!   redline-tools i18n build [--loc DIR]     regenerate en-XA.json from en.json
 //!   redline-tools bench publish [--reports DIR] [--paper FILE]
 //!   redline-tools pack validate [DIR]
+//!   redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict]
+//!   redline-tools provenance check [--provenance FILE] [--code DIR]
 
 mod bench;
 mod i18n;
 mod pack;
+mod parity;
+mod provenance;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -17,7 +21,9 @@ usage:
   redline-tools i18n check [--loc DIR]
   redline-tools i18n build [--loc DIR]
   redline-tools bench publish [--reports DIR] [--paper FILE]
-  redline-tools pack validate [DIR]";
+  redline-tools pack validate [DIR]
+  redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict]
+  redline-tools provenance check [--provenance FILE] [--code DIR]";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -96,6 +102,56 @@ fn run(args: &[String]) -> Result<(), Vec<String>> {
                     .unwrap_or("content"),
             );
             match pack::validate_dir(dir) {
+                Ok(msg) => {
+                    println!("{msg}");
+                    Ok(())
+                }
+                Err(errors) => Err(errors),
+            }
+        }
+        "parity" => {
+            if args.get(1).map(String::as_str) != Some("report") {
+                return Err(vec![format!("unknown parity action\n{USAGE}")]);
+            }
+            let doc = PathBuf::from(flag(args, "--doc").unwrap_or_else(|| "docs/parity.md".into()));
+            let tests = PathBuf::from(
+                flag(args, "--tests").unwrap_or_else(|| "crates/redline-rules/tests".into()),
+            );
+            let json_out = args.iter().any(|a| a == "--json");
+            let strict = args.iter().any(|a| a == "--strict");
+            let report = parity::build_report(&doc, &tests);
+            if !report.errors.is_empty() {
+                let mut errs = report.errors.clone();
+                if json_out {
+                    println!("{}", parity::report_json(&report));
+                } else {
+                    print!("{}", parity::report_text(&report));
+                }
+                errs.insert(0, "parity report failed validation".into());
+                return Err(errs);
+            }
+            if json_out {
+                println!("{}", parity::report_json(&report));
+            } else {
+                print!("{}", parity::report_text(&report));
+            }
+            if strict {
+                let errs = parity::strict_errors(&report);
+                if !errs.is_empty() {
+                    return Err(errs);
+                }
+            }
+            Ok(())
+        }
+        "provenance" => {
+            if args.get(1).map(String::as_str) != Some("check") {
+                return Err(vec![format!("unknown provenance action\n{USAGE}")]);
+            }
+            let doc = PathBuf::from(
+                flag(args, "--provenance").unwrap_or_else(|| "docs/provenance.md".into()),
+            );
+            let code = PathBuf::from(flag(args, "--code").unwrap_or_else(|| "crates".into()));
+            match provenance::check(&doc, &code) {
                 Ok(msg) => {
                     println!("{msg}");
                     Ok(())

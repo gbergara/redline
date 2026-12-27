@@ -1,0 +1,422 @@
+# Manual Stability run (paper §04 release engineering, §12 weeks 31–42).
+#
+# Tests one release the way a studio tests a build: quality, 50-year soak per seed with
+# invariants + p95 budget + late-game flatness, determinism & scale (native seq vs 1/4/8-thread
+# replay, snapshot round-trip, 10-year replay, three-browser WASM hashes). With mark ticked the
+# run tags stable/vX.Y.Z on the release commit, marks the GitHub Release and CHANGELOG heading,
+# and calls the reusable Pages workflow. Undo: delete the stable/vX.Y.Z tag, restore the release
+# notes and CHANGELOG heading, re-run Pages.
+name: Stability
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to validate (vX.Y.Z or X.Y.Z; empty = latest v* release)"
+        required: false
+        default: ""
+        type: string
+      years:
+        description: "Soak length in simulated years"
+        required: false
+        default: "50"
+        type: string
+      seeds:
+        description: "Comma-separated soak seeds"
+        required: false
+        default: "1,2,3,4,5"
+        type: string
+      budget_ms:
+        description: "Slowest allowed p95 tick in ms"
+        required: false
+        default: "12"
+        type: string
+      mark:
+        description: "Mark the release stable (stable/vX.Y.Z tag, release notes, CHANGELOG, Pages)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: "stability-${{ inputs.version || 'latest' }}"
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.resolve.outputs.ref }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      commit: ${{ steps.resolve.outputs.commit }}
+      seeds_json: ${{ steps.resolve.outputs.seeds_json }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Resolve release ref and validate inputs
+        id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SEEDS: ${{ inputs.seeds }}
+          INPUT_YEARS: ${{ inputs.years }}
+          INPUT_BUDGET_MS: ${{ inputs.budget_ms }}
+        run: |
+          set -euo pipefail
+          [[ "$INPUT_YEARS" =~ ^[0-9]+$ ]] && [ "$INPUT_YEARS" -ge 1 ] || {
+            echo "::error::years must be a positive integer: '$INPUT_YEARS'"; exit 1; }
+          [[ "$INPUT_BUDGET_MS" =~ ^[0-9]+$ ]] && [ "$INPUT_BUDGET_MS" -ge 1 ] || {
+            echo "::error::budget_ms must be a positive integer: '$INPUT_BUDGET_MS'"; exit 1; }
+          seeds_json="["
+          first=1
+          IFS=',' read -r -a seeds_arr <<< "$(printf '%s' "$INPUT_SEEDS" | tr -d ' ')"
+          for s in "${seeds_arr[@]}"; do
+            [ -n "$s" ] || continue
+            [[ "$s" =~ ^[0-9]+$ ]] || {
+              echo "::error::seed '$s' is not a non-negative integer"; exit 1; }
+            if [ "$first" -eq 1 ]; then first=0; else seeds_json+=","; fi
+            seeds_json+="\"$s\""
+          done
+          [ "$first" -eq 0 ] || { echo "::error::seeds must list at least one seed"; exit 1; }
+          seeds_json+="]"
+
+          if [ -n "$INPUT_VERSION" ]; then
+            case "$INPUT_VERSION" in
+              v*) candidate="$INPUT_VERSION" ;;
+              *) candidate="v$INPUT_VERSION" ;;
+            esac
+            if git rev-parse -q --verify "refs/tags/$candidate^{commit}" >/dev/null; then
+              ref="$candidate"
+              tag="$candidate"
+            else
+              echo "::error::release tag $candidate does not exist"; exit 1
+            fi
+          else
+            latest=$(git tag --list 'v*' --sort=-v:refname | head -1)
+            if [ -n "$latest" ]; then
+              ref="$latest"
+              tag="$latest"
+            else
+              # No release tag yet: validate main as a dry run. Marking stable refuses below.
+              ref="main"
+              tag=""
+            fi
+          fi
+          commit=$(git rev-parse "${ref}^{commit}")
+          {
+            echo "ref=$ref"
+            echo "tag=$tag"
+            echo "commit=$commit"
+            echo "seeds_json=$seeds_json"
+          } >> "$GITHUB_OUTPUT"
+          echo "stability: ref=$ref tag=${tag:-<none>} commit=$commit seeds=$seeds_json years=$INPUT_YEARS budget_ms=$INPUT_BUDGET_MS"
+
+  quality:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: jetli/wasm-pack-action@v0.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install JS workspace
+        run: npm ci
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy (workspace)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Clippy (native parallel feature)
+        run: cargo clippy -p dzygar-bench --features parallel --all-targets -- -D warnings
+      - name: Engine boundary — Dzygar library crates never depend on Redline
+        run: |
+          set -euo pipefail
+          lib_crates="crates/dzygar-core crates/dzygar-data crates/dzygar-world crates/dzygar-flow crates/dzygar-events crates/dzygar-ai crates/dzygar-proto crates/dzygar-snapshot crates/dzygar-bridge crates/dzygar-demo"
+          if grep -R -n --include=Cargo.toml -E '^\s*"?redline-[a-z-]+' $lib_crates; then
+            echo "::error::A Dzygar crate depends on redline-*; the engine boundary is broken"; exit 1
+          fi
+          echo "engine boundary ok"
+      - name: Tests
+        run: cargo test --workspace
+      - name: i18n parity (Rust catalogues and JS web workspace)
+        run: |
+          cargo run -q -p redline-tools -- i18n check
+          npm test --workspace web
+      - name: Parity coverage report
+        run: cargo run -q -p redline-tools -- parity report
+      - name: Provenance audit
+        run: cargo run -q -p redline-tools -- provenance check
+      - name: Pack validation (zero packs in Phase 0)
+        run: cargo run -q -p redline-tools -- pack validate content/
+      - name: Build WASM package (web target)
+        run: bash scripts/build-wasm.sh web
+      - name: Build web bundle
+        run: npm run build --workspace web --if-present
+      - name: Bundle size budgets (app shell, WASM, first load)
+        run: |
+          if [ -d web/dist ]; then
+            bash scripts/check-budgets.sh
+          else
+            echo "web/dist not present yet — check-budgets skipped (no web build script in this phase)"
+          fi
+      - name: Determinism — sequential hash equals native 1/4/8-thread parallel hash
+        run: |
+          set -euo pipefail
+          cargo build --release -q -p dzygar-bench
+          seq=$(./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+          h365=$(./target/release/dzygar-bench replay --seed 42 --years 1 | sed 's/.*hash=//')
+          echo "sequential hash=$seq (365d=$h365)"
+          cargo build --release -q -p dzygar-bench --features parallel
+          for t in 1 4 8; do
+            par=$(RAYON_NUM_THREADS=$t ./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+            echo "threads=$t hash=$par"
+            test "$par" = "$seq" || { echo "::error::parallel hash differs with $t threads"; exit 1; }
+          done
+          {
+            echo "REDLINE_EXPECTED_HASH_10Y=$seq"
+            echo "REDLINE_EXPECTED_HASH_365=$h365"
+          } >> "$GITHUB_ENV"
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: WASM worker smoke — single-thread WASM hash equals native hash in three engines
+        run: npm run e2e:smoke --workspace web
+      - name: Worker protocol smoke — init / cmd / advance / save / restore in three engines
+        run: npm run e2e:protocol --workspace web
+      - name: Benchmark smoke — S rung, 1 year
+        run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
+      - name: Bench ledger in the paper is up to date
+        run: |
+          cargo run -q -p redline-tools -- bench publish --reports bench/reports --paper docs/initial-design/index.html
+          git diff --exit-code docs/initial-design/index.html
+
+  soak:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(needs.resolve.outputs.seeds_json) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release bench
+        run: cargo build --release -q -p dzygar-bench
+      - name: Soak seed ${{ matrix.seed }} — invariants, p95 budget and late-game flatness
+        run: |
+          set -euo pipefail
+          ./target/release/dzygar-bench soak \
+            --seed "${{ matrix.seed }}" \
+            --years "${{ inputs.years }}" \
+            --budget-ms "${{ inputs.budget_ms }}" \
+            --rung S \
+            --out "soak-seed-${{ matrix.seed }}.json" | tee "soak-seed-${{ matrix.seed }}.log"
+      - name: Record soak hash and summary
+        if: always()
+        run: |
+          set -euo pipefail
+          json="soak-seed-${{ matrix.seed }}.json"
+          if [ -f "$json" ]; then
+            hash=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hash"])' "$json")
+            {
+              echo "### Soak seed ${{ matrix.seed }}"
+              echo '```'
+              cat "soak-seed-${{ matrix.seed }}.log" 2>/dev/null || true
+              echo '```'
+              echo "- replay hash: \`$hash\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-seed-${{ matrix.seed }}
+          path: |
+            soak-seed-${{ matrix.seed }}.json
+            soak-seed-${{ matrix.seed }}.log
+          if-no-files-found: warn
+
+  determinism:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: jetli/wasm-pack-action@v0.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install JS workspace
+        run: npm ci
+      - name: Snapshot round-trip and determinism contract tests
+        run: cargo test -p redline-rules --test determinism
+      - name: Native replay — sequential 10-year hash per soak seed
+        id: replay
+        env:
+          SEEDS_JSON: ${{ needs.resolve.outputs.seeds_json }}
+        run: |
+          set -euo pipefail
+          cargo build --release -q -p dzygar-bench
+          python3 -c 'import json, os; print("\n".join(str(s) for s in json.loads(os.environ["SEEDS_JSON"])))' > replay-seeds.txt
+          : > native-hashes.txt
+          first_hash=""
+          first_365=""
+          while IFS= read -r seed; do
+            seq=$(./target/release/dzygar-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
+            h365=$(./target/release/dzygar-bench replay --seed "$seed" --years 1 | sed 's/.*hash=//')
+            echo "seed=$seed sequential 10y=$seq 365d=$h365"
+            if [ -z "$first_hash" ]; then
+              first_hash="$seq"
+              first_365="$h365"
+            fi
+            echo "$seed $seq $h365" >> native-hashes.txt
+          done < replay-seeds.txt
+          {
+            echo "REDLINE_EXPECTED_HASH_10Y=$first_hash"
+            echo "REDLINE_EXPECTED_HASH_365=$first_365"
+          } >> "$GITHUB_ENV"
+      - name: Native replay — 1/4/8-thread parallel equals sequential for every seed
+        run: |
+          set -euo pipefail
+          cargo build --release -q -p dzygar-bench --features parallel
+          while read -r seed seq h365; do
+            for t in 1 4 8; do
+              par=$(RAYON_NUM_THREADS=$t ./target/release/dzygar-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
+              echo "seed=$seed threads=$t hash=$par expected=$seq"
+              test "$par" = "$seq" || {
+                echo "::error::parallel hash differs for seed $seed with $t threads"; exit 1; }
+            done
+          done < native-hashes.txt
+      - name: Build WASM package (web target)
+        run: bash scripts/build-wasm.sh web
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: WASM worker smoke — browser 10-year hash equals native in Chromium, Firefox, WebKit
+        run: npm run e2e:smoke --workspace web
+      - name: Worker protocol smoke — init / cmd / advance / save / restore in three engines
+        run: npm run e2e:protocol --workspace web
+
+  stable:
+    needs: [resolve, quality, soak, determinism]
+    if: ${{ inputs.mark }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ needs.resolve.outputs.tag }}
+      RESOLVED_COMMIT: ${{ needs.resolve.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Tag stable/vX.Y.Z on the release commit and mark the GitHub Release
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          if [ -z "$tag" ]; then
+            echo "::error::mark requires a release tag; no v* tag was resolved (pass version)"
+            exit 1
+          fi
+          git fetch --tags --force origin main
+          git rev-parse -q --verify "refs/tags/$tag" >/dev/null
+          commit=$(git rev-parse "$tag^{commit}")
+          [ "$commit" = "$RESOLVED_COMMIT" ] || {
+            echo "::error::resolved commit $RESOLVED_COMMIT differs from $tag ($commit)"; exit 1; }
+          stable="stable/$tag"
+          existing=$(git ls-remote --tags origin "refs/tags/$stable" | awk '{print $1}')
+          if [ -n "$existing" ]; then
+            if [ "$existing" = "$commit" ]; then
+              echo "stable tag $stable already points at $commit"
+            else
+              echo "::error::$stable already exists at $existing, expected $commit; delete it first (Stability undo)"
+              exit 1
+            fi
+          else
+            git tag "$stable" "$commit"
+            git push origin "refs/tags/$stable"
+          fi
+          body=$(gh release view "$tag" --json body -q .body 2>/dev/null || true)
+          marker="**Stable** — marked by [Stability run ${{ github.run_id }}](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) on $commit."
+          if printf '%s' "$body" | grep -qF "**Stable** — marked by"; then
+            echo "release notes already carry the stable marker"
+          else
+            if [ -n "$body" ]; then
+              notes=$(printf '%s\n\n%s' "$body" "$marker")
+            else
+              notes="$marker"
+            fi
+            gh release edit "$tag" --notes "$notes"
+          fi
+      - name: Update CHANGELOG heading for the stable release
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          if [ ! -f CHANGELOG.md ]; then
+            echo "CHANGELOG.md not present on this revision — skipping heading update"
+            exit 0
+          fi
+          python3 - "$tag" <<'PY'
+          import re
+          import sys
+
+          tag = sys.argv[1]
+          path = "CHANGELOG.md"
+          text = open(path, encoding="utf-8").read()
+          pat = re.compile(r"^(## \[?" + re.escape(tag) + r"\b.*)$", re.M)
+          m = pat.search(text)
+          if not m:
+              print(f"CHANGELOG.md has no heading for {tag}; leaving unchanged")
+              sys.exit(0)
+          line = m.group(1)
+          if "Stable" in line:
+              print("CHANGELOG heading already marked stable")
+              sys.exit(0)
+          new_line = line.rstrip() + " — Stable"
+          open(path, "w", encoding="utf-8").write(text[:m.start(1)] + new_line + text[m.end(1):])
+          print(f"marked CHANGELOG heading: {new_line}")
+          PY
+          if git diff --quiet -- CHANGELOG.md; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CHANGELOG.md
+          git commit -m "docs(release): mark $tag stable [skip ci]"
+          git push origin HEAD:main
+
+  pages:
+    needs: [stable]
+    if: ${{ inputs.mark }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
