@@ -1,0 +1,17 @@
+[package]
+name = "dzygar-bench"
+description = "Dev-only Dzygar scale lab: huge-N world benchmarks, replays and JSON reports (Appendix C)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+parallel = ["dzygar-flow/parallel"]
+
+[dependencies]
+dzygar-core = { path = "../dzygar-core" }
+dzygar-world = { path = "../dzygar-world" }
+dzygar-flow = { path = "../dzygar-flow" }
+redline-rules = { path = "../redline-rules" }

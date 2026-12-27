@@ -1,0 +1,17 @@
+[package]
+name = "redline-rules"
+description = "Redline game rules on Dzygar: the eight phases, SoA arenas, commands and canonical state."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Native dev/bench only; forwards to dzygar-flow's deterministic schedule-only parallel eval.
+parallel = ["dzygar-flow/parallel"]
+
+[dependencies]
+dzygar-core = { path = "../dzygar-core" }
+dzygar-world = { path = "../dzygar-world" }
+dzygar-flow = { path = "../dzygar-flow" }

@@ -14,7 +14,25 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
 
 ## Status
 
-Pre-implementation: the design paper is the only artefact so far. The game's hosting model is specified in §04 (GitHub Pages stable at `/redline/`, latest at `/redline/latest/`); until the game exists, the Pages site serves the paper.
+**Phase 0 — kernel truth (in progress).** The Cargo workspace now carries the first vertical slice of the paper's §04/§05 kernel:
+
+- `crates/dzygar-core` — fixed-point arithmetic (rules O1–O5: `mul_bps`, `mul_micro`, `mul_q32`, `div_round`), generational handles, keyed RNG substreams (`substream(seed, tick, actor, purpose)`), Gregorian calendar math on `Tick` day numbers, canonical xxh3-128 hashing.
+- `crates/dzygar-world` — `BitSet`, generational `Slots`, canonical state encoding.
+- `crates/dzygar-flow` — cadence tiers (D/W/M/Q with monthly stagger), phase barriers, sequential and optional native-parallel `run_phase`, deterministic merge, revision-fenced `CommandQueue`, `Scheduler` and `advance_tick`.
+- `crates/redline-rules` — Redline's eight phases as Phase 0 budgeted stubs (Economy → Events), SoA arenas, the synthetic world generator for Scale-Lab rungs S/M/L/XL, commands and the canonical state hash.
+- `crates/dzygar-bench` — headless Scale-Lab CLI (`bench`, `replay`, `report`) writing Appendix-C JSON under `bench/reports/`.
+- `crates/redline-wasm` — wasm32 replay entry points (`replay_hash`) that match the native hash.
+
+Operating manual extracted from the paper: [`AGENTS.md`](AGENTS.md), [`DESIGN.md`](DESIGN.md) and [`skills/`](skills/).
+
+```sh
+cargo test --workspace
+cargo run --release -p dzygar-bench -- bench 20y --rung S --seed 42
+cargo run --release -p dzygar-bench -- replay --seed 42 --years 10
+cargo build -p redline-wasm --target wasm32-unknown-unknown --release
+```
+
+Still to come in Phase 0: snapshot/restore (`dzygar-snapshot`), deltas and the worker bridge (`dzygar-proto`, `dzygar-bridge`), the browser WASM smoke in a Web Worker, i18n scaffolding (`en`, `es`, `en-XA`), and release/Pages engineering. Phase 1 (the 12-nation vertical slice on GitHub Pages) starts after the Phase 0 exit criteria are green. The Pages site keeps serving the paper until the game exists.
 
 ## Reading locally
 

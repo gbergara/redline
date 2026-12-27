@@ -1,0 +1,10 @@
+[package]
+name = "dzygar-core"
+description = "Dzygar kernel: fixed-point arithmetic, generational IDs, keyed RNG substreams, calendar math and canonical hashing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+xxhash-rust.workspace = true

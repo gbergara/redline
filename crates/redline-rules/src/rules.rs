@@ -1,0 +1,232 @@
+//! Redline's [`RuleSet`]: the eight phases, cadence table, shard planning, deterministic merge
+//! and tick-boundary command intake.
+
+use dzygar_core::{Bps, Cents};
+use dzygar_flow::{Cadence, Command, MergeOutcome, RejectCode, RuleSet, TickCtx};
+
+use crate::ids::CountryId;
+use crate::phases::{self, Patch};
+use crate::world::World;
+
+/// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
+pub const RULE_VERSION: u16 = 1;
+
+/// The eight phases, always in this order (paper §04, Fig. 2).
+pub const PHASE_COUNT: usize = 8;
+
+pub const PHASE_KEYS: [&str; PHASE_COUNT] = [
+    "phase.economy",
+    "phase.politics",
+    "phase.diplomacy",
+    "phase.influence",
+    "phase.ai",
+    "phase.supply",
+    "phase.combat",
+    "phase.events",
+];
+
+/// Language-neutral command actions accepted at the tick boundary (D6).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Cmd {
+    Noop,
+    SetStability { country: CountryId, value: Bps },
+    AddTreasury { country: CountryId, delta: Cents },
+}
+
+/// Zero-sized marker implementing the Dzygar [`RuleSet`] for Redline.
+#[derive(Copy, Clone, Debug, Default)]
+pub struct RedlineRules;
+
+impl RuleSet for RedlineRules {
+    type World = World;
+    type Shard = u32;
+    type Patch = Patch;
+    type Cmd = Cmd;
+
+    const PHASES: usize = PHASE_COUNT;
+
+    fn phase_key(phase: usize) -> &'static str {
+        PHASE_KEYS.get(phase).copied().unwrap_or("phase.unknown")
+    }
+
+    fn phase_cadence(phase: usize) -> Cadence {
+        match phase {
+            // Economy: D drift · W prices/trade · M budget close · Q inflation/GDP/cycle.
+            0 => Cadence::D
+                .union(Cadence::W)
+                .union(Cadence::M)
+                .union(Cadence::Q),
+            // Politics: D drift · M faction decay · Q rank inputs.
+            1 => Cadence::D.union(Cadence::M).union(Cadence::Q),
+            // Diplomacy: W vote tally / bloc agenda · M.
+            2 => Cadence::W.union(Cadence::M),
+            // Influence: D drift · W auto-influence · M auto-influence / independence.
+            3 => Cadence::D.union(Cadence::W).union(Cadence::M),
+            // AI: D ops · W fronts · M cabinet (staggered) · Q grand strategy.
+            4 => Cadence::D
+                .union(Cadence::W)
+                .union(Cadence::M)
+                .union(Cadence::Q),
+            // Supply: D active fronts · W network reflow.
+            5 => Cadence::D.union(Cadence::W),
+            // Combat: D.
+            6 => Cadence::D,
+            // Events: D timing-wheel drains · M condition cadence.
+            7 => Cadence::D.union(Cadence::M),
+            _ => Cadence::NONE,
+        }
+    }
+
+    fn plan_phase(world: &Self::World, phase: usize, cx: &TickCtx) -> Vec<u32> {
+        match phase {
+            0 => phases::economy::plan(world, cx),
+            1 => phases::politics::plan(world, cx),
+            2 => phases::diplomacy::plan(world, cx),
+            3 => phases::influence::plan(world, cx),
+            4 => phases::ai::plan(world, cx),
+            5 => phases::supply::plan(world, cx),
+            6 => phases::combat::plan(world, cx),
+            7 => phases::events::plan(world, cx),
+            _ => Vec::new(),
+        }
+    }
+
+    fn eval_shard(world: &Self::World, phase: usize, shard: &u32, cx: &TickCtx) -> Patch {
+        match phase {
+            0 => Patch::Economy(phases::economy::eval(world, *shard, cx)),
+            1 => Patch::Politics(phases::politics::eval(world, *shard, cx)),
+            2 => Patch::Diplomacy(phases::diplomacy::eval(world, *shard, cx)),
+            3 => Patch::Influence(phases::influence::eval(world, *shard, cx)),
+            4 => Patch::Ai(phases::ai::eval(world, *shard, cx)),
+            5 => Patch::Supply(phases::supply::eval(world, *shard, cx)),
+            6 => Patch::Combat(phases::combat::eval(world, *shard, cx)),
+            7 => Patch::Events(phases::events::eval(world, *shard, cx)),
+            _ => unreachable!("phase index validated by the driver"),
+        }
+    }
+
+    fn merge_phase(
+        world: &mut Self::World,
+        phase: usize,
+        patches: Vec<Patch>,
+        cx: &TickCtx,
+    ) -> MergeOutcome {
+        // The driver hands patches over in plan order; every phase module asserts ascending keys.
+        match phase {
+            0 => phases::economy::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Economy(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            1 => phases::politics::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Politics(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            2 => phases::diplomacy::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Diplomacy(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            3 => phases::influence::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Influence(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            4 => phases::ai::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Ai(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            5 => phases::supply::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Supply(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            6 => phases::combat::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Combat(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            7 => phases::events::merge(
+                world,
+                collect(patches, |p| match p {
+                    Patch::Events(x) => Some(x),
+                    _ => None,
+                }),
+                cx,
+            ),
+            _ => MergeOutcome::default(),
+        }
+    }
+
+    fn apply_command(
+        world: &mut Self::World,
+        cmd: &Command<Cmd>,
+        _cx: &TickCtx,
+    ) -> Result<(), RejectCode> {
+        match &cmd.action {
+            Cmd::Noop => Ok(()),
+            Cmd::SetStability { country, value } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if !(0..=10_000).contains(&value.0) {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                world.countries.stability[slot] = *value;
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+            Cmd::AddTreasury { country, delta } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                let slot = country.slot();
+                world.countries.treasury[slot] =
+                    world.countries.treasury[slot].saturating_add(*delta);
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+        }
+    }
+
+    fn on_commit(world: &mut Self::World, _cx: &TickCtx) {
+        // Commit boundary: dirty sets from this tick's merges are cleared for the next one.
+        world.countries.dirty.clear_all();
+        world.states.dirty.clear_all();
+    }
+}
+
+fn collect<T>(patches: Vec<Patch>, f: impl Fn(Patch) -> Option<T>) -> Vec<T> {
+    let mut out = Vec::with_capacity(patches.len());
+    for p in patches {
+        match f(p) {
+            Some(v) => out.push(v),
+            None => debug_assert!(false, "patch variant does not match its phase"),
+        }
+    }
+    out
+}

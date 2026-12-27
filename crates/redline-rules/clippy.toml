@@ -1,0 +1,7 @@
+# Simulation-path bans (paper §04 / D1, D3): no floats and no hash-ordered iteration in state.
+disallowed-types = [
+    "std::collections::HashMap",
+    "std::collections::HashSet",
+    "f32",
+    "f64",
+]
