@@ -1,5 +1,5 @@
-# Pull-request gate: Conventional Commits + the same Rust/WASM checks a release runs.
-# Release and Pages workflows arrive with the first static site (Phase 0 Week 2).
+# Pull-request gate: Conventional Commits + the same checks a release runs.
+# Release and Pages workflows live in release.yml / deploy-pages.yml.
 name: CI
 
 on:
@@ -50,21 +50,61 @@ jobs:
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - uses: jetli/wasm-pack-action@v0.4.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install JS workspace
+        run: npm ci
       - name: Format
         run: cargo fmt --check
       - name: Clippy (workspace)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Clippy (native parallel feature)
         run: cargo clippy -p dzygar-bench --features parallel --all-targets -- -D warnings
-      - name: Tests
-        run: cargo test --workspace
-      - name: Simulation crates compile for wasm32
-        run: cargo build -p redline-wasm --target wasm32-unknown-unknown --release
-      - name: Determinism smoke — sequential hash equals native parallel hash
+      - name: Engine boundary — Dzygar library crates never depend on Redline
         run: |
           set -euo pipefail
-          cargo run --release -q -p dzygar-bench -- replay --seed 42 --years 2 | tee /tmp/seq.txt
-          cargo run --release -q -p dzygar-bench --features parallel -- replay --seed 42 --years 2 | tee /tmp/par.txt
-          test "$(sed 's/.*hash=//' /tmp/seq.txt)" = "$(sed 's/.*hash=//' /tmp/par.txt)"
+          lib_crates="crates/dzygar-core crates/dzygar-data crates/dzygar-world crates/dzygar-flow crates/dzygar-events crates/dzygar-ai crates/dzygar-proto crates/dzygar-snapshot crates/dzygar-bridge crates/dzygar-demo"
+          if grep -R -n --include=Cargo.toml -E '^\s*"?redline-[a-z-]+' $lib_crates; then
+            echo "::error::A Dzygar crate depends on redline-*; the engine boundary is broken"; exit 1
+          fi
+          echo "engine boundary ok (dzygar-bench is the dev-only harness that links a game RuleSet)"
+      - name: Tests
+        run: cargo test --workspace
+      - name: i18n parity (Rust catalogues and JS web workspace)
+        run: |
+          cargo run -q -p redline-tools -- i18n check
+          npm test --workspace web
+      - name: Pack validation (zero packs in Phase 0)
+        run: cargo run -q -p redline-tools -- pack validate content/
+      - name: Build WASM package (web target)
+        run: bash scripts/build-wasm.sh web
+      - name: Determinism — sequential hash equals native 1/4/8-thread parallel hash
+        run: |
+          set -euo pipefail
+          cargo build --release -q -p dzygar-bench
+          seq=$(./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+          h365=$(./target/release/dzygar-bench replay --seed 42 --years 1 | sed 's/.*hash=//')
+          echo "sequential hash=$seq (365d=$h365)"
+          cargo build --release -q -p dzygar-bench --features parallel
+          for t in 1 4 8; do
+            par=$(RAYON_NUM_THREADS=$t ./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+            echo "threads=$t hash=$par"
+            test "$par" = "$seq" || { echo "::error::parallel hash differs with $t threads"; exit 1; }
+          done
+          {
+            echo "REDLINE_EXPECTED_HASH_10Y=$seq"
+            echo "REDLINE_EXPECTED_HASH_365=$h365"
+          } >> "$GITHUB_ENV"
+      - name: Install Playwright browsers (Chromium, Firefox, WebKit)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: WASM worker smoke — single-thread WASM hash equals native hash in three engines
+        run: npm run e2e:smoke --workspace web
       - name: Benchmark smoke — S rung, 1 year
-        run: cargo run --release -q -p dzygar-bench -- bench 1y --rung S --seed 42
+        run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
+      - name: Bench ledger in the paper is up to date
+        run: |
+          cargo run -q -p redline-tools -- bench publish --reports bench/reports --paper docs/initial-design/index.html
+          git diff --exit-code docs/initial-design/index.html
