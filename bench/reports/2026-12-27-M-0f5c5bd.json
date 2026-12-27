@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "commit": "0f5c5bd",
+  "date": "2026-12-27T16:07:22Z",
+  "rung": "M",
+  "seed": 42,
+  "counts": {"nations": 2000, "states": 12000, "fronts": 1000, "event_cards": 500000, "influence_edges": 50000},
+  "ticks": 7300,
+  "wall_ms": {"mean": 0.4707, "p50": 0.4322, "p95": 0.6456, "p99": 0.8978, "max": 6.2227},
+  "phases_ms": {"economy": 0.0499, "politics": 0.0298, "diplomacy": 0.0144, "influence": 0.0235, "ai": 0.0120, "supply": 0.0052, "combat": 0.0094, "events": 0.0190},
+  "memory_bytes": {"hot_world": 1664520, "rss_peak": 0},
+  "snapshot": {"raw": 1443866, "zstd": 510423, "ms": 6.85},
+  "delta_bytes_typical": 6702,
+  "hash": "f9fbd1f45cd9fc36bee8c948852e79eb",
+  "target": "aarch64-apple-darwin",
+  "flags": "release lto=thin",
+  "machine": "macos-aarch64"
+}
