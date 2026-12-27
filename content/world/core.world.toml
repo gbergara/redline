@@ -1,0 +1,78 @@
+schema = 1
+id = "core.world"
+kind = "world"
+version = 1
+
+flags = ["cooperation_verified", "detente", "global_security_mandate"]
+modifiers = ["oil_shock", "sanctions_regime"]
+
+[[countries]]
+tag = "USA"
+name = "loc:country.usa"
+rank = 0
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "CHN"
+name = "loc:country.chn"
+rank = 1
+p5 = true
+
+[[countries]]
+tag = "RUS"
+name = "loc:country.rus"
+rank = 1
+p5 = true
+
+[[countries]]
+tag = "DEU"
+name = "loc:country.deu"
+rank = 2
+nato_founder = true
+
+[[countries]]
+tag = "JPN"
+name = "loc:country.jpn"
+rank = 2
+
+[[countries]]
+tag = "GBR"
+name = "loc:country.gbr"
+rank = 2
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "FRA"
+name = "loc:country.fra"
+rank = 2
+p5 = true
+nato_founder = true
+
+[[countries]]
+tag = "IND"
+name = "loc:country.ind"
+rank = 2
+
+[[countries]]
+tag = "BRA"
+name = "loc:country.bra"
+rank = 3
+
+[[countries]]
+tag = "TUR"
+name = "loc:country.tur"
+rank = 3
+nato_founder = true
+
+[[countries]]
+tag = "POL"
+name = "loc:country.pol"
+rank = 3
+nato_founder = true
+
+[[countries]]
+tag = "ZAF"
+name = "loc:country.zaf"
+rank = 3

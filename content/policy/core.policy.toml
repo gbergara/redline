@@ -1,0 +1,99 @@
+schema = 1
+id = "core.policy"
+kind = "policy"
+version = 1
+
+[[policies]]
+id = "fiscal_anchor"
+title = "loc:policy.fiscal_anchor.title"
+description = "loc:policy.fiscal_anchor.description"
+cost_pp = 100
+duration_days = 180
+effects = [
+  { kind = "add_treasury", country = "USA", cents = -2000000 },
+  { kind = "add_stability", country = "USA", delta_bps = -250 },
+]
+
+[[policies]]
+id = "public_investment"
+title = "loc:policy.public_investment.title"
+description = "loc:policy.public_investment.description"
+cost_pp = 120
+duration_days = 360
+effects = [
+  { kind = "add_treasury", country = "USA", cents = -5000000 },
+  { kind = "add_stability", country = "USA", delta_bps = 100 },
+]
+
+[[policies]]
+id = "monetary_tightening"
+title = "loc:policy.monetary_tightening.title"
+description = "loc:policy.monetary_tightening.description"
+cost_pp = 80
+duration_days = 180
+requires = ["fiscal_anchor"]
+effects = [
+  { kind = "change_tax", country = "USA", tax = "corporate", delta_bps = 200 },
+]
+
+[[policies]]
+id = "tax_base_reform"
+title = "loc:policy.tax_base_reform.title"
+description = "loc:policy.tax_base_reform.description"
+cost_pp = 100
+duration_days = 360
+requires = ["fiscal_anchor"]
+effects = [
+  { kind = "change_tax", country = "USA", tax = "corporate", delta_bps = 200 },
+  { kind = "change_tax", country = "USA", tax = "personal", delta_bps = 150 },
+  { kind = "add_stability", country = "USA", delta_bps = -150 },
+]
+
+[[policies]]
+id = "energy_modernization"
+title = "loc:policy.energy_modernization.title"
+description = "loc:policy.energy_modernization.description"
+cost_pp = 110
+duration_days = 360
+requires = ["public_investment", "tax_base_reform"]
+effects = [
+  { kind = "add_treasury", country = "USA", cents = -4000000 },
+  { kind = "apply_modifier", country = "USA", modifier = "oil_shock", days = 180 },
+]
+
+[[policies]]
+id = "trade_opening"
+title = "loc:policy.trade_opening.title"
+description = "loc:policy.trade_opening.description"
+cost_pp = 90
+duration_days = 300
+requires = ["public_investment"]
+effects = [
+  { kind = "change_tax", country = "USA", tax = "corporate", delta_bps = -150 },
+  { kind = "add_stability", country = "USA", delta_bps = 100 },
+]
+
+[[policies]]
+id = "social_compact"
+title = "loc:policy.social_compact.title"
+description = "loc:policy.social_compact.description"
+cost_pp = 90
+duration_days = 240
+requires = ["tax_base_reform"]
+effects = [
+  { kind = "add_treasury", country = "USA", cents = -2000000 },
+  { kind = "add_stability", country = "USA", delta_bps = 400 },
+]
+
+[[policies]]
+id = "industrial_strategy"
+title = "loc:policy.industrial_strategy.title"
+description = "loc:policy.industrial_strategy.description"
+cost_pp = 110
+duration_days = 360
+requires = ["energy_modernization", "trade_opening"]
+gate = { kind = "country_stability_gte", country = "USA", bps = 4000 }
+effects = [
+  { kind = "add_stability", country = "USA", delta_bps = 150 },
+  { kind = "add_war_support", country = "USA", delta_bps = 100 },
+]

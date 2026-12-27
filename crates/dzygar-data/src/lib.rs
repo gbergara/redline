@@ -5,11 +5,18 @@
 //! Compilation of TOML sources into these types lands with the content pipeline (Phase 2).
 #![forbid(unsafe_code)]
 
+pub mod compile;
+pub mod compiled;
 pub mod cond;
 pub mod effect;
 pub mod mode;
 pub mod pack;
+pub mod raw;
 
+pub use compile::{build_dir, compile_dir, repo_content_dir};
+pub use compiled::{
+    CompiledContent, CompiledEvent, CompiledPack, CompiledPolicy, PackKind, WorldDef,
+};
 pub use cond::{Cond, MAX_PREDICATE_DEPTH, TagId, predicate_depth, validate_predicate};
 pub use effect::{Effect, TaxKind};
 pub use mode::{GateTier, HazardCurve, ModeProfile};

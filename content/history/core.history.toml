@@ -1,0 +1,168 @@
+schema = 1
+id = "core.history"
+kind = "history"
+version = 1
+
+[[events]]
+id = "era.2001.transcontinental_security_shock"
+title = "loc:event.security_shock.title"
+summary = "loc:event.security_shock.summary"
+tags = ["security", "historical:2001"]
+
+[events.window]
+earliest = "2001-04-01"
+latest = "2003-09-30"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 420
+min_mtth_days = 21
+max_mtth_days = 1200
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "world_tension_between", lo_bps = 2800, hi_bps = 9000 },
+  { kind = "country_stability_gte", country = "USA", bps = 4500 },
+  { kind = "not", of = { kind = "flag", country = "USA", flag = "detente" } },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "has_posture", country = "USA", posture = "assert" }
+factor_bps = 7000
+
+[[events.mtth_modifiers]]
+cond = { kind = "world_tension_between", lo_bps = 6000, hi_bps = 10000 }
+factor_bps = 8000
+
+[[events.choices]]
+id = "cooperative"
+title = "loc:event.security_shock.choice.cooperative"
+ai_weight = 40
+effects = [
+  { kind = "add_stability", country = "USA", delta_bps = 100 },
+  { kind = "set_flag", country = "USA", flag = "cooperation_verified" },
+]
+
+[[events.choices]]
+id = "assertive"
+title = "loc:event.security_shock.choice.assertive"
+ai_weight = 60
+effects = [
+  { kind = "add_war_support", country = "USA", delta_bps = 250 },
+  { kind = "add_stability", country = "USA", delta_bps = -100 },
+  { kind = "add_influence", from = "USA", to = "CHN", delta_bps = -100 },
+]
+
+[events.alt]
+title = "loc:event.security_shock.alt"
+effects = [
+  { kind = "add_stability", country = "USA", delta_bps = -50 },
+]
+
+[[events]]
+id = "era.2003.transcontinental_disarmament_crisis"
+title = "loc:event.disarmament_crisis.title"
+summary = "loc:event.disarmament_crisis.summary"
+tags = ["security", "proliferation", "historical:2003"]
+
+[events.window]
+earliest = "2002-09-01"
+latest = "2004-06-30"
+
+[events.scheduling]
+cadence = "weekly"
+base_mtth_days = 240
+min_mtth_days = 30
+max_mtth_days = 900
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "any", items = [
+    { kind = "flag", country = "USA", flag = "global_security_mandate" },
+    { kind = "has_posture", country = "USA", posture = "assert" },
+  ] },
+  { kind = "country_stability_gte", country = "GBR", bps = 4000 },
+  { kind = "not", of = { kind = "flag", country = "CHN", flag = "cooperation_verified" } },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "country_stability_gte", country = "RUS", bps = 5000 }
+factor_bps = 8500
+
+[[events.choices]]
+id = "inspection"
+title = "loc:event.disarmament_crisis.choice.inspection"
+ai_weight = 45
+effects = [
+  { kind = "add_stability", country = "RUS", delta_bps = 150 },
+  { kind = "add_stability", country = "USA", delta_bps = 100 },
+]
+
+[[events.choices]]
+id = "pressure"
+title = "loc:event.disarmament_crisis.choice.pressure"
+ai_weight = 55
+effects = [
+  { kind = "add_war_support", country = "USA", delta_bps = 200 },
+  { kind = "add_war_support", country = "RUS", delta_bps = 150 },
+  { kind = "add_influence", from = "RUS", to = "USA", delta_bps = -80 },
+]
+
+[events.alt]
+title = "loc:event.disarmament_crisis.alt"
+effects = [
+  { kind = "apply_modifier", country = "USA", modifier = "sanctions_regime", days = 90 },
+]
+
+[[events]]
+id = "era.2008.liquidity_contagion"
+title = "loc:event.liquidity_contagion.title"
+summary = "loc:event.liquidity_contagion.summary"
+tags = ["finance", "historical:2008"]
+
+[events.window]
+earliest = "2007-08-01"
+latest = "2010-12-31"
+
+[events.scheduling]
+cadence = "monthly"
+base_mtth_days = 360
+min_mtth_days = 60
+max_mtth_days = 1080
+
+[events.prereqs]
+kind = "all"
+items = [
+  { kind = "world_tension_between", lo_bps = 1000, hi_bps = 8000 },
+  { kind = "country_stability_gte", country = "DEU", bps = 4500 },
+]
+
+[[events.mtth_modifiers]]
+cond = { kind = "world_tension_between", lo_bps = 4000, hi_bps = 10000 }
+factor_bps = 7500
+
+[[events.choices]]
+id = "coordinated"
+title = "loc:event.liquidity_contagion.choice.coordinated"
+ai_weight = 50
+effects = [
+  { kind = "add_stability", country = "DEU", delta_bps = 120 },
+  { kind = "add_treasury", country = "DEU", cents = -1000000 },
+]
+
+[[events.choices]]
+id = "unilateral"
+title = "loc:event.liquidity_contagion.choice.unilateral"
+ai_weight = 50
+effects = [
+  { kind = "add_stability", country = "DEU", delta_bps = 80 },
+  { kind = "add_influence", from = "DEU", to = "FRA", delta_bps = -50 },
+]
+
+[events.alt]
+title = "loc:event.liquidity_contagion.alt"
+effects = [
+  { kind = "add_war_support", country = "DEU", delta_bps = -50 },
+]
