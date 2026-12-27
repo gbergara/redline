@@ -102,6 +102,109 @@ async function waitForReady(page) {
   );
 }
 
+
+async function patchBestEffort(context) {
+  await context.addInitScript(() => {
+    try {
+      if (navigator.storage) {
+        Object.defineProperty(navigator.storage, 'persist', {
+          value: async () => false,
+          configurable: true,
+        });
+      }
+    } catch {
+      // patch is best-effort; the real browser answer still works
+    }
+  });
+}
+
+async function runLocalePass(name, engine, url, locale) {
+  const browser = await engine.launch({ headless: true });
+  const problems = [];
+  const check = (cond, msg) => {
+    if (!cond) problems.push(msg);
+  };
+  try {
+    const context = await browser.newContext();
+    await patchBestEffort(context);
+    await context.addInitScript((loc) => {
+      try {
+        localStorage.setItem('redline.locale', loc);
+      } catch {
+        // storage unavailable
+      }
+    }, locale);
+    const page = await context.newPage();
+    const consoleErrors = [];
+    page.on('pageerror', (e) => consoleErrors.push(String(e)));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    await page.goto(`${url}${SUBPATH}`);
+    await waitForReady(page);
+    await waitTick(page, 0);
+
+    const expected = {
+      es: { heading: 'Programas de política', tab: 'Mando', token: 'Laboratorio de fichas de unidad' },
+      'en-XA': { heading: 'Pooliicy proograams', tab: 'Coommaand', token: 'UUniit Tookeen Laab' },
+    }[locale];
+    const heading = (await page.textContent('[data-testid="policy-panel"] h2')) ?? '';
+    check(heading.trim() === expected.heading, `${locale} heading ${heading}`);
+    const tab = (await page.textContent('[data-testid="tab-command"]')) ?? '';
+    check(tab.trim() === expected.tab, `${locale} tab ${tab}`);
+    const statusText = (await page.textContent('[data-testid="sim-status"]')) ?? '';
+    check(statusText.length > 0, `${locale} status empty`);
+
+    // Core interaction in the stored locale: advance, enact, save, cue, tokens.
+    await page.click('[data-testid="advance-day"]');
+    await waitTick(page, 1);
+    const dateText = (await page.textContent('[data-testid="hud-date"]')) ?? '';
+    check(/2000/.test(dateText), `${locale} date ${dateText}`);
+    await page.click('[data-testid="policy-enact-2"]');
+    await page.click('[data-testid="advance-day"]');
+    await waitTick(page, 2);
+    await page.waitForSelector('[data-testid="active-policy-2"]', { timeout: 10000 });
+    await page.click('[data-testid="save-now"]');
+    await page.waitForSelector('[data-testid="save-row"][data-kind="manual"]', { timeout: 10000 });
+    await page.waitForSelector('[data-testid="persist-cue"]', { timeout: 5000 });
+    const saveMessage = (await page.textContent('[data-testid="save-message"]')) ?? '';
+    const expectedSaved = { es: 'Guardado en el día', 'en-XA': 'Saaveed aat daay' }[locale];
+    check(saveMessage.includes(expectedSaved), `${locale} save message ${saveMessage}`);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    check(overflow <= 1, `${locale} horizontal overflow ${overflow}px`);
+
+    await page.click('[data-testid="tab-tokens"]');
+    await page.waitForSelector('[data-testid="tokenlab"]', { timeout: 10000 });
+    const tokenTitle = (await page.textContent('[data-testid="tokenlab"] h2')) ?? '';
+    check(tokenTitle.trim() === expected.token, `${locale} token title ${tokenTitle}`);
+    check((await page.locator('[data-testid="tokenlab"] svg').count()) === 8, `${locale} token svg count`);
+    check(consoleErrors.length === 0, `${locale} console errors: ${consoleErrors.join(' | ')}`);
+    await context.close();
+    if (problems.length) {
+      console.error(`✗ ${name} [${locale}]: ${problems.join('; ')}`);
+      return false;
+    }
+    console.log(`✓ ${name} [${locale}]: locale pass ok`);
+    return true;
+  } catch (error) {
+    console.error(`✗ ${name} [${locale}]: ${String((error && error.stack) || error)}`);
+    return false;
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runLocalePasses(name, engine, url) {
+  let ok = true;
+  for (const locale of ['es', 'en-XA']) {
+    if (!(await runLocalePass(name, engine, url, locale))) ok = false;
+  }
+  return ok;
+}
+
 async function runEngine(name, engine, url) {
   const browser = await engine.launch({ headless: true });
   const problems = [];
@@ -110,6 +213,7 @@ async function runEngine(name, engine, url) {
   };
   try {
     const context = await browser.newContext({ acceptDownloads: true });
+    await patchBestEffort(context);
     const page = await context.newPage();
     const consoleErrors = [];
     const outsideSubpath = [];
@@ -138,11 +242,33 @@ async function runEngine(name, engine, url) {
     // Advance 1 day, then a week.
     await page.click('[data-testid="advance-day"]');
     await waitTick(page, 1);
+    const deltaBefore = await page.getAttribute('[data-testid="hud"]', 'data-delta-rev-before');
+    const deltaAfter = await page.getAttribute('[data-testid="hud"]', 'data-delta-rev-after');
+    const deltaRows = Number(await page.getAttribute('[data-testid="hud"]', 'data-delta-rows'));
+    const deltaFenced = await page.getAttribute('[data-testid="hud"]', 'data-delta-fenced');
+    check(deltaBefore === '0' && deltaAfter === '1', `delta fence ${deltaBefore}->${deltaAfter}`);
+    check(deltaRows > 0, `delta changed rows ${deltaRows}`);
+    check(deltaFenced === 'false', `delta unexpectedly fenced: ${deltaFenced}`);
     const day1 = await page.textContent('[data-testid="hud-date"]');
     check(day1 !== initialDate, 'date did not change after one day');
     await page.click('[data-testid="advance-week"]');
     await waitTick(page, 8);
     await waitForText(page, 'news-ticker', 'Day 8');
+
+    // Map engine settles after the lazy Pixi chunk (or SVG fallback); both share interactions.
+    await page.waitForFunction(
+      () => {
+        const stage = document.querySelector('[data-testid="map-stage"]');
+        return stage && stage.getAttribute('data-map-engine') !== 'loading';
+      },
+      null,
+      { timeout: 15000 },
+    );
+    const mapEngine = await page.getAttribute('[data-testid="map-stage"]', 'data-map-engine');
+    check(mapEngine === 'pixi' || mapEngine === 'svg', `bad map engine ${mapEngine}`);
+    if (mapEngine === 'pixi') {
+      check((await page.locator('[data-testid="pixi-map"] canvas').count()) === 1, 'pixi canvas missing');
+    }
 
     // Select via country select and via the map.
     await page.selectOption('[data-testid="country-select"]', '1');
@@ -232,6 +358,9 @@ async function runEngine(name, engine, url) {
     await page.click('[data-testid="save-now"]');
     await waitForText(page, 'save-message', 'Saved at day');
     await page.waitForSelector('[data-testid="save-row"][data-kind="manual"]', { timeout: 10000 });
+    await page.waitForSelector('[data-testid="persist-cue"]', { timeout: 5000 });
+    const cueText = (await page.textContent('[data-testid="persist-cue"]')) ?? '';
+    check(cueText.includes('best-effort'), `persist cue text ${cueText}`);
     const rowText = await page.textContent('[data-testid="save-row"][data-kind="manual"]');
     check((rowText ?? '').includes('Smoke run'), `save row text ${rowText}`);
 
@@ -354,7 +483,7 @@ async function runEngine(name, engine, url) {
       console.error(`✗ ${name}: ${problems.join('; ')}`);
       return false;
     }
-    console.log(`✓ ${name}: app smoke ok (saved day ${savedTick}, autosave day 30, tokens ok)`);
+    console.log(`✓ ${name}: app smoke ok (map=${mapEngine}, saved day ${savedTick}, autosave day 30, tokens ok)`);
     return true;
   } catch (error) {
     console.error(`✗ ${name}: ${String((error && error.stack) || error)}`);
@@ -369,7 +498,8 @@ let failed = false;
 try {
   for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const ok = await runEngine(name, engine, url);
-    if (!ok) failed = true;
+    const localesOk = await runLocalePasses(name, engine, url);
+    if (!ok || !localesOk) failed = true;
   }
 } finally {
   server.close();
