@@ -80,6 +80,39 @@ async function tickOf(page) {
   return page.evaluate(() => Number(document.querySelector('[data-testid="hud"]')?.getAttribute('data-tick') ?? -1));
 }
 
+function pseudoLocalize(message) {
+  let out = '';
+  let depth = 0;
+  for (const ch of message) {
+    if (ch === '{') {
+      depth += 1;
+      out += ch;
+    } else if (ch === '}') {
+      depth = Math.max(0, depth - 1);
+      out += ch;
+    } else if (depth === 0 && /[aeiouAEIOU]/.test(ch)) {
+      out += ch + ch;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function localized(locale, en, es) {
+  if (locale === 'es') return es;
+  if (locale === 'en-XA') return pseudoLocalize(en);
+  return en;
+}
+
+async function waitAttr(page, testId, attr, expected, timeout = 15000) {
+  await page.waitForFunction(
+    ([id, a, want]) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute(a) === want,
+    [testId, attr, expected],
+    { timeout },
+  );
+}
+
 async function waitForText(page, testId, fragment, timeout = 20000) {
   await page.waitForFunction(
     ([id, text]) => {
@@ -176,6 +209,33 @@ async function runLocalePass(name, engine, url, locale) {
     );
     check(overflow <= 1, `${locale} horizontal overflow ${overflow}px`);
 
+    // New Phase 2/3 panels are localised in the stored locale too.
+    await page.click('[data-testid="tab-politics"]');
+    await page.waitForSelector('[data-testid="politics-panel"]', { timeout: 10000 });
+    const politicsTitle = (await page.textContent('[data-testid="politics-panel"] h2')) ?? '';
+    check(
+      politicsTitle.trim() === localized(locale, 'Politics', 'Política'),
+      `${locale} politics title ${politicsTitle}`,
+    );
+    const lawName = (await page.textContent('[data-testid="law-row-0"] strong')) ?? '';
+    check(
+      lawName.trim() === localized(locale, 'Fiscal rule', 'Regla fiscal'),
+      `${locale} law name ${lawName}`,
+    );
+    await page.click('[data-testid="tab-diplomacy"]');
+    await page.waitForSelector('[data-testid="diplomacy-panel"]', { timeout: 10000 });
+    const diplomacyTitle = (await page.textContent('[data-testid="diplomacy-panel"] h2')) ?? '';
+    check(
+      diplomacyTitle.trim() === localized(locale, 'Diplomacy', 'Diplomacia'),
+      `${locale} diplomacy title ${diplomacyTitle}`,
+    );
+    await page.click('[data-testid="tab-war"]');
+    await page.waitForSelector('[data-testid="war-panel"]', { timeout: 10000 });
+    const warTitle = (await page.textContent('[data-testid="war-panel"] h2')) ?? '';
+    check(
+      warTitle.trim() === localized(locale, 'War & Supply', 'Guerra y suministro'),
+      `${locale} war title ${warTitle}`,
+    );
     await page.click('[data-testid="tab-tokens"]');
     await page.waitForSelector('[data-testid="tokenlab"]', { timeout: 10000 });
     const tokenTitle = (await page.textContent('[data-testid="tokenlab"] h2')) ?? '';
@@ -329,6 +389,76 @@ async function runEngine(name, engine, url) {
     check((await page.getAttribute('[data-testid="front-posture-1"]', 'aria-pressed')) === 'true', 'posture 1 not active');
     const frontStatus = await page.textContent('[data-testid="front-status"]');
     check((frontStatus ?? '').trim().length > 0, 'front status empty');
+
+    // News surfaces: Crisis Desk modal opens/closes; weekly brief + world timeline are rendered.
+    await page.waitForSelector('[data-testid="weekly-brief"]', { timeout: 5000 });
+    await page.waitForSelector('[data-testid="world-timeline"]', { timeout: 5000 });
+    await page.click('[data-testid="crisis-desk-button"]');
+    await page.waitForSelector('[data-testid="crisis-desk-modal"]', { timeout: 5000 });
+    const crisisHeading = await page.textContent('[data-testid="crisis-desk-modal"] h2');
+    check((crisisHeading ?? '').includes('Crisis Desk'), `crisis desk heading ${crisisHeading}`);
+    await page.click('[data-testid="crisis-desk-close"]');
+    await page.waitForFunction(() => !document.querySelector('[data-testid="crisis-desk-modal"]'), null, {
+      timeout: 5000,
+    });
+
+    // Phase 2 politics: change USA fiscal rule from flexible (1) to loose (2).
+    await page.click('[data-testid="tab-politics"]');
+    await page.waitForSelector('[data-testid="politics-panel"]', { timeout: 10000 });
+    await waitAttr(page, 'law-row-0', 'data-stance', '1');
+    check((await page.locator('[data-testid="party-row-0"]').count()) === 1, 'party row missing');
+    check((await page.locator('[data-testid="law-row-0"]').count()) === 1, 'law row missing');
+    await page.selectOption('[data-testid="law-stance-0"]', '2');
+    await page.click('[data-testid="law-change-0"]');
+    const beforeLawTick = await tickOf(page);
+    await page.click('[data-testid="advance-day"]');
+    await waitTick(page, beforeLawTick + 1);
+    await waitAttr(page, 'law-row-0', 'data-stance', '2');
+    check((await page.locator('[data-testid="rejection-politics"]').count()) === 0, 'law change was rejected');
+
+    // Phase 2 diplomacy: propose a UN development motion and see it active after the tick.
+    await page.click('[data-testid="tab-diplomacy"]');
+    await page.waitForSelector('[data-testid="diplomacy-panel"]', { timeout: 10000 });
+    await page.selectOption('[data-testid="un-motion"]', '2');
+    await page.selectOption('[data-testid="un-target"]', '1');
+    await page.fill('[data-testid="un-rate"]', '5');
+    await page.click('[data-testid="un-propose"]');
+    const beforeUnTick = await tickOf(page);
+    await page.click('[data-testid="advance-day"]');
+    await waitTick(page, beforeUnTick + 1);
+    await page.waitForSelector('[data-testid="un-proposal"][data-active="true"]', { timeout: 10000 });
+    const unText = await page.textContent('[data-testid="un-proposal"]');
+    check((unText ?? '').includes('GA: development program'), `UN proposal text ${unText}`);
+    await page.waitForSelector('[data-testid="nato-info"]', { timeout: 5000 });
+    await page.waitForSelector('[data-testid="subjects"]', { timeout: 5000 });
+    check(await page.isDisabled('[data-testid="influence-satellite"]'), 'satellite should be gated below 81%');
+
+    // Phase 3 war & supply: Reinforce consumes reserves; state supply/occupation and rule cards render.
+    await page.click('[data-testid="tab-war"]');
+    await page.waitForSelector('[data-testid="war-panel"]', { timeout: 10000 });
+    await page.selectOption('[data-testid="country-select"]', '2');
+    await waitForText(page, 'hud-country', 'RUS');
+    await page.waitForSelector('[data-testid="state-row-14"]', { timeout: 5000 });
+    const reservesBefore = Number(await page.getAttribute('[data-testid="front-reserves-a"]', 'data-value'));
+    check(reservesBefore === 2000, `initial reserves ${reservesBefore}`);
+    await page.click('[data-testid="front-posture-4"]');
+    const beforeReinforceTick = await tickOf(page);
+    await page.click('[data-testid="advance-day"]');
+    await waitTick(page, beforeReinforceTick + 1);
+    await page.waitForFunction(
+      (prev) => Number(document.querySelector('[data-testid="front-reserves-a"]')?.getAttribute('data-value')) < prev,
+      reservesBefore,
+      { timeout: 10000 },
+    );
+    const reservesAfter = Number(await page.getAttribute('[data-testid="front-reserves-a"]', 'data-value'));
+    check(reservesAfter === 1900, `reinforce reserves ${reservesAfter}`);
+    const stateSupply = Number(await page.getAttribute('[data-testid="state-row-14"]', 'data-supply'));
+    check(stateSupply > 0, `state supply ${stateSupply}`);
+    check((await page.locator('[data-testid="war-theatre"] li').count()) === 10, 'air/naval mission cards missing');
+    const nuclearScore = await page.getAttribute('[data-testid="nuclear-score"]', 'data-score');
+    check(nuclearScore === '0', `nuclear score ${nuclearScore}`);
+    await page.click('[data-testid="tab-command"]');
+    await page.waitForSelector('[data-testid="map"]', { timeout: 5000 });
 
     // Locale switches: EN -> ES -> en-XA -> EN.
     await page.click('[data-testid="locale-es"]');
@@ -496,7 +626,11 @@ async function runEngine(name, engine, url) {
 const { server, url } = await startServer();
 let failed = false;
 try {
+  const filter = process.env.REDLINE_ENGINES
+    ? new Set(process.env.REDLINE_ENGINES.split(',').map((s) => s.trim()))
+    : null;
   for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
+    if (filter && !filter.has(name)) continue;
     const ok = await runEngine(name, engine, url);
     const localesOk = await runLocalePasses(name, engine, url);
     if (!ok || !localesOk) failed = true;

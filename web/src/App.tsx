@@ -8,17 +8,33 @@ import { MirrorStore } from './sim/mirror';
 import { TokenLab } from './tokens/TokenLab';
 import { Controls } from './ui/Controls';
 import { CountrySelector } from './ui/CountrySelector';
+import { CrisisDeskModal } from './ui/CrisisDeskModal';
+import { DiplomacyPanel } from './ui/DiplomacyPanel';
 import { FrontPanel } from './ui/FrontPanel';
 import { Hud } from './ui/Hud';
 import { InfluencePanel } from './ui/InfluencePanel';
 import { NewsTicker } from './ui/NewsTicker';
 import { PolicyPanel } from './ui/PolicyPanel';
+import { PoliticsPanel } from './ui/PoliticsPanel';
 import { SavesPanel, type SaveRunner } from './ui/SavesPanel';
+import { WarPanel } from './ui/WarPanel';
+import { WeeklyBrief } from './ui/WeeklyBrief';
+import { WorldTimeline } from './ui/WorldTimeline';
 
 const LOCALES: Array<{ id: Locale; key: string }> = [
   { id: 'en', key: 'locale.en' },
   { id: 'es', key: 'locale.es' },
   { id: 'en-XA', key: 'locale.xa' },
+];
+
+type Tab = 'command' | 'politics' | 'diplomacy' | 'war' | 'tokens';
+
+const TABS: Array<{ id: Tab; key: string; testId: string }> = [
+  { id: 'command', key: 'tab.command', testId: 'tab-command' },
+  { id: 'politics', key: 'tab.politics', testId: 'tab-politics' },
+  { id: 'diplomacy', key: 'tab.diplomacy', testId: 'tab-diplomacy' },
+  { id: 'war', key: 'tab.war', testId: 'tab-war' },
+  { id: 'tokens', key: 'tab.tokens', testId: 'tab-tokens' },
 ];
 
 const AUTOSAVE_INTERVAL = 30;
@@ -44,8 +60,9 @@ function AppInner() {
   const store = storeRef.current;
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
 
-  const [tab, setTab] = useState<'command' | 'tokens'>('command');
+  const [tab, setTab] = useState<Tab>('command');
   const [autoRun, setAutoRun] = useState(false);
+  const [crisisOpen, setCrisisOpen] = useState(false);
   const [writerHeld, setWriterHeld] = useState<boolean | null>(null);
   const [persistState, setPersistState] = useState<PersistState>('unknown');
   const [savesVersion, setSavesVersion] = useState(0);
@@ -53,6 +70,7 @@ function AppInner() {
   const leaseRef = useRef<SaveLease | null>(null);
   const prevTickRef = useRef<number | null>(null);
   const autosavingRef = useRef(false);
+  const lastCrisisSeen = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +113,21 @@ function AppInner() {
   useEffect(() => {
     if (state.status === 'error') setAutoRun(false);
   }, [state.status]);
+
+  // Crisis Desk opens once when a crisis card fires (never for routine ticks).
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const latest = state.news.reduce((m, e) => Math.max(m, e.id), 0);
+    const fired = state.news.filter(
+      (e) => (e.key === 'news.crisis.fired' || e.key === 'news.crisis.alt') && e.id > lastCrisisSeen.current,
+    );
+    if (fired.length > 0) {
+      lastCrisisSeen.current = Math.max(...fired.map((e) => e.id));
+      setCrisisOpen(true);
+    } else if (lastCrisisSeen.current === 0) {
+      lastCrisisSeen.current = latest;
+    }
+  }, [state.news, state.status]);
 
   const ensurePersistence = useCallback(async () => {
     if (persistAsked.current) return;
@@ -143,6 +176,34 @@ function AppInner() {
 
   const readOnly = writerHeld === false;
 
+  const selectorPanel = state.projection ? (
+    <div className="panel selector-panel">
+      <CountrySelector
+        projection={state.projection}
+        selected={state.selected}
+        onSelect={(slot) => store.setSelected(slot)}
+      />
+    </div>
+  ) : null;
+
+  const aside = (
+    <aside className="col side-col">
+      <Controls state={state} store={store} autoRun={autoRun} onAutoRun={setAutoRun} />
+      <NewsTicker state={state} />
+      <WeeklyBrief state={state} />
+      <WorldTimeline state={state} />
+      <SavesPanel
+        store={store}
+        state={state}
+        writerHeld={writerHeld}
+        persistState={persistState}
+        savesVersion={savesVersion}
+        refreshSaves={() => setSavesVersion((v) => v + 1)}
+        runSave={runSave}
+      />
+    </aside>
+  );
+
   return (
     <div className="app">
       <header className="topbar">
@@ -151,25 +212,27 @@ function AppInner() {
           <span className="tagline">{t('brand.tagline')}</span>
         </div>
         <nav className="tabs" aria-label={t('tabs.label')}>
-          <button
-            type="button"
-            className={`tab ${tab === 'command' ? 'active' : ''}`}
-            data-testid="tab-command"
-            aria-pressed={tab === 'command'}
-            onClick={() => setTab('command')}
-          >
-            {t('tab.command')}
-          </button>
-          <button
-            type="button"
-            className={`tab ${tab === 'tokens' ? 'active' : ''}`}
-            data-testid="tab-tokens"
-            aria-pressed={tab === 'tokens'}
-            onClick={() => setTab('tokens')}
-          >
-            {t('tab.tokens')}
-          </button>
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`tab ${tab === item.id ? 'active' : ''}`}
+              data-testid={item.testId}
+              aria-pressed={tab === item.id}
+              onClick={() => setTab(item.id)}
+            >
+              {t(item.key)}
+            </button>
+          ))}
         </nav>
+        <button
+          type="button"
+          className="btn small crisis-button"
+          data-testid="crisis-desk-button"
+          onClick={() => setCrisisOpen(true)}
+        >
+          {t('news.crisisDesk')}
+        </button>
         <div className="locale-switch" role="group" aria-label={t('ui.language')}>
           <span className="muted small">{t('ui.language')}</span>
           {LOCALES.map((l) => (
@@ -195,7 +258,11 @@ function AppInner() {
 
       <Hud state={state} />
 
-      {tab === 'command' ? (
+      {tab === 'tokens' ? (
+        <main className="layout single">
+          <TokenLab />
+        </main>
+      ) : tab === 'command' ? (
         <main className="layout">
           <div className="col main-col">
             {state.status === 'error' && (
@@ -205,13 +272,7 @@ function AppInner() {
             )}
             {state.projection ? (
               <>
-                <div className="panel selector-panel">
-                  <CountrySelector
-                    projection={state.projection}
-                    selected={state.selected}
-                    onSelect={(slot) => store.setSelected(slot)}
-                  />
-                </div>
+                {selectorPanel}
                 <MapView
                   projection={state.projection}
                   selected={state.selected}
@@ -231,25 +292,37 @@ function AppInner() {
               </section>
             )}
           </div>
-          <aside className="col side-col">
-            <Controls state={state} store={store} autoRun={autoRun} onAutoRun={setAutoRun} />
-            <NewsTicker state={state} />
-            <SavesPanel
-              store={store}
-              state={state}
-              writerHeld={writerHeld}
-              persistState={persistState}
-              savesVersion={savesVersion}
-              refreshSaves={() => setSavesVersion((v) => v + 1)}
-              runSave={runSave}
-            />
-          </aside>
+          {aside}
+        </main>
+      ) : tab === 'politics' ? (
+        <main className="layout">
+          <div className="col main-col">
+            {selectorPanel}
+            <PoliticsPanel state={state} store={store} />
+          </div>
+          {aside}
+        </main>
+      ) : tab === 'diplomacy' ? (
+        <main className="layout">
+          <div className="col main-col">
+            {selectorPanel}
+            <DiplomacyPanel state={state} store={store} />
+            <InfluencePanel state={state} store={store} />
+          </div>
+          {aside}
         </main>
       ) : (
-        <main className="layout single">
-          <TokenLab />
+        <main className="layout">
+          <div className="col main-col">
+            {selectorPanel}
+            <FrontPanel state={state} store={store} />
+            <WarPanel state={state} />
+          </div>
+          {aside}
         </main>
       )}
+
+      <CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} />
     </div>
   );
 }

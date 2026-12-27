@@ -5,7 +5,7 @@ import { RejectionBanner } from './RejectionBanner';
 const POSTURE_KEYS = ['posture.hold', 'posture.push', 'posture.encircle', 'posture.withdraw', 'posture.reinforce'];
 
 export function FrontPanel({ state, store }: { state: MirrorState; store: MirrorStore }) {
-  const { t, pct } = useI18n();
+  const { t, pct, num } = useI18n();
   const projection = state.projection;
   if (!projection) return null;
   const front = projection.fronts[0];
@@ -53,6 +53,30 @@ export function FrontPanel({ state, store }: { state: MirrorState; store: Mirror
                 <th>{t('front.supply')}</th>
                 <td data-testid="front-supply-a">{pct(front.supplyA)}</td>
                 <td data-testid="front-supply-b">{pct(front.supplyB)}</td>
+              </tr>
+              <tr>
+                <th>{t('war.front.anchors')}</th>
+                <td data-testid="front-anchor-a">{t('war.state', { slot: front.stateA })}</td>
+                <td data-testid="front-anchor-b">{t('war.state', { slot: front.stateB })}</td>
+              </tr>
+              <tr>
+                <th>{t('war.front.reserves')}</th>
+                <td data-testid="front-reserves-a" data-value={String(front.reservesA)}>
+                  {num(front.reservesA)}
+                </td>
+                <td data-testid="front-reserves-b" data-value={String(front.reservesB)}>
+                  {num(front.reservesB)}
+                </td>
+              </tr>
+              <tr>
+                <th>{t('war.front.network')}</th>
+                <td data-testid="front-network-a">{pct(front.networkSupplyA)}</td>
+                <td data-testid="front-network-b">{pct(front.networkSupplyB)}</td>
+              </tr>
+              <tr>
+                <th>{t('war.front.stateSupply')}</th>
+                <td data-testid="front-state-supply-a">{pct(front.stateSupplyA)}</td>
+                <td data-testid="front-state-supply-b">{pct(front.stateSupplyB)}</td>
               </tr>
             </tbody>
           </table>
