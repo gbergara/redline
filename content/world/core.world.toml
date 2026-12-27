@@ -76,3 +76,11052 @@ nato_founder = true
 tag = "ZAF"
 name = "loc:country.zaf"
 rank = 3
+
+[[countries]]
+tag = "AFG"
+name = "loc:country.afg"
+rank = 3
+
+[[countries]]
+tag = "ALB"
+name = "loc:country.alb"
+rank = 3
+
+[[countries]]
+tag = "DZA"
+name = "loc:country.dza"
+rank = 3
+
+[[countries]]
+tag = "AND"
+name = "loc:country.and"
+rank = 4
+
+[[countries]]
+tag = "AGO"
+name = "loc:country.ago"
+rank = 3
+
+[[countries]]
+tag = "ATG"
+name = "loc:country.atg"
+rank = 3
+
+[[countries]]
+tag = "ARG"
+name = "loc:country.arg"
+rank = 3
+
+[[countries]]
+tag = "ARM"
+name = "loc:country.arm"
+rank = 3
+
+[[countries]]
+tag = "AUS"
+name = "loc:country.aus"
+rank = 4
+
+[[countries]]
+tag = "AUT"
+name = "loc:country.aut"
+rank = 3
+
+[[countries]]
+tag = "AZE"
+name = "loc:country.aze"
+rank = 3
+
+[[countries]]
+tag = "BHS"
+name = "loc:country.bhs"
+rank = 3
+
+[[countries]]
+tag = "BHR"
+name = "loc:country.bhr"
+rank = 3
+
+[[countries]]
+tag = "BGD"
+name = "loc:country.bgd"
+rank = 4
+
+[[countries]]
+tag = "BRB"
+name = "loc:country.brb"
+rank = 3
+
+[[countries]]
+tag = "BLR"
+name = "loc:country.blr"
+rank = 3
+
+[[countries]]
+tag = "BEL"
+name = "loc:country.bel"
+rank = 3
+
+[[countries]]
+tag = "BLZ"
+name = "loc:country.blz"
+rank = 3
+
+[[countries]]
+tag = "BEN"
+name = "loc:country.ben"
+rank = 4
+
+[[countries]]
+tag = "BTN"
+name = "loc:country.btn"
+rank = 3
+
+[[countries]]
+tag = "BOL"
+name = "loc:country.bol"
+rank = 3
+
+[[countries]]
+tag = "BIH"
+name = "loc:country.bih"
+rank = 3
+
+[[countries]]
+tag = "BWA"
+name = "loc:country.bwa"
+rank = 3
+
+[[countries]]
+tag = "BRN"
+name = "loc:country.brn"
+rank = 4
+
+[[countries]]
+tag = "BGR"
+name = "loc:country.bgr"
+rank = 3
+
+[[countries]]
+tag = "BFA"
+name = "loc:country.bfa"
+rank = 3
+
+[[countries]]
+tag = "BDI"
+name = "loc:country.bdi"
+rank = 3
+
+[[countries]]
+tag = "CPV"
+name = "loc:country.cpv"
+rank = 3
+
+[[countries]]
+tag = "KHM"
+name = "loc:country.khm"
+rank = 4
+
+[[countries]]
+tag = "CMR"
+name = "loc:country.cmr"
+rank = 3
+
+[[countries]]
+tag = "CAN"
+name = "loc:country.can"
+rank = 3
+
+[[countries]]
+tag = "CAF"
+name = "loc:country.caf"
+rank = 3
+
+[[countries]]
+tag = "TCD"
+name = "loc:country.tcd"
+rank = 3
+
+[[countries]]
+tag = "CHL"
+name = "loc:country.chl"
+rank = 4
+
+[[countries]]
+tag = "COL"
+name = "loc:country.col"
+rank = 3
+
+[[countries]]
+tag = "COM"
+name = "loc:country.com"
+rank = 3
+
+[[countries]]
+tag = "COG"
+name = "loc:country.cog"
+rank = 3
+
+[[countries]]
+tag = "COD"
+name = "loc:country.cod"
+rank = 3
+
+[[countries]]
+tag = "CRI"
+name = "loc:country.cri"
+rank = 4
+
+[[countries]]
+tag = "CIV"
+name = "loc:country.civ"
+rank = 3
+
+[[countries]]
+tag = "HRV"
+name = "loc:country.hrv"
+rank = 3
+
+[[countries]]
+tag = "CUB"
+name = "loc:country.cub"
+rank = 3
+
+[[countries]]
+tag = "CYP"
+name = "loc:country.cyp"
+rank = 3
+
+[[countries]]
+tag = "CZE"
+name = "loc:country.cze"
+rank = 4
+
+[[countries]]
+tag = "DNK"
+name = "loc:country.dnk"
+rank = 3
+
+[[countries]]
+tag = "DJI"
+name = "loc:country.dji"
+rank = 3
+
+[[countries]]
+tag = "DMA"
+name = "loc:country.dma"
+rank = 3
+
+[[countries]]
+tag = "DOM"
+name = "loc:country.dom"
+rank = 3
+
+[[countries]]
+tag = "ECU"
+name = "loc:country.ecu"
+rank = 4
+
+[[countries]]
+tag = "EGY"
+name = "loc:country.egy"
+rank = 3
+
+[[countries]]
+tag = "SLV"
+name = "loc:country.slv"
+rank = 3
+
+[[countries]]
+tag = "GNQ"
+name = "loc:country.gnq"
+rank = 3
+
+[[countries]]
+tag = "ERI"
+name = "loc:country.eri"
+rank = 3
+
+[[countries]]
+tag = "EST"
+name = "loc:country.est"
+rank = 4
+
+[[countries]]
+tag = "SWZ"
+name = "loc:country.swz"
+rank = 3
+
+[[countries]]
+tag = "ETH"
+name = "loc:country.eth"
+rank = 3
+
+[[countries]]
+tag = "FJI"
+name = "loc:country.fji"
+rank = 3
+
+[[countries]]
+tag = "FIN"
+name = "loc:country.fin"
+rank = 3
+
+[[countries]]
+tag = "GAB"
+name = "loc:country.gab"
+rank = 4
+
+[[countries]]
+tag = "GMB"
+name = "loc:country.gmb"
+rank = 3
+
+[[countries]]
+tag = "GEO"
+name = "loc:country.geo"
+rank = 3
+
+[[countries]]
+tag = "GHA"
+name = "loc:country.gha"
+rank = 3
+
+[[countries]]
+tag = "GRC"
+name = "loc:country.grc"
+rank = 3
+
+[[countries]]
+tag = "GRD"
+name = "loc:country.grd"
+rank = 4
+
+[[countries]]
+tag = "GTM"
+name = "loc:country.gtm"
+rank = 3
+
+[[countries]]
+tag = "GIN"
+name = "loc:country.gin"
+rank = 3
+
+[[countries]]
+tag = "GNB"
+name = "loc:country.gnb"
+rank = 3
+
+[[countries]]
+tag = "GUY"
+name = "loc:country.guy"
+rank = 3
+
+[[countries]]
+tag = "HTI"
+name = "loc:country.hti"
+rank = 4
+
+[[countries]]
+tag = "HND"
+name = "loc:country.hnd"
+rank = 3
+
+[[countries]]
+tag = "HUN"
+name = "loc:country.hun"
+rank = 3
+
+[[countries]]
+tag = "ISL"
+name = "loc:country.isl"
+rank = 3
+
+[[countries]]
+tag = "IDN"
+name = "loc:country.idn"
+rank = 3
+
+[[countries]]
+tag = "IRN"
+name = "loc:country.irn"
+rank = 4
+
+[[countries]]
+tag = "IRQ"
+name = "loc:country.irq"
+rank = 3
+
+[[countries]]
+tag = "IRL"
+name = "loc:country.irl"
+rank = 3
+
+[[countries]]
+tag = "ISR"
+name = "loc:country.isr"
+rank = 3
+
+[[countries]]
+tag = "ITA"
+name = "loc:country.ita"
+rank = 3
+
+[[countries]]
+tag = "JAM"
+name = "loc:country.jam"
+rank = 4
+
+[[countries]]
+tag = "JOR"
+name = "loc:country.jor"
+rank = 3
+
+[[countries]]
+tag = "KAZ"
+name = "loc:country.kaz"
+rank = 3
+
+[[countries]]
+tag = "KEN"
+name = "loc:country.ken"
+rank = 3
+
+[[countries]]
+tag = "KIR"
+name = "loc:country.kir"
+rank = 3
+
+[[countries]]
+tag = "PRK"
+name = "loc:country.prk"
+rank = 4
+
+[[countries]]
+tag = "KOR"
+name = "loc:country.kor"
+rank = 3
+
+[[countries]]
+tag = "KWT"
+name = "loc:country.kwt"
+rank = 3
+
+[[countries]]
+tag = "KGZ"
+name = "loc:country.kgz"
+rank = 3
+
+[[countries]]
+tag = "LAO"
+name = "loc:country.lao"
+rank = 3
+
+[[countries]]
+tag = "LVA"
+name = "loc:country.lva"
+rank = 4
+
+[[countries]]
+tag = "LBN"
+name = "loc:country.lbn"
+rank = 3
+
+[[countries]]
+tag = "LSO"
+name = "loc:country.lso"
+rank = 3
+
+[[countries]]
+tag = "LBR"
+name = "loc:country.lbr"
+rank = 3
+
+[[countries]]
+tag = "LBY"
+name = "loc:country.lby"
+rank = 3
+
+[[countries]]
+tag = "LIE"
+name = "loc:country.lie"
+rank = 4
+
+[[countries]]
+tag = "LTU"
+name = "loc:country.ltu"
+rank = 3
+
+[[countries]]
+tag = "LUX"
+name = "loc:country.lux"
+rank = 3
+
+[[countries]]
+tag = "MDG"
+name = "loc:country.mdg"
+rank = 3
+
+[[countries]]
+tag = "MWI"
+name = "loc:country.mwi"
+rank = 3
+
+[[countries]]
+tag = "MYS"
+name = "loc:country.mys"
+rank = 4
+
+[[countries]]
+tag = "MDV"
+name = "loc:country.mdv"
+rank = 3
+
+[[countries]]
+tag = "MLI"
+name = "loc:country.mli"
+rank = 3
+
+[[countries]]
+tag = "MLT"
+name = "loc:country.mlt"
+rank = 3
+
+[[countries]]
+tag = "MHL"
+name = "loc:country.mhl"
+rank = 3
+
+[[countries]]
+tag = "MRT"
+name = "loc:country.mrt"
+rank = 4
+
+[[countries]]
+tag = "MUS"
+name = "loc:country.mus"
+rank = 3
+
+[[countries]]
+tag = "MEX"
+name = "loc:country.mex"
+rank = 3
+
+[[countries]]
+tag = "FSM"
+name = "loc:country.fsm"
+rank = 3
+
+[[countries]]
+tag = "MDA"
+name = "loc:country.mda"
+rank = 3
+
+[[countries]]
+tag = "MCO"
+name = "loc:country.mco"
+rank = 4
+
+[[countries]]
+tag = "MNG"
+name = "loc:country.mng"
+rank = 3
+
+[[countries]]
+tag = "MNE"
+name = "loc:country.mne"
+rank = 3
+
+[[countries]]
+tag = "MAR"
+name = "loc:country.mar"
+rank = 3
+
+[[countries]]
+tag = "MOZ"
+name = "loc:country.moz"
+rank = 3
+
+[[countries]]
+tag = "MMR"
+name = "loc:country.mmr"
+rank = 4
+
+[[countries]]
+tag = "NAM"
+name = "loc:country.nam"
+rank = 3
+
+[[countries]]
+tag = "NRU"
+name = "loc:country.nru"
+rank = 3
+
+[[countries]]
+tag = "NPL"
+name = "loc:country.npl"
+rank = 3
+
+[[countries]]
+tag = "NLD"
+name = "loc:country.nld"
+rank = 3
+
+[[countries]]
+tag = "NZL"
+name = "loc:country.nzl"
+rank = 4
+
+[[countries]]
+tag = "NIC"
+name = "loc:country.nic"
+rank = 3
+
+[[countries]]
+tag = "NER"
+name = "loc:country.ner"
+rank = 3
+
+[[countries]]
+tag = "NGA"
+name = "loc:country.nga"
+rank = 3
+
+[[countries]]
+tag = "MKD"
+name = "loc:country.mkd"
+rank = 3
+
+[[countries]]
+tag = "NOR"
+name = "loc:country.nor"
+rank = 4
+
+[[countries]]
+tag = "OMN"
+name = "loc:country.omn"
+rank = 3
+
+[[countries]]
+tag = "PAK"
+name = "loc:country.pak"
+rank = 3
+
+[[countries]]
+tag = "PLW"
+name = "loc:country.plw"
+rank = 3
+
+[[countries]]
+tag = "PAN"
+name = "loc:country.pan"
+rank = 3
+
+[[countries]]
+tag = "PNG"
+name = "loc:country.png"
+rank = 4
+
+[[countries]]
+tag = "PRY"
+name = "loc:country.pry"
+rank = 3
+
+[[countries]]
+tag = "PER"
+name = "loc:country.per"
+rank = 3
+
+[[countries]]
+tag = "PHL"
+name = "loc:country.phl"
+rank = 3
+
+[[countries]]
+tag = "PRT"
+name = "loc:country.prt"
+rank = 3
+
+[[countries]]
+tag = "QAT"
+name = "loc:country.qat"
+rank = 4
+
+[[countries]]
+tag = "ROU"
+name = "loc:country.rou"
+rank = 3
+
+[[countries]]
+tag = "RWA"
+name = "loc:country.rwa"
+rank = 3
+
+[[countries]]
+tag = "KNA"
+name = "loc:country.kna"
+rank = 3
+
+[[countries]]
+tag = "LCA"
+name = "loc:country.lca"
+rank = 3
+
+[[countries]]
+tag = "VCT"
+name = "loc:country.vct"
+rank = 4
+
+[[countries]]
+tag = "WSM"
+name = "loc:country.wsm"
+rank = 3
+
+[[countries]]
+tag = "SMR"
+name = "loc:country.smr"
+rank = 3
+
+[[countries]]
+tag = "STP"
+name = "loc:country.stp"
+rank = 3
+
+[[countries]]
+tag = "SAU"
+name = "loc:country.sau"
+rank = 3
+
+[[countries]]
+tag = "SEN"
+name = "loc:country.sen"
+rank = 4
+
+[[countries]]
+tag = "SRB"
+name = "loc:country.srb"
+rank = 3
+
+[[countries]]
+tag = "SYC"
+name = "loc:country.syc"
+rank = 3
+
+[[countries]]
+tag = "SLE"
+name = "loc:country.sle"
+rank = 3
+
+[[countries]]
+tag = "SGP"
+name = "loc:country.sgp"
+rank = 3
+
+[[countries]]
+tag = "SVK"
+name = "loc:country.svk"
+rank = 4
+
+[[countries]]
+tag = "SVN"
+name = "loc:country.svn"
+rank = 3
+
+[[countries]]
+tag = "SLB"
+name = "loc:country.slb"
+rank = 3
+
+[[countries]]
+tag = "SOM"
+name = "loc:country.som"
+rank = 3
+
+[[countries]]
+tag = "SSD"
+name = "loc:country.ssd"
+rank = 3
+
+[[countries]]
+tag = "ESP"
+name = "loc:country.esp"
+rank = 4
+
+[[countries]]
+tag = "LKA"
+name = "loc:country.lka"
+rank = 3
+
+[[countries]]
+tag = "SDN"
+name = "loc:country.sdn"
+rank = 3
+
+[[countries]]
+tag = "SUR"
+name = "loc:country.sur"
+rank = 3
+
+[[countries]]
+tag = "SWE"
+name = "loc:country.swe"
+rank = 3
+
+[[countries]]
+tag = "CHE"
+name = "loc:country.che"
+rank = 4
+
+[[countries]]
+tag = "SYR"
+name = "loc:country.syr"
+rank = 3
+
+[[countries]]
+tag = "TJK"
+name = "loc:country.tjk"
+rank = 3
+
+[[countries]]
+tag = "TZA"
+name = "loc:country.tza"
+rank = 3
+
+[[countries]]
+tag = "THA"
+name = "loc:country.tha"
+rank = 3
+
+[[countries]]
+tag = "TLS"
+name = "loc:country.tls"
+rank = 4
+
+[[countries]]
+tag = "TGO"
+name = "loc:country.tgo"
+rank = 3
+
+[[countries]]
+tag = "TON"
+name = "loc:country.ton"
+rank = 3
+
+[[countries]]
+tag = "TTO"
+name = "loc:country.tto"
+rank = 3
+
+[[countries]]
+tag = "TUN"
+name = "loc:country.tun"
+rank = 3
+
+[[countries]]
+tag = "TKM"
+name = "loc:country.tkm"
+rank = 4
+
+[[countries]]
+tag = "TUV"
+name = "loc:country.tuv"
+rank = 3
+
+[[countries]]
+tag = "UGA"
+name = "loc:country.uga"
+rank = 3
+
+[[countries]]
+tag = "UKR"
+name = "loc:country.ukr"
+rank = 3
+
+[[countries]]
+tag = "ARE"
+name = "loc:country.are"
+rank = 3
+
+[[countries]]
+tag = "URY"
+name = "loc:country.ury"
+rank = 4
+
+[[countries]]
+tag = "UZB"
+name = "loc:country.uzb"
+rank = 3
+
+[[countries]]
+tag = "VUT"
+name = "loc:country.vut"
+rank = 3
+
+[[countries]]
+tag = "VEN"
+name = "loc:country.ven"
+rank = 3
+
+[[countries]]
+tag = "VNM"
+name = "loc:country.vnm"
+rank = 3
+
+[[countries]]
+tag = "YEM"
+name = "loc:country.yem"
+rank = 4
+
+[[countries]]
+tag = "ZMB"
+name = "loc:country.zmb"
+rank = 3
+
+[[countries]]
+tag = "ZWE"
+name = "loc:country.zwe"
+rank = 3
+
+[[states]]
+id = 1
+tag = "USA"
+region = 0
+terrain = 3
+gdp_share_micro = 107919
+population = 15685863
+
+[[states]]
+id = 2
+tag = "USA"
+region = 0
+terrain = 1
+gdp_share_micro = 115838
+population = 31171726
+
+[[states]]
+id = 3
+tag = "USA"
+region = 0
+terrain = 4
+gdp_share_micro = 123757
+population = 46657589
+
+[[states]]
+id = 4
+tag = "USA"
+region = 0
+terrain = 2
+gdp_share_micro = 131676
+population = 12143452
+
+[[states]]
+id = 5
+tag = "USA"
+region = 0
+terrain = 0
+gdp_share_micro = 139595
+population = 27629315
+
+[[states]]
+id = 6
+tag = "USA"
+region = 0
+terrain = 3
+gdp_share_micro = 147514
+population = 43115178
+
+[[states]]
+id = 7
+tag = "USA"
+region = 0
+terrain = 1
+gdp_share_micro = 155433
+population = 8601041
+
+[[states]]
+id = 8
+tag = "CHN"
+region = 0
+terrain = 4
+gdp_share_micro = 268081
+population = 24087001
+
+[[states]]
+id = 9
+tag = "CHN"
+region = 0
+terrain = 2
+gdp_share_micro = 276000
+population = 39572864
+
+[[states]]
+id = 10
+tag = "CHN"
+region = 0
+terrain = 0
+gdp_share_micro = 283919
+population = 5058727
+
+[[states]]
+id = 11
+tag = "CHN"
+region = 0
+terrain = 3
+gdp_share_micro = 291838
+population = 20544590
+
+[[states]]
+id = 12
+tag = "CHN"
+region = 0
+terrain = 1
+gdp_share_micro = 299757
+population = 36030453
+
+[[states]]
+id = 13
+tag = "CHN"
+region = 0
+terrain = 4
+gdp_share_micro = 307676
+population = 1516316
+
+[[states]]
+id = 14
+tag = "CHN"
+region = 0
+terrain = 2
+gdp_share_micro = 315595
+population = 17002179
+
+[[states]]
+id = 15
+tag = "RUS"
+region = 0
+terrain = 0
+gdp_share_micro = 428243
+population = 32488139
+
+[[states]]
+id = 16
+tag = "RUS"
+region = 0
+terrain = 3
+gdp_share_micro = 436162
+population = 47974002
+
+[[states]]
+id = 17
+tag = "RUS"
+region = 0
+terrain = 1
+gdp_share_micro = 444081
+population = 13459865
+
+[[states]]
+id = 18
+tag = "RUS"
+region = 0
+terrain = 4
+gdp_share_micro = 452000
+population = 28945728
+
+[[states]]
+id = 19
+tag = "RUS"
+region = 0
+terrain = 2
+gdp_share_micro = 459919
+population = 44431591
+
+[[states]]
+id = 20
+tag = "RUS"
+region = 0
+terrain = 0
+gdp_share_micro = 467838
+population = 9917454
+
+[[states]]
+id = 21
+tag = "RUS"
+region = 0
+terrain = 3
+gdp_share_micro = 475757
+population = 25403317
+
+[[states]]
+id = 22
+tag = "DEU"
+region = 0
+terrain = 1
+gdp_share_micro = 188405
+population = 40889277
+
+[[states]]
+id = 23
+tag = "DEU"
+region = 0
+terrain = 4
+gdp_share_micro = 196324
+population = 6375140
+
+[[states]]
+id = 24
+tag = "DEU"
+region = 0
+terrain = 2
+gdp_share_micro = 204243
+population = 21861003
+
+[[states]]
+id = 25
+tag = "DEU"
+region = 0
+terrain = 0
+gdp_share_micro = 212162
+population = 37346866
+
+[[states]]
+id = 26
+tag = "DEU"
+region = 0
+terrain = 3
+gdp_share_micro = 220081
+population = 2832729
+
+[[states]]
+id = 27
+tag = "DEU"
+region = 0
+terrain = 1
+gdp_share_micro = 228000
+population = 18318592
+
+[[states]]
+id = 28
+tag = "DEU"
+region = 0
+terrain = 4
+gdp_share_micro = 235919
+population = 33804455
+
+[[states]]
+id = 29
+tag = "JPN"
+region = 0
+terrain = 2
+gdp_share_micro = 348567
+population = 49290415
+
+[[states]]
+id = 30
+tag = "JPN"
+region = 0
+terrain = 0
+gdp_share_micro = 356486
+population = 14776278
+
+[[states]]
+id = 31
+tag = "JPN"
+region = 0
+terrain = 3
+gdp_share_micro = 364405
+population = 30262141
+
+[[states]]
+id = 32
+tag = "JPN"
+region = 0
+terrain = 1
+gdp_share_micro = 372324
+population = 45748004
+
+[[states]]
+id = 33
+tag = "JPN"
+region = 0
+terrain = 4
+gdp_share_micro = 380243
+population = 11233867
+
+[[states]]
+id = 34
+tag = "JPN"
+region = 0
+terrain = 2
+gdp_share_micro = 388162
+population = 26719730
+
+[[states]]
+id = 35
+tag = "JPN"
+region = 0
+terrain = 0
+gdp_share_micro = 396081
+population = 42205593
+
+[[states]]
+id = 36
+tag = "GBR"
+region = 0
+terrain = 3
+gdp_share_micro = 108729
+population = 7691553
+
+[[states]]
+id = 37
+tag = "GBR"
+region = 0
+terrain = 1
+gdp_share_micro = 116648
+population = 23177416
+
+[[states]]
+id = 38
+tag = "GBR"
+region = 0
+terrain = 4
+gdp_share_micro = 124567
+population = 38663279
+
+[[states]]
+id = 39
+tag = "GBR"
+region = 0
+terrain = 2
+gdp_share_micro = 132486
+population = 4149142
+
+[[states]]
+id = 40
+tag = "GBR"
+region = 0
+terrain = 0
+gdp_share_micro = 140405
+population = 19635005
+
+[[states]]
+id = 41
+tag = "GBR"
+region = 0
+terrain = 3
+gdp_share_micro = 148324
+population = 35120868
+
+[[states]]
+id = 42
+tag = "GBR"
+region = 0
+terrain = 1
+gdp_share_micro = 156243
+population = 606731
+
+[[states]]
+id = 43
+tag = "FRA"
+region = 0
+terrain = 4
+gdp_share_micro = 268891
+population = 16092691
+
+[[states]]
+id = 44
+tag = "FRA"
+region = 0
+terrain = 2
+gdp_share_micro = 276810
+population = 31578554
+
+[[states]]
+id = 45
+tag = "FRA"
+region = 0
+terrain = 0
+gdp_share_micro = 284729
+population = 47064417
+
+[[states]]
+id = 46
+tag = "FRA"
+region = 0
+terrain = 3
+gdp_share_micro = 292648
+population = 12550280
+
+[[states]]
+id = 47
+tag = "FRA"
+region = 0
+terrain = 1
+gdp_share_micro = 300567
+population = 28036143
+
+[[states]]
+id = 48
+tag = "FRA"
+region = 0
+terrain = 4
+gdp_share_micro = 308486
+population = 43522006
+
+[[states]]
+id = 49
+tag = "FRA"
+region = 0
+terrain = 2
+gdp_share_micro = 316405
+population = 9007869
+
+[[states]]
+id = 50
+tag = "IND"
+region = 0
+terrain = 0
+gdp_share_micro = 429053
+population = 24493829
+
+[[states]]
+id = 51
+tag = "IND"
+region = 0
+terrain = 3
+gdp_share_micro = 436972
+population = 39979692
+
+[[states]]
+id = 52
+tag = "IND"
+region = 0
+terrain = 1
+gdp_share_micro = 444891
+population = 5465555
+
+[[states]]
+id = 53
+tag = "IND"
+region = 0
+terrain = 4
+gdp_share_micro = 452810
+population = 20951418
+
+[[states]]
+id = 54
+tag = "IND"
+region = 0
+terrain = 2
+gdp_share_micro = 460729
+population = 36437281
+
+[[states]]
+id = 55
+tag = "IND"
+region = 0
+terrain = 0
+gdp_share_micro = 468648
+population = 1923144
+
+[[states]]
+id = 56
+tag = "IND"
+region = 0
+terrain = 3
+gdp_share_micro = 476567
+population = 17409007
+
+[[states]]
+id = 57
+tag = "BRA"
+region = 0
+terrain = 1
+gdp_share_micro = 189215
+population = 32894967
+
+[[states]]
+id = 58
+tag = "BRA"
+region = 0
+terrain = 4
+gdp_share_micro = 197134
+population = 48380830
+
+[[states]]
+id = 59
+tag = "BRA"
+region = 0
+terrain = 2
+gdp_share_micro = 205053
+population = 13866693
+
+[[states]]
+id = 60
+tag = "BRA"
+region = 0
+terrain = 0
+gdp_share_micro = 212972
+population = 29352556
+
+[[states]]
+id = 61
+tag = "BRA"
+region = 0
+terrain = 3
+gdp_share_micro = 220891
+population = 44838419
+
+[[states]]
+id = 62
+tag = "BRA"
+region = 0
+terrain = 1
+gdp_share_micro = 228810
+population = 10324282
+
+[[states]]
+id = 63
+tag = "BRA"
+region = 0
+terrain = 4
+gdp_share_micro = 236729
+population = 25810145
+
+[[states]]
+id = 64
+tag = "TUR"
+region = 0
+terrain = 2
+gdp_share_micro = 349377
+population = 41296105
+
+[[states]]
+id = 65
+tag = "TUR"
+region = 0
+terrain = 0
+gdp_share_micro = 357296
+population = 6781968
+
+[[states]]
+id = 66
+tag = "TUR"
+region = 0
+terrain = 3
+gdp_share_micro = 365215
+population = 22267831
+
+[[states]]
+id = 67
+tag = "TUR"
+region = 0
+terrain = 1
+gdp_share_micro = 373134
+population = 37753694
+
+[[states]]
+id = 68
+tag = "TUR"
+region = 0
+terrain = 4
+gdp_share_micro = 381053
+population = 3239557
+
+[[states]]
+id = 69
+tag = "TUR"
+region = 0
+terrain = 2
+gdp_share_micro = 388972
+population = 18725420
+
+[[states]]
+id = 70
+tag = "TUR"
+region = 0
+terrain = 0
+gdp_share_micro = 396891
+population = 34211283
+
+[[states]]
+id = 71
+tag = "POL"
+region = 0
+terrain = 3
+gdp_share_micro = 109539
+population = 49697243
+
+[[states]]
+id = 72
+tag = "POL"
+region = 0
+terrain = 1
+gdp_share_micro = 117458
+population = 15183106
+
+[[states]]
+id = 73
+tag = "POL"
+region = 0
+terrain = 4
+gdp_share_micro = 125377
+population = 30668969
+
+[[states]]
+id = 74
+tag = "POL"
+region = 0
+terrain = 2
+gdp_share_micro = 133296
+population = 46154832
+
+[[states]]
+id = 75
+tag = "POL"
+region = 0
+terrain = 0
+gdp_share_micro = 141215
+population = 11640695
+
+[[states]]
+id = 76
+tag = "POL"
+region = 0
+terrain = 3
+gdp_share_micro = 149134
+population = 27126558
+
+[[states]]
+id = 77
+tag = "POL"
+region = 0
+terrain = 1
+gdp_share_micro = 157053
+population = 42612421
+
+[[states]]
+id = 78
+tag = "ZAF"
+region = 0
+terrain = 4
+gdp_share_micro = 269701
+population = 8098381
+
+[[states]]
+id = 79
+tag = "ZAF"
+region = 0
+terrain = 2
+gdp_share_micro = 277620
+population = 23584244
+
+[[states]]
+id = 80
+tag = "ZAF"
+region = 0
+terrain = 0
+gdp_share_micro = 285539
+population = 39070107
+
+[[states]]
+id = 81
+tag = "ZAF"
+region = 0
+terrain = 3
+gdp_share_micro = 293458
+population = 4555970
+
+[[states]]
+id = 82
+tag = "ZAF"
+region = 0
+terrain = 1
+gdp_share_micro = 301377
+population = 20041833
+
+[[states]]
+id = 83
+tag = "ZAF"
+region = 0
+terrain = 4
+gdp_share_micro = 309296
+population = 35527696
+
+[[states]]
+id = 84
+tag = "ZAF"
+region = 0
+terrain = 2
+gdp_share_micro = 317215
+population = 1013559
+
+[[states]]
+id = 85
+tag = "AFG"
+region = 0
+terrain = 0
+gdp_share_micro = 429863
+population = 16499519
+
+[[states]]
+id = 86
+tag = "AFG"
+region = 0
+terrain = 3
+gdp_share_micro = 437782
+population = 31985382
+
+[[states]]
+id = 87
+tag = "AFG"
+region = 0
+terrain = 1
+gdp_share_micro = 445701
+population = 47471245
+
+[[states]]
+id = 88
+tag = "AFG"
+region = 0
+terrain = 4
+gdp_share_micro = 453620
+population = 12957108
+
+[[states]]
+id = 89
+tag = "AFG"
+region = 0
+terrain = 2
+gdp_share_micro = 461539
+population = 28442971
+
+[[states]]
+id = 90
+tag = "AFG"
+region = 0
+terrain = 0
+gdp_share_micro = 469458
+population = 43928834
+
+[[states]]
+id = 91
+tag = "AFG"
+region = 0
+terrain = 3
+gdp_share_micro = 477377
+population = 9414697
+
+[[states]]
+id = 92
+tag = "ALB"
+region = 0
+terrain = 1
+gdp_share_micro = 190025
+population = 24900657
+
+[[states]]
+id = 93
+tag = "ALB"
+region = 0
+terrain = 4
+gdp_share_micro = 197944
+population = 40386520
+
+[[states]]
+id = 94
+tag = "ALB"
+region = 0
+terrain = 2
+gdp_share_micro = 205863
+population = 5872383
+
+[[states]]
+id = 95
+tag = "ALB"
+region = 0
+terrain = 0
+gdp_share_micro = 213782
+population = 21358246
+
+[[states]]
+id = 96
+tag = "ALB"
+region = 0
+terrain = 3
+gdp_share_micro = 221701
+population = 36844109
+
+[[states]]
+id = 97
+tag = "ALB"
+region = 0
+terrain = 1
+gdp_share_micro = 229620
+population = 2329972
+
+[[states]]
+id = 98
+tag = "ALB"
+region = 0
+terrain = 4
+gdp_share_micro = 237539
+population = 17815835
+
+[[states]]
+id = 99
+tag = "DZA"
+region = 0
+terrain = 2
+gdp_share_micro = 350187
+population = 33301795
+
+[[states]]
+id = 100
+tag = "DZA"
+region = 0
+terrain = 0
+gdp_share_micro = 358106
+population = 48787658
+
+[[states]]
+id = 101
+tag = "DZA"
+region = 0
+terrain = 3
+gdp_share_micro = 366025
+population = 14273521
+
+[[states]]
+id = 102
+tag = "DZA"
+region = 0
+terrain = 1
+gdp_share_micro = 373944
+population = 29759384
+
+[[states]]
+id = 103
+tag = "DZA"
+region = 0
+terrain = 4
+gdp_share_micro = 381863
+population = 45245247
+
+[[states]]
+id = 104
+tag = "DZA"
+region = 0
+terrain = 2
+gdp_share_micro = 389782
+population = 10731110
+
+[[states]]
+id = 105
+tag = "DZA"
+region = 0
+terrain = 0
+gdp_share_micro = 397701
+population = 26216973
+
+[[states]]
+id = 106
+tag = "AND"
+region = 0
+terrain = 3
+gdp_share_micro = 110349
+population = 41702933
+
+[[states]]
+id = 107
+tag = "AND"
+region = 0
+terrain = 1
+gdp_share_micro = 118268
+population = 7188796
+
+[[states]]
+id = 108
+tag = "AND"
+region = 0
+terrain = 4
+gdp_share_micro = 126187
+population = 22674659
+
+[[states]]
+id = 109
+tag = "AND"
+region = 0
+terrain = 2
+gdp_share_micro = 134106
+population = 38160522
+
+[[states]]
+id = 110
+tag = "AND"
+region = 0
+terrain = 0
+gdp_share_micro = 142025
+population = 3646385
+
+[[states]]
+id = 111
+tag = "AND"
+region = 0
+terrain = 3
+gdp_share_micro = 149944
+population = 19132248
+
+[[states]]
+id = 112
+tag = "AND"
+region = 0
+terrain = 1
+gdp_share_micro = 157863
+population = 34618111
+
+[[states]]
+id = 113
+tag = "AGO"
+region = 0
+terrain = 4
+gdp_share_micro = 270511
+population = 50104071
+
+[[states]]
+id = 114
+tag = "AGO"
+region = 0
+terrain = 2
+gdp_share_micro = 278430
+population = 15589934
+
+[[states]]
+id = 115
+tag = "AGO"
+region = 0
+terrain = 0
+gdp_share_micro = 286349
+population = 31075797
+
+[[states]]
+id = 116
+tag = "AGO"
+region = 0
+terrain = 3
+gdp_share_micro = 294268
+population = 46561660
+
+[[states]]
+id = 117
+tag = "AGO"
+region = 0
+terrain = 1
+gdp_share_micro = 302187
+population = 12047523
+
+[[states]]
+id = 118
+tag = "AGO"
+region = 0
+terrain = 4
+gdp_share_micro = 310106
+population = 27533386
+
+[[states]]
+id = 119
+tag = "AGO"
+region = 0
+terrain = 2
+gdp_share_micro = 318025
+population = 43019249
+
+[[states]]
+id = 120
+tag = "ATG"
+region = 0
+terrain = 0
+gdp_share_micro = 430673
+population = 8505209
+
+[[states]]
+id = 121
+tag = "ATG"
+region = 0
+terrain = 3
+gdp_share_micro = 438592
+population = 23991072
+
+[[states]]
+id = 122
+tag = "ATG"
+region = 0
+terrain = 1
+gdp_share_micro = 446511
+population = 39476935
+
+[[states]]
+id = 123
+tag = "ATG"
+region = 0
+terrain = 4
+gdp_share_micro = 454430
+population = 4962798
+
+[[states]]
+id = 124
+tag = "ATG"
+region = 0
+terrain = 2
+gdp_share_micro = 462349
+population = 20448661
+
+[[states]]
+id = 125
+tag = "ATG"
+region = 0
+terrain = 0
+gdp_share_micro = 470268
+population = 35934524
+
+[[states]]
+id = 126
+tag = "ATG"
+region = 0
+terrain = 3
+gdp_share_micro = 478187
+population = 1420387
+
+[[states]]
+id = 127
+tag = "ARG"
+region = 0
+terrain = 1
+gdp_share_micro = 190835
+population = 16906347
+
+[[states]]
+id = 128
+tag = "ARG"
+region = 0
+terrain = 4
+gdp_share_micro = 198754
+population = 32392210
+
+[[states]]
+id = 129
+tag = "ARG"
+region = 0
+terrain = 2
+gdp_share_micro = 206673
+population = 47878073
+
+[[states]]
+id = 130
+tag = "ARG"
+region = 0
+terrain = 0
+gdp_share_micro = 214592
+population = 13363936
+
+[[states]]
+id = 131
+tag = "ARG"
+region = 0
+terrain = 3
+gdp_share_micro = 222511
+population = 28849799
+
+[[states]]
+id = 132
+tag = "ARG"
+region = 0
+terrain = 1
+gdp_share_micro = 230430
+population = 44335662
+
+[[states]]
+id = 133
+tag = "ARG"
+region = 0
+terrain = 4
+gdp_share_micro = 238349
+population = 9821525
+
+[[states]]
+id = 134
+tag = "ARM"
+region = 0
+terrain = 2
+gdp_share_micro = 350997
+population = 25307485
+
+[[states]]
+id = 135
+tag = "ARM"
+region = 0
+terrain = 0
+gdp_share_micro = 358916
+population = 40793348
+
+[[states]]
+id = 136
+tag = "ARM"
+region = 0
+terrain = 3
+gdp_share_micro = 366835
+population = 6279211
+
+[[states]]
+id = 137
+tag = "ARM"
+region = 0
+terrain = 1
+gdp_share_micro = 374754
+population = 21765074
+
+[[states]]
+id = 138
+tag = "ARM"
+region = 0
+terrain = 4
+gdp_share_micro = 382673
+population = 37250937
+
+[[states]]
+id = 139
+tag = "ARM"
+region = 0
+terrain = 2
+gdp_share_micro = 390592
+population = 2736800
+
+[[states]]
+id = 140
+tag = "ARM"
+region = 0
+terrain = 0
+gdp_share_micro = 398511
+population = 18222663
+
+[[states]]
+id = 141
+tag = "AUS"
+region = 0
+terrain = 3
+gdp_share_micro = 111159
+population = 33708623
+
+[[states]]
+id = 142
+tag = "AUS"
+region = 0
+terrain = 1
+gdp_share_micro = 119078
+population = 49194486
+
+[[states]]
+id = 143
+tag = "AUS"
+region = 0
+terrain = 4
+gdp_share_micro = 126997
+population = 14680349
+
+[[states]]
+id = 144
+tag = "AUS"
+region = 0
+terrain = 2
+gdp_share_micro = 134916
+population = 30166212
+
+[[states]]
+id = 145
+tag = "AUS"
+region = 0
+terrain = 0
+gdp_share_micro = 142835
+population = 45652075
+
+[[states]]
+id = 146
+tag = "AUS"
+region = 0
+terrain = 3
+gdp_share_micro = 150754
+population = 11137938
+
+[[states]]
+id = 147
+tag = "AUS"
+region = 0
+terrain = 1
+gdp_share_micro = 158673
+population = 26623801
+
+[[states]]
+id = 148
+tag = "AUT"
+region = 0
+terrain = 4
+gdp_share_micro = 271321
+population = 42109761
+
+[[states]]
+id = 149
+tag = "AUT"
+region = 0
+terrain = 2
+gdp_share_micro = 279240
+population = 7595624
+
+[[states]]
+id = 150
+tag = "AUT"
+region = 0
+terrain = 0
+gdp_share_micro = 287159
+population = 23081487
+
+[[states]]
+id = 151
+tag = "AUT"
+region = 0
+terrain = 3
+gdp_share_micro = 295078
+population = 38567350
+
+[[states]]
+id = 152
+tag = "AUT"
+region = 0
+terrain = 1
+gdp_share_micro = 302997
+population = 4053213
+
+[[states]]
+id = 153
+tag = "AUT"
+region = 0
+terrain = 4
+gdp_share_micro = 310916
+population = 19539076
+
+[[states]]
+id = 154
+tag = "AUT"
+region = 0
+terrain = 2
+gdp_share_micro = 318835
+population = 35024939
+
+[[states]]
+id = 155
+tag = "AZE"
+region = 0
+terrain = 0
+gdp_share_micro = 431483
+population = 510899
+
+[[states]]
+id = 156
+tag = "AZE"
+region = 0
+terrain = 3
+gdp_share_micro = 439402
+population = 15996762
+
+[[states]]
+id = 157
+tag = "AZE"
+region = 0
+terrain = 1
+gdp_share_micro = 447321
+population = 31482625
+
+[[states]]
+id = 158
+tag = "AZE"
+region = 0
+terrain = 4
+gdp_share_micro = 455240
+population = 46968488
+
+[[states]]
+id = 159
+tag = "AZE"
+region = 0
+terrain = 2
+gdp_share_micro = 463159
+population = 12454351
+
+[[states]]
+id = 160
+tag = "AZE"
+region = 0
+terrain = 0
+gdp_share_micro = 471078
+population = 27940214
+
+[[states]]
+id = 161
+tag = "AZE"
+region = 0
+terrain = 3
+gdp_share_micro = 478997
+population = 43426077
+
+[[states]]
+id = 162
+tag = "BHS"
+region = 0
+terrain = 1
+gdp_share_micro = 191645
+population = 8912037
+
+[[states]]
+id = 163
+tag = "BHS"
+region = 0
+terrain = 4
+gdp_share_micro = 199564
+population = 24397900
+
+[[states]]
+id = 164
+tag = "BHS"
+region = 0
+terrain = 2
+gdp_share_micro = 207483
+population = 39883763
+
+[[states]]
+id = 165
+tag = "BHS"
+region = 0
+terrain = 0
+gdp_share_micro = 215402
+population = 5369626
+
+[[states]]
+id = 166
+tag = "BHS"
+region = 0
+terrain = 3
+gdp_share_micro = 223321
+population = 20855489
+
+[[states]]
+id = 167
+tag = "BHS"
+region = 0
+terrain = 1
+gdp_share_micro = 231240
+population = 36341352
+
+[[states]]
+id = 168
+tag = "BHS"
+region = 0
+terrain = 4
+gdp_share_micro = 239159
+population = 1827215
+
+[[states]]
+id = 169
+tag = "BHR"
+region = 0
+terrain = 2
+gdp_share_micro = 351807
+population = 17313175
+
+[[states]]
+id = 170
+tag = "BHR"
+region = 0
+terrain = 0
+gdp_share_micro = 359726
+population = 32799038
+
+[[states]]
+id = 171
+tag = "BHR"
+region = 0
+terrain = 3
+gdp_share_micro = 367645
+population = 48284901
+
+[[states]]
+id = 172
+tag = "BHR"
+region = 0
+terrain = 1
+gdp_share_micro = 375564
+population = 13770764
+
+[[states]]
+id = 173
+tag = "BHR"
+region = 0
+terrain = 4
+gdp_share_micro = 383483
+population = 29256627
+
+[[states]]
+id = 174
+tag = "BHR"
+region = 0
+terrain = 2
+gdp_share_micro = 391402
+population = 44742490
+
+[[states]]
+id = 175
+tag = "BHR"
+region = 0
+terrain = 0
+gdp_share_micro = 399321
+population = 10228353
+
+[[states]]
+id = 176
+tag = "BGD"
+region = 1
+terrain = 3
+gdp_share_micro = 111969
+population = 25714313
+
+[[states]]
+id = 177
+tag = "BGD"
+region = 1
+terrain = 1
+gdp_share_micro = 119888
+population = 41200176
+
+[[states]]
+id = 178
+tag = "BGD"
+region = 1
+terrain = 4
+gdp_share_micro = 127807
+population = 6686039
+
+[[states]]
+id = 179
+tag = "BGD"
+region = 1
+terrain = 2
+gdp_share_micro = 135726
+population = 22171902
+
+[[states]]
+id = 180
+tag = "BGD"
+region = 1
+terrain = 0
+gdp_share_micro = 143645
+population = 37657765
+
+[[states]]
+id = 181
+tag = "BGD"
+region = 1
+terrain = 3
+gdp_share_micro = 151564
+population = 3143628
+
+[[states]]
+id = 182
+tag = "BGD"
+region = 1
+terrain = 1
+gdp_share_micro = 159483
+population = 18629491
+
+[[states]]
+id = 183
+tag = "BRB"
+region = 1
+terrain = 4
+gdp_share_micro = 272131
+population = 34115451
+
+[[states]]
+id = 184
+tag = "BRB"
+region = 1
+terrain = 2
+gdp_share_micro = 280050
+population = 49601314
+
+[[states]]
+id = 185
+tag = "BRB"
+region = 1
+terrain = 0
+gdp_share_micro = 287969
+population = 15087177
+
+[[states]]
+id = 186
+tag = "BRB"
+region = 1
+terrain = 3
+gdp_share_micro = 295888
+population = 30573040
+
+[[states]]
+id = 187
+tag = "BRB"
+region = 1
+terrain = 1
+gdp_share_micro = 303807
+population = 46058903
+
+[[states]]
+id = 188
+tag = "BRB"
+region = 1
+terrain = 4
+gdp_share_micro = 311726
+population = 11544766
+
+[[states]]
+id = 189
+tag = "BRB"
+region = 1
+terrain = 2
+gdp_share_micro = 319645
+population = 27030629
+
+[[states]]
+id = 190
+tag = "BLR"
+region = 1
+terrain = 0
+gdp_share_micro = 432293
+population = 42516589
+
+[[states]]
+id = 191
+tag = "BLR"
+region = 1
+terrain = 3
+gdp_share_micro = 440212
+population = 8002452
+
+[[states]]
+id = 192
+tag = "BLR"
+region = 1
+terrain = 1
+gdp_share_micro = 448131
+population = 23488315
+
+[[states]]
+id = 193
+tag = "BLR"
+region = 1
+terrain = 4
+gdp_share_micro = 456050
+population = 38974178
+
+[[states]]
+id = 194
+tag = "BLR"
+region = 1
+terrain = 2
+gdp_share_micro = 463969
+population = 4460041
+
+[[states]]
+id = 195
+tag = "BLR"
+region = 1
+terrain = 0
+gdp_share_micro = 471888
+population = 19945904
+
+[[states]]
+id = 196
+tag = "BLR"
+region = 1
+terrain = 3
+gdp_share_micro = 479807
+population = 35431767
+
+[[states]]
+id = 197
+tag = "BEL"
+region = 1
+terrain = 1
+gdp_share_micro = 192455
+population = 917727
+
+[[states]]
+id = 198
+tag = "BEL"
+region = 1
+terrain = 4
+gdp_share_micro = 200374
+population = 16403590
+
+[[states]]
+id = 199
+tag = "BEL"
+region = 1
+terrain = 2
+gdp_share_micro = 208293
+population = 31889453
+
+[[states]]
+id = 200
+tag = "BEL"
+region = 1
+terrain = 0
+gdp_share_micro = 216212
+population = 47375316
+
+[[states]]
+id = 201
+tag = "BEL"
+region = 1
+terrain = 3
+gdp_share_micro = 224131
+population = 12861179
+
+[[states]]
+id = 202
+tag = "BEL"
+region = 1
+terrain = 1
+gdp_share_micro = 232050
+population = 28347042
+
+[[states]]
+id = 203
+tag = "BEL"
+region = 1
+terrain = 4
+gdp_share_micro = 239969
+population = 43832905
+
+[[states]]
+id = 204
+tag = "BLZ"
+region = 1
+terrain = 2
+gdp_share_micro = 352617
+population = 9318865
+
+[[states]]
+id = 205
+tag = "BLZ"
+region = 1
+terrain = 0
+gdp_share_micro = 360536
+population = 24804728
+
+[[states]]
+id = 206
+tag = "BLZ"
+region = 1
+terrain = 3
+gdp_share_micro = 368455
+population = 40290591
+
+[[states]]
+id = 207
+tag = "BLZ"
+region = 1
+terrain = 1
+gdp_share_micro = 376374
+population = 5776454
+
+[[states]]
+id = 208
+tag = "BLZ"
+region = 1
+terrain = 4
+gdp_share_micro = 384293
+population = 21262317
+
+[[states]]
+id = 209
+tag = "BLZ"
+region = 1
+terrain = 2
+gdp_share_micro = 392212
+population = 36748180
+
+[[states]]
+id = 210
+tag = "BLZ"
+region = 1
+terrain = 0
+gdp_share_micro = 400131
+population = 2234043
+
+[[states]]
+id = 211
+tag = "BEN"
+region = 1
+terrain = 3
+gdp_share_micro = 112779
+population = 17720003
+
+[[states]]
+id = 212
+tag = "BEN"
+region = 1
+terrain = 1
+gdp_share_micro = 120698
+population = 33205866
+
+[[states]]
+id = 213
+tag = "BEN"
+region = 1
+terrain = 4
+gdp_share_micro = 128617
+population = 48691729
+
+[[states]]
+id = 214
+tag = "BEN"
+region = 1
+terrain = 2
+gdp_share_micro = 136536
+population = 14177592
+
+[[states]]
+id = 215
+tag = "BEN"
+region = 1
+terrain = 0
+gdp_share_micro = 144455
+population = 29663455
+
+[[states]]
+id = 216
+tag = "BEN"
+region = 1
+terrain = 3
+gdp_share_micro = 152374
+population = 45149318
+
+[[states]]
+id = 217
+tag = "BEN"
+region = 1
+terrain = 1
+gdp_share_micro = 160293
+population = 10635181
+
+[[states]]
+id = 218
+tag = "BTN"
+region = 1
+terrain = 4
+gdp_share_micro = 272941
+population = 26121141
+
+[[states]]
+id = 219
+tag = "BTN"
+region = 1
+terrain = 2
+gdp_share_micro = 280860
+population = 41607004
+
+[[states]]
+id = 220
+tag = "BTN"
+region = 1
+terrain = 0
+gdp_share_micro = 288779
+population = 7092867
+
+[[states]]
+id = 221
+tag = "BTN"
+region = 1
+terrain = 3
+gdp_share_micro = 296698
+population = 22578730
+
+[[states]]
+id = 222
+tag = "BTN"
+region = 1
+terrain = 1
+gdp_share_micro = 304617
+population = 38064593
+
+[[states]]
+id = 223
+tag = "BTN"
+region = 1
+terrain = 4
+gdp_share_micro = 312536
+population = 3550456
+
+[[states]]
+id = 224
+tag = "BTN"
+region = 1
+terrain = 2
+gdp_share_micro = 320455
+population = 19036319
+
+[[states]]
+id = 225
+tag = "BOL"
+region = 1
+terrain = 0
+gdp_share_micro = 433103
+population = 34522279
+
+[[states]]
+id = 226
+tag = "BOL"
+region = 1
+terrain = 3
+gdp_share_micro = 441022
+population = 50008142
+
+[[states]]
+id = 227
+tag = "BOL"
+region = 1
+terrain = 1
+gdp_share_micro = 448941
+population = 15494005
+
+[[states]]
+id = 228
+tag = "BOL"
+region = 1
+terrain = 4
+gdp_share_micro = 456860
+population = 30979868
+
+[[states]]
+id = 229
+tag = "BOL"
+region = 1
+terrain = 2
+gdp_share_micro = 464779
+population = 46465731
+
+[[states]]
+id = 230
+tag = "BOL"
+region = 1
+terrain = 0
+gdp_share_micro = 472698
+population = 11951594
+
+[[states]]
+id = 231
+tag = "BOL"
+region = 1
+terrain = 3
+gdp_share_micro = 480617
+population = 27437457
+
+[[states]]
+id = 232
+tag = "BIH"
+region = 1
+terrain = 1
+gdp_share_micro = 193265
+population = 42923417
+
+[[states]]
+id = 233
+tag = "BIH"
+region = 1
+terrain = 4
+gdp_share_micro = 201184
+population = 8409280
+
+[[states]]
+id = 234
+tag = "BIH"
+region = 1
+terrain = 2
+gdp_share_micro = 209103
+population = 23895143
+
+[[states]]
+id = 235
+tag = "BIH"
+region = 1
+terrain = 0
+gdp_share_micro = 217022
+population = 39381006
+
+[[states]]
+id = 236
+tag = "BIH"
+region = 1
+terrain = 3
+gdp_share_micro = 224941
+population = 4866869
+
+[[states]]
+id = 237
+tag = "BIH"
+region = 1
+terrain = 1
+gdp_share_micro = 232860
+population = 20352732
+
+[[states]]
+id = 238
+tag = "BIH"
+region = 1
+terrain = 4
+gdp_share_micro = 240779
+population = 35838595
+
+[[states]]
+id = 239
+tag = "BWA"
+region = 1
+terrain = 2
+gdp_share_micro = 353427
+population = 1324555
+
+[[states]]
+id = 240
+tag = "BWA"
+region = 1
+terrain = 0
+gdp_share_micro = 361346
+population = 16810418
+
+[[states]]
+id = 241
+tag = "BWA"
+region = 1
+terrain = 3
+gdp_share_micro = 369265
+population = 32296281
+
+[[states]]
+id = 242
+tag = "BWA"
+region = 1
+terrain = 1
+gdp_share_micro = 377184
+population = 47782144
+
+[[states]]
+id = 243
+tag = "BWA"
+region = 1
+terrain = 4
+gdp_share_micro = 385103
+population = 13268007
+
+[[states]]
+id = 244
+tag = "BWA"
+region = 1
+terrain = 2
+gdp_share_micro = 393022
+population = 28753870
+
+[[states]]
+id = 245
+tag = "BWA"
+region = 1
+terrain = 0
+gdp_share_micro = 400941
+population = 44239733
+
+[[states]]
+id = 246
+tag = "BRN"
+region = 1
+terrain = 3
+gdp_share_micro = 113589
+population = 9725693
+
+[[states]]
+id = 247
+tag = "BRN"
+region = 1
+terrain = 1
+gdp_share_micro = 121508
+population = 25211556
+
+[[states]]
+id = 248
+tag = "BRN"
+region = 1
+terrain = 4
+gdp_share_micro = 129427
+population = 40697419
+
+[[states]]
+id = 249
+tag = "BRN"
+region = 1
+terrain = 2
+gdp_share_micro = 137346
+population = 6183282
+
+[[states]]
+id = 250
+tag = "BRN"
+region = 1
+terrain = 0
+gdp_share_micro = 145265
+population = 21669145
+
+[[states]]
+id = 251
+tag = "BRN"
+region = 1
+terrain = 3
+gdp_share_micro = 153184
+population = 37155008
+
+[[states]]
+id = 252
+tag = "BRN"
+region = 1
+terrain = 1
+gdp_share_micro = 161103
+population = 2640871
+
+[[states]]
+id = 253
+tag = "BGR"
+region = 1
+terrain = 4
+gdp_share_micro = 273751
+population = 18126831
+
+[[states]]
+id = 254
+tag = "BGR"
+region = 1
+terrain = 2
+gdp_share_micro = 281670
+population = 33612694
+
+[[states]]
+id = 255
+tag = "BGR"
+region = 1
+terrain = 0
+gdp_share_micro = 289589
+population = 49098557
+
+[[states]]
+id = 256
+tag = "BGR"
+region = 1
+terrain = 3
+gdp_share_micro = 297508
+population = 14584420
+
+[[states]]
+id = 257
+tag = "BGR"
+region = 1
+terrain = 1
+gdp_share_micro = 305427
+population = 30070283
+
+[[states]]
+id = 258
+tag = "BGR"
+region = 1
+terrain = 4
+gdp_share_micro = 313346
+population = 45556146
+
+[[states]]
+id = 259
+tag = "BGR"
+region = 1
+terrain = 2
+gdp_share_micro = 321265
+population = 11042009
+
+[[states]]
+id = 260
+tag = "BFA"
+region = 1
+terrain = 0
+gdp_share_micro = 433913
+population = 26527969
+
+[[states]]
+id = 261
+tag = "BFA"
+region = 1
+terrain = 3
+gdp_share_micro = 441832
+population = 42013832
+
+[[states]]
+id = 262
+tag = "BFA"
+region = 1
+terrain = 1
+gdp_share_micro = 449751
+population = 7499695
+
+[[states]]
+id = 263
+tag = "BFA"
+region = 1
+terrain = 4
+gdp_share_micro = 457670
+population = 22985558
+
+[[states]]
+id = 264
+tag = "BFA"
+region = 1
+terrain = 2
+gdp_share_micro = 465589
+population = 38471421
+
+[[states]]
+id = 265
+tag = "BFA"
+region = 1
+terrain = 0
+gdp_share_micro = 473508
+population = 3957284
+
+[[states]]
+id = 266
+tag = "BFA"
+region = 1
+terrain = 3
+gdp_share_micro = 481427
+population = 19443147
+
+[[states]]
+id = 267
+tag = "BDI"
+region = 1
+terrain = 1
+gdp_share_micro = 194075
+population = 34929107
+
+[[states]]
+id = 268
+tag = "BDI"
+region = 1
+terrain = 4
+gdp_share_micro = 201994
+population = 414970
+
+[[states]]
+id = 269
+tag = "BDI"
+region = 1
+terrain = 2
+gdp_share_micro = 209913
+population = 15900833
+
+[[states]]
+id = 270
+tag = "BDI"
+region = 1
+terrain = 0
+gdp_share_micro = 217832
+population = 31386696
+
+[[states]]
+id = 271
+tag = "BDI"
+region = 1
+terrain = 3
+gdp_share_micro = 225751
+population = 46872559
+
+[[states]]
+id = 272
+tag = "BDI"
+region = 1
+terrain = 1
+gdp_share_micro = 233670
+population = 12358422
+
+[[states]]
+id = 273
+tag = "BDI"
+region = 1
+terrain = 4
+gdp_share_micro = 241589
+population = 27844285
+
+[[states]]
+id = 274
+tag = "CPV"
+region = 1
+terrain = 2
+gdp_share_micro = 354237
+population = 43330245
+
+[[states]]
+id = 275
+tag = "CPV"
+region = 1
+terrain = 0
+gdp_share_micro = 362156
+population = 8816108
+
+[[states]]
+id = 276
+tag = "CPV"
+region = 1
+terrain = 3
+gdp_share_micro = 370075
+population = 24301971
+
+[[states]]
+id = 277
+tag = "CPV"
+region = 1
+terrain = 1
+gdp_share_micro = 377994
+population = 39787834
+
+[[states]]
+id = 278
+tag = "CPV"
+region = 1
+terrain = 4
+gdp_share_micro = 385913
+population = 5273697
+
+[[states]]
+id = 279
+tag = "CPV"
+region = 1
+terrain = 2
+gdp_share_micro = 393832
+population = 20759560
+
+[[states]]
+id = 280
+tag = "CPV"
+region = 1
+terrain = 0
+gdp_share_micro = 401751
+population = 36245423
+
+[[states]]
+id = 281
+tag = "KHM"
+region = 1
+terrain = 3
+gdp_share_micro = 114399
+population = 1731383
+
+[[states]]
+id = 282
+tag = "KHM"
+region = 1
+terrain = 1
+gdp_share_micro = 122318
+population = 17217246
+
+[[states]]
+id = 283
+tag = "KHM"
+region = 1
+terrain = 4
+gdp_share_micro = 130237
+population = 32703109
+
+[[states]]
+id = 284
+tag = "KHM"
+region = 1
+terrain = 2
+gdp_share_micro = 138156
+population = 48188972
+
+[[states]]
+id = 285
+tag = "KHM"
+region = 1
+terrain = 0
+gdp_share_micro = 146075
+population = 13674835
+
+[[states]]
+id = 286
+tag = "KHM"
+region = 1
+terrain = 3
+gdp_share_micro = 153994
+population = 29160698
+
+[[states]]
+id = 287
+tag = "KHM"
+region = 1
+terrain = 1
+gdp_share_micro = 161913
+population = 44646561
+
+[[states]]
+id = 288
+tag = "CMR"
+region = 1
+terrain = 4
+gdp_share_micro = 274561
+population = 10132521
+
+[[states]]
+id = 289
+tag = "CMR"
+region = 1
+terrain = 2
+gdp_share_micro = 282480
+population = 25618384
+
+[[states]]
+id = 290
+tag = "CMR"
+region = 1
+terrain = 0
+gdp_share_micro = 290399
+population = 41104247
+
+[[states]]
+id = 291
+tag = "CMR"
+region = 1
+terrain = 3
+gdp_share_micro = 298318
+population = 6590110
+
+[[states]]
+id = 292
+tag = "CMR"
+region = 1
+terrain = 1
+gdp_share_micro = 306237
+population = 22075973
+
+[[states]]
+id = 293
+tag = "CMR"
+region = 1
+terrain = 4
+gdp_share_micro = 314156
+population = 37561836
+
+[[states]]
+id = 294
+tag = "CMR"
+region = 1
+terrain = 2
+gdp_share_micro = 322075
+population = 3047699
+
+[[states]]
+id = 295
+tag = "CAN"
+region = 1
+terrain = 0
+gdp_share_micro = 434723
+population = 18533659
+
+[[states]]
+id = 296
+tag = "CAN"
+region = 1
+terrain = 3
+gdp_share_micro = 442642
+population = 34019522
+
+[[states]]
+id = 297
+tag = "CAN"
+region = 1
+terrain = 1
+gdp_share_micro = 450561
+population = 49505385
+
+[[states]]
+id = 298
+tag = "CAN"
+region = 1
+terrain = 4
+gdp_share_micro = 458480
+population = 14991248
+
+[[states]]
+id = 299
+tag = "CAN"
+region = 1
+terrain = 2
+gdp_share_micro = 466399
+population = 30477111
+
+[[states]]
+id = 300
+tag = "CAN"
+region = 1
+terrain = 0
+gdp_share_micro = 474318
+population = 45962974
+
+[[states]]
+id = 301
+tag = "CAN"
+region = 1
+terrain = 3
+gdp_share_micro = 482237
+population = 11448837
+
+[[states]]
+id = 302
+tag = "CAF"
+region = 1
+terrain = 1
+gdp_share_micro = 194885
+population = 26934797
+
+[[states]]
+id = 303
+tag = "CAF"
+region = 1
+terrain = 4
+gdp_share_micro = 202804
+population = 42420660
+
+[[states]]
+id = 304
+tag = "CAF"
+region = 1
+terrain = 2
+gdp_share_micro = 210723
+population = 7906523
+
+[[states]]
+id = 305
+tag = "CAF"
+region = 1
+terrain = 0
+gdp_share_micro = 218642
+population = 23392386
+
+[[states]]
+id = 306
+tag = "CAF"
+region = 1
+terrain = 3
+gdp_share_micro = 226561
+population = 38878249
+
+[[states]]
+id = 307
+tag = "CAF"
+region = 1
+terrain = 1
+gdp_share_micro = 234480
+population = 4364112
+
+[[states]]
+id = 308
+tag = "CAF"
+region = 1
+terrain = 4
+gdp_share_micro = 242399
+population = 19849975
+
+[[states]]
+id = 309
+tag = "TCD"
+region = 1
+terrain = 2
+gdp_share_micro = 355047
+population = 35335935
+
+[[states]]
+id = 310
+tag = "TCD"
+region = 1
+terrain = 0
+gdp_share_micro = 362966
+population = 821798
+
+[[states]]
+id = 311
+tag = "TCD"
+region = 1
+terrain = 3
+gdp_share_micro = 370885
+population = 16307661
+
+[[states]]
+id = 312
+tag = "TCD"
+region = 1
+terrain = 1
+gdp_share_micro = 378804
+population = 31793524
+
+[[states]]
+id = 313
+tag = "TCD"
+region = 1
+terrain = 4
+gdp_share_micro = 386723
+population = 47279387
+
+[[states]]
+id = 314
+tag = "TCD"
+region = 1
+terrain = 2
+gdp_share_micro = 394642
+population = 12765250
+
+[[states]]
+id = 315
+tag = "TCD"
+region = 1
+terrain = 0
+gdp_share_micro = 402561
+population = 28251113
+
+[[states]]
+id = 316
+tag = "CHL"
+region = 1
+terrain = 3
+gdp_share_micro = 115209
+population = 43737073
+
+[[states]]
+id = 317
+tag = "CHL"
+region = 1
+terrain = 1
+gdp_share_micro = 123128
+population = 9222936
+
+[[states]]
+id = 318
+tag = "CHL"
+region = 1
+terrain = 4
+gdp_share_micro = 131047
+population = 24708799
+
+[[states]]
+id = 319
+tag = "CHL"
+region = 1
+terrain = 2
+gdp_share_micro = 138966
+population = 40194662
+
+[[states]]
+id = 320
+tag = "CHL"
+region = 1
+terrain = 0
+gdp_share_micro = 146885
+population = 5680525
+
+[[states]]
+id = 321
+tag = "CHL"
+region = 1
+terrain = 3
+gdp_share_micro = 154804
+population = 21166388
+
+[[states]]
+id = 322
+tag = "CHL"
+region = 1
+terrain = 1
+gdp_share_micro = 162723
+population = 36652251
+
+[[states]]
+id = 323
+tag = "COL"
+region = 1
+terrain = 4
+gdp_share_micro = 275371
+population = 2138211
+
+[[states]]
+id = 324
+tag = "COL"
+region = 1
+terrain = 2
+gdp_share_micro = 283290
+population = 17624074
+
+[[states]]
+id = 325
+tag = "COL"
+region = 1
+terrain = 0
+gdp_share_micro = 291209
+population = 33109937
+
+[[states]]
+id = 326
+tag = "COL"
+region = 1
+terrain = 3
+gdp_share_micro = 299128
+population = 48595800
+
+[[states]]
+id = 327
+tag = "COL"
+region = 1
+terrain = 1
+gdp_share_micro = 307047
+population = 14081663
+
+[[states]]
+id = 328
+tag = "COL"
+region = 1
+terrain = 4
+gdp_share_micro = 314966
+population = 29567526
+
+[[states]]
+id = 329
+tag = "COL"
+region = 1
+terrain = 2
+gdp_share_micro = 322885
+population = 45053389
+
+[[states]]
+id = 330
+tag = "COM"
+region = 1
+terrain = 0
+gdp_share_micro = 435533
+population = 10539349
+
+[[states]]
+id = 331
+tag = "COM"
+region = 1
+terrain = 3
+gdp_share_micro = 443452
+population = 26025212
+
+[[states]]
+id = 332
+tag = "COM"
+region = 1
+terrain = 1
+gdp_share_micro = 451371
+population = 41511075
+
+[[states]]
+id = 333
+tag = "COM"
+region = 1
+terrain = 4
+gdp_share_micro = 459290
+population = 6996938
+
+[[states]]
+id = 334
+tag = "COM"
+region = 1
+terrain = 2
+gdp_share_micro = 467209
+population = 22482801
+
+[[states]]
+id = 335
+tag = "COM"
+region = 1
+terrain = 0
+gdp_share_micro = 475128
+population = 37968664
+
+[[states]]
+id = 336
+tag = "COM"
+region = 1
+terrain = 3
+gdp_share_micro = 483047
+population = 3454527
+
+[[states]]
+id = 337
+tag = "COG"
+region = 1
+terrain = 1
+gdp_share_micro = 195695
+population = 18940487
+
+[[states]]
+id = 338
+tag = "COG"
+region = 1
+terrain = 4
+gdp_share_micro = 203614
+population = 34426350
+
+[[states]]
+id = 339
+tag = "COG"
+region = 1
+terrain = 2
+gdp_share_micro = 211533
+population = 49912213
+
+[[states]]
+id = 340
+tag = "COG"
+region = 1
+terrain = 0
+gdp_share_micro = 219452
+population = 15398076
+
+[[states]]
+id = 341
+tag = "COG"
+region = 1
+terrain = 3
+gdp_share_micro = 227371
+population = 30883939
+
+[[states]]
+id = 342
+tag = "COG"
+region = 1
+terrain = 1
+gdp_share_micro = 235290
+population = 46369802
+
+[[states]]
+id = 343
+tag = "COG"
+region = 1
+terrain = 4
+gdp_share_micro = 243209
+population = 11855665
+
+[[states]]
+id = 344
+tag = "COD"
+region = 2
+terrain = 2
+gdp_share_micro = 355857
+population = 27341625
+
+[[states]]
+id = 345
+tag = "COD"
+region = 2
+terrain = 0
+gdp_share_micro = 363776
+population = 42827488
+
+[[states]]
+id = 346
+tag = "COD"
+region = 2
+terrain = 3
+gdp_share_micro = 371695
+population = 8313351
+
+[[states]]
+id = 347
+tag = "COD"
+region = 2
+terrain = 1
+gdp_share_micro = 379614
+population = 23799214
+
+[[states]]
+id = 348
+tag = "COD"
+region = 2
+terrain = 4
+gdp_share_micro = 387533
+population = 39285077
+
+[[states]]
+id = 349
+tag = "COD"
+region = 2
+terrain = 2
+gdp_share_micro = 395452
+population = 4770940
+
+[[states]]
+id = 350
+tag = "COD"
+region = 2
+terrain = 0
+gdp_share_micro = 403371
+population = 20256803
+
+[[states]]
+id = 351
+tag = "CRI"
+region = 2
+terrain = 3
+gdp_share_micro = 116019
+population = 35742763
+
+[[states]]
+id = 352
+tag = "CRI"
+region = 2
+terrain = 1
+gdp_share_micro = 123938
+population = 1228626
+
+[[states]]
+id = 353
+tag = "CRI"
+region = 2
+terrain = 4
+gdp_share_micro = 131857
+population = 16714489
+
+[[states]]
+id = 354
+tag = "CRI"
+region = 2
+terrain = 2
+gdp_share_micro = 139776
+population = 32200352
+
+[[states]]
+id = 355
+tag = "CRI"
+region = 2
+terrain = 0
+gdp_share_micro = 147695
+population = 47686215
+
+[[states]]
+id = 356
+tag = "CRI"
+region = 2
+terrain = 3
+gdp_share_micro = 155614
+population = 13172078
+
+[[states]]
+id = 357
+tag = "CRI"
+region = 2
+terrain = 1
+gdp_share_micro = 163533
+population = 28657941
+
+[[states]]
+id = 358
+tag = "CIV"
+region = 2
+terrain = 4
+gdp_share_micro = 276181
+population = 44143901
+
+[[states]]
+id = 359
+tag = "CIV"
+region = 2
+terrain = 2
+gdp_share_micro = 284100
+population = 9629764
+
+[[states]]
+id = 360
+tag = "CIV"
+region = 2
+terrain = 0
+gdp_share_micro = 292019
+population = 25115627
+
+[[states]]
+id = 361
+tag = "CIV"
+region = 2
+terrain = 3
+gdp_share_micro = 299938
+population = 40601490
+
+[[states]]
+id = 362
+tag = "CIV"
+region = 2
+terrain = 1
+gdp_share_micro = 307857
+population = 6087353
+
+[[states]]
+id = 363
+tag = "CIV"
+region = 2
+terrain = 4
+gdp_share_micro = 315776
+population = 21573216
+
+[[states]]
+id = 364
+tag = "CIV"
+region = 2
+terrain = 2
+gdp_share_micro = 323695
+population = 37059079
+
+[[states]]
+id = 365
+tag = "HRV"
+region = 2
+terrain = 0
+gdp_share_micro = 436343
+population = 2545039
+
+[[states]]
+id = 366
+tag = "HRV"
+region = 2
+terrain = 3
+gdp_share_micro = 444262
+population = 18030902
+
+[[states]]
+id = 367
+tag = "HRV"
+region = 2
+terrain = 1
+gdp_share_micro = 452181
+population = 33516765
+
+[[states]]
+id = 368
+tag = "HRV"
+region = 2
+terrain = 4
+gdp_share_micro = 460100
+population = 49002628
+
+[[states]]
+id = 369
+tag = "HRV"
+region = 2
+terrain = 2
+gdp_share_micro = 468019
+population = 14488491
+
+[[states]]
+id = 370
+tag = "HRV"
+region = 2
+terrain = 0
+gdp_share_micro = 475938
+population = 29974354
+
+[[states]]
+id = 371
+tag = "HRV"
+region = 2
+terrain = 3
+gdp_share_micro = 483857
+population = 45460217
+
+[[states]]
+id = 372
+tag = "CUB"
+region = 2
+terrain = 1
+gdp_share_micro = 196505
+population = 10946177
+
+[[states]]
+id = 373
+tag = "CUB"
+region = 2
+terrain = 4
+gdp_share_micro = 204424
+population = 26432040
+
+[[states]]
+id = 374
+tag = "CUB"
+region = 2
+terrain = 2
+gdp_share_micro = 212343
+population = 41917903
+
+[[states]]
+id = 375
+tag = "CUB"
+region = 2
+terrain = 0
+gdp_share_micro = 220262
+population = 7403766
+
+[[states]]
+id = 376
+tag = "CUB"
+region = 2
+terrain = 3
+gdp_share_micro = 228181
+population = 22889629
+
+[[states]]
+id = 377
+tag = "CUB"
+region = 2
+terrain = 1
+gdp_share_micro = 236100
+population = 38375492
+
+[[states]]
+id = 378
+tag = "CUB"
+region = 2
+terrain = 4
+gdp_share_micro = 244019
+population = 3861355
+
+[[states]]
+id = 379
+tag = "CYP"
+region = 2
+terrain = 2
+gdp_share_micro = 356667
+population = 19347315
+
+[[states]]
+id = 380
+tag = "CYP"
+region = 2
+terrain = 0
+gdp_share_micro = 364586
+population = 34833178
+
+[[states]]
+id = 381
+tag = "CYP"
+region = 2
+terrain = 3
+gdp_share_micro = 372505
+population = 319041
+
+[[states]]
+id = 382
+tag = "CYP"
+region = 2
+terrain = 1
+gdp_share_micro = 380424
+population = 15804904
+
+[[states]]
+id = 383
+tag = "CYP"
+region = 2
+terrain = 4
+gdp_share_micro = 388343
+population = 31290767
+
+[[states]]
+id = 384
+tag = "CYP"
+region = 2
+terrain = 2
+gdp_share_micro = 396262
+population = 46776630
+
+[[states]]
+id = 385
+tag = "CYP"
+region = 2
+terrain = 0
+gdp_share_micro = 404181
+population = 12262493
+
+[[states]]
+id = 386
+tag = "CZE"
+region = 2
+terrain = 3
+gdp_share_micro = 116829
+population = 27748453
+
+[[states]]
+id = 387
+tag = "CZE"
+region = 2
+terrain = 1
+gdp_share_micro = 124748
+population = 43234316
+
+[[states]]
+id = 388
+tag = "CZE"
+region = 2
+terrain = 4
+gdp_share_micro = 132667
+population = 8720179
+
+[[states]]
+id = 389
+tag = "CZE"
+region = 2
+terrain = 2
+gdp_share_micro = 140586
+population = 24206042
+
+[[states]]
+id = 390
+tag = "CZE"
+region = 2
+terrain = 0
+gdp_share_micro = 148505
+population = 39691905
+
+[[states]]
+id = 391
+tag = "CZE"
+region = 2
+terrain = 3
+gdp_share_micro = 156424
+population = 5177768
+
+[[states]]
+id = 392
+tag = "CZE"
+region = 2
+terrain = 1
+gdp_share_micro = 164343
+population = 20663631
+
+[[states]]
+id = 393
+tag = "DNK"
+region = 2
+terrain = 4
+gdp_share_micro = 276991
+population = 36149591
+
+[[states]]
+id = 394
+tag = "DNK"
+region = 2
+terrain = 2
+gdp_share_micro = 284910
+population = 1635454
+
+[[states]]
+id = 395
+tag = "DNK"
+region = 2
+terrain = 0
+gdp_share_micro = 292829
+population = 17121317
+
+[[states]]
+id = 396
+tag = "DNK"
+region = 2
+terrain = 3
+gdp_share_micro = 300748
+population = 32607180
+
+[[states]]
+id = 397
+tag = "DNK"
+region = 2
+terrain = 1
+gdp_share_micro = 308667
+population = 48093043
+
+[[states]]
+id = 398
+tag = "DNK"
+region = 2
+terrain = 4
+gdp_share_micro = 316586
+population = 13578906
+
+[[states]]
+id = 399
+tag = "DNK"
+region = 2
+terrain = 2
+gdp_share_micro = 324505
+population = 29064769
+
+[[states]]
+id = 400
+tag = "DJI"
+region = 2
+terrain = 0
+gdp_share_micro = 437153
+population = 44550729
+
+[[states]]
+id = 401
+tag = "DJI"
+region = 2
+terrain = 3
+gdp_share_micro = 445072
+population = 10036592
+
+[[states]]
+id = 402
+tag = "DJI"
+region = 2
+terrain = 1
+gdp_share_micro = 452991
+population = 25522455
+
+[[states]]
+id = 403
+tag = "DJI"
+region = 2
+terrain = 4
+gdp_share_micro = 460910
+population = 41008318
+
+[[states]]
+id = 404
+tag = "DJI"
+region = 2
+terrain = 2
+gdp_share_micro = 468829
+population = 6494181
+
+[[states]]
+id = 405
+tag = "DJI"
+region = 2
+terrain = 0
+gdp_share_micro = 476748
+population = 21980044
+
+[[states]]
+id = 406
+tag = "DJI"
+region = 2
+terrain = 3
+gdp_share_micro = 484667
+population = 37465907
+
+[[states]]
+id = 407
+tag = "DMA"
+region = 2
+terrain = 1
+gdp_share_micro = 197315
+population = 2951867
+
+[[states]]
+id = 408
+tag = "DMA"
+region = 2
+terrain = 4
+gdp_share_micro = 205234
+population = 18437730
+
+[[states]]
+id = 409
+tag = "DMA"
+region = 2
+terrain = 2
+gdp_share_micro = 213153
+population = 33923593
+
+[[states]]
+id = 410
+tag = "DMA"
+region = 2
+terrain = 0
+gdp_share_micro = 221072
+population = 49409456
+
+[[states]]
+id = 411
+tag = "DMA"
+region = 2
+terrain = 3
+gdp_share_micro = 228991
+population = 14895319
+
+[[states]]
+id = 412
+tag = "DMA"
+region = 2
+terrain = 1
+gdp_share_micro = 236910
+population = 30381182
+
+[[states]]
+id = 413
+tag = "DMA"
+region = 2
+terrain = 4
+gdp_share_micro = 244829
+population = 45867045
+
+[[states]]
+id = 414
+tag = "DOM"
+region = 2
+terrain = 2
+gdp_share_micro = 357477
+population = 11353005
+
+[[states]]
+id = 415
+tag = "DOM"
+region = 2
+terrain = 0
+gdp_share_micro = 365396
+population = 26838868
+
+[[states]]
+id = 416
+tag = "DOM"
+region = 2
+terrain = 3
+gdp_share_micro = 373315
+population = 42324731
+
+[[states]]
+id = 417
+tag = "DOM"
+region = 2
+terrain = 1
+gdp_share_micro = 381234
+population = 7810594
+
+[[states]]
+id = 418
+tag = "DOM"
+region = 2
+terrain = 4
+gdp_share_micro = 389153
+population = 23296457
+
+[[states]]
+id = 419
+tag = "DOM"
+region = 2
+terrain = 2
+gdp_share_micro = 397072
+population = 38782320
+
+[[states]]
+id = 420
+tag = "DOM"
+region = 2
+terrain = 0
+gdp_share_micro = 404991
+population = 4268183
+
+[[states]]
+id = 421
+tag = "ECU"
+region = 2
+terrain = 3
+gdp_share_micro = 117639
+population = 19754143
+
+[[states]]
+id = 422
+tag = "ECU"
+region = 2
+terrain = 1
+gdp_share_micro = 125558
+population = 35240006
+
+[[states]]
+id = 423
+tag = "ECU"
+region = 2
+terrain = 4
+gdp_share_micro = 133477
+population = 725869
+
+[[states]]
+id = 424
+tag = "ECU"
+region = 2
+terrain = 2
+gdp_share_micro = 141396
+population = 16211732
+
+[[states]]
+id = 425
+tag = "ECU"
+region = 2
+terrain = 0
+gdp_share_micro = 149315
+population = 31697595
+
+[[states]]
+id = 426
+tag = "ECU"
+region = 2
+terrain = 3
+gdp_share_micro = 157234
+population = 47183458
+
+[[states]]
+id = 427
+tag = "ECU"
+region = 2
+terrain = 1
+gdp_share_micro = 165153
+population = 12669321
+
+[[states]]
+id = 428
+tag = "EGY"
+region = 2
+terrain = 4
+gdp_share_micro = 277801
+population = 28155281
+
+[[states]]
+id = 429
+tag = "EGY"
+region = 2
+terrain = 2
+gdp_share_micro = 285720
+population = 43641144
+
+[[states]]
+id = 430
+tag = "EGY"
+region = 2
+terrain = 0
+gdp_share_micro = 293639
+population = 9127007
+
+[[states]]
+id = 431
+tag = "EGY"
+region = 2
+terrain = 3
+gdp_share_micro = 301558
+population = 24612870
+
+[[states]]
+id = 432
+tag = "EGY"
+region = 2
+terrain = 1
+gdp_share_micro = 309477
+population = 40098733
+
+[[states]]
+id = 433
+tag = "EGY"
+region = 2
+terrain = 4
+gdp_share_micro = 317396
+population = 5584596
+
+[[states]]
+id = 434
+tag = "EGY"
+region = 2
+terrain = 2
+gdp_share_micro = 325315
+population = 21070459
+
+[[states]]
+id = 435
+tag = "SLV"
+region = 2
+terrain = 0
+gdp_share_micro = 437963
+population = 36556419
+
+[[states]]
+id = 436
+tag = "SLV"
+region = 2
+terrain = 3
+gdp_share_micro = 445882
+population = 2042282
+
+[[states]]
+id = 437
+tag = "SLV"
+region = 2
+terrain = 1
+gdp_share_micro = 453801
+population = 17528145
+
+[[states]]
+id = 438
+tag = "SLV"
+region = 2
+terrain = 4
+gdp_share_micro = 461720
+population = 33014008
+
+[[states]]
+id = 439
+tag = "SLV"
+region = 2
+terrain = 2
+gdp_share_micro = 469639
+population = 48499871
+
+[[states]]
+id = 440
+tag = "SLV"
+region = 2
+terrain = 0
+gdp_share_micro = 477558
+population = 13985734
+
+[[states]]
+id = 441
+tag = "SLV"
+region = 2
+terrain = 3
+gdp_share_micro = 485477
+population = 29471597
+
+[[states]]
+id = 442
+tag = "GNQ"
+region = 2
+terrain = 1
+gdp_share_micro = 198125
+population = 44957557
+
+[[states]]
+id = 443
+tag = "GNQ"
+region = 2
+terrain = 4
+gdp_share_micro = 206044
+population = 10443420
+
+[[states]]
+id = 444
+tag = "GNQ"
+region = 2
+terrain = 2
+gdp_share_micro = 213963
+population = 25929283
+
+[[states]]
+id = 445
+tag = "GNQ"
+region = 2
+terrain = 0
+gdp_share_micro = 221882
+population = 41415146
+
+[[states]]
+id = 446
+tag = "GNQ"
+region = 2
+terrain = 3
+gdp_share_micro = 229801
+population = 6901009
+
+[[states]]
+id = 447
+tag = "GNQ"
+region = 2
+terrain = 1
+gdp_share_micro = 237720
+population = 22386872
+
+[[states]]
+id = 448
+tag = "GNQ"
+region = 2
+terrain = 4
+gdp_share_micro = 245639
+population = 37872735
+
+[[states]]
+id = 449
+tag = "ERI"
+region = 2
+terrain = 2
+gdp_share_micro = 358287
+population = 3358695
+
+[[states]]
+id = 450
+tag = "ERI"
+region = 2
+terrain = 0
+gdp_share_micro = 366206
+population = 18844558
+
+[[states]]
+id = 451
+tag = "ERI"
+region = 2
+terrain = 3
+gdp_share_micro = 374125
+population = 34330421
+
+[[states]]
+id = 452
+tag = "ERI"
+region = 2
+terrain = 1
+gdp_share_micro = 382044
+population = 49816284
+
+[[states]]
+id = 453
+tag = "ERI"
+region = 2
+terrain = 4
+gdp_share_micro = 389963
+population = 15302147
+
+[[states]]
+id = 454
+tag = "ERI"
+region = 2
+terrain = 2
+gdp_share_micro = 397882
+population = 30788010
+
+[[states]]
+id = 455
+tag = "ERI"
+region = 2
+terrain = 0
+gdp_share_micro = 405801
+population = 46273873
+
+[[states]]
+id = 456
+tag = "EST"
+region = 2
+terrain = 3
+gdp_share_micro = 118449
+population = 11759833
+
+[[states]]
+id = 457
+tag = "EST"
+region = 2
+terrain = 1
+gdp_share_micro = 126368
+population = 27245696
+
+[[states]]
+id = 458
+tag = "EST"
+region = 2
+terrain = 4
+gdp_share_micro = 134287
+population = 42731559
+
+[[states]]
+id = 459
+tag = "EST"
+region = 2
+terrain = 2
+gdp_share_micro = 142206
+population = 8217422
+
+[[states]]
+id = 460
+tag = "EST"
+region = 2
+terrain = 0
+gdp_share_micro = 150125
+population = 23703285
+
+[[states]]
+id = 461
+tag = "EST"
+region = 2
+terrain = 3
+gdp_share_micro = 158044
+population = 39189148
+
+[[states]]
+id = 462
+tag = "EST"
+region = 2
+terrain = 1
+gdp_share_micro = 165963
+population = 4675011
+
+[[states]]
+id = 463
+tag = "SWZ"
+region = 2
+terrain = 4
+gdp_share_micro = 278611
+population = 20160971
+
+[[states]]
+id = 464
+tag = "SWZ"
+region = 2
+terrain = 2
+gdp_share_micro = 286530
+population = 35646834
+
+[[states]]
+id = 465
+tag = "SWZ"
+region = 2
+terrain = 0
+gdp_share_micro = 294449
+population = 1132697
+
+[[states]]
+id = 466
+tag = "SWZ"
+region = 2
+terrain = 3
+gdp_share_micro = 302368
+population = 16618560
+
+[[states]]
+id = 467
+tag = "SWZ"
+region = 2
+terrain = 1
+gdp_share_micro = 310287
+population = 32104423
+
+[[states]]
+id = 468
+tag = "SWZ"
+region = 2
+terrain = 4
+gdp_share_micro = 318206
+population = 47590286
+
+[[states]]
+id = 469
+tag = "SWZ"
+region = 2
+terrain = 2
+gdp_share_micro = 326125
+population = 13076149
+
+[[states]]
+id = 470
+tag = "ETH"
+region = 2
+terrain = 0
+gdp_share_micro = 438773
+population = 28562109
+
+[[states]]
+id = 471
+tag = "ETH"
+region = 2
+terrain = 3
+gdp_share_micro = 446692
+population = 44047972
+
+[[states]]
+id = 472
+tag = "ETH"
+region = 2
+terrain = 1
+gdp_share_micro = 454611
+population = 9533835
+
+[[states]]
+id = 473
+tag = "ETH"
+region = 2
+terrain = 4
+gdp_share_micro = 462530
+population = 25019698
+
+[[states]]
+id = 474
+tag = "ETH"
+region = 2
+terrain = 2
+gdp_share_micro = 470449
+population = 40505561
+
+[[states]]
+id = 475
+tag = "ETH"
+region = 2
+terrain = 0
+gdp_share_micro = 478368
+population = 5991424
+
+[[states]]
+id = 476
+tag = "ETH"
+region = 2
+terrain = 3
+gdp_share_micro = 486287
+population = 21477287
+
+[[states]]
+id = 477
+tag = "FJI"
+region = 2
+terrain = 1
+gdp_share_micro = 198935
+population = 36963247
+
+[[states]]
+id = 478
+tag = "FJI"
+region = 2
+terrain = 4
+gdp_share_micro = 206854
+population = 2449110
+
+[[states]]
+id = 479
+tag = "FJI"
+region = 2
+terrain = 2
+gdp_share_micro = 214773
+population = 17934973
+
+[[states]]
+id = 480
+tag = "FJI"
+region = 2
+terrain = 0
+gdp_share_micro = 222692
+population = 33420836
+
+[[states]]
+id = 481
+tag = "FJI"
+region = 2
+terrain = 3
+gdp_share_micro = 230611
+population = 48906699
+
+[[states]]
+id = 482
+tag = "FJI"
+region = 2
+terrain = 1
+gdp_share_micro = 238530
+population = 14392562
+
+[[states]]
+id = 483
+tag = "FJI"
+region = 2
+terrain = 4
+gdp_share_micro = 246449
+population = 29878425
+
+[[states]]
+id = 484
+tag = "FIN"
+region = 2
+terrain = 2
+gdp_share_micro = 359097
+population = 45364385
+
+[[states]]
+id = 485
+tag = "FIN"
+region = 2
+terrain = 0
+gdp_share_micro = 367016
+population = 10850248
+
+[[states]]
+id = 486
+tag = "FIN"
+region = 2
+terrain = 3
+gdp_share_micro = 374935
+population = 26336111
+
+[[states]]
+id = 487
+tag = "FIN"
+region = 2
+terrain = 1
+gdp_share_micro = 382854
+population = 41821974
+
+[[states]]
+id = 488
+tag = "FIN"
+region = 2
+terrain = 4
+gdp_share_micro = 390773
+population = 7307837
+
+[[states]]
+id = 489
+tag = "FIN"
+region = 2
+terrain = 2
+gdp_share_micro = 398692
+population = 22793700
+
+[[states]]
+id = 490
+tag = "FIN"
+region = 2
+terrain = 0
+gdp_share_micro = 406611
+population = 38279563
+
+[[states]]
+id = 491
+tag = "GAB"
+region = 2
+terrain = 3
+gdp_share_micro = 119259
+population = 3765523
+
+[[states]]
+id = 492
+tag = "GAB"
+region = 2
+terrain = 1
+gdp_share_micro = 127178
+population = 19251386
+
+[[states]]
+id = 493
+tag = "GAB"
+region = 2
+terrain = 4
+gdp_share_micro = 135097
+population = 34737249
+
+[[states]]
+id = 494
+tag = "GAB"
+region = 2
+terrain = 2
+gdp_share_micro = 143016
+population = 223112
+
+[[states]]
+id = 495
+tag = "GAB"
+region = 2
+terrain = 0
+gdp_share_micro = 150935
+population = 15708975
+
+[[states]]
+id = 496
+tag = "GAB"
+region = 2
+terrain = 3
+gdp_share_micro = 158854
+population = 31194838
+
+[[states]]
+id = 497
+tag = "GAB"
+region = 2
+terrain = 1
+gdp_share_micro = 166773
+population = 46680701
+
+[[states]]
+id = 498
+tag = "GMB"
+region = 2
+terrain = 4
+gdp_share_micro = 279421
+population = 12166661
+
+[[states]]
+id = 499
+tag = "GMB"
+region = 2
+terrain = 2
+gdp_share_micro = 287340
+population = 27652524
+
+[[states]]
+id = 500
+tag = "GMB"
+region = 2
+terrain = 0
+gdp_share_micro = 295259
+population = 43138387
+
+[[states]]
+id = 501
+tag = "GMB"
+region = 2
+terrain = 3
+gdp_share_micro = 303178
+population = 8624250
+
+[[states]]
+id = 502
+tag = "GMB"
+region = 2
+terrain = 1
+gdp_share_micro = 311097
+population = 24110113
+
+[[states]]
+id = 503
+tag = "GMB"
+region = 2
+terrain = 4
+gdp_share_micro = 319016
+population = 39595976
+
+[[states]]
+id = 504
+tag = "GMB"
+region = 2
+terrain = 2
+gdp_share_micro = 326935
+population = 5081839
+
+[[states]]
+id = 505
+tag = "GEO"
+region = 2
+terrain = 0
+gdp_share_micro = 439583
+population = 20567799
+
+[[states]]
+id = 506
+tag = "GEO"
+region = 2
+terrain = 3
+gdp_share_micro = 447502
+population = 36053662
+
+[[states]]
+id = 507
+tag = "GEO"
+region = 2
+terrain = 1
+gdp_share_micro = 455421
+population = 1539525
+
+[[states]]
+id = 508
+tag = "GEO"
+region = 2
+terrain = 4
+gdp_share_micro = 463340
+population = 17025388
+
+[[states]]
+id = 509
+tag = "GEO"
+region = 2
+terrain = 2
+gdp_share_micro = 471259
+population = 32511251
+
+[[states]]
+id = 510
+tag = "GEO"
+region = 2
+terrain = 0
+gdp_share_micro = 479178
+population = 47997114
+
+[[states]]
+id = 511
+tag = "GEO"
+region = 2
+terrain = 3
+gdp_share_micro = 487097
+population = 13482977
+
+[[states]]
+id = 512
+tag = "GHA"
+region = 3
+terrain = 1
+gdp_share_micro = 199745
+population = 28968937
+
+[[states]]
+id = 513
+tag = "GHA"
+region = 3
+terrain = 4
+gdp_share_micro = 207664
+population = 44454800
+
+[[states]]
+id = 514
+tag = "GHA"
+region = 3
+terrain = 2
+gdp_share_micro = 215583
+population = 9940663
+
+[[states]]
+id = 515
+tag = "GHA"
+region = 3
+terrain = 0
+gdp_share_micro = 223502
+population = 25426526
+
+[[states]]
+id = 516
+tag = "GHA"
+region = 3
+terrain = 3
+gdp_share_micro = 231421
+population = 40912389
+
+[[states]]
+id = 517
+tag = "GHA"
+region = 3
+terrain = 1
+gdp_share_micro = 239340
+population = 6398252
+
+[[states]]
+id = 518
+tag = "GHA"
+region = 3
+terrain = 4
+gdp_share_micro = 247259
+population = 21884115
+
+[[states]]
+id = 519
+tag = "GRC"
+region = 3
+terrain = 2
+gdp_share_micro = 359907
+population = 37370075
+
+[[states]]
+id = 520
+tag = "GRC"
+region = 3
+terrain = 0
+gdp_share_micro = 367826
+population = 2855938
+
+[[states]]
+id = 521
+tag = "GRC"
+region = 3
+terrain = 3
+gdp_share_micro = 375745
+population = 18341801
+
+[[states]]
+id = 522
+tag = "GRC"
+region = 3
+terrain = 1
+gdp_share_micro = 383664
+population = 33827664
+
+[[states]]
+id = 523
+tag = "GRC"
+region = 3
+terrain = 4
+gdp_share_micro = 391583
+population = 49313527
+
+[[states]]
+id = 524
+tag = "GRC"
+region = 3
+terrain = 2
+gdp_share_micro = 399502
+population = 14799390
+
+[[states]]
+id = 525
+tag = "GRC"
+region = 3
+terrain = 0
+gdp_share_micro = 407421
+population = 30285253
+
+[[states]]
+id = 526
+tag = "GRD"
+region = 3
+terrain = 3
+gdp_share_micro = 120069
+population = 45771213
+
+[[states]]
+id = 527
+tag = "GRD"
+region = 3
+terrain = 1
+gdp_share_micro = 127988
+population = 11257076
+
+[[states]]
+id = 528
+tag = "GRD"
+region = 3
+terrain = 4
+gdp_share_micro = 135907
+population = 26742939
+
+[[states]]
+id = 529
+tag = "GRD"
+region = 3
+terrain = 2
+gdp_share_micro = 143826
+population = 42228802
+
+[[states]]
+id = 530
+tag = "GRD"
+region = 3
+terrain = 0
+gdp_share_micro = 151745
+population = 7714665
+
+[[states]]
+id = 531
+tag = "GRD"
+region = 3
+terrain = 3
+gdp_share_micro = 159664
+population = 23200528
+
+[[states]]
+id = 532
+tag = "GRD"
+region = 3
+terrain = 1
+gdp_share_micro = 167583
+population = 38686391
+
+[[states]]
+id = 533
+tag = "GTM"
+region = 3
+terrain = 4
+gdp_share_micro = 280231
+population = 4172351
+
+[[states]]
+id = 534
+tag = "GTM"
+region = 3
+terrain = 2
+gdp_share_micro = 288150
+population = 19658214
+
+[[states]]
+id = 535
+tag = "GTM"
+region = 3
+terrain = 0
+gdp_share_micro = 296069
+population = 35144077
+
+[[states]]
+id = 536
+tag = "GTM"
+region = 3
+terrain = 3
+gdp_share_micro = 303988
+population = 629940
+
+[[states]]
+id = 537
+tag = "GTM"
+region = 3
+terrain = 1
+gdp_share_micro = 311907
+population = 16115803
+
+[[states]]
+id = 538
+tag = "GTM"
+region = 3
+terrain = 4
+gdp_share_micro = 319826
+population = 31601666
+
+[[states]]
+id = 539
+tag = "GTM"
+region = 3
+terrain = 2
+gdp_share_micro = 327745
+population = 47087529
+
+[[states]]
+id = 540
+tag = "GIN"
+region = 3
+terrain = 0
+gdp_share_micro = 440393
+population = 12573489
+
+[[states]]
+id = 541
+tag = "GIN"
+region = 3
+terrain = 3
+gdp_share_micro = 448312
+population = 28059352
+
+[[states]]
+id = 542
+tag = "GIN"
+region = 3
+terrain = 1
+gdp_share_micro = 456231
+population = 43545215
+
+[[states]]
+id = 543
+tag = "GIN"
+region = 3
+terrain = 4
+gdp_share_micro = 464150
+population = 9031078
+
+[[states]]
+id = 544
+tag = "GIN"
+region = 3
+terrain = 2
+gdp_share_micro = 472069
+population = 24516941
+
+[[states]]
+id = 545
+tag = "GIN"
+region = 3
+terrain = 0
+gdp_share_micro = 479988
+population = 40002804
+
+[[states]]
+id = 546
+tag = "GIN"
+region = 3
+terrain = 3
+gdp_share_micro = 487907
+population = 5488667
+
+[[states]]
+id = 547
+tag = "GNB"
+region = 3
+terrain = 1
+gdp_share_micro = 200555
+population = 20974627
+
+[[states]]
+id = 548
+tag = "GNB"
+region = 3
+terrain = 4
+gdp_share_micro = 208474
+population = 36460490
+
+[[states]]
+id = 549
+tag = "GNB"
+region = 3
+terrain = 2
+gdp_share_micro = 216393
+population = 1946353
+
+[[states]]
+id = 550
+tag = "GNB"
+region = 3
+terrain = 0
+gdp_share_micro = 224312
+population = 17432216
+
+[[states]]
+id = 551
+tag = "GNB"
+region = 3
+terrain = 3
+gdp_share_micro = 232231
+population = 32918079
+
+[[states]]
+id = 552
+tag = "GNB"
+region = 3
+terrain = 1
+gdp_share_micro = 240150
+population = 48403942
+
+[[states]]
+id = 553
+tag = "GNB"
+region = 3
+terrain = 4
+gdp_share_micro = 248069
+population = 13889805
+
+[[states]]
+id = 554
+tag = "GUY"
+region = 3
+terrain = 2
+gdp_share_micro = 360717
+population = 29375765
+
+[[states]]
+id = 555
+tag = "GUY"
+region = 3
+terrain = 0
+gdp_share_micro = 368636
+population = 44861628
+
+[[states]]
+id = 556
+tag = "GUY"
+region = 3
+terrain = 3
+gdp_share_micro = 376555
+population = 10347491
+
+[[states]]
+id = 557
+tag = "GUY"
+region = 3
+terrain = 1
+gdp_share_micro = 384474
+population = 25833354
+
+[[states]]
+id = 558
+tag = "GUY"
+region = 3
+terrain = 4
+gdp_share_micro = 392393
+population = 41319217
+
+[[states]]
+id = 559
+tag = "GUY"
+region = 3
+terrain = 2
+gdp_share_micro = 400312
+population = 6805080
+
+[[states]]
+id = 560
+tag = "GUY"
+region = 3
+terrain = 0
+gdp_share_micro = 408231
+population = 22290943
+
+[[states]]
+id = 561
+tag = "HTI"
+region = 3
+terrain = 3
+gdp_share_micro = 120879
+population = 37776903
+
+[[states]]
+id = 562
+tag = "HTI"
+region = 3
+terrain = 1
+gdp_share_micro = 128798
+population = 3262766
+
+[[states]]
+id = 563
+tag = "HTI"
+region = 3
+terrain = 4
+gdp_share_micro = 136717
+population = 18748629
+
+[[states]]
+id = 564
+tag = "HTI"
+region = 3
+terrain = 2
+gdp_share_micro = 144636
+population = 34234492
+
+[[states]]
+id = 565
+tag = "HTI"
+region = 3
+terrain = 0
+gdp_share_micro = 152555
+population = 49720355
+
+[[states]]
+id = 566
+tag = "HTI"
+region = 3
+terrain = 3
+gdp_share_micro = 160474
+population = 15206218
+
+[[states]]
+id = 567
+tag = "HTI"
+region = 3
+terrain = 1
+gdp_share_micro = 168393
+population = 30692081
+
+[[states]]
+id = 568
+tag = "HND"
+region = 3
+terrain = 4
+gdp_share_micro = 281041
+population = 46178041
+
+[[states]]
+id = 569
+tag = "HND"
+region = 3
+terrain = 2
+gdp_share_micro = 288960
+population = 11663904
+
+[[states]]
+id = 570
+tag = "HND"
+region = 3
+terrain = 0
+gdp_share_micro = 296879
+population = 27149767
+
+[[states]]
+id = 571
+tag = "HND"
+region = 3
+terrain = 3
+gdp_share_micro = 304798
+population = 42635630
+
+[[states]]
+id = 572
+tag = "HND"
+region = 3
+terrain = 1
+gdp_share_micro = 312717
+population = 8121493
+
+[[states]]
+id = 573
+tag = "HND"
+region = 3
+terrain = 4
+gdp_share_micro = 320636
+population = 23607356
+
+[[states]]
+id = 574
+tag = "HND"
+region = 3
+terrain = 2
+gdp_share_micro = 328555
+population = 39093219
+
+[[states]]
+id = 575
+tag = "HUN"
+region = 3
+terrain = 0
+gdp_share_micro = 441203
+population = 4579179
+
+[[states]]
+id = 576
+tag = "HUN"
+region = 3
+terrain = 3
+gdp_share_micro = 449122
+population = 20065042
+
+[[states]]
+id = 577
+tag = "HUN"
+region = 3
+terrain = 1
+gdp_share_micro = 457041
+population = 35550905
+
+[[states]]
+id = 578
+tag = "HUN"
+region = 3
+terrain = 4
+gdp_share_micro = 464960
+population = 1036768
+
+[[states]]
+id = 579
+tag = "HUN"
+region = 3
+terrain = 2
+gdp_share_micro = 472879
+population = 16522631
+
+[[states]]
+id = 580
+tag = "HUN"
+region = 3
+terrain = 0
+gdp_share_micro = 480798
+population = 32008494
+
+[[states]]
+id = 581
+tag = "HUN"
+region = 3
+terrain = 3
+gdp_share_micro = 488717
+population = 47494357
+
+[[states]]
+id = 582
+tag = "ISL"
+region = 3
+terrain = 1
+gdp_share_micro = 201365
+population = 12980317
+
+[[states]]
+id = 583
+tag = "ISL"
+region = 3
+terrain = 4
+gdp_share_micro = 209284
+population = 28466180
+
+[[states]]
+id = 584
+tag = "ISL"
+region = 3
+terrain = 2
+gdp_share_micro = 217203
+population = 43952043
+
+[[states]]
+id = 585
+tag = "ISL"
+region = 3
+terrain = 0
+gdp_share_micro = 225122
+population = 9437906
+
+[[states]]
+id = 586
+tag = "ISL"
+region = 3
+terrain = 3
+gdp_share_micro = 233041
+population = 24923769
+
+[[states]]
+id = 587
+tag = "ISL"
+region = 3
+terrain = 1
+gdp_share_micro = 240960
+population = 40409632
+
+[[states]]
+id = 588
+tag = "ISL"
+region = 3
+terrain = 4
+gdp_share_micro = 248879
+population = 5895495
+
+[[states]]
+id = 589
+tag = "IDN"
+region = 3
+terrain = 2
+gdp_share_micro = 361527
+population = 21381455
+
+[[states]]
+id = 590
+tag = "IDN"
+region = 3
+terrain = 0
+gdp_share_micro = 369446
+population = 36867318
+
+[[states]]
+id = 591
+tag = "IDN"
+region = 3
+terrain = 3
+gdp_share_micro = 377365
+population = 2353181
+
+[[states]]
+id = 592
+tag = "IDN"
+region = 3
+terrain = 1
+gdp_share_micro = 385284
+population = 17839044
+
+[[states]]
+id = 593
+tag = "IDN"
+region = 3
+terrain = 4
+gdp_share_micro = 393203
+population = 33324907
+
+[[states]]
+id = 594
+tag = "IDN"
+region = 3
+terrain = 2
+gdp_share_micro = 401122
+population = 48810770
+
+[[states]]
+id = 595
+tag = "IDN"
+region = 3
+terrain = 0
+gdp_share_micro = 409041
+population = 14296633
+
+[[states]]
+id = 596
+tag = "IRN"
+region = 3
+terrain = 3
+gdp_share_micro = 121689
+population = 29782593
+
+[[states]]
+id = 597
+tag = "IRN"
+region = 3
+terrain = 1
+gdp_share_micro = 129608
+population = 45268456
+
+[[states]]
+id = 598
+tag = "IRN"
+region = 3
+terrain = 4
+gdp_share_micro = 137527
+population = 10754319
+
+[[states]]
+id = 599
+tag = "IRN"
+region = 3
+terrain = 2
+gdp_share_micro = 145446
+population = 26240182
+
+[[states]]
+id = 600
+tag = "IRN"
+region = 3
+terrain = 0
+gdp_share_micro = 153365
+population = 41726045
+
+[[states]]
+id = 601
+tag = "IRN"
+region = 3
+terrain = 3
+gdp_share_micro = 161284
+population = 7211908
+
+[[states]]
+id = 602
+tag = "IRN"
+region = 3
+terrain = 1
+gdp_share_micro = 169203
+population = 22697771
+
+[[states]]
+id = 603
+tag = "IRQ"
+region = 3
+terrain = 4
+gdp_share_micro = 281851
+population = 38183731
+
+[[states]]
+id = 604
+tag = "IRQ"
+region = 3
+terrain = 2
+gdp_share_micro = 289770
+population = 3669594
+
+[[states]]
+id = 605
+tag = "IRQ"
+region = 3
+terrain = 0
+gdp_share_micro = 297689
+population = 19155457
+
+[[states]]
+id = 606
+tag = "IRQ"
+region = 3
+terrain = 3
+gdp_share_micro = 305608
+population = 34641320
+
+[[states]]
+id = 607
+tag = "IRQ"
+region = 3
+terrain = 1
+gdp_share_micro = 313527
+population = 50127183
+
+[[states]]
+id = 608
+tag = "IRQ"
+region = 3
+terrain = 4
+gdp_share_micro = 321446
+population = 15613046
+
+[[states]]
+id = 609
+tag = "IRQ"
+region = 3
+terrain = 2
+gdp_share_micro = 329365
+population = 31098909
+
+[[states]]
+id = 610
+tag = "IRL"
+region = 3
+terrain = 0
+gdp_share_micro = 442013
+population = 46584869
+
+[[states]]
+id = 611
+tag = "IRL"
+region = 3
+terrain = 3
+gdp_share_micro = 449932
+population = 12070732
+
+[[states]]
+id = 612
+tag = "IRL"
+region = 3
+terrain = 1
+gdp_share_micro = 457851
+population = 27556595
+
+[[states]]
+id = 613
+tag = "IRL"
+region = 3
+terrain = 4
+gdp_share_micro = 465770
+population = 43042458
+
+[[states]]
+id = 614
+tag = "IRL"
+region = 3
+terrain = 2
+gdp_share_micro = 473689
+population = 8528321
+
+[[states]]
+id = 615
+tag = "IRL"
+region = 3
+terrain = 0
+gdp_share_micro = 481608
+population = 24014184
+
+[[states]]
+id = 616
+tag = "IRL"
+region = 3
+terrain = 3
+gdp_share_micro = 489527
+population = 39500047
+
+[[states]]
+id = 617
+tag = "ISR"
+region = 3
+terrain = 1
+gdp_share_micro = 202175
+population = 4986007
+
+[[states]]
+id = 618
+tag = "ISR"
+region = 3
+terrain = 4
+gdp_share_micro = 210094
+population = 20471870
+
+[[states]]
+id = 619
+tag = "ISR"
+region = 3
+terrain = 2
+gdp_share_micro = 218013
+population = 35957733
+
+[[states]]
+id = 620
+tag = "ISR"
+region = 3
+terrain = 0
+gdp_share_micro = 225932
+population = 1443596
+
+[[states]]
+id = 621
+tag = "ISR"
+region = 3
+terrain = 3
+gdp_share_micro = 233851
+population = 16929459
+
+[[states]]
+id = 622
+tag = "ISR"
+region = 3
+terrain = 1
+gdp_share_micro = 241770
+population = 32415322
+
+[[states]]
+id = 623
+tag = "ISR"
+region = 3
+terrain = 4
+gdp_share_micro = 249689
+population = 47901185
+
+[[states]]
+id = 624
+tag = "ITA"
+region = 3
+terrain = 2
+gdp_share_micro = 362337
+population = 13387145
+
+[[states]]
+id = 625
+tag = "ITA"
+region = 3
+terrain = 0
+gdp_share_micro = 370256
+population = 28873008
+
+[[states]]
+id = 626
+tag = "ITA"
+region = 3
+terrain = 3
+gdp_share_micro = 378175
+population = 44358871
+
+[[states]]
+id = 627
+tag = "ITA"
+region = 3
+terrain = 1
+gdp_share_micro = 386094
+population = 9844734
+
+[[states]]
+id = 628
+tag = "ITA"
+region = 3
+terrain = 4
+gdp_share_micro = 394013
+population = 25330597
+
+[[states]]
+id = 629
+tag = "ITA"
+region = 3
+terrain = 2
+gdp_share_micro = 401932
+population = 40816460
+
+[[states]]
+id = 630
+tag = "ITA"
+region = 3
+terrain = 0
+gdp_share_micro = 409851
+population = 6302323
+
+[[states]]
+id = 631
+tag = "JAM"
+region = 3
+terrain = 3
+gdp_share_micro = 122499
+population = 21788283
+
+[[states]]
+id = 632
+tag = "JAM"
+region = 3
+terrain = 1
+gdp_share_micro = 130418
+population = 37274146
+
+[[states]]
+id = 633
+tag = "JAM"
+region = 3
+terrain = 4
+gdp_share_micro = 138337
+population = 2760009
+
+[[states]]
+id = 634
+tag = "JAM"
+region = 3
+terrain = 2
+gdp_share_micro = 146256
+population = 18245872
+
+[[states]]
+id = 635
+tag = "JAM"
+region = 3
+terrain = 0
+gdp_share_micro = 154175
+population = 33731735
+
+[[states]]
+id = 636
+tag = "JAM"
+region = 3
+terrain = 3
+gdp_share_micro = 162094
+population = 49217598
+
+[[states]]
+id = 637
+tag = "JAM"
+region = 3
+terrain = 1
+gdp_share_micro = 170013
+population = 14703461
+
+[[states]]
+id = 638
+tag = "JOR"
+region = 3
+terrain = 4
+gdp_share_micro = 282661
+population = 30189421
+
+[[states]]
+id = 639
+tag = "JOR"
+region = 3
+terrain = 2
+gdp_share_micro = 290580
+population = 45675284
+
+[[states]]
+id = 640
+tag = "JOR"
+region = 3
+terrain = 0
+gdp_share_micro = 298499
+population = 11161147
+
+[[states]]
+id = 641
+tag = "JOR"
+region = 3
+terrain = 3
+gdp_share_micro = 306418
+population = 26647010
+
+[[states]]
+id = 642
+tag = "JOR"
+region = 3
+terrain = 1
+gdp_share_micro = 314337
+population = 42132873
+
+[[states]]
+id = 643
+tag = "JOR"
+region = 3
+terrain = 4
+gdp_share_micro = 322256
+population = 7618736
+
+[[states]]
+id = 644
+tag = "JOR"
+region = 3
+terrain = 2
+gdp_share_micro = 330175
+population = 23104599
+
+[[states]]
+id = 645
+tag = "KAZ"
+region = 3
+terrain = 0
+gdp_share_micro = 442823
+population = 38590559
+
+[[states]]
+id = 646
+tag = "KAZ"
+region = 3
+terrain = 3
+gdp_share_micro = 450742
+population = 4076422
+
+[[states]]
+id = 647
+tag = "KAZ"
+region = 3
+terrain = 1
+gdp_share_micro = 458661
+population = 19562285
+
+[[states]]
+id = 648
+tag = "KAZ"
+region = 3
+terrain = 4
+gdp_share_micro = 466580
+population = 35048148
+
+[[states]]
+id = 649
+tag = "KAZ"
+region = 3
+terrain = 2
+gdp_share_micro = 474499
+population = 534011
+
+[[states]]
+id = 650
+tag = "KAZ"
+region = 3
+terrain = 0
+gdp_share_micro = 482418
+population = 16019874
+
+[[states]]
+id = 651
+tag = "KAZ"
+region = 3
+terrain = 3
+gdp_share_micro = 490337
+population = 31505737
+
+[[states]]
+id = 652
+tag = "KEN"
+region = 3
+terrain = 1
+gdp_share_micro = 202985
+population = 46991697
+
+[[states]]
+id = 653
+tag = "KEN"
+region = 3
+terrain = 4
+gdp_share_micro = 210904
+population = 12477560
+
+[[states]]
+id = 654
+tag = "KEN"
+region = 3
+terrain = 2
+gdp_share_micro = 218823
+population = 27963423
+
+[[states]]
+id = 655
+tag = "KEN"
+region = 3
+terrain = 0
+gdp_share_micro = 226742
+population = 43449286
+
+[[states]]
+id = 656
+tag = "KEN"
+region = 3
+terrain = 3
+gdp_share_micro = 234661
+population = 8935149
+
+[[states]]
+id = 657
+tag = "KEN"
+region = 3
+terrain = 1
+gdp_share_micro = 242580
+population = 24421012
+
+[[states]]
+id = 658
+tag = "KEN"
+region = 3
+terrain = 4
+gdp_share_micro = 250499
+population = 39906875
+
+[[states]]
+id = 659
+tag = "KIR"
+region = 3
+terrain = 2
+gdp_share_micro = 363147
+population = 5392835
+
+[[states]]
+id = 660
+tag = "KIR"
+region = 3
+terrain = 0
+gdp_share_micro = 371066
+population = 20878698
+
+[[states]]
+id = 661
+tag = "KIR"
+region = 3
+terrain = 3
+gdp_share_micro = 378985
+population = 36364561
+
+[[states]]
+id = 662
+tag = "KIR"
+region = 3
+terrain = 1
+gdp_share_micro = 386904
+population = 1850424
+
+[[states]]
+id = 663
+tag = "KIR"
+region = 3
+terrain = 4
+gdp_share_micro = 394823
+population = 17336287
+
+[[states]]
+id = 664
+tag = "KIR"
+region = 3
+terrain = 2
+gdp_share_micro = 402742
+population = 32822150
+
+[[states]]
+id = 665
+tag = "KIR"
+region = 3
+terrain = 0
+gdp_share_micro = 410661
+population = 48308013
+
+[[states]]
+id = 666
+tag = "PRK"
+region = 3
+terrain = 3
+gdp_share_micro = 123309
+population = 13793973
+
+[[states]]
+id = 667
+tag = "PRK"
+region = 3
+terrain = 1
+gdp_share_micro = 131228
+population = 29279836
+
+[[states]]
+id = 668
+tag = "PRK"
+region = 3
+terrain = 4
+gdp_share_micro = 139147
+population = 44765699
+
+[[states]]
+id = 669
+tag = "PRK"
+region = 3
+terrain = 2
+gdp_share_micro = 147066
+population = 10251562
+
+[[states]]
+id = 670
+tag = "PRK"
+region = 3
+terrain = 0
+gdp_share_micro = 154985
+population = 25737425
+
+[[states]]
+id = 671
+tag = "PRK"
+region = 3
+terrain = 3
+gdp_share_micro = 162904
+population = 41223288
+
+[[states]]
+id = 672
+tag = "PRK"
+region = 3
+terrain = 1
+gdp_share_micro = 170823
+population = 6709151
+
+[[states]]
+id = 673
+tag = "KOR"
+region = 3
+terrain = 4
+gdp_share_micro = 283471
+population = 22195111
+
+[[states]]
+id = 674
+tag = "KOR"
+region = 3
+terrain = 2
+gdp_share_micro = 291390
+population = 37680974
+
+[[states]]
+id = 675
+tag = "KOR"
+region = 3
+terrain = 0
+gdp_share_micro = 299309
+population = 3166837
+
+[[states]]
+id = 676
+tag = "KOR"
+region = 3
+terrain = 3
+gdp_share_micro = 307228
+population = 18652700
+
+[[states]]
+id = 677
+tag = "KOR"
+region = 3
+terrain = 1
+gdp_share_micro = 315147
+population = 34138563
+
+[[states]]
+id = 678
+tag = "KOR"
+region = 3
+terrain = 4
+gdp_share_micro = 323066
+population = 49624426
+
+[[states]]
+id = 679
+tag = "KOR"
+region = 3
+terrain = 2
+gdp_share_micro = 330985
+population = 15110289
+
+[[states]]
+id = 680
+tag = "KWT"
+region = 4
+terrain = 0
+gdp_share_micro = 443633
+population = 30596249
+
+[[states]]
+id = 681
+tag = "KWT"
+region = 4
+terrain = 3
+gdp_share_micro = 451552
+population = 46082112
+
+[[states]]
+id = 682
+tag = "KWT"
+region = 4
+terrain = 1
+gdp_share_micro = 459471
+population = 11567975
+
+[[states]]
+id = 683
+tag = "KWT"
+region = 4
+terrain = 4
+gdp_share_micro = 467390
+population = 27053838
+
+[[states]]
+id = 684
+tag = "KWT"
+region = 4
+terrain = 2
+gdp_share_micro = 475309
+population = 42539701
+
+[[states]]
+id = 685
+tag = "KWT"
+region = 4
+terrain = 0
+gdp_share_micro = 483228
+population = 8025564
+
+[[states]]
+id = 686
+tag = "KWT"
+region = 4
+terrain = 3
+gdp_share_micro = 491147
+population = 23511427
+
+[[states]]
+id = 687
+tag = "KGZ"
+region = 4
+terrain = 1
+gdp_share_micro = 203795
+population = 38997387
+
+[[states]]
+id = 688
+tag = "KGZ"
+region = 4
+terrain = 4
+gdp_share_micro = 211714
+population = 4483250
+
+[[states]]
+id = 689
+tag = "KGZ"
+region = 4
+terrain = 2
+gdp_share_micro = 219633
+population = 19969113
+
+[[states]]
+id = 690
+tag = "KGZ"
+region = 4
+terrain = 0
+gdp_share_micro = 227552
+population = 35454976
+
+[[states]]
+id = 691
+tag = "KGZ"
+region = 4
+terrain = 3
+gdp_share_micro = 235471
+population = 940839
+
+[[states]]
+id = 692
+tag = "KGZ"
+region = 4
+terrain = 1
+gdp_share_micro = 243390
+population = 16426702
+
+[[states]]
+id = 693
+tag = "KGZ"
+region = 4
+terrain = 4
+gdp_share_micro = 251309
+population = 31912565
+
+[[states]]
+id = 694
+tag = "LAO"
+region = 4
+terrain = 2
+gdp_share_micro = 363957
+population = 47398525
+
+[[states]]
+id = 695
+tag = "LAO"
+region = 4
+terrain = 0
+gdp_share_micro = 371876
+population = 12884388
+
+[[states]]
+id = 696
+tag = "LAO"
+region = 4
+terrain = 3
+gdp_share_micro = 379795
+population = 28370251
+
+[[states]]
+id = 697
+tag = "LAO"
+region = 4
+terrain = 1
+gdp_share_micro = 387714
+population = 43856114
+
+[[states]]
+id = 698
+tag = "LAO"
+region = 4
+terrain = 4
+gdp_share_micro = 395633
+population = 9341977
+
+[[states]]
+id = 699
+tag = "LAO"
+region = 4
+terrain = 2
+gdp_share_micro = 403552
+population = 24827840
+
+[[states]]
+id = 700
+tag = "LAO"
+region = 4
+terrain = 0
+gdp_share_micro = 411471
+population = 40313703
+
+[[states]]
+id = 701
+tag = "LVA"
+region = 4
+terrain = 3
+gdp_share_micro = 124119
+population = 5799663
+
+[[states]]
+id = 702
+tag = "LVA"
+region = 4
+terrain = 1
+gdp_share_micro = 132038
+population = 21285526
+
+[[states]]
+id = 703
+tag = "LVA"
+region = 4
+terrain = 4
+gdp_share_micro = 139957
+population = 36771389
+
+[[states]]
+id = 704
+tag = "LVA"
+region = 4
+terrain = 2
+gdp_share_micro = 147876
+population = 2257252
+
+[[states]]
+id = 705
+tag = "LVA"
+region = 4
+terrain = 0
+gdp_share_micro = 155795
+population = 17743115
+
+[[states]]
+id = 706
+tag = "LVA"
+region = 4
+terrain = 3
+gdp_share_micro = 163714
+population = 33228978
+
+[[states]]
+id = 707
+tag = "LVA"
+region = 4
+terrain = 1
+gdp_share_micro = 171633
+population = 48714841
+
+[[states]]
+id = 708
+tag = "LBN"
+region = 4
+terrain = 4
+gdp_share_micro = 284281
+population = 14200801
+
+[[states]]
+id = 709
+tag = "LBN"
+region = 4
+terrain = 2
+gdp_share_micro = 292200
+population = 29686664
+
+[[states]]
+id = 710
+tag = "LBN"
+region = 4
+terrain = 0
+gdp_share_micro = 300119
+population = 45172527
+
+[[states]]
+id = 711
+tag = "LBN"
+region = 4
+terrain = 3
+gdp_share_micro = 308038
+population = 10658390
+
+[[states]]
+id = 712
+tag = "LBN"
+region = 4
+terrain = 1
+gdp_share_micro = 315957
+population = 26144253
+
+[[states]]
+id = 713
+tag = "LBN"
+region = 4
+terrain = 4
+gdp_share_micro = 323876
+population = 41630116
+
+[[states]]
+id = 714
+tag = "LBN"
+region = 4
+terrain = 2
+gdp_share_micro = 331795
+population = 7115979
+
+[[states]]
+id = 715
+tag = "LSO"
+region = 4
+terrain = 0
+gdp_share_micro = 444443
+population = 22601939
+
+[[states]]
+id = 716
+tag = "LSO"
+region = 4
+terrain = 3
+gdp_share_micro = 452362
+population = 38087802
+
+[[states]]
+id = 717
+tag = "LSO"
+region = 4
+terrain = 1
+gdp_share_micro = 460281
+population = 3573665
+
+[[states]]
+id = 718
+tag = "LSO"
+region = 4
+terrain = 4
+gdp_share_micro = 468200
+population = 19059528
+
+[[states]]
+id = 719
+tag = "LSO"
+region = 4
+terrain = 2
+gdp_share_micro = 476119
+population = 34545391
+
+[[states]]
+id = 720
+tag = "LSO"
+region = 4
+terrain = 0
+gdp_share_micro = 484038
+population = 50031254
+
+[[states]]
+id = 721
+tag = "LSO"
+region = 4
+terrain = 3
+gdp_share_micro = 491957
+population = 15517117
+
+[[states]]
+id = 722
+tag = "LBR"
+region = 4
+terrain = 1
+gdp_share_micro = 204605
+population = 31003077
+
+[[states]]
+id = 723
+tag = "LBR"
+region = 4
+terrain = 4
+gdp_share_micro = 212524
+population = 46488940
+
+[[states]]
+id = 724
+tag = "LBR"
+region = 4
+terrain = 2
+gdp_share_micro = 220443
+population = 11974803
+
+[[states]]
+id = 725
+tag = "LBR"
+region = 4
+terrain = 0
+gdp_share_micro = 228362
+population = 27460666
+
+[[states]]
+id = 726
+tag = "LBR"
+region = 4
+terrain = 3
+gdp_share_micro = 236281
+population = 42946529
+
+[[states]]
+id = 727
+tag = "LBR"
+region = 4
+terrain = 1
+gdp_share_micro = 244200
+population = 8432392
+
+[[states]]
+id = 728
+tag = "LBR"
+region = 4
+terrain = 4
+gdp_share_micro = 252119
+population = 23918255
+
+[[states]]
+id = 729
+tag = "LBY"
+region = 4
+terrain = 2
+gdp_share_micro = 364767
+population = 39404215
+
+[[states]]
+id = 730
+tag = "LBY"
+region = 4
+terrain = 0
+gdp_share_micro = 372686
+population = 4890078
+
+[[states]]
+id = 731
+tag = "LBY"
+region = 4
+terrain = 3
+gdp_share_micro = 380605
+population = 20375941
+
+[[states]]
+id = 732
+tag = "LBY"
+region = 4
+terrain = 1
+gdp_share_micro = 388524
+population = 35861804
+
+[[states]]
+id = 733
+tag = "LBY"
+region = 4
+terrain = 4
+gdp_share_micro = 396443
+population = 1347667
+
+[[states]]
+id = 734
+tag = "LBY"
+region = 4
+terrain = 2
+gdp_share_micro = 404362
+population = 16833530
+
+[[states]]
+id = 735
+tag = "LBY"
+region = 4
+terrain = 0
+gdp_share_micro = 412281
+population = 32319393
+
+[[states]]
+id = 736
+tag = "LIE"
+region = 4
+terrain = 3
+gdp_share_micro = 124929
+population = 47805353
+
+[[states]]
+id = 737
+tag = "LIE"
+region = 4
+terrain = 1
+gdp_share_micro = 132848
+population = 13291216
+
+[[states]]
+id = 738
+tag = "LIE"
+region = 4
+terrain = 4
+gdp_share_micro = 140767
+population = 28777079
+
+[[states]]
+id = 739
+tag = "LIE"
+region = 4
+terrain = 2
+gdp_share_micro = 148686
+population = 44262942
+
+[[states]]
+id = 740
+tag = "LIE"
+region = 4
+terrain = 0
+gdp_share_micro = 156605
+population = 9748805
+
+[[states]]
+id = 741
+tag = "LIE"
+region = 4
+terrain = 3
+gdp_share_micro = 164524
+population = 25234668
+
+[[states]]
+id = 742
+tag = "LIE"
+region = 4
+terrain = 1
+gdp_share_micro = 172443
+population = 40720531
+
+[[states]]
+id = 743
+tag = "LTU"
+region = 4
+terrain = 4
+gdp_share_micro = 285091
+population = 6206491
+
+[[states]]
+id = 744
+tag = "LTU"
+region = 4
+terrain = 2
+gdp_share_micro = 293010
+population = 21692354
+
+[[states]]
+id = 745
+tag = "LTU"
+region = 4
+terrain = 0
+gdp_share_micro = 300929
+population = 37178217
+
+[[states]]
+id = 746
+tag = "LTU"
+region = 4
+terrain = 3
+gdp_share_micro = 308848
+population = 2664080
+
+[[states]]
+id = 747
+tag = "LTU"
+region = 4
+terrain = 1
+gdp_share_micro = 316767
+population = 18149943
+
+[[states]]
+id = 748
+tag = "LTU"
+region = 4
+terrain = 4
+gdp_share_micro = 324686
+population = 33635806
+
+[[states]]
+id = 749
+tag = "LTU"
+region = 4
+terrain = 2
+gdp_share_micro = 332605
+population = 49121669
+
+[[states]]
+id = 750
+tag = "LUX"
+region = 4
+terrain = 0
+gdp_share_micro = 445253
+population = 14607629
+
+[[states]]
+id = 751
+tag = "LUX"
+region = 4
+terrain = 3
+gdp_share_micro = 453172
+population = 30093492
+
+[[states]]
+id = 752
+tag = "LUX"
+region = 4
+terrain = 1
+gdp_share_micro = 461091
+population = 45579355
+
+[[states]]
+id = 753
+tag = "LUX"
+region = 4
+terrain = 4
+gdp_share_micro = 469010
+population = 11065218
+
+[[states]]
+id = 754
+tag = "LUX"
+region = 4
+terrain = 2
+gdp_share_micro = 476929
+population = 26551081
+
+[[states]]
+id = 755
+tag = "LUX"
+region = 4
+terrain = 0
+gdp_share_micro = 484848
+population = 42036944
+
+[[states]]
+id = 756
+tag = "LUX"
+region = 4
+terrain = 3
+gdp_share_micro = 492767
+population = 7522807
+
+[[states]]
+id = 757
+tag = "MDG"
+region = 4
+terrain = 1
+gdp_share_micro = 205415
+population = 23008767
+
+[[states]]
+id = 758
+tag = "MDG"
+region = 4
+terrain = 4
+gdp_share_micro = 213334
+population = 38494630
+
+[[states]]
+id = 759
+tag = "MDG"
+region = 4
+terrain = 2
+gdp_share_micro = 221253
+population = 3980493
+
+[[states]]
+id = 760
+tag = "MDG"
+region = 4
+terrain = 0
+gdp_share_micro = 229172
+population = 19466356
+
+[[states]]
+id = 761
+tag = "MDG"
+region = 4
+terrain = 3
+gdp_share_micro = 237091
+population = 34952219
+
+[[states]]
+id = 762
+tag = "MDG"
+region = 4
+terrain = 1
+gdp_share_micro = 245010
+population = 438082
+
+[[states]]
+id = 763
+tag = "MDG"
+region = 4
+terrain = 4
+gdp_share_micro = 252929
+population = 15923945
+
+[[states]]
+id = 764
+tag = "MWI"
+region = 4
+terrain = 2
+gdp_share_micro = 365577
+population = 31409905
+
+[[states]]
+id = 765
+tag = "MWI"
+region = 4
+terrain = 0
+gdp_share_micro = 373496
+population = 46895768
+
+[[states]]
+id = 766
+tag = "MWI"
+region = 4
+terrain = 3
+gdp_share_micro = 381415
+population = 12381631
+
+[[states]]
+id = 767
+tag = "MWI"
+region = 4
+terrain = 1
+gdp_share_micro = 389334
+population = 27867494
+
+[[states]]
+id = 768
+tag = "MWI"
+region = 4
+terrain = 4
+gdp_share_micro = 397253
+population = 43353357
+
+[[states]]
+id = 769
+tag = "MWI"
+region = 4
+terrain = 2
+gdp_share_micro = 405172
+population = 8839220
+
+[[states]]
+id = 770
+tag = "MWI"
+region = 4
+terrain = 0
+gdp_share_micro = 413091
+population = 24325083
+
+[[states]]
+id = 771
+tag = "MYS"
+region = 4
+terrain = 3
+gdp_share_micro = 125739
+population = 39811043
+
+[[states]]
+id = 772
+tag = "MYS"
+region = 4
+terrain = 1
+gdp_share_micro = 133658
+population = 5296906
+
+[[states]]
+id = 773
+tag = "MYS"
+region = 4
+terrain = 4
+gdp_share_micro = 141577
+population = 20782769
+
+[[states]]
+id = 774
+tag = "MYS"
+region = 4
+terrain = 2
+gdp_share_micro = 149496
+population = 36268632
+
+[[states]]
+id = 775
+tag = "MYS"
+region = 4
+terrain = 0
+gdp_share_micro = 157415
+population = 1754495
+
+[[states]]
+id = 776
+tag = "MYS"
+region = 4
+terrain = 3
+gdp_share_micro = 165334
+population = 17240358
+
+[[states]]
+id = 777
+tag = "MDV"
+region = 4
+terrain = 1
+gdp_share_micro = 277982
+population = 32726318
+
+[[states]]
+id = 778
+tag = "MDV"
+region = 4
+terrain = 4
+gdp_share_micro = 285901
+population = 48212181
+
+[[states]]
+id = 779
+tag = "MDV"
+region = 4
+terrain = 2
+gdp_share_micro = 293820
+population = 13698044
+
+[[states]]
+id = 780
+tag = "MDV"
+region = 4
+terrain = 0
+gdp_share_micro = 301739
+population = 29183907
+
+[[states]]
+id = 781
+tag = "MDV"
+region = 4
+terrain = 3
+gdp_share_micro = 309658
+population = 44669770
+
+[[states]]
+id = 782
+tag = "MDV"
+region = 4
+terrain = 1
+gdp_share_micro = 317577
+population = 10155633
+
+[[states]]
+id = 783
+tag = "MLI"
+region = 4
+terrain = 4
+gdp_share_micro = 430225
+population = 25641593
+
+[[states]]
+id = 784
+tag = "MLI"
+region = 4
+terrain = 2
+gdp_share_micro = 438144
+population = 41127456
+
+[[states]]
+id = 785
+tag = "MLI"
+region = 4
+terrain = 0
+gdp_share_micro = 446063
+population = 6613319
+
+[[states]]
+id = 786
+tag = "MLI"
+region = 4
+terrain = 3
+gdp_share_micro = 453982
+population = 22099182
+
+[[states]]
+id = 787
+tag = "MLI"
+region = 4
+terrain = 1
+gdp_share_micro = 461901
+population = 37585045
+
+[[states]]
+id = 788
+tag = "MLI"
+region = 4
+terrain = 4
+gdp_share_micro = 469820
+population = 3070908
+
+[[states]]
+id = 789
+tag = "MLT"
+region = 4
+terrain = 2
+gdp_share_micro = 182468
+population = 18556868
+
+[[states]]
+id = 790
+tag = "MLT"
+region = 4
+terrain = 0
+gdp_share_micro = 190387
+population = 34042731
+
+[[states]]
+id = 791
+tag = "MLT"
+region = 4
+terrain = 3
+gdp_share_micro = 198306
+population = 49528594
+
+[[states]]
+id = 792
+tag = "MLT"
+region = 4
+terrain = 1
+gdp_share_micro = 206225
+population = 15014457
+
+[[states]]
+id = 793
+tag = "MLT"
+region = 4
+terrain = 4
+gdp_share_micro = 214144
+population = 30500320
+
+[[states]]
+id = 794
+tag = "MLT"
+region = 4
+terrain = 2
+gdp_share_micro = 222063
+population = 45986183
+
+[[states]]
+id = 795
+tag = "MHL"
+region = 4
+terrain = 0
+gdp_share_micro = 334711
+population = 11472143
+
+[[states]]
+id = 796
+tag = "MHL"
+region = 4
+terrain = 3
+gdp_share_micro = 342630
+population = 26958006
+
+[[states]]
+id = 797
+tag = "MHL"
+region = 4
+terrain = 1
+gdp_share_micro = 350549
+population = 42443869
+
+[[states]]
+id = 798
+tag = "MHL"
+region = 4
+terrain = 4
+gdp_share_micro = 358468
+population = 7929732
+
+[[states]]
+id = 799
+tag = "MHL"
+region = 4
+terrain = 2
+gdp_share_micro = 366387
+population = 23415595
+
+[[states]]
+id = 800
+tag = "MHL"
+region = 4
+terrain = 0
+gdp_share_micro = 374306
+population = 38901458
+
+[[states]]
+id = 801
+tag = "MRT"
+region = 4
+terrain = 3
+gdp_share_micro = 486954
+population = 4387418
+
+[[states]]
+id = 802
+tag = "MRT"
+region = 4
+terrain = 1
+gdp_share_micro = 494873
+population = 19873281
+
+[[states]]
+id = 803
+tag = "MRT"
+region = 4
+terrain = 4
+gdp_share_micro = 102792
+population = 35359144
+
+[[states]]
+id = 804
+tag = "MRT"
+region = 4
+terrain = 2
+gdp_share_micro = 110711
+population = 845007
+
+[[states]]
+id = 805
+tag = "MRT"
+region = 4
+terrain = 0
+gdp_share_micro = 118630
+population = 16330870
+
+[[states]]
+id = 806
+tag = "MRT"
+region = 4
+terrain = 3
+gdp_share_micro = 126549
+population = 31816733
+
+[[states]]
+id = 807
+tag = "MUS"
+region = 4
+terrain = 1
+gdp_share_micro = 239197
+population = 47302693
+
+[[states]]
+id = 808
+tag = "MUS"
+region = 4
+terrain = 4
+gdp_share_micro = 247116
+population = 12788556
+
+[[states]]
+id = 809
+tag = "MUS"
+region = 4
+terrain = 2
+gdp_share_micro = 255035
+population = 28274419
+
+[[states]]
+id = 810
+tag = "MUS"
+region = 4
+terrain = 0
+gdp_share_micro = 262954
+population = 43760282
+
+[[states]]
+id = 811
+tag = "MUS"
+region = 4
+terrain = 3
+gdp_share_micro = 270873
+population = 9246145
+
+[[states]]
+id = 812
+tag = "MUS"
+region = 4
+terrain = 1
+gdp_share_micro = 278792
+population = 24732008
+
+[[states]]
+id = 813
+tag = "MEX"
+region = 4
+terrain = 4
+gdp_share_micro = 391440
+population = 40217968
+
+[[states]]
+id = 814
+tag = "MEX"
+region = 4
+terrain = 2
+gdp_share_micro = 399359
+population = 5703831
+
+[[states]]
+id = 815
+tag = "MEX"
+region = 4
+terrain = 0
+gdp_share_micro = 407278
+population = 21189694
+
+[[states]]
+id = 816
+tag = "MEX"
+region = 4
+terrain = 3
+gdp_share_micro = 415197
+population = 36675557
+
+[[states]]
+id = 817
+tag = "MEX"
+region = 4
+terrain = 1
+gdp_share_micro = 423116
+population = 2161420
+
+[[states]]
+id = 818
+tag = "MEX"
+region = 4
+terrain = 4
+gdp_share_micro = 431035
+population = 17647283
+
+[[states]]
+id = 819
+tag = "FSM"
+region = 4
+terrain = 2
+gdp_share_micro = 143683
+population = 33133243
+
+[[states]]
+id = 820
+tag = "FSM"
+region = 4
+terrain = 0
+gdp_share_micro = 151602
+population = 48619106
+
+[[states]]
+id = 821
+tag = "FSM"
+region = 4
+terrain = 3
+gdp_share_micro = 159521
+population = 14104969
+
+[[states]]
+id = 822
+tag = "FSM"
+region = 4
+terrain = 1
+gdp_share_micro = 167440
+population = 29590832
+
+[[states]]
+id = 823
+tag = "FSM"
+region = 4
+terrain = 4
+gdp_share_micro = 175359
+population = 45076695
+
+[[states]]
+id = 824
+tag = "FSM"
+region = 4
+terrain = 2
+gdp_share_micro = 183278
+population = 10562558
+
+[[states]]
+id = 825
+tag = "MDA"
+region = 4
+terrain = 0
+gdp_share_micro = 295926
+population = 26048518
+
+[[states]]
+id = 826
+tag = "MDA"
+region = 4
+terrain = 3
+gdp_share_micro = 303845
+population = 41534381
+
+[[states]]
+id = 827
+tag = "MDA"
+region = 4
+terrain = 1
+gdp_share_micro = 311764
+population = 7020244
+
+[[states]]
+id = 828
+tag = "MDA"
+region = 4
+terrain = 4
+gdp_share_micro = 319683
+population = 22506107
+
+[[states]]
+id = 829
+tag = "MDA"
+region = 4
+terrain = 2
+gdp_share_micro = 327602
+population = 37991970
+
+[[states]]
+id = 830
+tag = "MDA"
+region = 4
+terrain = 0
+gdp_share_micro = 335521
+population = 3477833
+
+[[states]]
+id = 831
+tag = "MCO"
+region = 4
+terrain = 3
+gdp_share_micro = 448169
+population = 18963793
+
+[[states]]
+id = 832
+tag = "MCO"
+region = 4
+terrain = 1
+gdp_share_micro = 456088
+population = 34449656
+
+[[states]]
+id = 833
+tag = "MCO"
+region = 4
+terrain = 4
+gdp_share_micro = 464007
+population = 49935519
+
+[[states]]
+id = 834
+tag = "MCO"
+region = 4
+terrain = 2
+gdp_share_micro = 471926
+population = 15421382
+
+[[states]]
+id = 835
+tag = "MCO"
+region = 4
+terrain = 0
+gdp_share_micro = 479845
+population = 30907245
+
+[[states]]
+id = 836
+tag = "MCO"
+region = 4
+terrain = 3
+gdp_share_micro = 487764
+population = 46393108
+
+[[states]]
+id = 837
+tag = "MNG"
+region = 5
+terrain = 1
+gdp_share_micro = 200412
+population = 11879068
+
+[[states]]
+id = 838
+tag = "MNG"
+region = 5
+terrain = 4
+gdp_share_micro = 208331
+population = 27364931
+
+[[states]]
+id = 839
+tag = "MNG"
+region = 5
+terrain = 2
+gdp_share_micro = 216250
+population = 42850794
+
+[[states]]
+id = 840
+tag = "MNG"
+region = 5
+terrain = 0
+gdp_share_micro = 224169
+population = 8336657
+
+[[states]]
+id = 841
+tag = "MNG"
+region = 5
+terrain = 3
+gdp_share_micro = 232088
+population = 23822520
+
+[[states]]
+id = 842
+tag = "MNG"
+region = 5
+terrain = 1
+gdp_share_micro = 240007
+population = 39308383
+
+[[states]]
+id = 843
+tag = "MNE"
+region = 5
+terrain = 4
+gdp_share_micro = 352655
+population = 4794343
+
+[[states]]
+id = 844
+tag = "MNE"
+region = 5
+terrain = 2
+gdp_share_micro = 360574
+population = 20280206
+
+[[states]]
+id = 845
+tag = "MNE"
+region = 5
+terrain = 0
+gdp_share_micro = 368493
+population = 35766069
+
+[[states]]
+id = 846
+tag = "MNE"
+region = 5
+terrain = 3
+gdp_share_micro = 376412
+population = 1251932
+
+[[states]]
+id = 847
+tag = "MNE"
+region = 5
+terrain = 1
+gdp_share_micro = 384331
+population = 16737795
+
+[[states]]
+id = 848
+tag = "MNE"
+region = 5
+terrain = 4
+gdp_share_micro = 392250
+population = 32223658
+
+[[states]]
+id = 849
+tag = "MAR"
+region = 5
+terrain = 2
+gdp_share_micro = 104898
+population = 47709618
+
+[[states]]
+id = 850
+tag = "MAR"
+region = 5
+terrain = 0
+gdp_share_micro = 112817
+population = 13195481
+
+[[states]]
+id = 851
+tag = "MAR"
+region = 5
+terrain = 3
+gdp_share_micro = 120736
+population = 28681344
+
+[[states]]
+id = 852
+tag = "MAR"
+region = 5
+terrain = 1
+gdp_share_micro = 128655
+population = 44167207
+
+[[states]]
+id = 853
+tag = "MAR"
+region = 5
+terrain = 4
+gdp_share_micro = 136574
+population = 9653070
+
+[[states]]
+id = 854
+tag = "MAR"
+region = 5
+terrain = 2
+gdp_share_micro = 144493
+population = 25138933
+
+[[states]]
+id = 855
+tag = "MOZ"
+region = 5
+terrain = 0
+gdp_share_micro = 257141
+population = 40624893
+
+[[states]]
+id = 856
+tag = "MOZ"
+region = 5
+terrain = 3
+gdp_share_micro = 265060
+population = 6110756
+
+[[states]]
+id = 857
+tag = "MOZ"
+region = 5
+terrain = 1
+gdp_share_micro = 272979
+population = 21596619
+
+[[states]]
+id = 858
+tag = "MOZ"
+region = 5
+terrain = 4
+gdp_share_micro = 280898
+population = 37082482
+
+[[states]]
+id = 859
+tag = "MOZ"
+region = 5
+terrain = 2
+gdp_share_micro = 288817
+population = 2568345
+
+[[states]]
+id = 860
+tag = "MOZ"
+region = 5
+terrain = 0
+gdp_share_micro = 296736
+population = 18054208
+
+[[states]]
+id = 861
+tag = "MMR"
+region = 5
+terrain = 3
+gdp_share_micro = 409384
+population = 33540168
+
+[[states]]
+id = 862
+tag = "MMR"
+region = 5
+terrain = 1
+gdp_share_micro = 417303
+population = 49026031
+
+[[states]]
+id = 863
+tag = "MMR"
+region = 5
+terrain = 4
+gdp_share_micro = 425222
+population = 14511894
+
+[[states]]
+id = 864
+tag = "MMR"
+region = 5
+terrain = 2
+gdp_share_micro = 433141
+population = 29997757
+
+[[states]]
+id = 865
+tag = "MMR"
+region = 5
+terrain = 0
+gdp_share_micro = 441060
+population = 45483620
+
+[[states]]
+id = 866
+tag = "MMR"
+region = 5
+terrain = 3
+gdp_share_micro = 448979
+population = 10969483
+
+[[states]]
+id = 867
+tag = "NAM"
+region = 5
+terrain = 1
+gdp_share_micro = 161627
+population = 26455443
+
+[[states]]
+id = 868
+tag = "NAM"
+region = 5
+terrain = 4
+gdp_share_micro = 169546
+population = 41941306
+
+[[states]]
+id = 869
+tag = "NAM"
+region = 5
+terrain = 2
+gdp_share_micro = 177465
+population = 7427169
+
+[[states]]
+id = 870
+tag = "NAM"
+region = 5
+terrain = 0
+gdp_share_micro = 185384
+population = 22913032
+
+[[states]]
+id = 871
+tag = "NAM"
+region = 5
+terrain = 3
+gdp_share_micro = 193303
+population = 38398895
+
+[[states]]
+id = 872
+tag = "NAM"
+region = 5
+terrain = 1
+gdp_share_micro = 201222
+population = 3884758
+
+[[states]]
+id = 873
+tag = "NRU"
+region = 5
+terrain = 4
+gdp_share_micro = 313870
+population = 19370718
+
+[[states]]
+id = 874
+tag = "NRU"
+region = 5
+terrain = 2
+gdp_share_micro = 321789
+population = 34856581
+
+[[states]]
+id = 875
+tag = "NRU"
+region = 5
+terrain = 0
+gdp_share_micro = 329708
+population = 342444
+
+[[states]]
+id = 876
+tag = "NRU"
+region = 5
+terrain = 3
+gdp_share_micro = 337627
+population = 15828307
+
+[[states]]
+id = 877
+tag = "NRU"
+region = 5
+terrain = 1
+gdp_share_micro = 345546
+population = 31314170
+
+[[states]]
+id = 878
+tag = "NRU"
+region = 5
+terrain = 4
+gdp_share_micro = 353465
+population = 46800033
+
+[[states]]
+id = 879
+tag = "NPL"
+region = 5
+terrain = 2
+gdp_share_micro = 466113
+population = 12285993
+
+[[states]]
+id = 880
+tag = "NPL"
+region = 5
+terrain = 0
+gdp_share_micro = 474032
+population = 27771856
+
+[[states]]
+id = 881
+tag = "NPL"
+region = 5
+terrain = 3
+gdp_share_micro = 481951
+population = 43257719
+
+[[states]]
+id = 882
+tag = "NPL"
+region = 5
+terrain = 1
+gdp_share_micro = 489870
+population = 8743582
+
+[[states]]
+id = 883
+tag = "NPL"
+region = 5
+terrain = 4
+gdp_share_micro = 497789
+population = 24229445
+
+[[states]]
+id = 884
+tag = "NPL"
+region = 5
+terrain = 2
+gdp_share_micro = 105708
+population = 39715308
+
+[[states]]
+id = 885
+tag = "NLD"
+region = 5
+terrain = 0
+gdp_share_micro = 218356
+population = 5201268
+
+[[states]]
+id = 886
+tag = "NLD"
+region = 5
+terrain = 3
+gdp_share_micro = 226275
+population = 20687131
+
+[[states]]
+id = 887
+tag = "NLD"
+region = 5
+terrain = 1
+gdp_share_micro = 234194
+population = 36172994
+
+[[states]]
+id = 888
+tag = "NLD"
+region = 5
+terrain = 4
+gdp_share_micro = 242113
+population = 1658857
+
+[[states]]
+id = 889
+tag = "NLD"
+region = 5
+terrain = 2
+gdp_share_micro = 250032
+population = 17144720
+
+[[states]]
+id = 890
+tag = "NLD"
+region = 5
+terrain = 0
+gdp_share_micro = 257951
+population = 32630583
+
+[[states]]
+id = 891
+tag = "NZL"
+region = 5
+terrain = 3
+gdp_share_micro = 370599
+population = 48116543
+
+[[states]]
+id = 892
+tag = "NZL"
+region = 5
+terrain = 1
+gdp_share_micro = 378518
+population = 13602406
+
+[[states]]
+id = 893
+tag = "NZL"
+region = 5
+terrain = 4
+gdp_share_micro = 386437
+population = 29088269
+
+[[states]]
+id = 894
+tag = "NZL"
+region = 5
+terrain = 2
+gdp_share_micro = 394356
+population = 44574132
+
+[[states]]
+id = 895
+tag = "NZL"
+region = 5
+terrain = 0
+gdp_share_micro = 402275
+population = 10059995
+
+[[states]]
+id = 896
+tag = "NZL"
+region = 5
+terrain = 3
+gdp_share_micro = 410194
+population = 25545858
+
+[[states]]
+id = 897
+tag = "NIC"
+region = 5
+terrain = 1
+gdp_share_micro = 122842
+population = 41031818
+
+[[states]]
+id = 898
+tag = "NIC"
+region = 5
+terrain = 4
+gdp_share_micro = 130761
+population = 6517681
+
+[[states]]
+id = 899
+tag = "NIC"
+region = 5
+terrain = 2
+gdp_share_micro = 138680
+population = 22003544
+
+[[states]]
+id = 900
+tag = "NIC"
+region = 5
+terrain = 0
+gdp_share_micro = 146599
+population = 37489407
+
+[[states]]
+id = 901
+tag = "NIC"
+region = 5
+terrain = 3
+gdp_share_micro = 154518
+population = 2975270
+
+[[states]]
+id = 902
+tag = "NIC"
+region = 5
+terrain = 1
+gdp_share_micro = 162437
+population = 18461133
+
+[[states]]
+id = 903
+tag = "NER"
+region = 5
+terrain = 4
+gdp_share_micro = 275085
+population = 33947093
+
+[[states]]
+id = 904
+tag = "NER"
+region = 5
+terrain = 2
+gdp_share_micro = 283004
+population = 49432956
+
+[[states]]
+id = 905
+tag = "NER"
+region = 5
+terrain = 0
+gdp_share_micro = 290923
+population = 14918819
+
+[[states]]
+id = 906
+tag = "NER"
+region = 5
+terrain = 3
+gdp_share_micro = 298842
+population = 30404682
+
+[[states]]
+id = 907
+tag = "NER"
+region = 5
+terrain = 1
+gdp_share_micro = 306761
+population = 45890545
+
+[[states]]
+id = 908
+tag = "NER"
+region = 5
+terrain = 4
+gdp_share_micro = 314680
+population = 11376408
+
+[[states]]
+id = 909
+tag = "NGA"
+region = 5
+terrain = 2
+gdp_share_micro = 427328
+population = 26862368
+
+[[states]]
+id = 910
+tag = "NGA"
+region = 5
+terrain = 0
+gdp_share_micro = 435247
+population = 42348231
+
+[[states]]
+id = 911
+tag = "NGA"
+region = 5
+terrain = 3
+gdp_share_micro = 443166
+population = 7834094
+
+[[states]]
+id = 912
+tag = "NGA"
+region = 5
+terrain = 1
+gdp_share_micro = 451085
+population = 23319957
+
+[[states]]
+id = 913
+tag = "NGA"
+region = 5
+terrain = 4
+gdp_share_micro = 459004
+population = 38805820
+
+[[states]]
+id = 914
+tag = "NGA"
+region = 5
+terrain = 2
+gdp_share_micro = 466923
+population = 4291683
+
+[[states]]
+id = 915
+tag = "MKD"
+region = 5
+terrain = 0
+gdp_share_micro = 179571
+population = 19777643
+
+[[states]]
+id = 916
+tag = "MKD"
+region = 5
+terrain = 3
+gdp_share_micro = 187490
+population = 35263506
+
+[[states]]
+id = 917
+tag = "MKD"
+region = 5
+terrain = 1
+gdp_share_micro = 195409
+population = 749369
+
+[[states]]
+id = 918
+tag = "MKD"
+region = 5
+terrain = 4
+gdp_share_micro = 203328
+population = 16235232
+
+[[states]]
+id = 919
+tag = "MKD"
+region = 5
+terrain = 2
+gdp_share_micro = 211247
+population = 31721095
+
+[[states]]
+id = 920
+tag = "MKD"
+region = 5
+terrain = 0
+gdp_share_micro = 219166
+population = 47206958
+
+[[states]]
+id = 921
+tag = "NOR"
+region = 5
+terrain = 3
+gdp_share_micro = 331814
+population = 12692918
+
+[[states]]
+id = 922
+tag = "NOR"
+region = 5
+terrain = 1
+gdp_share_micro = 339733
+population = 28178781
+
+[[states]]
+id = 923
+tag = "NOR"
+region = 5
+terrain = 4
+gdp_share_micro = 347652
+population = 43664644
+
+[[states]]
+id = 924
+tag = "NOR"
+region = 5
+terrain = 2
+gdp_share_micro = 355571
+population = 9150507
+
+[[states]]
+id = 925
+tag = "NOR"
+region = 5
+terrain = 0
+gdp_share_micro = 363490
+population = 24636370
+
+[[states]]
+id = 926
+tag = "NOR"
+region = 5
+terrain = 3
+gdp_share_micro = 371409
+population = 40122233
+
+[[states]]
+id = 927
+tag = "OMN"
+region = 5
+terrain = 1
+gdp_share_micro = 484057
+population = 5608193
+
+[[states]]
+id = 928
+tag = "OMN"
+region = 5
+terrain = 4
+gdp_share_micro = 491976
+population = 21094056
+
+[[states]]
+id = 929
+tag = "OMN"
+region = 5
+terrain = 2
+gdp_share_micro = 499895
+population = 36579919
+
+[[states]]
+id = 930
+tag = "OMN"
+region = 5
+terrain = 0
+gdp_share_micro = 107814
+population = 2065782
+
+[[states]]
+id = 931
+tag = "OMN"
+region = 5
+terrain = 3
+gdp_share_micro = 115733
+population = 17551645
+
+[[states]]
+id = 932
+tag = "OMN"
+region = 5
+terrain = 1
+gdp_share_micro = 123652
+population = 33037508
+
+[[states]]
+id = 933
+tag = "PAK"
+region = 5
+terrain = 4
+gdp_share_micro = 236300
+population = 48523468
+
+[[states]]
+id = 934
+tag = "PAK"
+region = 5
+terrain = 2
+gdp_share_micro = 244219
+population = 14009331
+
+[[states]]
+id = 935
+tag = "PAK"
+region = 5
+terrain = 0
+gdp_share_micro = 252138
+population = 29495194
+
+[[states]]
+id = 936
+tag = "PAK"
+region = 5
+terrain = 3
+gdp_share_micro = 260057
+population = 44981057
+
+[[states]]
+id = 937
+tag = "PAK"
+region = 5
+terrain = 1
+gdp_share_micro = 267976
+population = 10466920
+
+[[states]]
+id = 938
+tag = "PAK"
+region = 5
+terrain = 4
+gdp_share_micro = 275895
+population = 25952783
+
+[[states]]
+id = 939
+tag = "PLW"
+region = 5
+terrain = 2
+gdp_share_micro = 388543
+population = 41438743
+
+[[states]]
+id = 940
+tag = "PLW"
+region = 5
+terrain = 0
+gdp_share_micro = 396462
+population = 6924606
+
+[[states]]
+id = 941
+tag = "PLW"
+region = 5
+terrain = 3
+gdp_share_micro = 404381
+population = 22410469
+
+[[states]]
+id = 942
+tag = "PLW"
+region = 5
+terrain = 1
+gdp_share_micro = 412300
+population = 37896332
+
+[[states]]
+id = 943
+tag = "PLW"
+region = 5
+terrain = 4
+gdp_share_micro = 420219
+population = 3382195
+
+[[states]]
+id = 944
+tag = "PLW"
+region = 5
+terrain = 2
+gdp_share_micro = 428138
+population = 18868058
+
+[[states]]
+id = 945
+tag = "PAN"
+region = 5
+terrain = 0
+gdp_share_micro = 140786
+population = 34354018
+
+[[states]]
+id = 946
+tag = "PAN"
+region = 5
+terrain = 3
+gdp_share_micro = 148705
+population = 49839881
+
+[[states]]
+id = 947
+tag = "PAN"
+region = 5
+terrain = 1
+gdp_share_micro = 156624
+population = 15325744
+
+[[states]]
+id = 948
+tag = "PAN"
+region = 5
+terrain = 4
+gdp_share_micro = 164543
+population = 30811607
+
+[[states]]
+id = 949
+tag = "PAN"
+region = 5
+terrain = 2
+gdp_share_micro = 172462
+population = 46297470
+
+[[states]]
+id = 950
+tag = "PAN"
+region = 5
+terrain = 0
+gdp_share_micro = 180381
+population = 11783333
+
+[[states]]
+id = 951
+tag = "PNG"
+region = 5
+terrain = 3
+gdp_share_micro = 293029
+population = 27269293
+
+[[states]]
+id = 952
+tag = "PNG"
+region = 5
+terrain = 1
+gdp_share_micro = 300948
+population = 42755156
+
+[[states]]
+id = 953
+tag = "PNG"
+region = 5
+terrain = 4
+gdp_share_micro = 308867
+population = 8241019
+
+[[states]]
+id = 954
+tag = "PNG"
+region = 5
+terrain = 2
+gdp_share_micro = 316786
+population = 23726882
+
+[[states]]
+id = 955
+tag = "PNG"
+region = 5
+terrain = 0
+gdp_share_micro = 324705
+population = 39212745
+
+[[states]]
+id = 956
+tag = "PNG"
+region = 5
+terrain = 3
+gdp_share_micro = 332624
+population = 4698608
+
+[[states]]
+id = 957
+tag = "PRY"
+region = 5
+terrain = 1
+gdp_share_micro = 445272
+population = 20184568
+
+[[states]]
+id = 958
+tag = "PRY"
+region = 5
+terrain = 4
+gdp_share_micro = 453191
+population = 35670431
+
+[[states]]
+id = 959
+tag = "PRY"
+region = 5
+terrain = 2
+gdp_share_micro = 461110
+population = 1156294
+
+[[states]]
+id = 960
+tag = "PRY"
+region = 5
+terrain = 0
+gdp_share_micro = 469029
+population = 16642157
+
+[[states]]
+id = 961
+tag = "PRY"
+region = 5
+terrain = 3
+gdp_share_micro = 476948
+population = 32128020
+
+[[states]]
+id = 962
+tag = "PRY"
+region = 5
+terrain = 1
+gdp_share_micro = 484867
+population = 47613883
+
+[[states]]
+id = 963
+tag = "PER"
+region = 5
+terrain = 4
+gdp_share_micro = 197515
+population = 13099843
+
+[[states]]
+id = 964
+tag = "PER"
+region = 5
+terrain = 2
+gdp_share_micro = 205434
+population = 28585706
+
+[[states]]
+id = 965
+tag = "PER"
+region = 5
+terrain = 0
+gdp_share_micro = 213353
+population = 44071569
+
+[[states]]
+id = 966
+tag = "PER"
+region = 5
+terrain = 3
+gdp_share_micro = 221272
+population = 9557432
+
+[[states]]
+id = 967
+tag = "PER"
+region = 5
+terrain = 1
+gdp_share_micro = 229191
+population = 25043295
+
+[[states]]
+id = 968
+tag = "PER"
+region = 5
+terrain = 4
+gdp_share_micro = 237110
+population = 40529158
+
+[[states]]
+id = 969
+tag = "PHL"
+region = 5
+terrain = 2
+gdp_share_micro = 349758
+population = 6015118
+
+[[states]]
+id = 970
+tag = "PHL"
+region = 5
+terrain = 0
+gdp_share_micro = 357677
+population = 21500981
+
+[[states]]
+id = 971
+tag = "PHL"
+region = 5
+terrain = 3
+gdp_share_micro = 365596
+population = 36986844
+
+[[states]]
+id = 972
+tag = "PHL"
+region = 5
+terrain = 1
+gdp_share_micro = 373515
+population = 2472707
+
+[[states]]
+id = 973
+tag = "PHL"
+region = 5
+terrain = 4
+gdp_share_micro = 381434
+population = 17958570
+
+[[states]]
+id = 974
+tag = "PHL"
+region = 5
+terrain = 2
+gdp_share_micro = 389353
+population = 33444433
+
+[[states]]
+id = 975
+tag = "PRT"
+region = 5
+terrain = 0
+gdp_share_micro = 102001
+population = 48930393
+
+[[states]]
+id = 976
+tag = "PRT"
+region = 5
+terrain = 3
+gdp_share_micro = 109920
+population = 14416256
+
+[[states]]
+id = 977
+tag = "PRT"
+region = 5
+terrain = 1
+gdp_share_micro = 117839
+population = 29902119
+
+[[states]]
+id = 978
+tag = "PRT"
+region = 5
+terrain = 4
+gdp_share_micro = 125758
+population = 45387982
+
+[[states]]
+id = 979
+tag = "PRT"
+region = 5
+terrain = 2
+gdp_share_micro = 133677
+population = 10873845
+
+[[states]]
+id = 980
+tag = "PRT"
+region = 5
+terrain = 0
+gdp_share_micro = 141596
+population = 26359708
+
+[[states]]
+id = 981
+tag = "QAT"
+region = 6
+terrain = 3
+gdp_share_micro = 254244
+population = 41845668
+
+[[states]]
+id = 982
+tag = "QAT"
+region = 6
+terrain = 1
+gdp_share_micro = 262163
+population = 7331531
+
+[[states]]
+id = 983
+tag = "QAT"
+region = 6
+terrain = 4
+gdp_share_micro = 270082
+population = 22817394
+
+[[states]]
+id = 984
+tag = "QAT"
+region = 6
+terrain = 2
+gdp_share_micro = 278001
+population = 38303257
+
+[[states]]
+id = 985
+tag = "QAT"
+region = 6
+terrain = 0
+gdp_share_micro = 285920
+population = 3789120
+
+[[states]]
+id = 986
+tag = "QAT"
+region = 6
+terrain = 3
+gdp_share_micro = 293839
+population = 19274983
+
+[[states]]
+id = 987
+tag = "ROU"
+region = 6
+terrain = 1
+gdp_share_micro = 406487
+population = 34760943
+
+[[states]]
+id = 988
+tag = "ROU"
+region = 6
+terrain = 4
+gdp_share_micro = 414406
+population = 246806
+
+[[states]]
+id = 989
+tag = "ROU"
+region = 6
+terrain = 2
+gdp_share_micro = 422325
+population = 15732669
+
+[[states]]
+id = 990
+tag = "ROU"
+region = 6
+terrain = 0
+gdp_share_micro = 430244
+population = 31218532
+
+[[states]]
+id = 991
+tag = "ROU"
+region = 6
+terrain = 3
+gdp_share_micro = 438163
+population = 46704395
+
+[[states]]
+id = 992
+tag = "ROU"
+region = 6
+terrain = 1
+gdp_share_micro = 446082
+population = 12190258
+
+[[states]]
+id = 993
+tag = "RWA"
+region = 6
+terrain = 4
+gdp_share_micro = 158730
+population = 27676218
+
+[[states]]
+id = 994
+tag = "RWA"
+region = 6
+terrain = 2
+gdp_share_micro = 166649
+population = 43162081
+
+[[states]]
+id = 995
+tag = "RWA"
+region = 6
+terrain = 0
+gdp_share_micro = 174568
+population = 8647944
+
+[[states]]
+id = 996
+tag = "RWA"
+region = 6
+terrain = 3
+gdp_share_micro = 182487
+population = 24133807
+
+[[states]]
+id = 997
+tag = "RWA"
+region = 6
+terrain = 1
+gdp_share_micro = 190406
+population = 39619670
+
+[[states]]
+id = 998
+tag = "RWA"
+region = 6
+terrain = 4
+gdp_share_micro = 198325
+population = 5105533
+
+[[states]]
+id = 999
+tag = "KNA"
+region = 6
+terrain = 2
+gdp_share_micro = 310973
+population = 20591493
+
+[[states]]
+id = 1000
+tag = "KNA"
+region = 6
+terrain = 0
+gdp_share_micro = 318892
+population = 36077356
+
+[[states]]
+id = 1001
+tag = "KNA"
+region = 6
+terrain = 3
+gdp_share_micro = 326811
+population = 1563219
+
+[[states]]
+id = 1002
+tag = "KNA"
+region = 6
+terrain = 1
+gdp_share_micro = 334730
+population = 17049082
+
+[[states]]
+id = 1003
+tag = "KNA"
+region = 6
+terrain = 4
+gdp_share_micro = 342649
+population = 32534945
+
+[[states]]
+id = 1004
+tag = "KNA"
+region = 6
+terrain = 2
+gdp_share_micro = 350568
+population = 48020808
+
+[[states]]
+id = 1005
+tag = "LCA"
+region = 6
+terrain = 0
+gdp_share_micro = 463216
+population = 13506768
+
+[[states]]
+id = 1006
+tag = "LCA"
+region = 6
+terrain = 3
+gdp_share_micro = 471135
+population = 28992631
+
+[[states]]
+id = 1007
+tag = "LCA"
+region = 6
+terrain = 1
+gdp_share_micro = 479054
+population = 44478494
+
+[[states]]
+id = 1008
+tag = "LCA"
+region = 6
+terrain = 4
+gdp_share_micro = 486973
+population = 9964357
+
+[[states]]
+id = 1009
+tag = "LCA"
+region = 6
+terrain = 2
+gdp_share_micro = 494892
+population = 25450220
+
+[[states]]
+id = 1010
+tag = "LCA"
+region = 6
+terrain = 0
+gdp_share_micro = 102811
+population = 40936083
+
+[[states]]
+id = 1011
+tag = "VCT"
+region = 6
+terrain = 3
+gdp_share_micro = 215459
+population = 6422043
+
+[[states]]
+id = 1012
+tag = "VCT"
+region = 6
+terrain = 1
+gdp_share_micro = 223378
+population = 21907906
+
+[[states]]
+id = 1013
+tag = "VCT"
+region = 6
+terrain = 4
+gdp_share_micro = 231297
+population = 37393769
+
+[[states]]
+id = 1014
+tag = "VCT"
+region = 6
+terrain = 2
+gdp_share_micro = 239216
+population = 2879632
+
+[[states]]
+id = 1015
+tag = "VCT"
+region = 6
+terrain = 0
+gdp_share_micro = 247135
+population = 18365495
+
+[[states]]
+id = 1016
+tag = "VCT"
+region = 6
+terrain = 3
+gdp_share_micro = 255054
+population = 33851358
+
+[[states]]
+id = 1017
+tag = "WSM"
+region = 6
+terrain = 1
+gdp_share_micro = 367702
+population = 49337318
+
+[[states]]
+id = 1018
+tag = "WSM"
+region = 6
+terrain = 4
+gdp_share_micro = 375621
+population = 14823181
+
+[[states]]
+id = 1019
+tag = "WSM"
+region = 6
+terrain = 2
+gdp_share_micro = 383540
+population = 30309044
+
+[[states]]
+id = 1020
+tag = "WSM"
+region = 6
+terrain = 0
+gdp_share_micro = 391459
+population = 45794907
+
+[[states]]
+id = 1021
+tag = "WSM"
+region = 6
+terrain = 3
+gdp_share_micro = 399378
+population = 11280770
+
+[[states]]
+id = 1022
+tag = "WSM"
+region = 6
+terrain = 1
+gdp_share_micro = 407297
+population = 26766633
+
+[[states]]
+id = 1023
+tag = "SMR"
+region = 6
+terrain = 4
+gdp_share_micro = 119945
+population = 42252593
+
+[[states]]
+id = 1024
+tag = "SMR"
+region = 6
+terrain = 2
+gdp_share_micro = 127864
+population = 7738456
+
+[[states]]
+id = 1025
+tag = "SMR"
+region = 6
+terrain = 0
+gdp_share_micro = 135783
+population = 23224319
+
+[[states]]
+id = 1026
+tag = "SMR"
+region = 6
+terrain = 3
+gdp_share_micro = 143702
+population = 38710182
+
+[[states]]
+id = 1027
+tag = "SMR"
+region = 6
+terrain = 1
+gdp_share_micro = 151621
+population = 4196045
+
+[[states]]
+id = 1028
+tag = "SMR"
+region = 6
+terrain = 4
+gdp_share_micro = 159540
+population = 19681908
+
+[[states]]
+id = 1029
+tag = "STP"
+region = 6
+terrain = 2
+gdp_share_micro = 272188
+population = 35167868
+
+[[states]]
+id = 1030
+tag = "STP"
+region = 6
+terrain = 0
+gdp_share_micro = 280107
+population = 653731
+
+[[states]]
+id = 1031
+tag = "STP"
+region = 6
+terrain = 3
+gdp_share_micro = 288026
+population = 16139594
+
+[[states]]
+id = 1032
+tag = "STP"
+region = 6
+terrain = 1
+gdp_share_micro = 295945
+population = 31625457
+
+[[states]]
+id = 1033
+tag = "STP"
+region = 6
+terrain = 4
+gdp_share_micro = 303864
+population = 47111320
+
+[[states]]
+id = 1034
+tag = "STP"
+region = 6
+terrain = 2
+gdp_share_micro = 311783
+population = 12597183
+
+[[states]]
+id = 1035
+tag = "SAU"
+region = 6
+terrain = 0
+gdp_share_micro = 424431
+population = 28083143
+
+[[states]]
+id = 1036
+tag = "SAU"
+region = 6
+terrain = 3
+gdp_share_micro = 432350
+population = 43569006
+
+[[states]]
+id = 1037
+tag = "SAU"
+region = 6
+terrain = 1
+gdp_share_micro = 440269
+population = 9054869
+
+[[states]]
+id = 1038
+tag = "SAU"
+region = 6
+terrain = 4
+gdp_share_micro = 448188
+population = 24540732
+
+[[states]]
+id = 1039
+tag = "SAU"
+region = 6
+terrain = 2
+gdp_share_micro = 456107
+population = 40026595
+
+[[states]]
+id = 1040
+tag = "SAU"
+region = 6
+terrain = 0
+gdp_share_micro = 464026
+population = 5512458
+
+[[states]]
+id = 1041
+tag = "SEN"
+region = 6
+terrain = 3
+gdp_share_micro = 176674
+population = 20998418
+
+[[states]]
+id = 1042
+tag = "SEN"
+region = 6
+terrain = 1
+gdp_share_micro = 184593
+population = 36484281
+
+[[states]]
+id = 1043
+tag = "SEN"
+region = 6
+terrain = 4
+gdp_share_micro = 192512
+population = 1970144
+
+[[states]]
+id = 1044
+tag = "SEN"
+region = 6
+terrain = 2
+gdp_share_micro = 200431
+population = 17456007
+
+[[states]]
+id = 1045
+tag = "SEN"
+region = 6
+terrain = 0
+gdp_share_micro = 208350
+population = 32941870
+
+[[states]]
+id = 1046
+tag = "SEN"
+region = 6
+terrain = 3
+gdp_share_micro = 216269
+population = 48427733
+
+[[states]]
+id = 1047
+tag = "SRB"
+region = 6
+terrain = 1
+gdp_share_micro = 328917
+population = 13913693
+
+[[states]]
+id = 1048
+tag = "SRB"
+region = 6
+terrain = 4
+gdp_share_micro = 336836
+population = 29399556
+
+[[states]]
+id = 1049
+tag = "SRB"
+region = 6
+terrain = 2
+gdp_share_micro = 344755
+population = 44885419
+
+[[states]]
+id = 1050
+tag = "SRB"
+region = 6
+terrain = 0
+gdp_share_micro = 352674
+population = 10371282
+
+[[states]]
+id = 1051
+tag = "SRB"
+region = 6
+terrain = 3
+gdp_share_micro = 360593
+population = 25857145
+
+[[states]]
+id = 1052
+tag = "SRB"
+region = 6
+terrain = 1
+gdp_share_micro = 368512
+population = 41343008
+
+[[states]]
+id = 1053
+tag = "SYC"
+region = 6
+terrain = 4
+gdp_share_micro = 481160
+population = 6828968
+
+[[states]]
+id = 1054
+tag = "SYC"
+region = 6
+terrain = 2
+gdp_share_micro = 489079
+population = 22314831
+
+[[states]]
+id = 1055
+tag = "SYC"
+region = 6
+terrain = 0
+gdp_share_micro = 496998
+population = 37800694
+
+[[states]]
+id = 1056
+tag = "SYC"
+region = 6
+terrain = 3
+gdp_share_micro = 104917
+population = 3286557
+
+[[states]]
+id = 1057
+tag = "SYC"
+region = 6
+terrain = 1
+gdp_share_micro = 112836
+population = 18772420
+
+[[states]]
+id = 1058
+tag = "SYC"
+region = 6
+terrain = 4
+gdp_share_micro = 120755
+population = 34258283
+
+[[states]]
+id = 1059
+tag = "SLE"
+region = 6
+terrain = 2
+gdp_share_micro = 233403
+population = 49744243
+
+[[states]]
+id = 1060
+tag = "SLE"
+region = 6
+terrain = 0
+gdp_share_micro = 241322
+population = 15230106
+
+[[states]]
+id = 1061
+tag = "SLE"
+region = 6
+terrain = 3
+gdp_share_micro = 249241
+population = 30715969
+
+[[states]]
+id = 1062
+tag = "SLE"
+region = 6
+terrain = 1
+gdp_share_micro = 257160
+population = 46201832
+
+[[states]]
+id = 1063
+tag = "SLE"
+region = 6
+terrain = 4
+gdp_share_micro = 265079
+population = 11687695
+
+[[states]]
+id = 1064
+tag = "SLE"
+region = 6
+terrain = 2
+gdp_share_micro = 272998
+population = 27173558
+
+[[states]]
+id = 1065
+tag = "SGP"
+region = 6
+terrain = 0
+gdp_share_micro = 385646
+population = 42659518
+
+[[states]]
+id = 1066
+tag = "SGP"
+region = 6
+terrain = 3
+gdp_share_micro = 393565
+population = 8145381
+
+[[states]]
+id = 1067
+tag = "SGP"
+region = 6
+terrain = 1
+gdp_share_micro = 401484
+population = 23631244
+
+[[states]]
+id = 1068
+tag = "SGP"
+region = 6
+terrain = 4
+gdp_share_micro = 409403
+population = 39117107
+
+[[states]]
+id = 1069
+tag = "SGP"
+region = 6
+terrain = 2
+gdp_share_micro = 417322
+population = 4602970
+
+[[states]]
+id = 1070
+tag = "SGP"
+region = 6
+terrain = 0
+gdp_share_micro = 425241
+population = 20088833
+
+[[states]]
+id = 1071
+tag = "SVK"
+region = 6
+terrain = 3
+gdp_share_micro = 137889
+population = 35574793
+
+[[states]]
+id = 1072
+tag = "SVK"
+region = 6
+terrain = 1
+gdp_share_micro = 145808
+population = 1060656
+
+[[states]]
+id = 1073
+tag = "SVK"
+region = 6
+terrain = 4
+gdp_share_micro = 153727
+population = 16546519
+
+[[states]]
+id = 1074
+tag = "SVK"
+region = 6
+terrain = 2
+gdp_share_micro = 161646
+population = 32032382
+
+[[states]]
+id = 1075
+tag = "SVK"
+region = 6
+terrain = 0
+gdp_share_micro = 169565
+population = 47518245
+
+[[states]]
+id = 1076
+tag = "SVK"
+region = 6
+terrain = 3
+gdp_share_micro = 177484
+population = 13004108
+
+[[states]]
+id = 1077
+tag = "SVN"
+region = 6
+terrain = 1
+gdp_share_micro = 290132
+population = 28490068
+
+[[states]]
+id = 1078
+tag = "SVN"
+region = 6
+terrain = 4
+gdp_share_micro = 298051
+population = 43975931
+
+[[states]]
+id = 1079
+tag = "SVN"
+region = 6
+terrain = 2
+gdp_share_micro = 305970
+population = 9461794
+
+[[states]]
+id = 1080
+tag = "SVN"
+region = 6
+terrain = 0
+gdp_share_micro = 313889
+population = 24947657
+
+[[states]]
+id = 1081
+tag = "SVN"
+region = 6
+terrain = 3
+gdp_share_micro = 321808
+population = 40433520
+
+[[states]]
+id = 1082
+tag = "SVN"
+region = 6
+terrain = 1
+gdp_share_micro = 329727
+population = 5919383
+
+[[states]]
+id = 1083
+tag = "SLB"
+region = 6
+terrain = 4
+gdp_share_micro = 442375
+population = 21405343
+
+[[states]]
+id = 1084
+tag = "SLB"
+region = 6
+terrain = 2
+gdp_share_micro = 450294
+population = 36891206
+
+[[states]]
+id = 1085
+tag = "SLB"
+region = 6
+terrain = 0
+gdp_share_micro = 458213
+population = 2377069
+
+[[states]]
+id = 1086
+tag = "SLB"
+region = 6
+terrain = 3
+gdp_share_micro = 466132
+population = 17862932
+
+[[states]]
+id = 1087
+tag = "SLB"
+region = 6
+terrain = 1
+gdp_share_micro = 474051
+population = 33348795
+
+[[states]]
+id = 1088
+tag = "SLB"
+region = 6
+terrain = 4
+gdp_share_micro = 481970
+population = 48834658
+
+[[states]]
+id = 1089
+tag = "SOM"
+region = 6
+terrain = 2
+gdp_share_micro = 194618
+population = 14320618
+
+[[states]]
+id = 1090
+tag = "SOM"
+region = 6
+terrain = 0
+gdp_share_micro = 202537
+population = 29806481
+
+[[states]]
+id = 1091
+tag = "SOM"
+region = 6
+terrain = 3
+gdp_share_micro = 210456
+population = 45292344
+
+[[states]]
+id = 1092
+tag = "SOM"
+region = 6
+terrain = 1
+gdp_share_micro = 218375
+population = 10778207
+
+[[states]]
+id = 1093
+tag = "SOM"
+region = 6
+terrain = 4
+gdp_share_micro = 226294
+population = 26264070
+
+[[states]]
+id = 1094
+tag = "SOM"
+region = 6
+terrain = 2
+gdp_share_micro = 234213
+population = 41749933
+
+[[states]]
+id = 1095
+tag = "SSD"
+region = 6
+terrain = 0
+gdp_share_micro = 346861
+population = 7235893
+
+[[states]]
+id = 1096
+tag = "SSD"
+region = 6
+terrain = 3
+gdp_share_micro = 354780
+population = 22721756
+
+[[states]]
+id = 1097
+tag = "SSD"
+region = 6
+terrain = 1
+gdp_share_micro = 362699
+population = 38207619
+
+[[states]]
+id = 1098
+tag = "SSD"
+region = 6
+terrain = 4
+gdp_share_micro = 370618
+population = 3693482
+
+[[states]]
+id = 1099
+tag = "SSD"
+region = 6
+terrain = 2
+gdp_share_micro = 378537
+population = 19179345
+
+[[states]]
+id = 1100
+tag = "SSD"
+region = 6
+terrain = 0
+gdp_share_micro = 386456
+population = 34665208
+
+[[states]]
+id = 1101
+tag = "ESP"
+region = 6
+terrain = 3
+gdp_share_micro = 499104
+population = 50151168
+
+[[states]]
+id = 1102
+tag = "ESP"
+region = 6
+terrain = 1
+gdp_share_micro = 107023
+population = 15637031
+
+[[states]]
+id = 1103
+tag = "ESP"
+region = 6
+terrain = 4
+gdp_share_micro = 114942
+population = 31122894
+
+[[states]]
+id = 1104
+tag = "ESP"
+region = 6
+terrain = 2
+gdp_share_micro = 122861
+population = 46608757
+
+[[states]]
+id = 1105
+tag = "ESP"
+region = 6
+terrain = 0
+gdp_share_micro = 130780
+population = 12094620
+
+[[states]]
+id = 1106
+tag = "ESP"
+region = 6
+terrain = 3
+gdp_share_micro = 138699
+population = 27580483
+
+[[states]]
+id = 1107
+tag = "LKA"
+region = 6
+terrain = 1
+gdp_share_micro = 251347
+population = 43066443
+
+[[states]]
+id = 1108
+tag = "LKA"
+region = 6
+terrain = 4
+gdp_share_micro = 259266
+population = 8552306
+
+[[states]]
+id = 1109
+tag = "LKA"
+region = 6
+terrain = 2
+gdp_share_micro = 267185
+population = 24038169
+
+[[states]]
+id = 1110
+tag = "LKA"
+region = 6
+terrain = 0
+gdp_share_micro = 275104
+population = 39524032
+
+[[states]]
+id = 1111
+tag = "LKA"
+region = 6
+terrain = 3
+gdp_share_micro = 283023
+population = 5009895
+
+[[states]]
+id = 1112
+tag = "LKA"
+region = 6
+terrain = 1
+gdp_share_micro = 290942
+population = 20495758
+
+[[states]]
+id = 1113
+tag = "SDN"
+region = 6
+terrain = 4
+gdp_share_micro = 403590
+population = 35981718
+
+[[states]]
+id = 1114
+tag = "SDN"
+region = 6
+terrain = 2
+gdp_share_micro = 411509
+population = 1467581
+
+[[states]]
+id = 1115
+tag = "SDN"
+region = 6
+terrain = 0
+gdp_share_micro = 419428
+population = 16953444
+
+[[states]]
+id = 1116
+tag = "SDN"
+region = 6
+terrain = 3
+gdp_share_micro = 427347
+population = 32439307
+
+[[states]]
+id = 1117
+tag = "SDN"
+region = 6
+terrain = 1
+gdp_share_micro = 435266
+population = 47925170
+
+[[states]]
+id = 1118
+tag = "SDN"
+region = 6
+terrain = 4
+gdp_share_micro = 443185
+population = 13411033
+
+[[states]]
+id = 1119
+tag = "SUR"
+region = 6
+terrain = 2
+gdp_share_micro = 155833
+population = 28896993
+
+[[states]]
+id = 1120
+tag = "SUR"
+region = 6
+terrain = 0
+gdp_share_micro = 163752
+population = 44382856
+
+[[states]]
+id = 1121
+tag = "SUR"
+region = 6
+terrain = 3
+gdp_share_micro = 171671
+population = 9868719
+
+[[states]]
+id = 1122
+tag = "SUR"
+region = 6
+terrain = 1
+gdp_share_micro = 179590
+population = 25354582
+
+[[states]]
+id = 1123
+tag = "SUR"
+region = 6
+terrain = 4
+gdp_share_micro = 187509
+population = 40840445
+
+[[states]]
+id = 1124
+tag = "SUR"
+region = 6
+terrain = 2
+gdp_share_micro = 195428
+population = 6326308
+
+[[states]]
+id = 1125
+tag = "SWE"
+region = 7
+terrain = 0
+gdp_share_micro = 308076
+population = 21812268
+
+[[states]]
+id = 1126
+tag = "SWE"
+region = 7
+terrain = 3
+gdp_share_micro = 315995
+population = 37298131
+
+[[states]]
+id = 1127
+tag = "SWE"
+region = 7
+terrain = 1
+gdp_share_micro = 323914
+population = 2783994
+
+[[states]]
+id = 1128
+tag = "SWE"
+region = 7
+terrain = 4
+gdp_share_micro = 331833
+population = 18269857
+
+[[states]]
+id = 1129
+tag = "SWE"
+region = 7
+terrain = 2
+gdp_share_micro = 339752
+population = 33755720
+
+[[states]]
+id = 1130
+tag = "SWE"
+region = 7
+terrain = 0
+gdp_share_micro = 347671
+population = 49241583
+
+[[states]]
+id = 1131
+tag = "CHE"
+region = 7
+terrain = 3
+gdp_share_micro = 460319
+population = 14727543
+
+[[states]]
+id = 1132
+tag = "CHE"
+region = 7
+terrain = 1
+gdp_share_micro = 468238
+population = 30213406
+
+[[states]]
+id = 1133
+tag = "CHE"
+region = 7
+terrain = 4
+gdp_share_micro = 476157
+population = 45699269
+
+[[states]]
+id = 1134
+tag = "CHE"
+region = 7
+terrain = 2
+gdp_share_micro = 484076
+population = 11185132
+
+[[states]]
+id = 1135
+tag = "CHE"
+region = 7
+terrain = 0
+gdp_share_micro = 491995
+population = 26670995
+
+[[states]]
+id = 1136
+tag = "CHE"
+region = 7
+terrain = 3
+gdp_share_micro = 499914
+population = 42156858
+
+[[states]]
+id = 1137
+tag = "SYR"
+region = 7
+terrain = 1
+gdp_share_micro = 212562
+population = 7642818
+
+[[states]]
+id = 1138
+tag = "SYR"
+region = 7
+terrain = 4
+gdp_share_micro = 220481
+population = 23128681
+
+[[states]]
+id = 1139
+tag = "SYR"
+region = 7
+terrain = 2
+gdp_share_micro = 228400
+population = 38614544
+
+[[states]]
+id = 1140
+tag = "SYR"
+region = 7
+terrain = 0
+gdp_share_micro = 236319
+population = 4100407
+
+[[states]]
+id = 1141
+tag = "SYR"
+region = 7
+terrain = 3
+gdp_share_micro = 244238
+population = 19586270
+
+[[states]]
+id = 1142
+tag = "SYR"
+region = 7
+terrain = 1
+gdp_share_micro = 252157
+population = 35072133
+
+[[states]]
+id = 1143
+tag = "TJK"
+region = 7
+terrain = 4
+gdp_share_micro = 364805
+population = 558093
+
+[[states]]
+id = 1144
+tag = "TJK"
+region = 7
+terrain = 2
+gdp_share_micro = 372724
+population = 16043956
+
+[[states]]
+id = 1145
+tag = "TJK"
+region = 7
+terrain = 0
+gdp_share_micro = 380643
+population = 31529819
+
+[[states]]
+id = 1146
+tag = "TJK"
+region = 7
+terrain = 3
+gdp_share_micro = 388562
+population = 47015682
+
+[[states]]
+id = 1147
+tag = "TJK"
+region = 7
+terrain = 1
+gdp_share_micro = 396481
+population = 12501545
+
+[[states]]
+id = 1148
+tag = "TJK"
+region = 7
+terrain = 4
+gdp_share_micro = 404400
+population = 27987408
+
+[[states]]
+id = 1149
+tag = "TZA"
+region = 7
+terrain = 2
+gdp_share_micro = 117048
+population = 43473368
+
+[[states]]
+id = 1150
+tag = "TZA"
+region = 7
+terrain = 0
+gdp_share_micro = 124967
+population = 8959231
+
+[[states]]
+id = 1151
+tag = "TZA"
+region = 7
+terrain = 3
+gdp_share_micro = 132886
+population = 24445094
+
+[[states]]
+id = 1152
+tag = "TZA"
+region = 7
+terrain = 1
+gdp_share_micro = 140805
+population = 39930957
+
+[[states]]
+id = 1153
+tag = "TZA"
+region = 7
+terrain = 4
+gdp_share_micro = 148724
+population = 5416820
+
+[[states]]
+id = 1154
+tag = "TZA"
+region = 7
+terrain = 2
+gdp_share_micro = 156643
+population = 20902683
+
+[[states]]
+id = 1155
+tag = "THA"
+region = 7
+terrain = 0
+gdp_share_micro = 269291
+population = 36388643
+
+[[states]]
+id = 1156
+tag = "THA"
+region = 7
+terrain = 3
+gdp_share_micro = 277210
+population = 1874506
+
+[[states]]
+id = 1157
+tag = "THA"
+region = 7
+terrain = 1
+gdp_share_micro = 285129
+population = 17360369
+
+[[states]]
+id = 1158
+tag = "THA"
+region = 7
+terrain = 4
+gdp_share_micro = 293048
+population = 32846232
+
+[[states]]
+id = 1159
+tag = "THA"
+region = 7
+terrain = 2
+gdp_share_micro = 300967
+population = 48332095
+
+[[states]]
+id = 1160
+tag = "THA"
+region = 7
+terrain = 0
+gdp_share_micro = 308886
+population = 13817958
+
+[[states]]
+id = 1161
+tag = "TLS"
+region = 7
+terrain = 3
+gdp_share_micro = 421534
+population = 29303918
+
+[[states]]
+id = 1162
+tag = "TLS"
+region = 7
+terrain = 1
+gdp_share_micro = 429453
+population = 44789781
+
+[[states]]
+id = 1163
+tag = "TLS"
+region = 7
+terrain = 4
+gdp_share_micro = 437372
+population = 10275644
+
+[[states]]
+id = 1164
+tag = "TLS"
+region = 7
+terrain = 2
+gdp_share_micro = 445291
+population = 25761507
+
+[[states]]
+id = 1165
+tag = "TLS"
+region = 7
+terrain = 0
+gdp_share_micro = 453210
+population = 41247370
+
+[[states]]
+id = 1166
+tag = "TLS"
+region = 7
+terrain = 3
+gdp_share_micro = 461129
+population = 6733233
+
+[[states]]
+id = 1167
+tag = "TGO"
+region = 7
+terrain = 1
+gdp_share_micro = 173777
+population = 22219193
+
+[[states]]
+id = 1168
+tag = "TGO"
+region = 7
+terrain = 4
+gdp_share_micro = 181696
+population = 37705056
+
+[[states]]
+id = 1169
+tag = "TGO"
+region = 7
+terrain = 2
+gdp_share_micro = 189615
+population = 3190919
+
+[[states]]
+id = 1170
+tag = "TGO"
+region = 7
+terrain = 0
+gdp_share_micro = 197534
+population = 18676782
+
+[[states]]
+id = 1171
+tag = "TGO"
+region = 7
+terrain = 3
+gdp_share_micro = 205453
+population = 34162645
+
+[[states]]
+id = 1172
+tag = "TGO"
+region = 7
+terrain = 1
+gdp_share_micro = 213372
+population = 49648508
+
+[[states]]
+id = 1173
+tag = "TON"
+region = 7
+terrain = 4
+gdp_share_micro = 326020
+population = 15134468
+
+[[states]]
+id = 1174
+tag = "TON"
+region = 7
+terrain = 2
+gdp_share_micro = 333939
+population = 30620331
+
+[[states]]
+id = 1175
+tag = "TON"
+region = 7
+terrain = 0
+gdp_share_micro = 341858
+population = 46106194
+
+[[states]]
+id = 1176
+tag = "TON"
+region = 7
+terrain = 3
+gdp_share_micro = 349777
+population = 11592057
+
+[[states]]
+id = 1177
+tag = "TON"
+region = 7
+terrain = 1
+gdp_share_micro = 357696
+population = 27077920
+
+[[states]]
+id = 1178
+tag = "TON"
+region = 7
+terrain = 4
+gdp_share_micro = 365615
+population = 42563783
+
+[[states]]
+id = 1179
+tag = "TTO"
+region = 7
+terrain = 2
+gdp_share_micro = 478263
+population = 8049743
+
+[[states]]
+id = 1180
+tag = "TTO"
+region = 7
+terrain = 0
+gdp_share_micro = 486182
+population = 23535606
+
+[[states]]
+id = 1181
+tag = "TTO"
+region = 7
+terrain = 3
+gdp_share_micro = 494101
+population = 39021469
+
+[[states]]
+id = 1182
+tag = "TTO"
+region = 7
+terrain = 1
+gdp_share_micro = 102020
+population = 4507332
+
+[[states]]
+id = 1183
+tag = "TTO"
+region = 7
+terrain = 4
+gdp_share_micro = 109939
+population = 19993195
+
+[[states]]
+id = 1184
+tag = "TTO"
+region = 7
+terrain = 2
+gdp_share_micro = 117858
+population = 35479058
+
+[[states]]
+id = 1185
+tag = "TUN"
+region = 7
+terrain = 0
+gdp_share_micro = 230506
+population = 965018
+
+[[states]]
+id = 1186
+tag = "TUN"
+region = 7
+terrain = 3
+gdp_share_micro = 238425
+population = 16450881
+
+[[states]]
+id = 1187
+tag = "TUN"
+region = 7
+terrain = 1
+gdp_share_micro = 246344
+population = 31936744
+
+[[states]]
+id = 1188
+tag = "TUN"
+region = 7
+terrain = 4
+gdp_share_micro = 254263
+population = 47422607
+
+[[states]]
+id = 1189
+tag = "TUN"
+region = 7
+terrain = 2
+gdp_share_micro = 262182
+population = 12908470
+
+[[states]]
+id = 1190
+tag = "TUN"
+region = 7
+terrain = 0
+gdp_share_micro = 270101
+population = 28394333
+
+[[states]]
+id = 1191
+tag = "TKM"
+region = 7
+terrain = 3
+gdp_share_micro = 382749
+population = 43880293
+
+[[states]]
+id = 1192
+tag = "TKM"
+region = 7
+terrain = 1
+gdp_share_micro = 390668
+population = 9366156
+
+[[states]]
+id = 1193
+tag = "TKM"
+region = 7
+terrain = 4
+gdp_share_micro = 398587
+population = 24852019
+
+[[states]]
+id = 1194
+tag = "TKM"
+region = 7
+terrain = 2
+gdp_share_micro = 406506
+population = 40337882
+
+[[states]]
+id = 1195
+tag = "TKM"
+region = 7
+terrain = 0
+gdp_share_micro = 414425
+population = 5823745
+
+[[states]]
+id = 1196
+tag = "TKM"
+region = 7
+terrain = 3
+gdp_share_micro = 422344
+population = 21309608
+
+[[states]]
+id = 1197
+tag = "TUV"
+region = 7
+terrain = 1
+gdp_share_micro = 134992
+population = 36795568
+
+[[states]]
+id = 1198
+tag = "TUV"
+region = 7
+terrain = 4
+gdp_share_micro = 142911
+population = 2281431
+
+[[states]]
+id = 1199
+tag = "TUV"
+region = 7
+terrain = 2
+gdp_share_micro = 150830
+population = 17767294
+
+[[states]]
+id = 1200
+tag = "TUV"
+region = 7
+terrain = 0
+gdp_share_micro = 158749
+population = 33253157
+
+[[states]]
+id = 1201
+tag = "TUV"
+region = 7
+terrain = 3
+gdp_share_micro = 166668
+population = 48739020
+
+[[states]]
+id = 1202
+tag = "TUV"
+region = 7
+terrain = 1
+gdp_share_micro = 174587
+population = 14224883
+
+[[states]]
+id = 1203
+tag = "UGA"
+region = 7
+terrain = 4
+gdp_share_micro = 287235
+population = 29710843
+
+[[states]]
+id = 1204
+tag = "UGA"
+region = 7
+terrain = 2
+gdp_share_micro = 295154
+population = 45196706
+
+[[states]]
+id = 1205
+tag = "UGA"
+region = 7
+terrain = 0
+gdp_share_micro = 303073
+population = 10682569
+
+[[states]]
+id = 1206
+tag = "UGA"
+region = 7
+terrain = 3
+gdp_share_micro = 310992
+population = 26168432
+
+[[states]]
+id = 1207
+tag = "UGA"
+region = 7
+terrain = 1
+gdp_share_micro = 318911
+population = 41654295
+
+[[states]]
+id = 1208
+tag = "UGA"
+region = 7
+terrain = 4
+gdp_share_micro = 326830
+population = 7140158
+
+[[states]]
+id = 1209
+tag = "UKR"
+region = 7
+terrain = 2
+gdp_share_micro = 439478
+population = 22626118
+
+[[states]]
+id = 1210
+tag = "UKR"
+region = 7
+terrain = 0
+gdp_share_micro = 447397
+population = 38111981
+
+[[states]]
+id = 1211
+tag = "UKR"
+region = 7
+terrain = 3
+gdp_share_micro = 455316
+population = 3597844
+
+[[states]]
+id = 1212
+tag = "UKR"
+region = 7
+terrain = 1
+gdp_share_micro = 463235
+population = 19083707
+
+[[states]]
+id = 1213
+tag = "UKR"
+region = 7
+terrain = 4
+gdp_share_micro = 471154
+population = 34569570
+
+[[states]]
+id = 1214
+tag = "UKR"
+region = 7
+terrain = 2
+gdp_share_micro = 479073
+population = 50055433
+
+[[states]]
+id = 1215
+tag = "ARE"
+region = 7
+terrain = 0
+gdp_share_micro = 191721
+population = 15541393
+
+[[states]]
+id = 1216
+tag = "ARE"
+region = 7
+terrain = 3
+gdp_share_micro = 199640
+population = 31027256
+
+[[states]]
+id = 1217
+tag = "ARE"
+region = 7
+terrain = 1
+gdp_share_micro = 207559
+population = 46513119
+
+[[states]]
+id = 1218
+tag = "ARE"
+region = 7
+terrain = 4
+gdp_share_micro = 215478
+population = 11998982
+
+[[states]]
+id = 1219
+tag = "ARE"
+region = 7
+terrain = 2
+gdp_share_micro = 223397
+population = 27484845
+
+[[states]]
+id = 1220
+tag = "ARE"
+region = 7
+terrain = 0
+gdp_share_micro = 231316
+population = 42970708
+
+[[states]]
+id = 1221
+tag = "URY"
+region = 7
+terrain = 3
+gdp_share_micro = 343964
+population = 8456668
+
+[[states]]
+id = 1222
+tag = "URY"
+region = 7
+terrain = 1
+gdp_share_micro = 351883
+population = 23942531
+
+[[states]]
+id = 1223
+tag = "URY"
+region = 7
+terrain = 4
+gdp_share_micro = 359802
+population = 39428394
+
+[[states]]
+id = 1224
+tag = "URY"
+region = 7
+terrain = 2
+gdp_share_micro = 367721
+population = 4914257
+
+[[states]]
+id = 1225
+tag = "URY"
+region = 7
+terrain = 0
+gdp_share_micro = 375640
+population = 20400120
+
+[[states]]
+id = 1226
+tag = "URY"
+region = 7
+terrain = 3
+gdp_share_micro = 383559
+population = 35885983
+
+[[states]]
+id = 1227
+tag = "UZB"
+region = 7
+terrain = 1
+gdp_share_micro = 496207
+population = 1371943
+
+[[states]]
+id = 1228
+tag = "UZB"
+region = 7
+terrain = 4
+gdp_share_micro = 104126
+population = 16857806
+
+[[states]]
+id = 1229
+tag = "UZB"
+region = 7
+terrain = 2
+gdp_share_micro = 112045
+population = 32343669
+
+[[states]]
+id = 1230
+tag = "UZB"
+region = 7
+terrain = 0
+gdp_share_micro = 119964
+population = 47829532
+
+[[states]]
+id = 1231
+tag = "UZB"
+region = 7
+terrain = 3
+gdp_share_micro = 127883
+population = 13315395
+
+[[states]]
+id = 1232
+tag = "UZB"
+region = 7
+terrain = 1
+gdp_share_micro = 135802
+population = 28801258
+
+[[states]]
+id = 1233
+tag = "VUT"
+region = 7
+terrain = 4
+gdp_share_micro = 248450
+population = 44287218
+
+[[states]]
+id = 1234
+tag = "VUT"
+region = 7
+terrain = 2
+gdp_share_micro = 256369
+population = 9773081
+
+[[states]]
+id = 1235
+tag = "VUT"
+region = 7
+terrain = 0
+gdp_share_micro = 264288
+population = 25258944
+
+[[states]]
+id = 1236
+tag = "VUT"
+region = 7
+terrain = 3
+gdp_share_micro = 272207
+population = 40744807
+
+[[states]]
+id = 1237
+tag = "VUT"
+region = 7
+terrain = 1
+gdp_share_micro = 280126
+population = 6230670
+
+[[states]]
+id = 1238
+tag = "VUT"
+region = 7
+terrain = 4
+gdp_share_micro = 288045
+population = 21716533
+
+[[states]]
+id = 1239
+tag = "VEN"
+region = 7
+terrain = 2
+gdp_share_micro = 400693
+population = 37202493
+
+[[states]]
+id = 1240
+tag = "VEN"
+region = 7
+terrain = 0
+gdp_share_micro = 408612
+population = 2688356
+
+[[states]]
+id = 1241
+tag = "VEN"
+region = 7
+terrain = 3
+gdp_share_micro = 416531
+population = 18174219
+
+[[states]]
+id = 1242
+tag = "VEN"
+region = 7
+terrain = 1
+gdp_share_micro = 424450
+population = 33660082
+
+[[states]]
+id = 1243
+tag = "VEN"
+region = 7
+terrain = 4
+gdp_share_micro = 432369
+population = 49145945
+
+[[states]]
+id = 1244
+tag = "VEN"
+region = 7
+terrain = 2
+gdp_share_micro = 440288
+population = 14631808
+
+[[states]]
+id = 1245
+tag = "VNM"
+region = 7
+terrain = 0
+gdp_share_micro = 152936
+population = 30117768
+
+[[states]]
+id = 1246
+tag = "VNM"
+region = 7
+terrain = 3
+gdp_share_micro = 160855
+population = 45603631
+
+[[states]]
+id = 1247
+tag = "VNM"
+region = 7
+terrain = 1
+gdp_share_micro = 168774
+population = 11089494
+
+[[states]]
+id = 1248
+tag = "VNM"
+region = 7
+terrain = 4
+gdp_share_micro = 176693
+population = 26575357
+
+[[states]]
+id = 1249
+tag = "VNM"
+region = 7
+terrain = 2
+gdp_share_micro = 184612
+population = 42061220
+
+[[states]]
+id = 1250
+tag = "VNM"
+region = 7
+terrain = 0
+gdp_share_micro = 192531
+population = 7547083
+
+[[states]]
+id = 1251
+tag = "YEM"
+region = 7
+terrain = 3
+gdp_share_micro = 305179
+population = 23033043
+
+[[states]]
+id = 1252
+tag = "YEM"
+region = 7
+terrain = 1
+gdp_share_micro = 313098
+population = 38518906
+
+[[states]]
+id = 1253
+tag = "YEM"
+region = 7
+terrain = 4
+gdp_share_micro = 321017
+population = 4004769
+
+[[states]]
+id = 1254
+tag = "YEM"
+region = 7
+terrain = 2
+gdp_share_micro = 328936
+population = 19490632
+
+[[states]]
+id = 1255
+tag = "YEM"
+region = 7
+terrain = 0
+gdp_share_micro = 336855
+population = 34976495
+
+[[states]]
+id = 1256
+tag = "YEM"
+region = 7
+terrain = 3
+gdp_share_micro = 344774
+population = 462358
+
+[[states]]
+id = 1257
+tag = "ZMB"
+region = 7
+terrain = 1
+gdp_share_micro = 457422
+population = 15948318
+
+[[states]]
+id = 1258
+tag = "ZMB"
+region = 7
+terrain = 4
+gdp_share_micro = 465341
+population = 31434181
+
+[[states]]
+id = 1259
+tag = "ZMB"
+region = 7
+terrain = 2
+gdp_share_micro = 473260
+population = 46920044
+
+[[states]]
+id = 1260
+tag = "ZMB"
+region = 7
+terrain = 0
+gdp_share_micro = 481179
+population = 12405907
+
+[[states]]
+id = 1261
+tag = "ZMB"
+region = 7
+terrain = 3
+gdp_share_micro = 489098
+population = 27891770
+
+[[states]]
+id = 1262
+tag = "ZMB"
+region = 7
+terrain = 1
+gdp_share_micro = 497017
+population = 43377633
+
+[[states]]
+id = 1263
+tag = "ZWE"
+region = 7
+terrain = 4
+gdp_share_micro = 209665
+population = 8863593
+
+[[states]]
+id = 1264
+tag = "ZWE"
+region = 7
+terrain = 2
+gdp_share_micro = 217584
+population = 24349456
+
+[[states]]
+id = 1265
+tag = "ZWE"
+region = 7
+terrain = 0
+gdp_share_micro = 225503
+population = 39835319
+
+[[states]]
+id = 1266
+tag = "ZWE"
+region = 7
+terrain = 3
+gdp_share_micro = 233422
+population = 5321182
+
+[[states]]
+id = 1267
+tag = "ZWE"
+region = 7
+terrain = 1
+gdp_share_micro = 241341
+population = 20807045
+
+[[states]]
+id = 1268
+tag = "ZWE"
+region = 7
+terrain = 4
+gdp_share_micro = 249260
+population = 36292908

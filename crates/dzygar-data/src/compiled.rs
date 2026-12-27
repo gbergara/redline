@@ -27,6 +27,10 @@ pub enum PackKind {
     World = 0,
     Policy = 1,
     History = 2,
+    Econ = 3,
+    Politics = 4,
+    Blocs = 5,
+    Tech = 6,
 }
 
 impl PackKind {
@@ -35,6 +39,10 @@ impl PackKind {
             Self::World => "world",
             Self::Policy => "policy",
             Self::History => "history",
+            Self::Econ => "econ",
+            Self::Politics => "politics",
+            Self::Blocs => "blocs",
+            Self::Tech => "tech",
         }
     }
 
@@ -43,6 +51,10 @@ impl PackKind {
             "world" => Some(Self::World),
             "policy" => Some(Self::Policy),
             "history" => Some(Self::History),
+            "econ" => Some(Self::Econ),
+            "politics" => Some(Self::Politics),
+            "blocs" => Some(Self::Blocs),
+            "tech" => Some(Self::Tech),
             _ => None,
         }
     }
@@ -70,12 +82,170 @@ pub struct ModifierDef {
     pub key: Box<str>,
 }
 
+/// One map state row in the world pack (`id`, owner tag, region, terrain, weight).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StateDef {
+    pub id: u16,
+    pub owner: TagId,
+    pub region: u8,
+    pub terrain: u8,
+    pub gdp_share_micro: i64,
+    pub population: u32,
+}
+
 /// Compiled world reference table (`core.world`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WorldDef {
     pub countries: Vec<CountryDef>,
     pub flags: Vec<FlagDef>,
     pub modifiers: Vec<ModifierDef>,
+    pub states: Vec<StateDef>,
+}
+
+/// Authored/compiled named row shared by econ/politics tables.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NamedDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CommodityDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub base_price_cents: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BuildingDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub cost_cents: i64,
+    pub output_bps: i32,
+    pub jobs_bps: i32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EconDef {
+    pub commodities: Vec<CommodityDef>,
+    pub buildings: Vec<BuildingDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubideologyDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub group: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FactionArchetypeDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub group: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LawDefCompiled {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub stances: Vec<NamedDef>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PoliticsDef {
+    pub ideologies: Vec<NamedDef>,
+    pub subideologies: Vec<SubideologyDef>,
+    pub factions: Vec<FactionArchetypeDef>,
+    pub laws: Vec<LawDefCompiled>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BlocDef {
+    pub key: Box<str>,
+    pub name: LocKey,
+    pub leader: Option<TagId>,
+    pub members: Vec<TagId>,
+    pub regional: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnlockDef {
+    /// 0 equipment, 1 building, 2 law, 3 policy, 4 modifier.
+    pub kind: u8,
+    pub key: Box<str>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TechDef {
+    pub id: u16,
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub category: Box<str>,
+    pub era: u8,
+    pub year: i32,
+    pub slot_days: u32,
+    pub requires: Vec<u16>,
+    pub unlocks: Vec<UnlockDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VariantDef {
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub firepower_bonus: i16,
+    pub protection_bonus: i16,
+    pub mobility_bonus: i16,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EquipmentDef {
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub class: Box<str>,
+    pub firepower: i16,
+    pub protection: i16,
+    pub mobility: i16,
+    pub variants: Vec<VariantDef>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DoctrineDef {
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub axis: u8,
+    pub option: u8,
+    pub required_xp: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrainingDef {
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub level: u8,
+    pub xp_per_month: i32,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TechPackDef {
+    pub techs: Vec<TechDef>,
+    pub equipment: Vec<EquipmentDef>,
+    pub doctrines: Vec<DoctrineDef>,
+    pub training: Vec<TrainingDef>,
+}
+
+/// Compiled typed decision (`Kind = Policy` pack).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CompiledDecision {
+    pub id: u16,
+    pub key: Box<str>,
+    pub title: LocKey,
+    pub summary: LocKey,
+    pub major: Option<TagId>,
+    pub cost_pp: i32,
+    pub cooldown_days: u32,
+    pub visible: Cond,
+    pub effects: Vec<Effect>,
 }
 
 /// One node of a compiled policy-program DAG.
@@ -92,6 +262,8 @@ pub struct CompiledPolicy {
     pub requires: Vec<u16>,
     pub gate: Cond,
     pub effects: Vec<Effect>,
+    /// Owning major country tag, or `None` for a global/procedural program.
+    pub major: Option<TagId>,
     /// Move/priority hint used by the L0 beam (`requires.len()` derived at compile time).
     pub tier: u8,
 }
@@ -151,6 +323,11 @@ pub struct CompiledPack {
     pub world: Option<WorldDef>,
     pub policies: Vec<CompiledPolicy>,
     pub events: Vec<CompiledEvent>,
+    pub decisions: Vec<CompiledDecision>,
+    pub econ: Option<EconDef>,
+    pub politics: Option<PoliticsDef>,
+    pub blocs: Vec<BlocDef>,
+    pub tech: Option<TechPackDef>,
 }
 
 impl CompiledPack {
@@ -186,6 +363,15 @@ impl CompiledPack {
                 put_u16(&mut out, m.id);
                 put_str(&mut out, &m.key);
             }
+            put_u32(&mut out, world.states.len() as u32);
+            for st in &world.states {
+                put_u16(&mut out, st.id);
+                put_u16(&mut out, st.owner.0);
+                out.push(st.region);
+                out.push(st.terrain);
+                out.extend_from_slice(&st.gdp_share_micro.to_le_bytes());
+                put_u32(&mut out, st.population);
+            }
         }
         put_u32(&mut out, self.policies.len() as u32);
         for p in &self.policies {
@@ -201,6 +387,13 @@ impl CompiledPack {
             }
             put_cond(&mut out, &p.gate);
             put_effects(&mut out, &p.effects);
+            match p.major {
+                Some(tag) => {
+                    out.push(1);
+                    put_u16(&mut out, tag.0);
+                }
+                None => out.push(0),
+            }
             out.push(p.tier);
         }
         put_u32(&mut out, self.events.len() as u32);
@@ -244,6 +437,148 @@ impl CompiledPack {
             for k in &e.signal_keys {
                 put_u32(&mut out, *k);
             }
+        }
+        // Decisions.
+        put_u32(&mut out, self.decisions.len() as u32);
+        for d in &self.decisions {
+            put_u16(&mut out, d.id);
+            put_str(&mut out, &d.key);
+            put_u32(&mut out, d.title.0);
+            put_u32(&mut out, d.summary.0);
+            match d.major {
+                Some(tag) => {
+                    out.push(1);
+                    put_u16(&mut out, tag.0);
+                }
+                None => out.push(0),
+            }
+            put_i32(&mut out, d.cost_pp);
+            put_u32(&mut out, d.cooldown_days);
+            put_cond(&mut out, &d.visible);
+            put_effects(&mut out, &d.effects);
+        }
+        // Econ tables.
+        match &self.econ {
+            Some(econ) => {
+                out.push(1);
+                put_u32(&mut out, econ.commodities.len() as u32);
+                for c in &econ.commodities {
+                    put_str(&mut out, &c.key);
+                    put_u32(&mut out, c.name.0);
+                    out.extend_from_slice(&c.base_price_cents.to_le_bytes());
+                }
+                put_u32(&mut out, econ.buildings.len() as u32);
+                for b in &econ.buildings {
+                    put_str(&mut out, &b.key);
+                    put_u32(&mut out, b.name.0);
+                    out.extend_from_slice(&b.cost_cents.to_le_bytes());
+                    put_i32(&mut out, b.output_bps);
+                    put_i32(&mut out, b.jobs_bps);
+                }
+            }
+            None => out.push(0),
+        }
+        // Politics tables.
+        match &self.politics {
+            Some(pol) => {
+                out.push(1);
+                put_named_list(&mut out, &pol.ideologies);
+                put_u32(&mut out, pol.subideologies.len() as u32);
+                for sd in &pol.subideologies {
+                    put_str(&mut out, &sd.key);
+                    put_u32(&mut out, sd.name.0);
+                    out.push(sd.group);
+                }
+                put_u32(&mut out, pol.factions.len() as u32);
+                for f in &pol.factions {
+                    put_str(&mut out, &f.key);
+                    put_u32(&mut out, f.name.0);
+                    out.push(f.group);
+                }
+                put_u32(&mut out, pol.laws.len() as u32);
+                for l in &pol.laws {
+                    put_str(&mut out, &l.key);
+                    put_u32(&mut out, l.name.0);
+                    put_named_list(&mut out, &l.stances);
+                }
+            }
+            None => out.push(0),
+        }
+        // Blocs.
+        put_u32(&mut out, self.blocs.len() as u32);
+        for b in &self.blocs {
+            put_str(&mut out, &b.key);
+            put_u32(&mut out, b.name.0);
+            match b.leader {
+                Some(tag) => {
+                    out.push(1);
+                    put_u16(&mut out, tag.0);
+                }
+                None => out.push(0),
+            }
+            put_u32(&mut out, b.members.len() as u32);
+            for m in &b.members {
+                put_u16(&mut out, m.0);
+            }
+            out.push(u8::from(b.regional));
+        }
+        // Tech / industry pack.
+        match &self.tech {
+            Some(tech) => {
+                out.push(1);
+                put_u32(&mut out, tech.techs.len() as u32);
+                for t in &tech.techs {
+                    put_u16(&mut out, t.id);
+                    put_str(&mut out, &t.key);
+                    put_u32(&mut out, t.title.0);
+                    put_str(&mut out, &t.category);
+                    out.push(t.era);
+                    put_i32(&mut out, t.year);
+                    put_u32(&mut out, t.slot_days);
+                    put_u32(&mut out, t.requires.len() as u32);
+                    for r in &t.requires {
+                        put_u16(&mut out, *r);
+                    }
+                    put_u32(&mut out, t.unlocks.len() as u32);
+                    for u in &t.unlocks {
+                        out.push(u.kind);
+                        put_str(&mut out, &u.key);
+                    }
+                }
+                put_u32(&mut out, tech.equipment.len() as u32);
+                for eq in &tech.equipment {
+                    put_str(&mut out, &eq.key);
+                    put_u32(&mut out, eq.title.0);
+                    put_str(&mut out, &eq.class);
+                    out.extend_from_slice(&eq.firepower.to_le_bytes());
+                    out.extend_from_slice(&eq.protection.to_le_bytes());
+                    out.extend_from_slice(&eq.mobility.to_le_bytes());
+                    put_u32(&mut out, eq.variants.len() as u32);
+                    for v in &eq.variants {
+                        put_str(&mut out, &v.key);
+                        put_u32(&mut out, v.title.0);
+                        out.extend_from_slice(&v.firepower_bonus.to_le_bytes());
+                        out.extend_from_slice(&v.protection_bonus.to_le_bytes());
+                        out.extend_from_slice(&v.mobility_bonus.to_le_bytes());
+                    }
+                }
+                put_u32(&mut out, tech.doctrines.len() as u32);
+                for d in &tech.doctrines {
+                    put_str(&mut out, &d.key);
+                    put_u32(&mut out, d.title.0);
+                    out.push(d.axis);
+                    out.push(d.option);
+                    put_i32(&mut out, d.required_xp);
+                }
+                put_u32(&mut out, tech.training.len() as u32);
+                for t in &tech.training {
+                    put_str(&mut out, &t.key);
+                    put_u32(&mut out, t.title.0);
+                    out.push(t.level);
+                    put_i32(&mut out, t.xp_per_month);
+                }
+            }
+            None => out.push(0),
         }
         out
     }
@@ -311,6 +646,41 @@ impl CompiledContent {
 
     pub fn history(&self) -> Option<&CompiledPack> {
         self.packs.iter().find(|p| p.kind == PackKind::History)
+    }
+
+    pub fn econ(&self) -> Option<&EconDef> {
+        self.packs
+            .iter()
+            .find(|p| p.kind == PackKind::Econ)
+            .and_then(|p| p.econ.as_ref())
+    }
+
+    pub fn politics(&self) -> Option<&PoliticsDef> {
+        self.packs
+            .iter()
+            .find(|p| p.kind == PackKind::Politics)
+            .and_then(|p| p.politics.as_ref())
+    }
+
+    pub fn blocs(&self) -> &[BlocDef] {
+        self.packs
+            .iter()
+            .find(|p| p.kind == PackKind::Blocs)
+            .map_or(&[], |p| p.blocs.as_slice())
+    }
+
+    pub fn tech(&self) -> Option<&TechPackDef> {
+        self.packs
+            .iter()
+            .find(|p| p.kind == PackKind::Tech)
+            .and_then(|p| p.tech.as_ref())
+    }
+
+    pub fn decisions(&self) -> &[CompiledDecision] {
+        self.packs
+            .iter()
+            .find(|p| p.kind == PackKind::Policy)
+            .map_or(&[], |p| p.decisions.as_slice())
     }
 
     pub fn tag_id(&self, tag: &str) -> Option<TagId> {
@@ -397,6 +767,14 @@ fn put_i32(out: &mut Vec<u8>, v: i32) {
 fn put_str(out: &mut Vec<u8>, s: &str) {
     put_u32(out, s.len() as u32);
     out.extend_from_slice(s.as_bytes());
+}
+
+fn put_named_list(out: &mut Vec<u8>, items: &[NamedDef]) {
+    put_u32(out, items.len() as u32);
+    for n in items {
+        put_str(out, &n.key);
+        put_u32(out, n.name.0);
+    }
 }
 
 fn put_cond(out: &mut Vec<u8>, cond: &Cond) {

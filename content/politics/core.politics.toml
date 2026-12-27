@@ -1,0 +1,367 @@
+schema = 1
+id = "core.politics"
+kind = "politics"
+version = 1
+
+[[ideologies]]
+key = "market_liberal"
+name = "loc:politics.ideology.market_liberal"
+
+[[ideologies]]
+key = "social_democratic"
+name = "loc:politics.ideology.social_democratic"
+
+[[ideologies]]
+key = "conservative"
+name = "loc:politics.ideology.conservative"
+
+[[ideologies]]
+key = "nationalist"
+name = "loc:politics.ideology.nationalist"
+
+[[ideologies]]
+key = "socialist"
+name = "loc:politics.ideology.socialist"
+
+[[subideologies]]
+key = "free_market"
+name = "loc:politics.subideology.free_market"
+group = 0
+
+[[subideologies]]
+key = "ordoliberal"
+name = "loc:politics.subideology.ordoliberal"
+group = 0
+
+[[subideologies]]
+key = "classical_liberal"
+name = "loc:politics.subideology.classical_liberal"
+group = 0
+
+[[subideologies]]
+key = "civic_reform"
+name = "loc:politics.subideology.civic_reform"
+group = 0
+
+[[subideologies]]
+key = "technocratic_liberal"
+name = "loc:politics.subideology.technocratic_liberal"
+group = 0
+
+[[subideologies]]
+key = "social_democratic"
+name = "loc:politics.subideology.social_democratic"
+group = 1
+
+[[subideologies]]
+key = "labour_solidarity"
+name = "loc:politics.subideology.labour_solidarity"
+group = 1
+
+[[subideologies]]
+key = "green_social"
+name = "loc:politics.subideology.green_social"
+group = 1
+
+[[subideologies]]
+key = "cooperative_socialist"
+name = "loc:politics.subideology.cooperative_socialist"
+group = 1
+
+[[subideologies]]
+key = "progressive_centre"
+name = "loc:politics.subideology.progressive_centre"
+group = 1
+
+[[subideologies]]
+key = "christian_democratic"
+name = "loc:politics.subideology.christian_democratic"
+group = 2
+
+[[subideologies]]
+key = "fiscal_conservative"
+name = "loc:politics.subideology.fiscal_conservative"
+group = 2
+
+[[subideologies]]
+key = "one_nation"
+name = "loc:politics.subideology.one_nation"
+group = 2
+
+[[subideologies]]
+key = "agrarian_conservative"
+name = "loc:politics.subideology.agrarian_conservative"
+group = 2
+
+[[subideologies]]
+key = "constitutionalist"
+name = "loc:politics.subideology.constitutionalist"
+group = 2
+
+[[subideologies]]
+key = "national_conservative"
+name = "loc:politics.subideology.national_conservative"
+group = 3
+
+[[subideologies]]
+key = "populist_right"
+name = "loc:politics.subideology.populist_right"
+group = 3
+
+[[subideologies]]
+key = "sovereignty_first"
+name = "loc:politics.subideology.sovereignty_first"
+group = 3
+
+[[subideologies]]
+key = "militarist_national"
+name = "loc:politics.subideology.militarist_national"
+group = 3
+
+[[subideologies]]
+key = "regionalist_right"
+name = "loc:politics.subideology.regionalist_right"
+group = 3
+
+[[subideologies]]
+key = "democratic_socialist"
+name = "loc:politics.subideology.democratic_socialist"
+group = 4
+
+[[subideologies]]
+key = "marxist_left"
+name = "loc:politics.subideology.marxist_left"
+group = 4
+
+[[subideologies]]
+key = "workers_front"
+name = "loc:politics.subideology.workers_front"
+group = 4
+
+[[subideologies]]
+key = "eco_socialist"
+name = "loc:politics.subideology.eco_socialist"
+group = 4
+
+[[factions]]
+key = "industrialists"
+name = "loc:politics.faction.industrialists"
+group = 0
+
+[[factions]]
+key = "labour_unions"
+name = "loc:politics.faction.labour_unions"
+group = 1
+
+[[factions]]
+key = "agrarian_league"
+name = "loc:politics.faction.agrarian_league"
+group = 2
+
+[[factions]]
+key = "military_officers"
+name = "loc:politics.faction.military_officers"
+group = 3
+
+[[factions]]
+key = "religious_conservatives"
+name = "loc:politics.faction.religious_conservatives"
+group = 2
+
+[[factions]]
+key = "regional_autonomists"
+name = "loc:politics.faction.regional_autonomists"
+group = 3
+
+[[factions]]
+key = "technocrats"
+name = "loc:politics.faction.technocrats"
+group = 0
+
+[[factions]]
+key = "civil_service"
+name = "loc:politics.faction.civil_service"
+group = 2
+
+[[factions]]
+key = "small_business"
+name = "loc:politics.faction.small_business"
+group = 0
+
+[[factions]]
+key = "state_media"
+name = "loc:politics.faction.state_media"
+group = 3
+
+[[factions]]
+key = "student_movement"
+name = "loc:politics.faction.student_movement"
+group = 1
+
+[[factions]]
+key = "veterans"
+name = "loc:politics.faction.veterans"
+group = 3
+
+[[factions]]
+key = "security_services"
+name = "loc:politics.faction.security_services"
+group = 3
+
+[[factions]]
+key = "energy_sector"
+name = "loc:politics.faction.energy_sector"
+group = 0
+
+[[factions]]
+key = "transport_workers"
+name = "loc:politics.faction.transport_workers"
+group = 1
+
+[[factions]]
+key = "health_professionals"
+name = "loc:politics.faction.health_professionals"
+group = 1
+
+[[factions]]
+key = "educators"
+name = "loc:politics.faction.educators"
+group = 1
+
+[[factions]]
+key = "judiciary"
+name = "loc:politics.faction.judiciary"
+group = 2
+
+[[factions]]
+key = "central_bank"
+name = "loc:politics.faction.central_bank"
+group = 0
+
+[[factions]]
+key = "exporters"
+name = "loc:politics.faction.exporters"
+group = 0
+
+[[factions]]
+key = "importers"
+name = "loc:politics.faction.importers"
+group = 2
+
+[[factions]]
+key = "minority_communities"
+name = "loc:politics.faction.minority_communities"
+group = 4
+
+[[factions]]
+key = "environmentalists"
+name = "loc:politics.faction.environmentalists"
+group = 4
+
+[[laws]]
+key = "fiscal_rule"
+name = "loc:politics.law.fiscal_rule"
+stances = [
+  { key = "strict", name = "loc:politics.law.fiscal_rule.strict" },
+  { key = "flexible", name = "loc:politics.law.fiscal_rule.flexible" },
+  { key = "loose", name = "loc:politics.law.fiscal_rule.loose" },
+]
+
+[[laws]]
+key = "tax_structure"
+name = "loc:politics.law.tax_structure"
+stances = [
+  { key = "flat", name = "loc:politics.law.tax_structure.flat" },
+  { key = "progressive", name = "loc:politics.law.tax_structure.progressive" },
+  { key = "consumption", name = "loc:politics.law.tax_structure.consumption" },
+]
+
+[[laws]]
+key = "labour_market"
+name = "loc:politics.law.labour_market"
+stances = [
+  { key = "flexible", name = "loc:politics.law.labour_market.flexible" },
+  { key = "protected", name = "loc:politics.law.labour_market.protected" },
+  { key = "sectoral", name = "loc:politics.law.labour_market.sectoral" },
+]
+
+[[laws]]
+key = "welfare_state"
+name = "loc:politics.law.welfare_state"
+stances = [
+  { key = "minimal", name = "loc:politics.law.welfare_state.minimal" },
+  { key = "standard", name = "loc:politics.law.welfare_state.standard" },
+  { key = "universal", name = "loc:politics.law.welfare_state.universal" },
+]
+
+[[laws]]
+key = "immigration_policy"
+name = "loc:politics.law.immigration_policy"
+stances = [
+  { key = "open", name = "loc:politics.law.immigration_policy.open" },
+  { key = "managed", name = "loc:politics.law.immigration_policy.managed" },
+  { key = "restrictive", name = "loc:politics.law.immigration_policy.restrictive" },
+]
+
+[[laws]]
+key = "energy_policy"
+name = "loc:politics.law.energy_policy"
+stances = [
+  { key = "market", name = "loc:politics.law.energy_policy.market" },
+  { key = "mixed", name = "loc:politics.law.energy_policy.mixed" },
+  { key = "strategic", name = "loc:politics.law.energy_policy.strategic" },
+]
+
+[[laws]]
+key = "defence_posture"
+name = "loc:politics.law.defence_posture"
+stances = [
+  { key = "reserve", name = "loc:politics.law.defence_posture.reserve" },
+  { key = "balanced", name = "loc:politics.law.defence_posture.balanced" },
+  { key = "expeditionary", name = "loc:politics.law.defence_posture.expeditionary" },
+]
+
+[[laws]]
+key = "civil_liberties"
+name = "loc:politics.law.civil_liberties"
+stances = [
+  { key = "secured", name = "loc:politics.law.civil_liberties.secured" },
+  { key = "balanced", name = "loc:politics.law.civil_liberties.balanced" },
+  { key = "emergency", name = "loc:politics.law.civil_liberties.emergency" },
+]
+
+[[laws]]
+key = "education_model"
+name = "loc:politics.law.education_model"
+stances = [
+  { key = "public", name = "loc:politics.law.education_model.public" },
+  { key = "mixed", name = "loc:politics.law.education_model.mixed" },
+  { key = "vocational", name = "loc:politics.law.education_model.vocational" },
+]
+
+[[laws]]
+key = "health_system"
+name = "loc:politics.law.health_system"
+stances = [
+  { key = "public", name = "loc:politics.law.health_system.public" },
+  { key = "insurance", name = "loc:politics.law.health_system.insurance" },
+  { key = "mixed", name = "loc:politics.law.health_system.mixed" },
+]
+
+[[laws]]
+key = "trade_policy"
+name = "loc:politics.law.trade_policy"
+stances = [
+  { key = "open", name = "loc:politics.law.trade_policy.open" },
+  { key = "managed", name = "loc:politics.law.trade_policy.managed" },
+  { key = "protective", name = "loc:politics.law.trade_policy.protective" },
+]
+
+[[laws]]
+key = "regional_governance"
+name = "loc:politics.law.regional_governance"
+stances = [
+  { key = "centralized", name = "loc:politics.law.regional_governance.centralized" },
+  { key = "federal", name = "loc:politics.law.regional_governance.federal" },
+  { key = "local", name = "loc:politics.law.regional_governance.local" },
+]

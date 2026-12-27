@@ -1,0 +1,62 @@
+schema = 1
+id = "core.blocs"
+kind = "blocs"
+version = 1
+
+[[blocs]]
+key = "nato"
+name = "loc:bloc.nato"
+leader = "USA"
+members = ["USA", "DEU", "GBR", "FRA", "TUR", "POL"]
+
+[[blocs]]
+key = "eu"
+name = "loc:bloc.eu"
+leader = "DEU"
+members = ["DEU", "FRA", "POL", "ESP", "ITA"]
+
+[[blocs]]
+key = "brics"
+name = "loc:bloc.brics"
+leader = "BRA"
+members = ["BRA", "RUS", "IND", "CHN", "ZAF"]
+
+[[blocs]]
+key = "african_union"
+name = "loc:bloc.african_union"
+regional = true
+
+[[blocs]]
+key = "arab_league"
+name = "loc:bloc.arab_league"
+regional = true
+
+[[blocs]]
+key = "asean"
+name = "loc:bloc.asean"
+regional = true
+
+[[blocs]]
+key = "mercosur"
+name = "loc:bloc.mercosur"
+regional = true
+
+[[blocs]]
+key = "csto"
+name = "loc:bloc.csto"
+regional = true
+
+[[blocs]]
+key = "sco"
+name = "loc:bloc.sco"
+regional = true
+
+[[blocs]]
+key = "gulf_council"
+name = "loc:bloc.gulf_council"
+regional = true
+
+[[blocs]]
+key = "pacific_forum"
+name = "loc:bloc.pacific_forum"
+regional = true

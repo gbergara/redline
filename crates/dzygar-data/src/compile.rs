@@ -13,10 +13,12 @@ use dzygar_core::Tick;
 use dzygar_core::calendar::days_in_month;
 
 use crate::compiled::{
-    CompiledAlt, CompiledChoice, CompiledContent, CompiledEvent, CompiledMtthMod, CompiledPack,
-    CompiledPolicy, CountryDef, FlagDef, MAX_CHOICES_PER_EVENT, MAX_EFFECTS_PER_LIST,
-    MAX_MTTH_MODIFIERS, MAX_TAGS_PER_EVENT, ModifierDef, PackKind, WorldDef, collect_signal_keys,
-    locale_hash,
+    BlocDef, BuildingDef, CommodityDef, CompiledAlt, CompiledChoice, CompiledContent,
+    CompiledDecision, CompiledEvent, CompiledMtthMod, CompiledPack, CompiledPolicy, CountryDef,
+    DoctrineDef, EconDef, EquipmentDef, FactionArchetypeDef, FlagDef, LawDefCompiled,
+    MAX_CHOICES_PER_EVENT, MAX_EFFECTS_PER_LIST, MAX_MTTH_MODIFIERS, MAX_TAGS_PER_EVENT,
+    ModifierDef, NamedDef, PackKind, PoliticsDef, StateDef, SubideologyDef, TechDef, TechPackDef,
+    TrainingDef, UnlockDef, VariantDef, WorldDef, collect_signal_keys, locale_hash,
 };
 use crate::cond::{Cond, TagId, validate_predicate};
 use crate::effect::{Effect, TaxKind};
@@ -384,6 +386,49 @@ fn collect_file_loc_refs(file: &RawFile) -> Vec<String> {
             out.push(alt.title.clone());
         }
     }
+    for c in &file.commodities {
+        out.push(c.name.clone());
+    }
+    for b in &file.buildings {
+        out.push(b.name.clone());
+    }
+    for n in &file.ideologies {
+        out.push(n.name.clone());
+    }
+    for sd in &file.subideologies {
+        out.push(sd.name.clone());
+    }
+    for f in &file.factions {
+        out.push(f.name.clone());
+    }
+    for l in &file.laws {
+        out.push(l.name.clone());
+        for st in &l.stances {
+            out.push(st.name.clone());
+        }
+    }
+    for b in &file.blocs {
+        out.push(b.name.clone());
+    }
+    for t in &file.techs {
+        out.push(t.title.clone());
+    }
+    for e in &file.equipment {
+        out.push(e.title.clone());
+        for v in &e.variants {
+            out.push(v.title.clone());
+        }
+    }
+    for d in &file.doctrines {
+        out.push(d.title.clone());
+    }
+    for t in &file.training_levels {
+        out.push(t.title.clone());
+    }
+    for d in &file.decisions {
+        out.push(d.title.clone());
+        out.push(d.summary.clone());
+    }
     out
 }
 
@@ -675,7 +720,8 @@ fn compile_policies(
     errors: &mut Vec<String>,
 ) -> CompiledPack {
     let mut policies: Vec<CompiledPolicy> = Vec::new();
-    let mut keys: BTreeMap<String, u16> = BTreeMap::new();
+    let mut keys: BTreeMap<String, (u16, Option<u16>)> = BTreeMap::new();
+    let mut groups: Vec<Option<u16>> = Vec::new();
     for (i, p) in raw.policies.iter().enumerate() {
         let ctx = format!("{}: policies[{i}] {:?}", path.display(), p.id);
         if p.id.is_empty() {
@@ -684,8 +730,13 @@ fn compile_policies(
         if keys.contains_key(&p.id) {
             errors.push(format!("{ctx}: duplicate policy id"));
         }
+        let major = p
+            .major
+            .as_ref()
+            .map(|tag| resolve_tag(lookup, tag, &ctx, errors));
+        let group = major.map(|t| t.0);
         let id = (policies.len() + 1) as u16;
-        keys.insert(p.id.clone(), id);
+        keys.insert(p.id.clone(), (id, group));
         if p.cost_pp <= 0 || p.cost_pp > 5_000 {
             errors.push(format!("{ctx}: cost_pp {} must be 1..=5000", p.cost_pp));
         }
@@ -708,10 +759,12 @@ fn compile_policies(
                 None => Cond::Always,
             },
             effects: resolve_effects(&p.effects, lookup, &ctx, errors),
+            major,
             tier: 0,
         });
+        groups.push(group);
     }
-    // Resolve prerequisite ids and check DAG acyclicity + reachability.
+    // Resolve prerequisite ids (same major/global group) and check DAG acyclicity.
     let mut edges: Vec<Vec<u16>> = vec![Vec::new(); policies.len()];
     let mut indegree = vec![0usize; policies.len()];
     for (i, p) in raw.policies.iter().enumerate() {
@@ -719,10 +772,16 @@ fn compile_policies(
         let mut reqs = Vec::new();
         for req in &p.requires {
             match keys.get(req) {
-                Some(id) if *id as usize != i + 1 => reqs.push(*id),
-                Some(_) => {
-                    errors.push(format!("{ctx}: policy requires itself"));
+                Some((id, group)) if *id as usize != i + 1 => {
+                    if *group != groups[i] {
+                        errors.push(format!(
+                            "{ctx}: requires {req:?} across major groups (DAGs are per major)"
+                        ));
+                    } else {
+                        reqs.push(*id);
+                    }
                 }
+                Some(_) => errors.push(format!("{ctx}: requires itself")),
                 None => errors.push(format!("{ctx}: requires unknown policy node {req:?}")),
             }
         }
@@ -761,7 +820,7 @@ fn compile_policies(
             policies.len()
         ));
     }
-    // Reachability from requirement-free roots (BFS) + node tier = longest path from a root.
+    // Reachability from requirement-free roots and a root per major group.
     let mut roots: Vec<u16> = policies
         .iter()
         .filter(|p| p.requires.is_empty())
@@ -773,6 +832,19 @@ fn compile_policies(
             "{}: policy DAG has no root node (unreachable)",
             path.display()
         ));
+    }
+    let mut groups_with_root: BTreeSet<Option<u16>> = BTreeSet::new();
+    for r in &roots {
+        groups_with_root.insert(groups[(*r - 1) as usize]);
+    }
+    for g in &groups {
+        if !groups_with_root.contains(g) {
+            errors.push(format!(
+                "{}: policy group {:?} has no root node (unreachable)",
+                path.display(),
+                g
+            ));
+        }
     }
     let mut reachable = vec![false; policies.len()];
     let mut stack = roots.clone();
@@ -808,6 +880,47 @@ fn compile_policies(
             policies[idx].tier = tier;
         }
     }
+    // Compiled decisions for this policy pack.
+    let mut decisions: Vec<CompiledDecision> = Vec::new();
+    let mut decision_ids = BTreeSet::new();
+    let mut decision_keys = BTreeSet::new();
+    for (i, d) in raw.decisions.iter().enumerate() {
+        let ctx = format!("{}: decisions[{i}] {:?}", path.display(), d.key);
+        if d.id == 0 || !decision_ids.insert(d.id) {
+            errors.push(format!("{ctx}: decision id {} is zero or duplicated", d.id));
+        }
+        if d.key.is_empty() || !decision_keys.insert(d.key.clone()) {
+            errors.push(format!("{ctx}: decision key is empty or duplicated"));
+        }
+        if d.cost_pp < 0 || d.cost_pp > 5_000 {
+            errors.push(format!("{ctx}: cost_pp {} must be 0..=5000", d.cost_pp));
+        }
+        if d.cooldown_days > 3_650 {
+            errors.push(format!(
+                "{ctx}: cooldown_days {} exceeds 3650",
+                d.cooldown_days
+            ));
+        }
+        let major = d
+            .major
+            .as_ref()
+            .map(|tag| resolve_tag(lookup, tag, &ctx, errors));
+        let visible = match &d.visible {
+            Some(c) => resolve_cond(c, lookup, &format!("{ctx}.visible"), errors),
+            None => Cond::Always,
+        };
+        decisions.push(CompiledDecision {
+            id: d.id,
+            key: d.key.clone().into_boxed_str(),
+            title: loc_key(intern, &d.title, &ctx, errors),
+            summary: loc_key(intern, &d.summary, &ctx, errors),
+            major,
+            cost_pp: d.cost_pp,
+            cooldown_days: d.cooldown_days,
+            visible,
+            effects: resolve_effects(&d.effects, lookup, &ctx, errors),
+        });
+    }
     let loc_keys = referenced_loc_keys(raw);
     CompiledPack {
         kind: PackKind::Policy,
@@ -818,6 +931,11 @@ fn compile_policies(
         world: None,
         policies,
         events: Vec::new(),
+        decisions,
+        econ: None,
+        politics: None,
+        blocs: Vec::new(),
+        tech: None,
     }
 }
 
@@ -987,6 +1105,546 @@ fn compile_events(
         world: None,
         policies: Vec::new(),
         events,
+        decisions: Vec::new(),
+        econ: None,
+        politics: None,
+        blocs: Vec::new(),
+        tech: None,
+    }
+}
+
+fn compile_named_list(
+    raw: &[crate::raw::RawNamed],
+    intern: &BTreeMap<String, LocKey>,
+    ctx: &str,
+    errors: &mut Vec<String>,
+) -> Vec<NamedDef> {
+    let mut out = Vec::with_capacity(raw.len());
+    let mut seen = BTreeSet::new();
+    for (i, n) in raw.iter().enumerate() {
+        let nctx = format!("{ctx}[{i}] {:?}", n.key);
+        if n.key.is_empty() || !seen.insert(n.key.clone()) {
+            errors.push(format!("{nctx}: key is empty or duplicated"));
+        }
+        out.push(NamedDef {
+            key: n.key.clone().into_boxed_str(),
+            name: loc_key(intern, &n.name, &nctx, errors),
+        });
+    }
+    out
+}
+
+fn compile_econ(
+    raw: &RawFile,
+    path: &Path,
+    intern: &BTreeMap<String, LocKey>,
+    errors: &mut Vec<String>,
+) -> CompiledPack {
+    if raw.commodities.len() != 12 {
+        errors.push(format!(
+            "{}: econ pack must declare exactly 12 commodities, found {}",
+            path.display(),
+            raw.commodities.len()
+        ));
+    }
+    if raw.buildings.is_empty() {
+        errors.push(format!("{}: econ pack has no buildings", path.display()));
+    }
+    let mut commodities = Vec::new();
+    let mut seen = BTreeSet::new();
+    for (i, c) in raw.commodities.iter().enumerate() {
+        let ctx = format!("{}: commodities[{i}] {:?}", path.display(), c.key);
+        if c.key.is_empty() || !seen.insert(format!("c:{}", c.key)) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if c.base_price_cents <= 0 || c.base_price_cents > 1_000_000_000_000 {
+            errors.push(format!("{ctx}: base_price_cents out of range"));
+        }
+        commodities.push(CommodityDef {
+            key: c.key.clone().into_boxed_str(),
+            name: loc_key(intern, &c.name, &ctx, errors),
+            base_price_cents: c.base_price_cents,
+        });
+    }
+    let mut buildings = Vec::new();
+    for (i, b) in raw.buildings.iter().enumerate() {
+        let ctx = format!("{}: buildings[{i}] {:?}", path.display(), b.key);
+        if b.key.is_empty() || !seen.insert(format!("b:{}", b.key)) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if b.cost_cents <= 0 || b.cost_cents > 1_000_000_000_000 {
+            errors.push(format!("{ctx}: cost_cents out of range"));
+        }
+        if b.output_bps < 0 || b.output_bps > 10_000 || b.jobs_bps < 0 || b.jobs_bps > 10_000 {
+            errors.push(format!("{ctx}: output_bps/jobs_bps out of 0..=10000"));
+        }
+        buildings.push(BuildingDef {
+            key: b.key.clone().into_boxed_str(),
+            name: loc_key(intern, &b.name, &ctx, errors),
+            cost_cents: b.cost_cents,
+            output_bps: b.output_bps,
+            jobs_bps: b.jobs_bps,
+        });
+    }
+    let loc_keys = referenced_loc_keys(raw);
+    CompiledPack {
+        kind: PackKind::Econ,
+        id: PackId(raw.id.clone().into_boxed_str()),
+        version: raw.version,
+        schema: raw.schema,
+        loc_keys,
+        world: None,
+        policies: Vec::new(),
+        events: Vec::new(),
+        decisions: Vec::new(),
+        econ: Some(EconDef {
+            commodities,
+            buildings,
+        }),
+        politics: None,
+        blocs: Vec::new(),
+        tech: None,
+    }
+}
+
+fn compile_politics_pack(
+    raw: &RawFile,
+    path: &Path,
+    intern: &BTreeMap<String, LocKey>,
+    errors: &mut Vec<String>,
+) -> CompiledPack {
+    if raw.ideologies.len() != 5 {
+        errors.push(format!(
+            "{}: politics pack must declare 5 ideologies, found {}",
+            path.display(),
+            raw.ideologies.len()
+        ));
+    }
+    if raw.subideologies.len() != 24 {
+        errors.push(format!(
+            "{}: politics pack must declare 24 subideologies, found {}",
+            path.display(),
+            raw.subideologies.len()
+        ));
+    }
+    if raw.factions.len() != 23 {
+        errors.push(format!(
+            "{}: politics pack must declare 23 factions, found {}",
+            path.display(),
+            raw.factions.len()
+        ));
+    }
+    if raw.laws.len() != 12 {
+        errors.push(format!(
+            "{}: politics pack must declare 12 laws, found {}",
+            path.display(),
+            raw.laws.len()
+        ));
+    }
+    let ideologies = compile_named_list(
+        &raw.ideologies,
+        intern,
+        &format!("{}: ideologies", path.display()),
+        errors,
+    );
+    let mut subideologies = Vec::new();
+    let mut sub_seen = BTreeSet::new();
+    for (i, s) in raw.subideologies.iter().enumerate() {
+        let ctx = format!("{}: subideologies[{i}] {:?}", path.display(), s.key);
+        if s.key.is_empty() || !sub_seen.insert(s.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if s.group >= 5 {
+            errors.push(format!("{ctx}: group {} out of range 0..=4", s.group));
+        }
+        subideologies.push(SubideologyDef {
+            key: s.key.clone().into_boxed_str(),
+            name: loc_key(intern, &s.name, &ctx, errors),
+            group: s.group,
+        });
+    }
+    let mut factions = Vec::new();
+    let mut fac_seen = BTreeSet::new();
+    for (i, f) in raw.factions.iter().enumerate() {
+        let ctx = format!("{}: factions[{i}] {:?}", path.display(), f.key);
+        if f.key.is_empty() || !fac_seen.insert(f.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if f.group >= 5 {
+            errors.push(format!("{ctx}: group {} out of range 0..=4", f.group));
+        }
+        factions.push(FactionArchetypeDef {
+            key: f.key.clone().into_boxed_str(),
+            name: loc_key(intern, &f.name, &ctx, errors),
+            group: f.group,
+        });
+    }
+    let mut laws = Vec::new();
+    let mut law_seen = BTreeSet::new();
+    for (i, l) in raw.laws.iter().enumerate() {
+        let ctx = format!("{}: laws[{i}] {:?}", path.display(), l.key);
+        if l.key.is_empty() || !law_seen.insert(l.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if !(2..=4).contains(&l.stances.len()) {
+            errors.push(format!(
+                "{ctx}: law must have 2..=4 stances, found {}",
+                l.stances.len()
+            ));
+        }
+        laws.push(LawDefCompiled {
+            key: l.key.clone().into_boxed_str(),
+            name: loc_key(intern, &l.name, &ctx, errors),
+            stances: compile_named_list(&l.stances, intern, &format!("{ctx}.stances"), errors),
+        });
+    }
+    let loc_keys = referenced_loc_keys(raw);
+    CompiledPack {
+        kind: PackKind::Politics,
+        id: PackId(raw.id.clone().into_boxed_str()),
+        version: raw.version,
+        schema: raw.schema,
+        loc_keys,
+        world: None,
+        policies: Vec::new(),
+        events: Vec::new(),
+        decisions: Vec::new(),
+        econ: None,
+        politics: Some(PoliticsDef {
+            ideologies,
+            subideologies,
+            factions,
+            laws,
+        }),
+        blocs: Vec::new(),
+        tech: None,
+    }
+}
+
+fn compile_blocs(
+    raw: &RawFile,
+    path: &Path,
+    lookup: &WorldLookup,
+    intern: &BTreeMap<String, LocKey>,
+    errors: &mut Vec<String>,
+) -> CompiledPack {
+    let mut blocs = Vec::new();
+    let mut seen = BTreeSet::new();
+    for (i, b) in raw.blocs.iter().enumerate() {
+        let ctx = format!("{}: blocs[{i}] {:?}", path.display(), b.key);
+        if b.key.is_empty() || !seen.insert(b.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        let leader = b
+            .leader
+            .as_ref()
+            .map(|tag| resolve_tag(lookup, tag, &ctx, errors));
+        let mut members = Vec::new();
+        for tag in &b.members {
+            let id = resolve_tag(lookup, tag, &ctx, errors);
+            if !members.contains(&id) {
+                members.push(id);
+            }
+        }
+        members.sort_by_key(|t| t.0);
+        if members.is_empty() && !b.regional {
+            errors.push(format!("{ctx}: non-regional bloc needs members"));
+        }
+        blocs.push(BlocDef {
+            key: b.key.clone().into_boxed_str(),
+            name: loc_key(intern, &b.name, &ctx, errors),
+            leader,
+            members,
+            regional: b.regional,
+        });
+    }
+    let loc_keys = referenced_loc_keys(raw);
+    CompiledPack {
+        kind: PackKind::Blocs,
+        id: PackId(raw.id.clone().into_boxed_str()),
+        version: raw.version,
+        schema: raw.schema,
+        loc_keys,
+        world: None,
+        policies: Vec::new(),
+        events: Vec::new(),
+        decisions: Vec::new(),
+        econ: None,
+        politics: None,
+        blocs,
+        tech: None,
+    }
+}
+
+fn compile_tech(
+    raw: &RawFile,
+    path: &Path,
+    lookup: &WorldLookup,
+    intern: &BTreeMap<String, LocKey>,
+    errors: &mut Vec<String>,
+    files: &[(PathBuf, RawFile)],
+) -> CompiledPack {
+    let equipment_keys: BTreeSet<String> = raw.equipment.iter().map(|e| e.key.clone()).collect();
+    let building_keys: BTreeSet<String> = files
+        .iter()
+        .flat_map(|(_, f)| f.buildings.iter().map(|b| b.key.clone()))
+        .collect();
+    let law_keys: BTreeSet<String> = files
+        .iter()
+        .flat_map(|(_, f)| f.laws.iter().map(|l| l.key.clone()))
+        .collect();
+    let policy_keys: BTreeSet<String> = files
+        .iter()
+        .flat_map(|(_, f)| f.policies.iter().map(|p| p.id.clone()))
+        .collect();
+
+    let tech_ids: BTreeSet<u16> = raw.techs.iter().map(|t| t.id).collect();
+    if tech_ids.len() != raw.techs.len() {
+        errors.push(format!("{}: duplicate tech id", path.display()));
+    }
+    let mut techs = Vec::new();
+    let mut tech_keys = BTreeSet::new();
+    for (i, t) in raw.techs.iter().enumerate() {
+        let ctx = format!("{}: techs[{i}] {:?}", path.display(), t.key);
+        if t.id == 0 {
+            errors.push(format!("{ctx}: tech id 0 is reserved"));
+        }
+        if t.key.is_empty() || !tech_keys.insert(t.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if t.category.is_empty() {
+            errors.push(format!("{ctx}: category is empty"));
+        }
+        if t.era > 9 {
+            errors.push(format!("{ctx}: era {} out of range 0..=9", t.era));
+        }
+        if !(1990..=2100).contains(&t.year) {
+            errors.push(format!("{ctx}: year {} out of range 1990..=2100", t.year));
+        }
+        if !(1..=3_650).contains(&t.slot_days) {
+            errors.push(format!(
+                "{ctx}: slot_days {} out of range 1..=3650",
+                t.slot_days
+            ));
+        }
+        let mut requires = t.requires.clone();
+        requires.sort_unstable();
+        requires.dedup();
+        for req in &requires {
+            if !tech_ids.contains(req) {
+                errors.push(format!("{ctx}: requires unknown tech id {req}"));
+            }
+            if *req == t.id {
+                errors.push(format!("{ctx}: tech requires itself"));
+            }
+        }
+        let mut unlocks = Vec::new();
+        for u in &t.unlocks {
+            let kind = match u.kind.as_str() {
+                "equipment" => 0u8,
+                "building" => 1,
+                "law" => 2,
+                "policy" => 3,
+                "modifier" => 4,
+                other => {
+                    errors.push(format!("{ctx}: unknown unlock kind {other:?}"));
+                    4
+                }
+            };
+            let known = match kind {
+                0 => equipment_keys.contains(&u.key),
+                1 => building_keys.contains(&u.key),
+                2 => law_keys.contains(&u.key),
+                3 => policy_keys.contains(&u.key),
+                4 => lookup.modifiers.contains_key(&u.key),
+                _ => false,
+            };
+            if !known {
+                errors.push(format!(
+                    "{ctx}: unlock {:?} key {:?} does not resolve",
+                    u.kind, u.key
+                ));
+            }
+            unlocks.push(UnlockDef {
+                kind,
+                key: u.key.clone().into_boxed_str(),
+            });
+        }
+        techs.push(TechDef {
+            id: t.id,
+            key: t.key.clone().into_boxed_str(),
+            title: loc_key(intern, &t.title, &ctx, errors),
+            category: t.category.clone().into_boxed_str(),
+            era: t.era,
+            year: t.year,
+            slot_days: t.slot_days,
+            requires,
+            unlocks,
+        });
+    }
+    // Tech prerequisite DAG acyclicity (Kahn over raw ids).
+    let mut indegree: BTreeMap<u16, usize> = BTreeMap::new();
+    let mut adj: BTreeMap<u16, Vec<u16>> = BTreeMap::new();
+    for t in &raw.techs {
+        indegree.entry(t.id).or_insert(0);
+        for req in &t.requires {
+            if tech_ids.contains(req) {
+                adj.entry(*req).or_default().push(t.id);
+                *indegree.entry(t.id).or_insert(0) += 1;
+            }
+        }
+    }
+    let mut queue: Vec<u16> = indegree
+        .iter()
+        .filter(|(_, d)| **d == 0)
+        .map(|(id, _)| *id)
+        .collect();
+    let mut visited = 0usize;
+    let mut qh = 0;
+    while qh < queue.len() {
+        let id = queue[qh];
+        qh += 1;
+        visited += 1;
+        if let Some(nexts) = adj.get(&id) {
+            for n in nexts {
+                let d = indegree.get_mut(n).unwrap();
+                *d -= 1;
+                if *d == 0 {
+                    queue.push(*n);
+                }
+            }
+        }
+    }
+    if visited != indegree.len() {
+        errors.push(format!(
+            "{}: tech prerequisite graph has a cycle",
+            path.display()
+        ));
+    }
+
+    let mut equipment = Vec::new();
+    let mut eq_seen = BTreeSet::new();
+    for (i, e) in raw.equipment.iter().enumerate() {
+        let ctx = format!("{}: equipment[{i}] {:?}", path.display(), e.key);
+        if e.key.is_empty() || !eq_seen.insert(e.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if e.class.is_empty() {
+            errors.push(format!("{ctx}: class is empty"));
+        }
+        for (name, v) in [
+            ("firepower", e.firepower),
+            ("protection", e.protection),
+            ("mobility", e.mobility),
+        ] {
+            if !(0..=1_000).contains(&v) {
+                errors.push(format!("{ctx}: {name} {v} out of range 0..=1000"));
+            }
+        }
+        let mut variants = Vec::new();
+        let mut var_seen = BTreeSet::new();
+        for (vi, v) in e.variants.iter().enumerate() {
+            let vctx = format!("{ctx}.variants[{vi}] {:?}", v.key);
+            if v.key.is_empty() || !var_seen.insert(v.key.clone()) {
+                errors.push(format!("{vctx}: key is empty or duplicated"));
+            }
+            for (name, val) in [
+                ("firepower_bonus", v.firepower_bonus),
+                ("protection_bonus", v.protection_bonus),
+                ("mobility_bonus", v.mobility_bonus),
+            ] {
+                if !(-500..=500).contains(&val) {
+                    errors.push(format!("{vctx}: {name} {val} out of range -500..=500"));
+                }
+            }
+            variants.push(VariantDef {
+                key: v.key.clone().into_boxed_str(),
+                title: loc_key(intern, &v.title, &vctx, errors),
+                firepower_bonus: v.firepower_bonus,
+                protection_bonus: v.protection_bonus,
+                mobility_bonus: v.mobility_bonus,
+            });
+        }
+        equipment.push(EquipmentDef {
+            key: e.key.clone().into_boxed_str(),
+            title: loc_key(intern, &e.title, &ctx, errors),
+            class: e.class.clone().into_boxed_str(),
+            firepower: e.firepower,
+            protection: e.protection,
+            mobility: e.mobility,
+            variants,
+        });
+    }
+    let mut doctrines = Vec::new();
+    let mut doc_seen = BTreeSet::new();
+    for (i, d) in raw.doctrines.iter().enumerate() {
+        let ctx = format!("{}: doctrines[{i}] {:?}", path.display(), d.key);
+        if d.key.is_empty() || !doc_seen.insert(d.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if d.axis > 2 {
+            errors.push(format!("{ctx}: axis {} out of range 0..=2", d.axis));
+        }
+        if d.option > 2 {
+            errors.push(format!("{ctx}: option {} out of range 0..=2", d.option));
+        }
+        if d.required_xp < 0 || d.required_xp > 1_000 {
+            errors.push(format!(
+                "{ctx}: required_xp {} out of range 0..=1000",
+                d.required_xp
+            ));
+        }
+        doctrines.push(DoctrineDef {
+            key: d.key.clone().into_boxed_str(),
+            title: loc_key(intern, &d.title, &ctx, errors),
+            axis: d.axis,
+            option: d.option,
+            required_xp: d.required_xp,
+        });
+    }
+    let mut training = Vec::new();
+    let mut train_seen = BTreeSet::new();
+    for (i, t) in raw.training_levels.iter().enumerate() {
+        let ctx = format!("{}: training_levels[{i}] {:?}", path.display(), t.key);
+        if t.key.is_empty() || !train_seen.insert(t.key.clone()) {
+            errors.push(format!("{ctx}: key is empty or duplicated"));
+        }
+        if t.level > 3 {
+            errors.push(format!("{ctx}: level {} out of range 0..=3", t.level));
+        }
+        if t.xp_per_month < 0 || t.xp_per_month > 1_000 {
+            errors.push(format!(
+                "{ctx}: xp_per_month {} out of range 0..=1000",
+                t.xp_per_month
+            ));
+        }
+        training.push(TrainingDef {
+            key: t.key.clone().into_boxed_str(),
+            title: loc_key(intern, &t.title, &ctx, errors),
+            level: t.level,
+            xp_per_month: t.xp_per_month,
+        });
+    }
+    let loc_keys = referenced_loc_keys(raw);
+    CompiledPack {
+        kind: PackKind::Tech,
+        id: PackId(raw.id.clone().into_boxed_str()),
+        version: raw.version,
+        schema: raw.schema,
+        loc_keys,
+        world: None,
+        policies: Vec::new(),
+        events: Vec::new(),
+        decisions: Vec::new(),
+        econ: None,
+        politics: None,
+        blocs: Vec::new(),
+        tech: Some(TechPackDef {
+            techs,
+            equipment,
+            doctrines,
+            training,
+        }),
     }
 }
 
@@ -1059,11 +1717,29 @@ pub fn compile_dir(root: &Path) -> Result<CompiledContent, Vec<String>> {
             ));
             continue;
         };
-        let has_world =
-            !raw.countries.is_empty() || !raw.flags.is_empty() || !raw.modifiers.is_empty();
-        let has_policy = !raw.policies.is_empty();
+        let has_world = !raw.countries.is_empty()
+            || !raw.flags.is_empty()
+            || !raw.modifiers.is_empty()
+            || !raw.states.is_empty();
+        let has_policy = !raw.policies.is_empty() || !raw.decisions.is_empty();
         let has_history = !raw.events.is_empty();
-        let kind_count = u8::from(has_world) + u8::from(has_policy) + u8::from(has_history);
+        let has_econ = !raw.commodities.is_empty() || !raw.buildings.is_empty();
+        let has_politics = !raw.ideologies.is_empty()
+            || !raw.subideologies.is_empty()
+            || !raw.factions.is_empty()
+            || !raw.laws.is_empty();
+        let has_blocs = !raw.blocs.is_empty();
+        let has_tech = !raw.techs.is_empty()
+            || !raw.equipment.is_empty()
+            || !raw.doctrines.is_empty()
+            || !raw.training_levels.is_empty();
+        let kind_count = u8::from(has_world)
+            + u8::from(has_policy)
+            + u8::from(has_history)
+            + u8::from(has_econ)
+            + u8::from(has_politics)
+            + u8::from(has_blocs)
+            + u8::from(has_tech);
         if kind_count != 1 {
             errors.push(format!(
                 "{}: pack must contain exactly one kind's tables (found {kind_count})",
@@ -1071,9 +1747,13 @@ pub fn compile_dir(root: &Path) -> Result<CompiledContent, Vec<String>> {
             ));
         }
         let matches = match kind {
-            PackKind::World => has_world && !has_policy && !has_history,
-            PackKind::Policy => has_policy && !has_world && !has_history,
-            PackKind::History => has_history && !has_world && !has_policy,
+            PackKind::World => has_world && kind_count == 1,
+            PackKind::Policy => has_policy && kind_count == 1,
+            PackKind::History => has_history && kind_count == 1,
+            PackKind::Econ => has_econ && kind_count == 1,
+            PackKind::Politics => has_politics && kind_count == 1,
+            PackKind::Blocs => has_blocs && kind_count == 1,
+            PackKind::Tech => has_tech && kind_count == 1,
         };
         if !matches {
             errors.push(format!(
@@ -1143,46 +1823,65 @@ pub fn compile_dir(root: &Path) -> Result<CompiledContent, Vec<String>> {
         }
     }
 
+    if let (Some(w), Some((world_path, raw_world))) = (
+        world_def.as_mut(),
+        files.iter().find(|(_, f)| f.kind == "world"),
+    ) {
+        let mut seen_state_ids = BTreeSet::new();
+        for (i, st) in raw_world.states.iter().enumerate() {
+            let ctx = format!("{}: states[{i}] id {}", world_path.display(), st.id);
+            if !seen_state_ids.insert(st.id) {
+                errors.push(format!("{ctx}: duplicate state id"));
+            }
+            let owner = match lookup.tags.get(&st.tag) {
+                Some(t) => *t,
+                None => {
+                    errors.push(format!("{ctx}: unknown owner tag {:?}", st.tag));
+                    continue;
+                }
+            };
+            if st.terrain > 4 {
+                errors.push(format!("{ctx}: terrain {} out of range 0..=4", st.terrain));
+            }
+            if st.gdp_share_micro < 0 {
+                errors.push(format!("{ctx}: gdp_share_micro must be >= 0"));
+            }
+            w.states.push(StateDef {
+                id: st.id,
+                owner,
+                region: st.region,
+                terrain: st.terrain,
+                gdp_share_micro: st.gdp_share_micro,
+                population: st.population,
+            });
+        }
+    }
+
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+    let (_, raw_world) = files
+        .iter()
+        .find(|(_, f)| f.kind == "world")
+        .expect("world pack validated above");
     let mut packs = Vec::new();
     let loc_hash = locale_hash(&locales);
     let mut manifests = Vec::new();
     let mut event_keys = BTreeSet::new();
     let world_pack = CompiledPack {
         kind: PackKind::World,
-        id: PackId(
-            files
-                .iter()
-                .find(|(_, f)| f.kind == "world")
-                .map(|(_, f)| f.id.clone())
-                .unwrap_or_default()
-                .into_boxed_str(),
-        ),
-        version: files
-            .iter()
-            .find(|(_, f)| f.kind == "world")
-            .map(|(_, f)| f.version)
-            .unwrap_or(1),
+        id: PackId(raw_world.id.clone().into_boxed_str()),
+        version: raw_world.version,
         schema: SUPPORTED_SCHEMA,
-        loc_keys: referenced_loc_keys(
-            &files
-                .iter()
-                .find(|(_, f)| f.kind == "world")
-                .map(|(_, f)| f.clone())
-                .unwrap_or(RawFile {
-                    schema: SUPPORTED_SCHEMA,
-                    id: String::new(),
-                    kind: "world".into(),
-                    version: 1,
-                    countries: Vec::new(),
-                    flags: Vec::new(),
-                    modifiers: Vec::new(),
-                    policies: Vec::new(),
-                    events: Vec::new(),
-                }),
-        ),
+        loc_keys: referenced_loc_keys(raw_world),
         world: world_def.take(),
         policies: Vec::new(),
         events: Vec::new(),
+        decisions: Vec::new(),
+        econ: None,
+        politics: None,
+        blocs: Vec::new(),
+        tech: None,
     };
     manifests.push(world_pack.manifest(loc_hash));
     packs.push(world_pack);
@@ -1197,6 +1896,26 @@ pub fn compile_dir(root: &Path) -> Result<CompiledContent, Vec<String>> {
             Some(PackKind::History) => {
                 let pack =
                     compile_events(raw, path, &lookup, &intern, &mut event_keys, &mut errors);
+                manifests.push(pack.manifest(loc_hash));
+                packs.push(pack);
+            }
+            Some(PackKind::Econ) => {
+                let pack = compile_econ(raw, path, &intern, &mut errors);
+                manifests.push(pack.manifest(loc_hash));
+                packs.push(pack);
+            }
+            Some(PackKind::Politics) => {
+                let pack = compile_politics_pack(raw, path, &intern, &mut errors);
+                manifests.push(pack.manifest(loc_hash));
+                packs.push(pack);
+            }
+            Some(PackKind::Blocs) => {
+                let pack = compile_blocs(raw, path, &lookup, &intern, &mut errors);
+                manifests.push(pack.manifest(loc_hash));
+                packs.push(pack);
+            }
+            Some(PackKind::Tech) => {
+                let pack = compile_tech(raw, path, &lookup, &intern, &mut errors, &files);
                 manifests.push(pack.manifest(loc_hash));
                 packs.push(pack);
             }

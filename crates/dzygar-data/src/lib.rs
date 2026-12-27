@@ -5,17 +5,24 @@
 //! Compilation of TOML sources into these types lands with the content pipeline (Phase 2).
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "compiler")]
 pub mod compile;
 pub mod compiled;
 pub mod cond;
 pub mod effect;
+pub mod mapgen;
 pub mod mode;
 pub mod pack;
+#[cfg(feature = "compiler")]
 pub mod raw;
 
+#[cfg(feature = "compiler")]
 pub use compile::{build_dir, compile_dir, repo_content_dir};
 pub use compiled::{
-    CompiledContent, CompiledEvent, CompiledPack, CompiledPolicy, PackKind, WorldDef,
+    BlocDef, BuildingDef, CommodityDef, CompiledAlt, CompiledChoice, CompiledContent,
+    CompiledDecision, CompiledEvent, CompiledMtthMod, CompiledPack, CompiledPolicy, DoctrineDef,
+    EconDef, EquipmentDef, FactionArchetypeDef, LawDefCompiled, NamedDef, PackKind, PoliticsDef,
+    StateDef, SubideologyDef, TechDef, TechPackDef, TrainingDef, UnlockDef, VariantDef, WorldDef,
 };
 pub use cond::{Cond, MAX_PREDICATE_DEPTH, TagId, predicate_depth, validate_predicate};
 pub use effect::{Effect, TaxKind};

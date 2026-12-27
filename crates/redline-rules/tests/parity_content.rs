@@ -99,12 +99,24 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
     assert_eq!(a.packs, b.packs);
     assert_eq!(a.pack_hash(), b.pack_hash());
     assert_eq!(a.pack_hash_hex(), b.pack_hash_hex());
-    assert_eq!(a.manifests.manifests().len(), 3);
+    assert_eq!(a.manifests.manifests().len(), 7);
 
-    // World reference table: 12 countries, 5 P5, flags and modifiers declared.
+    // World reference table: 193 countries, 5 P5, 1,268 states, flags/modifiers declared.
     let world = a.world().expect("world pack");
-    assert_eq!(world.countries.len(), 12);
+    assert_eq!(world.countries.len(), 193);
     assert_eq!(world.countries.iter().filter(|c| c.p5).count(), 5);
+    assert_eq!(world.states.len(), 1268);
+    let tags: Vec<[u8; 3]> = world.countries.iter().map(|c| c.tag).collect();
+    let generated = dzygar_data::mapgen::generate_states(&tags);
+    assert_eq!(generated.len(), 1268);
+    for (row, st) in generated.iter().zip(world.states.iter()) {
+        assert_eq!(u32::from(row.id), u32::from(st.id));
+        assert_eq!(u32::from(row.owner_index + 1), u32::from(st.owner.0));
+        assert_eq!(row.region, st.region);
+        assert_eq!(row.terrain, st.terrain);
+        assert_eq!(row.gdp_share_micro, st.gdp_share_micro);
+        assert_eq!(row.population, st.population);
+    }
     assert!(world.flags.iter().any(|f| f.key.as_ref() == "detente"));
     assert!(
         world
@@ -117,10 +129,24 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
     assert!(a.flag_id("detente").is_some());
     assert!(a.modifier_id("oil_shock").is_some());
 
-    // Policy DAG: 8 nodes, acyclic tiers, all reachable from roots.
+    // Policy DAG: 8 global nodes + 12 authored majors × 18 nodes = 224, plus 28 decisions.
     let policy_pack = a.policies().expect("policy pack");
     assert_eq!(policy_pack.kind, PackKind::Policy);
-    assert_eq!(policy_pack.policies.len(), 8);
+    assert_eq!(policy_pack.policies.len(), 224);
+    assert_eq!(policy_pack.decisions.len(), 28);
+    for major in 1..=12u16 {
+        let nodes: Vec<_> = policy_pack
+            .policies
+            .iter()
+            .filter(|p| p.major.map(|t| t.0) == Some(major))
+            .collect();
+        assert!(
+            (18..=40).contains(&nodes.len()),
+            "major {major}: {}",
+            nodes.len()
+        );
+        assert!(nodes.iter().any(|p| p.requires.is_empty()));
+    }
     let by_key = |key: &str| {
         policy_pack
             .policies
@@ -135,10 +161,10 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
     assert_eq!(by_key("fiscal_anchor").tier, 0);
     assert!(!industrial.gate_is_always());
 
-    // History cards: windows, MTTH bounds, choices + alt fallback, extracted signal keys.
+    // History cards: 3 era cards + 12 major cards with windows/MTTH/choices/alt/signal keys.
     let history = a.history().expect("history pack");
     assert_eq!(history.kind, PackKind::History);
-    assert_eq!(history.events.len(), 3);
+    assert_eq!(history.events.len(), 15);
     for ev in &history.events {
         assert!(ev.earliest_tick < ev.latest_tick);
         assert!(ev.min_mtth_days <= ev.base_mtth_days);
@@ -148,16 +174,55 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
         assert!(!ev.signal_keys.is_empty());
         assert!(ev.signal_keys.windows(2).all(|w| w[0] <= w[1]));
     }
-    // The monthly card sets weekly=false; weekly cards true.
+    // The monthly card sets weekly=false; the other 14 cards are weekly.
     let weekly = history.events.iter().filter(|e| e.weekly).count();
-    assert_eq!(weekly, 2);
-    // All 43 localisation keys resolved in both en and es.
-    assert_eq!(a.loc_keys.len(), 43);
+    assert_eq!(weekly, 14);
+    // All 956 localisation keys resolved in both en and es.
+    assert_eq!(a.loc_keys.len(), 956);
     for key in &a.loc_keys {
         let domain = key.strip_prefix("loc:").unwrap();
         assert!(a.locales["en"].contains_key(domain), "en missing {key}");
         assert!(a.locales["es"].contains_key(domain), "es missing {key}");
     }
+    // Complete pack set: econ 12 commodities + buildings, politics 5/24/23/12, blocs,
+    // tech 24 techs / 6 equipment archetypes with variants / doctrines / training levels.
+    let econ = a.econ().expect("core.econ");
+    assert_eq!(econ.commodities.len(), 12);
+    assert_eq!(econ.buildings.len(), 8);
+    let pol = a.politics().expect("core.politics");
+    assert_eq!(pol.ideologies.len(), 5);
+    assert_eq!(pol.subideologies.len(), 24);
+    assert_eq!(pol.factions.len(), 23);
+    assert_eq!(pol.laws.len(), 12);
+    assert!(pol.laws.iter().all(|l| (2..=4).contains(&l.stances.len())));
+    let blocs = a.blocs();
+    assert_eq!(blocs.len(), 11);
+    assert_eq!(blocs.iter().filter(|b| !b.regional).count(), 3);
+    let tech = a.tech().expect("core.tech");
+    assert_eq!(tech.techs.len(), 24);
+    assert_eq!(tech.equipment.len(), 6);
+    assert_eq!(tech.doctrines.len(), 7);
+    assert_eq!(tech.training.len(), 4);
+    for cat in [
+        "energy",
+        "manufacturing",
+        "electronics",
+        "logistics",
+        "aerospace",
+        "arms",
+    ] {
+        assert_eq!(
+            tech.techs
+                .iter()
+                .filter(|t| t.category.as_ref() == cat)
+                .count(),
+            4
+        );
+    }
+    // Every unlock reference resolves (validated by compiler; assert representative ones).
+    let eq_keys: Vec<&str> = tech.equipment.iter().map(|e| e.key.as_ref()).collect();
+    assert!(eq_keys.contains(&"mbt"));
+    assert!(tech.techs.iter().all(|t| !t.unlocks.is_empty()));
 }
 
 trait GateExt {
