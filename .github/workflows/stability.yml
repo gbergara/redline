@@ -159,19 +159,14 @@ jobs:
         run: cargo run -q -p redline-tools -- parity report
       - name: Provenance audit
         run: cargo run -q -p redline-tools -- provenance check
-      - name: Pack validation (zero packs in Phase 0)
-        run: cargo run -q -p redline-tools -- pack validate content/
+      - name: Pack validation (core content and modding sample)
+        run: |
+          cargo run -q -p redline-tools -- pack validate content/
+          cargo run -q -p redline-tools -- pack validate examples/alt-history
+      - name: Build compiled core content packs (budget artifact)
+        run: cargo run -q -p redline-tools -- pack build content/ --out packs
       - name: Build WASM package (web target)
         run: bash scripts/build-wasm.sh web
-      - name: Build web bundle
-        run: npm run build --workspace web --if-present
-      - name: Bundle size budgets (app shell, WASM, first load)
-        run: |
-          if [ -d web/dist ]; then
-            bash scripts/check-budgets.sh
-          else
-            echo "web/dist not present yet — check-budgets skipped (no web build script in this phase)"
-          fi
       - name: Determinism — sequential hash equals native 1/4/8-thread parallel hash
         run: |
           set -euo pipefail
@@ -195,6 +190,14 @@ jobs:
         run: npm run e2e:smoke --workspace web
       - name: Worker protocol smoke — init / cmd / advance / save / restore in three engines
         run: npm run e2e:protocol --workspace web
+      - name: Build web app (static bundle, relative base)
+        run: npm run build --workspace web
+      - name: Bundle size budgets (app shell, WASM, first load)
+        run: bash scripts/check-budgets.sh
+      - name: App smoke — built dist served under /redline/latest/ in three engines
+        run: npm run e2e --workspace web
+      - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate
+        run: npm run e2e:audit --workspace web
       - name: Benchmark smoke — S rung, 1 year
         run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
       - name: Bench ledger in the paper is up to date

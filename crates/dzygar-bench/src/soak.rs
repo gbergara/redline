@@ -17,7 +17,10 @@ use dzygar_world::write_hash;
 use redline_rules::crisis::CRISIS_COUNT;
 use redline_rules::economy::{INFLATION_Q_MAX_BPS, INFLATION_Q_MIN_BPS};
 use redline_rules::policy::POLICY_COUNT;
-use redline_rules::war::{POSTURE_COUNT, STRENGTH_MAX, STRENGTH_MIN};
+use redline_rules::politics::{
+    FACTION_ARCHETYPE_COUNT, IDEOLOGY_GROUP_COUNT, LAWS, PARTY_SLOTS, SUBIDEOLOGY_COUNT,
+};
+use redline_rules::war::{POSTURE_COUNT, RESERVE_MAX, STRENGTH_MAX, STRENGTH_MIN};
 use redline_rules::{
     Cmd, RULE_VERSION, RedlineRules, Rung, SYNTHETIC_PACK_HASH, World, decode_world, encode_world,
     hash_hex, replay_hash, synthetic_config,
@@ -68,7 +71,7 @@ pub fn check_world(world: &World) -> Vec<String> {
 
     // --- columns stay rectangular -------------------------------------------------------
     let c = &world.countries;
-    let country_lens: [(&str, usize); 30] = [
+    let country_lens: [(&str, usize); 51] = [
         ("tag", c.tag.len()),
         ("treasury", c.treasury.len()),
         ("debt", c.debt.len()),
@@ -99,6 +102,27 @@ pub fn check_world(world: &World) -> Vec<String> {
         ("autonomy_bps", c.autonomy_bps.len()),
         ("autonomy_restore_bps", c.autonomy_restore_bps.len()),
         ("autonomy_until", c.autonomy_until.len()),
+        ("ideology_group", c.ideology_group.len()),
+        ("subideology", c.subideology.len()),
+        ("party_subideo", c.party_subideo.len()),
+        ("party_seats_bps", c.party_seats_bps.len()),
+        ("coalition_mask", c.coalition_mask.len()),
+        ("coalition_cost_paid", c.coalition_cost_paid.len()),
+        ("law_stance", c.law_stance.len()),
+        ("law_changed_tick", c.law_changed_tick.len()),
+        ("faction_id", c.faction_id.len()),
+        ("faction_opinion", c.faction_opinion.len()),
+        ("nato_status", c.nato_status.len()),
+        ("nato_applied_tick", c.nato_applied_tick.len()),
+        ("nato_reapply_after", c.nato_reapply_after.len()),
+        ("nato_blacklisted", c.nato_blacklisted.len()),
+        ("nato_article5_until", c.nato_article5_until.len()),
+        ("un_member", c.un_member.len()),
+        ("un_sc_seat", c.un_sc_seat.len()),
+        ("unsc_cooldown_until", c.unsc_cooldown_until.len()),
+        ("ga_cooldown_until", c.ga_cooldown_until.len()),
+        ("subject_tier", c.subject_tier.len()),
+        ("subject_overlord", c.subject_overlord.len()),
     ];
     for (name, len) in country_lens {
         if len != nc {
@@ -129,6 +153,10 @@ pub fn check_world(world: &World) -> Vec<String> {
         ("unrest_bps", s.unrest_bps.len()),
         ("supply_bps", s.supply_bps.len()),
         ("terrain", s.terrain.len()),
+        ("depot_bps", s.depot_bps.len()),
+        ("control_bps", s.control_bps.len()),
+        ("resistance_bps", s.resistance_bps.len()),
+        ("garrison_bps", s.garrison_bps.len()),
     ] {
         if len != ns {
             push!(format!("states.{name} len {len} != {ns}"));
@@ -145,6 +173,10 @@ pub fn check_world(world: &World) -> Vec<String> {
         ("supply_b", f.supply_b.len()),
         ("posture", f.posture.len()),
         ("status", f.status.len()),
+        ("state_a", f.state_a.len()),
+        ("state_b", f.state_b.len()),
+        ("reserves_a", f.reserves_a.len()),
+        ("reserves_b", f.reserves_b.len()),
     ] {
         if len != nf {
             push!(format!("fronts.{name} len {len} != {nf}"));
@@ -318,6 +350,107 @@ pub fn check_world(world: &World) -> Vec<String> {
                 c.autonomy_restore_bps[i].0
             ));
         }
+        if (c.ideology_group[i] as usize) >= IDEOLOGY_GROUP_COUNT {
+            push!(format!(
+                "country[{i}].ideology_group {} out of range",
+                c.ideology_group[i]
+            ));
+        }
+        if (c.subideology[i] as usize) >= SUBIDEOLOGY_COUNT {
+            push!(format!(
+                "country[{i}].subideology {} out of range",
+                c.subideology[i]
+            ));
+        }
+        for (p, &sub) in c.party_subideo[i].iter().enumerate() {
+            if (sub as usize) >= SUBIDEOLOGY_COUNT {
+                push!(format!(
+                    "country[{i}].party_subideo[{p}] {sub} out of range"
+                ));
+            }
+        }
+        let mut seat_total = 0u32;
+        for &seats in &c.party_seats_bps[i] {
+            if seats > 10_000 {
+                push!(format!("country[{i}].party_seats_bps {seats} > 10000"));
+            }
+            seat_total += u32::from(seats);
+        }
+        if seat_total > 10_000 {
+            push!(format!(
+                "country[{i}].party_seats_bps sum {seat_total} > 10000"
+            ));
+        }
+        let party_mask = (1u8 << PARTY_SLOTS) - 1;
+        if c.coalition_mask[i] & !party_mask != 0 {
+            push!(format!(
+                "country[{i}].coalition_mask {:#04x} out of range",
+                c.coalition_mask[i]
+            ));
+        }
+        for &paid in &c.coalition_cost_paid[i] {
+            if paid < 0 {
+                push!(format!("country[{i}].coalition_cost_paid {paid} < 0"));
+            }
+        }
+        for law in 0..LAWS.len() {
+            let stance = c.law_stance[i][law] as usize;
+            if stance >= LAWS[law].stances.len() {
+                push!(format!(
+                    "country[{i}].law_stance[{law}] {stance} out of range"
+                ));
+            }
+        }
+        for (slot, &fid) in c.faction_id[i].iter().enumerate() {
+            if usize::from(fid) > FACTION_ARCHETYPE_COUNT {
+                push!(format!(
+                    "country[{i}].faction_id[{slot}] {fid} out of range"
+                ));
+            }
+        }
+        for (slot, &opinion) in c.faction_opinion[i].iter().enumerate() {
+            if opinion > 100 {
+                push!(format!(
+                    "country[{i}].faction_opinion[{slot}] {opinion} > 100"
+                ));
+            }
+        }
+        if c.nato_status[i] > 2 {
+            push!(format!(
+                "country[{i}].nato_status {} out of range",
+                c.nato_status[i]
+            ));
+        }
+        if c.nato_blacklisted[i] > 1 {
+            push!(format!(
+                "country[{i}].nato_blacklisted {} out of range",
+                c.nato_blacklisted[i]
+            ));
+        }
+        if c.un_member[i] > 1 {
+            push!(format!(
+                "country[{i}].un_member {} out of range",
+                c.un_member[i]
+            ));
+        }
+        if c.un_sc_seat[i] > 2 {
+            push!(format!(
+                "country[{i}].un_sc_seat {} out of range",
+                c.un_sc_seat[i]
+            ));
+        }
+        if c.subject_tier[i] > 4 {
+            push!(format!(
+                "country[{i}].subject_tier {} out of range",
+                c.subject_tier[i]
+            ));
+        }
+        if c.subject_overlord[i] != u32::MAX && (c.subject_overlord[i] as usize) >= nc {
+            push!(format!(
+                "country[{i}].subject_overlord {} out of range",
+                c.subject_overlord[i]
+            ));
+        }
     }
 
     for i in 0..ns {
@@ -348,6 +481,16 @@ pub fn check_world(world: &World) -> Vec<String> {
         if s.terrain[i] > 4 {
             push!(format!("state[{i}].terrain {} out of range", s.terrain[i]));
         }
+        for (name, value) in [
+            ("depot_bps", s.depot_bps[i].0),
+            ("control_bps", s.control_bps[i].0),
+            ("resistance_bps", s.resistance_bps[i].0),
+            ("garrison_bps", s.garrison_bps[i].0),
+        ] {
+            if !(0..=10_000).contains(&value) {
+                push!(format!("state[{i}].{name} {value} out of range"));
+            }
+        }
     }
 
     for i in 0..nf {
@@ -375,6 +518,26 @@ pub fn check_world(world: &World) -> Vec<String> {
         }
         if f.status[i] > 1 {
             push!(format!("front[{i}].status {} out of range", f.status[i]));
+        }
+        if (f.state_a[i] as usize) >= ns {
+            push!(format!(
+                "front[{i}].state_a {} >= states {ns}",
+                f.state_a[i]
+            ));
+        }
+        if (f.state_b[i] as usize) >= ns {
+            push!(format!(
+                "front[{i}].state_b {} >= states {ns}",
+                f.state_b[i]
+            ));
+        }
+        for (name, value) in [
+            ("reserves_a", f.reserves_a[i]),
+            ("reserves_b", f.reserves_b[i]),
+        ] {
+            if !(0..=RESERVE_MAX).contains(&value) {
+                push!(format!("front[{i}].{name} {value} out of range"));
+            }
         }
     }
 
@@ -423,6 +586,53 @@ pub fn check_world(world: &World) -> Vec<String> {
         .any(|w| w[0].0 > w[1].0)
     {
         push!("remaining autonomy_expiries are not ordered".into());
+    }
+    if world.occupied_states.windows(2).any(|w| w[0] >= w[1]) {
+        push!("occupied_states is not strictly sorted".into());
+    }
+    for &state in &world.occupied_states {
+        if (state as usize) >= ns {
+            push!(format!("occupied state {state} >= states {ns}"));
+        } else if s.controller[state as usize] == s.owner[state as usize] {
+            push!(format!("occupied state {state} is owned by its controller"));
+        }
+    }
+    if world.network.state_count() != ns {
+        push!(format!(
+            "network state_count {} != states {ns}",
+            world.network.state_count()
+        ));
+    }
+    if world.network.offsets.len() != ns + 1 {
+        push!(format!(
+            "network offsets len {} != {}",
+            world.network.offsets.len(),
+            ns + 1
+        ));
+    } else if world.network.offsets.windows(2).any(|w| w[0] > w[1])
+        || world.network.offsets.last().copied().unwrap_or(0) as usize
+            != world.network.neighbors.len()
+    {
+        push!("network offsets are not monotone or do not cover neighbours".into());
+    }
+    if world.network.neighbors.len() != world.network.rail_bps.len() {
+        push!("network neighbours and rail_bps lengths differ".into());
+    }
+    if let Some(&bad) = world
+        .network
+        .neighbors
+        .iter()
+        .find(|&&n| (n as usize) >= ns)
+    {
+        push!(format!("network neighbour {bad} >= states {ns}"));
+    }
+    if let Some(&bad) = world
+        .network
+        .rail_bps
+        .iter()
+        .find(|b| !(0..=10_000).contains(&b.0))
+    {
+        push!(format!("network rail_bps {} out of range", bad.0));
     }
     let hot = world.hot_bytes();
     if hot > MAX_HOT_WORLD_BYTES {
@@ -891,11 +1101,19 @@ mod tests {
         w.countries.treasury[1] = dzygar_core::Cents(-1);
         w.fronts.strength_a[0] = STRENGTH_MAX + 1;
         w.influence.share_bps[0] = dzygar_core::Bps(-5);
+        w.states.control_bps[0] = dzygar_core::Bps(10_001);
+        w.countries.law_stance[0][0] = 9;
+        w.fronts.reserves_a[0] = RESERVE_MAX + 1;
+        w.occupied_states.push(0);
         let msgs = check_world(&w);
         assert!(msgs.iter().any(|m| m.contains("stability")));
         assert!(msgs.iter().any(|m| m.contains("treasury")));
         assert!(msgs.iter().any(|m| m.contains("strength_a")));
         assert!(msgs.iter().any(|m| m.contains("share_bps")));
+        assert!(msgs.iter().any(|m| m.contains("control_bps")));
+        assert!(msgs.iter().any(|m| m.contains("law_stance")));
+        assert!(msgs.iter().any(|m| m.contains("reserves_a")));
+        assert!(msgs.iter().any(|m| m.contains("occupied")));
 
         // Structural mismatch: one short column.
         let mut w = World::synthetic(Rung::S.counts().unwrap(), 42);
