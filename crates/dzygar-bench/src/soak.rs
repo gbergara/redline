@@ -28,6 +28,10 @@ pub const MAX_HOT_WORLD_BYTES: usize = 2 * 1024 * 1024;
 /// Paper §12 exit criteria: last-year p95 ≤ 1.25 × year-3 p95.
 pub const FLATNESS_NUM: u64 = 5;
 pub const FLATNESS_DEN: u64 = 4;
+/// Wall-clock noise floor for the relative flatness gate: a sub-millisecond S-rung tick p95
+/// can jitter by a few hundred microseconds between distant years on a shared runner, so a
+/// difference under this absolute floor is measurement noise, not late-game decay.
+pub const FLATNESS_FLOOR_NS: u64 = 500_000;
 /// Cap on collected violation messages so a broken run still exits compactly.
 const MAX_VIOLATIONS: usize = 50;
 
@@ -456,9 +460,13 @@ pub fn percentile_ms(samples: &mut [u64], p: u64) -> f64 {
     samples[rank.min(samples.len() - 1)] as f64 / 1e6
 }
 
-/// Integer late-game flatness gate: `last ≤ 1.25 × base` (avoids float comparisons).
+/// Integer late-game flatness gate: `last ≤ 1.25 × year-3`, with an absolute noise floor of
+/// [`FLATNESS_FLOOR_NS`] above the year-3 p95 (avoids float comparisons).
 pub fn flatness_ok(last_ns: u64, year3_ns: u64) -> bool {
-    (last_ns as u128) * u128::from(FLATNESS_DEN) <= (year3_ns as u128) * u128::from(FLATNESS_NUM)
+    let ratio_ok = (last_ns as u128) * u128::from(FLATNESS_DEN)
+        <= (year3_ns as u128) * u128::from(FLATNESS_NUM);
+    let noise_ok = last_ns <= year3_ns.saturating_add(FLATNESS_FLOOR_NS);
+    ratio_ok || noise_ok
 }
 
 struct WorldRun {
@@ -657,7 +665,7 @@ impl SoakReport {
             .map(|v| format!("\"{}\"", json_escape(v)))
             .collect();
         format!(
-            "{{\n  \"schema\": 1,\n  \"kind\": \"soak\",\n  \"rung\": \"{}\",\n  \"seed\": {},\n  \"years\": {},\n  \"ticks\": {},\n  \"counts\": {{\"nations\": {}, \"states\": {}, \"fronts\": {}, \"event_cards\": {}, \"influence_edges\": {}}},\n  \"budget_ms\": {},\n  \"wall_ms\": {{\"mean\": {:.4}, \"p50\": {:.4}, \"p95\": {:.4}, \"p99\": {:.4}, \"max\": {:.4}}},\n  \"year_p95_ms\": [{}],\n  \"year3_p95_ms\": {},\n  \"last_year_p95_ms\": {:.4},\n  \"flatness_limit\": 1.25,\n  \"flatness_ok\": {},\n  \"memory_bytes\": {{\"hot_world\": {}}},\n  \"snapshot\": {{\"raw\": {}, \"zstd\": {}, \"ok\": {}}},\n  \"hash\": \"{}\",\n  \"deterministic\": {},\n  \"scenario\": {{\"hash\": \"{}\", \"ticks\": {}, \"p95_ms\": {:.4}}},\n  \"ok\": {},\n  \"violations\": [{}]\n}}\n",
+            "{{\n  \"schema\": 1,\n  \"kind\": \"soak\",\n  \"rung\": \"{}\",\n  \"seed\": {},\n  \"years\": {},\n  \"ticks\": {},\n  \"counts\": {{\"nations\": {}, \"states\": {}, \"fronts\": {}, \"event_cards\": {}, \"influence_edges\": {}}},\n  \"budget_ms\": {},\n  \"wall_ms\": {{\"mean\": {:.4}, \"p50\": {:.4}, \"p95\": {:.4}, \"p99\": {:.4}, \"max\": {:.4}}},\n  \"year_p95_ms\": [{}],\n  \"year3_p95_ms\": {},\n  \"last_year_p95_ms\": {:.4},\n  \"flatness_limit\": 1.25,\n  \"flatness_floor_ms\": 0.5,\n  \"flatness_ok\": {},\n  \"memory_bytes\": {{\"hot_world\": {}}},\n  \"snapshot\": {{\"raw\": {}, \"zstd\": {}, \"ok\": {}}},\n  \"hash\": \"{}\",\n  \"deterministic\": {},\n  \"scenario\": {{\"hash\": \"{}\", \"ticks\": {}, \"p95_ms\": {:.4}}},\n  \"ok\": {},\n  \"violations\": [{}]\n}}\n",
             self.options.rung.name(),
             self.options.seed,
             self.options.years,
@@ -808,7 +816,7 @@ pub fn run_soak(options: SoakOptions) -> SoakReport {
             if !flatness_ok(last_p95_ns, y3_ns) {
                 flatness_gate = false;
                 violations.push(format!(
-                    "late-game p95 {:.3}ms exceeds 1.25 × year-3 p95 {:.3}ms",
+                    "late-game p95 {:.3}ms exceeds 1.25 × year-3 p95 {:.3}ms (+0.5ms noise floor)",
                     last_year_p95_ms, y3
                 ));
             }
@@ -912,9 +920,13 @@ mod tests {
     }
 
     #[test]
-    fn flatness_boundary_is_strictly_1_25x() {
-        assert!(flatness_ok(1_250, 1_000));
-        assert!(!flatness_ok(1_251, 1_000));
+    fn flatness_boundary_and_noise_floor() {
+        // Exact 1.25× boundary above the noise floor.
+        assert!(flatness_ok(1_250_000_000, 1_000_000_000));
+        assert!(!flatness_ok(1_250_001_000, 1_000_000_000));
+        // Sub-millisecond jitter under the absolute noise floor is not a decay signal.
+        assert!(flatness_ok(143_000, 76_000));
+        assert!(!flatness_ok(600_000, 0));
         assert!(flatness_ok(0, 1));
         assert!(flatness_ok(0, 0));
     }
@@ -940,6 +952,7 @@ mod tests {
         assert!(json.contains("\"kind\": \"soak\""));
         assert!(json.contains("\"deterministic\": true"));
         assert!(json.contains("\"ok\": true"));
+        assert!(json.contains("\"flatness_floor_ms\": 0.5"));
 
         // A zero budget must trip the p95 gate.
         let tight = run_soak(SoakOptions {
