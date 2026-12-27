@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.0.1](https://github.com/gbergara/redline/compare/v1.0.0...v1.0.1) (2026-12-27)
+
+### Fixes
+
+* **ci:** deploy the built web app to Pages and the release tarball ([8d2ba16](https://github.com/gbergara/redline/commit/8d2ba16d68e47da705c97068d2066ac4d2196f3e))
+
 ## 1.0.0 (2026-12-27)
 
 ### Features
