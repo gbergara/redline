@@ -11,9 +11,11 @@
     "test": "node scripts/check-i18n.mjs",
     "e2e": "node test/app-smoke.mjs",
     "e2e:smoke": "node test/worker-smoke.mjs",
-    "e2e:protocol": "node test/protocol-smoke.mjs"
+    "e2e:protocol": "node test/protocol-smoke.mjs",
+    "e2e:audit": "node test/exit-audit.mjs"
   },
   "dependencies": {
+    "pixi.js": "^8.24.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

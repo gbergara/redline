@@ -2,6 +2,7 @@
 // React subscribes through useSyncExternalStore; the authoritative World stays in the worker.
 
 import { SimClient, SimError } from './client';
+import { decodeDeltaFrame, type DeltaFrame } from './delta';
 import type {
   CommandAck,
   CountryProjection,
@@ -35,6 +36,7 @@ export interface MirrorState {
   selected: number;
   news: NewsEntry[];
   lastRejection: { code: string; tick: number | null } | null;
+  lastDelta: (DeltaFrame & { fenced: boolean }) | null;
   /** What last changed the tick: drives autosave only on real advances. */
   tickSource: 'init' | 'tick' | 'restore';
 }
@@ -162,6 +164,7 @@ export class MirrorStore {
     selected: 0,
     news: [],
     lastRejection: null,
+    lastDelta: null,
     tickSource: 'init',
   };
   private listeners = new Set<() => void>();
@@ -239,6 +242,7 @@ export class MirrorStore {
         selected: 0,
         news,
         lastRejection: null,
+        lastDelta: null,
         tickSource: 'init',
       });
     } catch (error) {
@@ -259,26 +263,54 @@ export class MirrorStore {
       const result = await this.client.advance(slice);
       const prev = this.state.projection;
       const report = result.report;
+      // Revision fence: a delta must start at the mirror revision and end at the reported
+      // revision; otherwise re-request the projection instead of guessing.
+      let projection = result.projection;
+      let lastDelta: DeltaFrame & { fenced: boolean };
+      try {
+        const frame = decodeDeltaFrame(new Uint8Array(result.delta));
+        const mismatch =
+          frame.revBefore !== this.state.rev ||
+          frame.revAfter !== report.revAfter ||
+          frame.tick !== report.tick;
+        if (mismatch) {
+          projection = await this.client.projection();
+          lastDelta = { ...frame, fenced: true };
+        } else {
+          lastDelta = { ...frame, fenced: false };
+        }
+      } catch {
+        projection = await this.client.projection();
+        lastDelta = {
+          revBefore: this.state.rev,
+          revAfter: report.revAfter,
+          tick: report.tick,
+          sections: 0,
+          changedRows: 0,
+          fenced: true,
+        };
+      }
       const entries: NewsEntry[] = [
         {
           id: this.allocateNewsId(),
-          tick: result.projection.tick,
+          tick: projection.tick,
           key: 'news.advanced',
-          vars: { tick: result.projection.tick, hash: report.hash.slice(0, 10) },
+          vars: { tick: projection.tick, hash: report.hash.slice(0, 10) },
         },
-        ...inferNews(prev, result.projection, report, () => this.allocateNewsId()),
+        ...inferNews(prev, projection, report, () => this.allocateNewsId()),
       ];
       const rejected = report.rejected[0];
       this.withNews(entries, {
-        projection: result.projection,
-        tick: result.projection.tick,
+        projection,
+        tick: projection.tick,
         rev: report.revAfter,
         lastHash: report.hash,
         lastDeltaBytes: report.deltaBytes,
+        lastDelta,
         advancing: false,
         errorCode: null,
         tickSource: 'tick',
-        lastRejection: rejected ? { code: rejected, tick: result.projection.tick } : null,
+        lastRejection: rejected ? { code: rejected, tick: projection.tick } : null,
       });
     } catch (error) {
       const code = this.transportError ?? errorCodeOf(error);
@@ -366,6 +398,7 @@ export class MirrorStore {
       advancing: false,
       selected,
       lastRejection: null,
+      lastDelta: null,
       tickSource: 'restore',
     });
     return ready.header;

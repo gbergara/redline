@@ -13,6 +13,10 @@ export function Hud({ state }: { state: MirrorState }) {
       data-testid="hud"
       data-tick={String(state.tick)}
       data-status={state.status}
+      data-delta-rev-before={state.lastDelta ? String(state.lastDelta.revBefore) : ''}
+      data-delta-rev-after={state.lastDelta ? String(state.lastDelta.revAfter) : ''}
+      data-delta-rows={state.lastDelta ? String(state.lastDelta.changedRows) : ''}
+      data-delta-fenced={state.lastDelta ? String(state.lastDelta.fenced) : ''}
       aria-label={t('hud.selectedCountry')}
     >
       <div className="hud-row hud-top">

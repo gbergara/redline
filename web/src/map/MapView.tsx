@@ -1,64 +1,36 @@
-import { useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import type { Projection } from '../sim/types';
 import { TokenGroup } from '../tokens/TokenSvg';
-import type { Palette } from '../tokens/tokens';
+import {
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  NEUTRAL,
+  PALETTE_HEX,
+  REGIONS,
+  fillFor,
+  regionOf,
+  type FillMode,
+} from './mapData';
 
-interface Region {
-  slot: number;
-  tag: string;
-  points: [number, number][];
-  center: [number, number];
-}
+const LazyPixiMap = lazy(() => import('./PixiMap'));
 
-// Stylised twelve-nation theatre layout (clean-room shapes, not a geographic projection).
-const REGIONS: Region[] = [
-  { slot: 0, tag: 'USA', center: [150, 165], points: [[40, 90], [245, 80], [260, 150], [235, 250], [90, 250], [50, 190]] },
-  { slot: 1, tag: 'CHN', center: [765, 185], points: [[665, 90], [860, 100], [880, 220], [800, 280], [690, 260], [660, 180]] },
-  { slot: 2, tag: 'RUS', center: [510, 115], points: [[400, 50], [640, 60], [650, 150], [560, 180], [420, 170], [380, 110]] },
-  { slot: 3, tag: 'DEU', center: [455, 260], points: [[400, 220], [500, 215], [510, 300], [410, 305]] },
-  { slot: 4, tag: 'JPN', center: [830, 345], points: [[790, 300], [890, 300], [890, 380], [800, 390], [770, 350]] },
-  { slot: 5, tag: 'GBR', center: [310, 248], points: [[270, 205], [360, 200], [365, 285], [285, 295], [255, 260]] },
-  { slot: 6, tag: 'FRA', center: [330, 355], points: [[270, 310], [390, 305], [400, 400], [290, 405], [260, 360]] },
-  { slot: 7, tag: 'IND', center: [620, 355], points: [[560, 300], [680, 295], [690, 400], [600, 415], [550, 370]] },
-  { slot: 8, tag: 'BRA', center: [255, 470], points: [[170, 410], [340, 405], [350, 520], [200, 530], [160, 470]] },
-  { slot: 9, tag: 'TUR', center: [462, 355], points: [[410, 320], [520, 315], [525, 385], [425, 395], [400, 360]] },
-  { slot: 10, tag: 'POL', center: [578, 268], points: [[525, 225], [620, 220], [630, 305], [535, 310]] },
-  { slot: 11, tag: 'ZAF', center: [462, 478], points: [[400, 430], [530, 425], [535, 520], [415, 530], [390, 480]] },
-];
+type MapEngine = 'loading' | 'pixi' | 'svg';
 
-type FillMode = 'bloc' | 'debtRatio' | 'stability';
+class PixiBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
 
-const PALETTE_HEX: Record<Palette, string> = {
-  amber: '#e6a84a',
-  teal: '#49b0a3',
-  crimson: '#e35863',
-};
-const NEUTRAL = '#b7c0c7';
-
-function blocPalette(projection: Projection, slot: number): Palette | null {
-  const inBloc = (tag: string) => projection.blocs.some((b) => b.tag === tag && b.members.includes(slot));
-  if (inBloc('EU')) return 'amber';
-  if (inBloc('NATO')) return 'teal';
-  if (inBloc('BRICS')) return 'crimson';
-  return null;
-}
-
-function fillFor(mode: FillMode, projection: Projection, slot: number): string {
-  const c = projection.countries.find((x) => x.slot === slot);
-  if (!c) return NEUTRAL;
-  if (mode === 'bloc') {
-    const pal = blocPalette(projection, slot);
-    return pal ? PALETTE_HEX[pal] : NEUTRAL;
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-  if (mode === 'debtRatio') {
-    if (c.debtRatioBps >= projection.constants.restructuringGateBps) return PALETTE_HEX.crimson;
-    if (c.debtRatioBps >= 5000) return PALETTE_HEX.amber;
-    return PALETTE_HEX.teal;
+
+  componentDidCatch() {
+    this.props.onError();
   }
-  if (c.stabilityBps >= 6500) return PALETTE_HEX.teal;
-  if (c.stabilityBps >= 5500) return PALETTE_HEX.amber;
-  return PALETTE_HEX.crimson;
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 export function MapView(props: {
@@ -70,10 +42,19 @@ export function MapView(props: {
   const { t, pct } = useI18n();
   const [mode, setMode] = useState<FillMode>('bloc');
   const [hover, setHover] = useState<number | null>(null);
+  const [engine, setEngine] = useState<MapEngine>('loading');
+  const [wantPixi, setWantPixi] = useState(false);
+
+  // Lazy-load Pixi after first paint so the inline SVG map is never blocked.
+  useEffect(() => {
+    if (wantPixi) return;
+    const timer = window.setTimeout(() => setWantPixi(true), 0);
+    return () => window.clearTimeout(timer);
+  }, [wantPixi]);
 
   const selectedCountry = projection.countries.find((c) => c.slot === selected);
   const front = projection.fronts[0];
-  const regionOf = (slot: number) => REGIONS.find((r) => r.slot === slot);
+  const usePixi = engine === 'pixi';
 
   return (
     <section className="panel map-panel" data-testid="map">
@@ -95,83 +76,108 @@ export function MapView(props: {
         </div>
       </div>
 
-      <svg
-        className="map-svg"
-        viewBox="0 0 960 600"
-        role="img"
-        aria-label={t('map.aria')}
-        data-testid="map-svg"
+      <div
+        className="map-stage"
+        data-testid="map-stage"
+        data-map-engine={engine}
+        style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}
       >
-        <rect x="0" y="0" width="960" height="600" rx="18" className="map-sea" />
-        {REGIONS.map((r) => {
-          const isSelected = r.slot === selected;
-          const isHover = hover === r.slot;
-          const fill = fillFor(mode, projection, r.slot);
-          return (
-            <g
-              key={r.tag}
-              className={`map-region ${isSelected ? 'selected' : ''} ${isHover ? 'hover' : ''}`}
-              data-testid={`map-region-${r.tag}`}
-              data-country={r.tag}
-              role="button"
-              tabIndex={0}
-              aria-label={t('map.selected', { tag: r.tag, name: t(`country.${r.tag}`) })}
-              onClick={() => onSelect(r.slot)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelect(r.slot);
-                }
-              }}
-              onMouseEnter={() => setHover(r.slot)}
-              onMouseLeave={() => setHover((h) => (h === r.slot ? null : h))}
-              onFocus={() => setHover(r.slot)}
-              onBlur={() => setHover((h) => (h === r.slot ? null : h))}
-            >
-              <polygon points={r.points.map((p) => p.join(',')).join(' ')} fill={fill} />
-              <text x={r.center[0]} y={r.center[1] + 4} textAnchor="middle" className="map-tag">
-                {r.tag}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Inline SVG unit counters from the single TOKENS table. */}
-        {front && (
-          <g className="map-front" data-testid="map-front-counters" pointerEvents="none">
-            {(() => {
-              const ra = regionOf(front.a);
-              const rb = regionOf(front.b);
-              if (!ra || !rb) return null;
-              return (
-                <>
-                  <line
-                    x1={ra.center[0]}
-                    y1={ra.center[1]}
-                    x2={rb.center[0]}
-                    y2={rb.center[1]}
-                    className={`front-line ${front.status !== 0 ? 'broken' : ''}`}
-                  />
-                  <TokenGroup
-                    id="mbt"
-                    palette="amber"
-                    x={ra.center[0] + 36}
-                    y={ra.center[1] + 26}
-                    scale={0.42}
-                  />
-                  <TokenGroup
-                    id="mbt"
-                    palette="teal"
-                    x={rb.center[0] - 34}
-                    y={rb.center[1] + 28}
-                    scale={0.42}
-                  />
-                </>
-              );
-            })()}
-          </g>
+        {wantPixi && engine !== 'svg' && (
+          <PixiBoundary onError={() => setEngine('svg')}>
+            <Suspense fallback={null}>
+              <LazyPixiMap
+                projection={projection}
+                selected={selected}
+                mode={mode}
+                ariaLabel={t('map.aria')}
+                onSelect={onSelect}
+                onHover={setHover}
+                onReady={() => setEngine('pixi')}
+                onFallback={() => setEngine('svg')}
+              />
+            </Suspense>
+          </PixiBoundary>
         )}
-      </svg>
+
+        <svg
+          className={`map-svg ${usePixi ? 'map-overlay' : ''}`}
+          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+          role="img"
+          aria-label={t('map.aria')}
+          data-testid="map-svg"
+        >
+          {REGIONS.map((r) => {
+            const isSelected = r.slot === selected;
+            const isHover = hover === r.slot;
+            const fill = usePixi ? 'transparent' : fillFor(mode, projection, r.slot);
+            return (
+              <g
+                key={r.tag}
+                className={`map-region ${isSelected ? 'selected' : ''} ${isHover ? 'hover' : ''}`}
+                data-testid={`map-region-${r.tag}`}
+                data-country={r.tag}
+                role="button"
+                tabIndex={0}
+                aria-label={t('map.selected', { tag: r.tag, name: t(`country.${r.tag}`) })}
+                onClick={() => onSelect(r.slot)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelect(r.slot);
+                  }
+                }}
+                onMouseEnter={() => setHover(r.slot)}
+                onMouseLeave={() => setHover((h) => (h === r.slot ? null : h))}
+                onFocus={() => setHover(r.slot)}
+                onBlur={() => setHover((h) => (h === r.slot ? null : h))}
+              >
+                <polygon points={r.points.map((p) => p.join(',')).join(' ')} fill={fill} />
+                {!usePixi && (
+                  <text x={r.center[0]} y={r.center[1] + 4} textAnchor="middle" className="map-tag">
+                    {r.tag}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          {/* Inline SVG unit counters from the single TOKENS table. */}
+          {front && (
+            <g className="map-front" data-testid="map-front-counters" pointerEvents="none">
+              {(() => {
+                const ra = regionOf(front.a);
+                const rb = regionOf(front.b);
+                if (!ra || !rb) return null;
+                return (
+                  <>
+                    <line
+                      x1={ra.center[0]}
+                      y1={ra.center[1]}
+                      x2={rb.center[0]}
+                      y2={rb.center[1]}
+                      className={`front-line ${front.status !== 0 ? 'broken' : ''}`}
+                    />
+                    <TokenGroup
+                      id="mbt"
+                      palette="amber"
+                      x={ra.center[0] + 36}
+                      y={ra.center[1] + 26}
+                      scale={0.42}
+                    />
+                    <TokenGroup
+                      id="mbt"
+                      palette="teal"
+                      x={rb.center[0] - 34}
+                      y={rb.center[1] + 28}
+                      scale={0.42}
+                    />
+                  </>
+                );
+              })()}
+            </g>
+          )}
+        </svg>
+      </div>
 
       <div className="map-footer">
         <p className="map-selected" data-testid="map-selected">

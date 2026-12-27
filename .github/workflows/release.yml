@@ -80,6 +80,8 @@ jobs:
         run: npm run build --workspace web
       - name: App smoke — built dist served under /redline/latest/ in three engines
         run: npm run e2e --workspace web
+      - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate
+        run: npm run e2e:audit --workspace web
       - name: Benchmark smoke — S rung, 1 year
         run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
       - name: Bench ledger in the paper is up to date
