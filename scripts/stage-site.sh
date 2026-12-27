@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Stage the static site into the directory given as $1 (default: site).
 #
-# Today the static site is docs/ (landing, design paper, worklog). When the web/ workspace
-# exists, its built dist/ takes the root and docs/ stays under /initial-design/ and /worklog/;
-# both release.yml (tarball attached to the GitHub Release) and deploy-pages.yml (stable /
-# latest staging) call this one script so the two paths can never drift.
+# When web/dist exists (the built React + Vite app from `npm run build --workspace web`),
+# it takes the site root and the docs stay under /initial-design/ and /worklog/. Otherwise
+# the landing page in docs/ is the root (Phase 0 fallback). Both release.yml (tarball
+# attached to the GitHub Release) and deploy-pages.yml (stable / latest staging) call this
+# one script so the two paths can never drift.
 set -euo pipefail
 
 out="${1:-site}"
@@ -13,10 +14,19 @@ cd "$repo_root"
 
 rm -rf "$out"
 mkdir -p "$out/initial-design" "$out/worklog"
-cp docs/index.html "$out/index.html"
-cp -R docs/initial-design/. "$out/initial-design/"
-if [ -d docs/worklog ]; then
-  cp -R docs/worklog/. "$out/worklog/"
+
+if [ -f web/dist/index.html ]; then
+  cp -R web/dist/. "$out/"
+  cp -R docs/initial-design/. "$out/initial-design/"
+  if [ -d docs/worklog ]; then
+    cp -R docs/worklog/. "$out/worklog/"
+  fi
+else
+  cp docs/index.html "$out/index.html"
+  cp -R docs/initial-design/. "$out/initial-design/"
+  if [ -d docs/worklog ]; then
+    cp -R docs/worklog/. "$out/worklog/"
+  fi
 fi
 
 # Drop editor / OS noise.
@@ -30,4 +40,4 @@ if grep -Eq '(src|href)="/' "$out/index.html"; then
   exit 1
 fi
 
-echo "staged static site -> $out"
+echo "staged static site -> $out (root: $([ -f web/dist/index.html ] && echo web/dist || echo docs))"
