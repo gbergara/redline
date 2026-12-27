@@ -1,0 +1,19 @@
+{
+  "alt.country.usa": "United States",
+  "alt.country.chn": "China",
+  "alt.country.rus": "Russia",
+  "alt.country.gbr": "United Kingdom",
+  "alt.country.fra": "France",
+  "alt.country.deu": "Germany",
+  "alt.country.jpn": "Japan",
+  "alt.event.pacific_pact.title": "Pacific currency pact",
+  "alt.event.pacific_pact.summary": "A surprise proposal links the dollar and yuan settlement systems; Washington and Beijing must decide whether to anchor the arrangement.",
+  "alt.event.pacific_pact.choice.join": "Join the currency pact",
+  "alt.event.pacific_pact.choice.decline": "Decline and keep reserves separate",
+  "alt.event.pacific_pact.alt": "Talks lapse and a tariff shock follows",
+  "alt.event.energy_charter.title": "Energy charter reform",
+  "alt.event.energy_charter.summary": "Exporters draft a new supply charter that would bind long-term contracts to shared investment rules.",
+  "alt.event.energy_charter.choice.compromise": "Sign a compromise charter",
+  "alt.event.energy_charter.choice.hardline": "Keep bilateral contracts only",
+  "alt.event.energy_charter.alt": "The charter collapses without agreement"
+}

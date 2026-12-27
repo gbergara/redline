@@ -1,6 +1,7 @@
-//! `redline-tools parity report` — parse `docs/parity.md` and the parity fixtures under
-//! `crates/redline-rules/tests/parity_*.rs`, verify every evidence pointer resolves to a real
-//! `#[test]` function, and report green/pending coverage per release tier and formula card.
+//! `redline-tools parity report` — parse `docs/parity.md` and every parity fixture under the
+//! scan root (`crates/**/tests/parity_*.rs`, currently redline-rules and redline-ai), verify
+//! every evidence pointer resolves to a real `#[test]` function, and report green/pending
+//! coverage per release tier and formula card.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -187,40 +188,74 @@ fn extract_fn_name(line: &str) -> Option<String> {
     if name.is_empty() { None } else { Some(name) }
 }
 
-/// Collect `#[test] fn ...` names from every `parity_*.rs` file in `tests_dir`.
-pub fn collect_parity_tests(
-    tests_dir: &Path,
-) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
-    let entries = fs::read_dir(tests_dir).map_err(|e| format!("{}: {e}", tests_dir.display()))?;
-    let mut out = BTreeMap::new();
+fn collect_parity_files(root: &Path, out: &mut Vec<std::path::PathBuf>) -> Result<(), String> {
+    let entries = fs::read_dir(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let mut paths: Vec<_> = entries.filter_map(|e| e.ok()).map(|e| e.path()).collect();
     paths.sort();
     for path in paths {
         let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
             continue;
         };
-        if !name.starts_with("parity_") || !name.ends_with(".rs") {
+        if matches!(name, "target" | ".git" | "node_modules") {
             continue;
         }
-        let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let mut fns = BTreeSet::new();
-        let mut pending_test = false;
-        for line in text.lines() {
-            let trimmed = line.trim();
-            if trimmed.starts_with("#[test]") {
-                pending_test = true;
-                continue;
-            }
-            if let Some(fn_name) = extract_fn_name(trimmed) {
-                if pending_test {
-                    fns.insert(fn_name);
-                }
-                pending_test = false;
-            } else if trimmed.starts_with("fn ") || trimmed.starts_with("pub fn ") {
-                pending_test = false;
-            }
+        if path.is_dir() {
+            collect_parity_files(&path, out)?;
+        } else if name.starts_with("parity_") && name.ends_with(".rs") {
+            out.push(path);
         }
-        out.insert(name.to_string(), fns);
+    }
+    Ok(())
+}
+
+fn test_fns_in(text: &str) -> BTreeSet<String> {
+    let mut fns = BTreeSet::new();
+    let mut pending_test = false;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("#[test]") {
+            pending_test = true;
+            continue;
+        }
+        if let Some(fn_name) = extract_fn_name(trimmed) {
+            if pending_test {
+                fns.insert(fn_name);
+            }
+            pending_test = false;
+        } else if trimmed.starts_with("fn ") || trimmed.starts_with("pub fn ") {
+            pending_test = false;
+        }
+    }
+    fns
+}
+
+/// Collect `#[test] fn ...` names from every `parity_*.rs` file found under `tests_root`.
+/// `tests_root` may be a single tests directory (`crates/redline-rules/tests`) or a tree root
+/// (`crates`) spanning multiple crates such as `redline-rules` and `redline-ai`.
+pub fn collect_parity_tests(
+    tests_root: &Path,
+) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
+    if !tests_root.is_dir() {
+        return Err(format!(
+            "{}: tests directory not found",
+            tests_root.display()
+        ));
+    }
+    let mut files = Vec::new();
+    collect_parity_files(tests_root, &mut files)?;
+    let mut out = BTreeMap::new();
+    for path in files {
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let fns = test_fns_in(&text);
+        if out.insert(name.to_string(), fns).is_some() {
+            return Err(format!(
+                "{}: duplicate parity fixture file name {name} (evidence pointers use basenames)",
+                path.display()
+            ));
+        }
     }
     Ok(out)
 }
@@ -747,10 +782,7 @@ mod tests {
     #[test]
     fn real_docs_parity_md_parses_with_complete_matrix_and_resolvable_evidence() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let report = build_report(
-            &root.join("docs/parity.md"),
-            &root.join("crates/redline-rules/tests"),
-        );
+        let report = build_report(&root.join("docs/parity.md"), &root.join("crates"));
         assert_eq!(report.errors, Vec::<String>::new(), "{:?}", report.errors);
         let s = report.summary();
         assert_eq!(s.v1_0.total(), EXPECTED_V1_0);
@@ -758,6 +790,15 @@ mod tests {
         assert_eq!(s.v1_x.total(), EXPECTED_V1_X);
         assert_eq!(s.cards.total(), EXPECTED_CARDS);
         assert!(s.v1_0.green > 0, "at least one v1.0 row must be green");
+        assert!(
+            report.tests.contains_key("parity_ai.rs"),
+            "crates/redline-ai/tests/parity_ai.rs must be discovered from the crates root"
+        );
+        assert!(
+            report.tests.contains_key("parity_politics.rs")
+                && report.tests.contains_key("parity_diplomacy.rs")
+                && report.tests.contains_key("parity_nuclear.rs")
+        );
         // The 3 split rows are the v1.0 cores for coups, NATO membership and nuclear deterrence.
         for mech in [
             "Coups, civil war, regime change",

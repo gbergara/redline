@@ -138,6 +138,39 @@ mod tests {
     }
 
     #[test]
+    fn example_alt_history_pack_validates_and_builds_deterministically() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("examples")
+            .join("alt-history");
+        let msg = validate_dir(&root).unwrap();
+        assert!(msg.contains("2 packs"), "{msg}");
+        assert!(msg.contains("7 countries"), "{msg}");
+        assert!(msg.contains("2 events"), "{msg}");
+        assert!(msg.contains("17 loc keys"), "{msg}");
+
+        let out1 = temp_dir("alt-build1");
+        let out2 = temp_dir("alt-build2");
+        let m1 = build_dir(&root, &out1).unwrap();
+        let m2 = build_dir(&root, &out2).unwrap();
+        let tail = |m: &str| m.split(" — ").nth(1).unwrap_or("").to_string();
+        assert_eq!(tail(&m1), tail(&m2));
+        assert_eq!(
+            fs::read_to_string(out1.join("packset.json")).unwrap(),
+            fs::read_to_string(out2.join("packset.json")).unwrap()
+        );
+        assert!(out1.join("alt.world.rlpack").is_file());
+        assert!(out1.join("alt.history.rlpack").is_file());
+        assert_eq!(
+            fs::read(out1.join("alt.history.rlpack")).unwrap(),
+            fs::read(out2.join("alt.history.rlpack")).unwrap()
+        );
+        let _ = fs::remove_dir_all(&out1);
+        let _ = fs::remove_dir_all(&out2);
+    }
+
+    #[test]
     fn broken_packs_fail_loudly() {
         let dir = temp_dir("broken");
         fs::create_dir_all(dir.join("loc")).unwrap();

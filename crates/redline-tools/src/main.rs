@@ -5,7 +5,7 @@
 //!   redline-tools bench publish [--reports DIR] [--paper FILE]
 //!   redline-tools pack validate [DIR]
 //!   redline-tools pack build [DIR] --out DIR
-//!   redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict]
+//!   redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict] (DIR searched recursively for parity_*.rs)
 //!   redline-tools provenance check [--provenance FILE] [--code DIR]
 
 mod bench;
@@ -127,9 +127,7 @@ fn run(args: &[String]) -> Result<(), Vec<String>> {
                 return Err(vec![format!("unknown parity action\n{USAGE}")]);
             }
             let doc = PathBuf::from(flag(args, "--doc").unwrap_or_else(|| "docs/parity.md".into()));
-            let tests = PathBuf::from(
-                flag(args, "--tests").unwrap_or_else(|| "crates/redline-rules/tests".into()),
-            );
+            let tests = PathBuf::from(flag(args, "--tests").unwrap_or_else(|| "crates".into()));
             let json_out = args.iter().any(|a| a == "--json");
             let strict = args.iter().any(|a| a == "--strict");
             let report = parity::build_report(&doc, &tests);
