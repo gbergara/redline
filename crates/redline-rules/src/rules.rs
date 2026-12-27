@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 5;
+pub const RULE_VERSION: u16 = 6;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -62,6 +62,61 @@ pub enum Cmd {
     SetFrontPosture {
         front: crate::ids::FrontId,
         posture: u8,
+    },
+    /// Invite a party (1..=3) into the governing coalition (card 5).
+    InviteCoalition {
+        country: CountryId,
+        party: u8,
+    },
+    /// Dismiss a coalition partner with the 75% refund.
+    DismissCoalition {
+        country: CountryId,
+        party: u8,
+    },
+    /// Seat one of the 23 internal-faction archetypes (1500 PP, 3 slots).
+    SeatFaction {
+        country: CountryId,
+        archetype: u8,
+    },
+    /// Free one active faction slot.
+    DismissFaction {
+        country: CountryId,
+        slot: u8,
+    },
+    /// Change one of the 12 core laws to a stance (PP + lockout).
+    ChangeLaw {
+        country: CountryId,
+        law: u8,
+        stance: u8,
+    },
+    /// Propose a UN motion (card 6): motion id, optional target slot, budget-rate bps.
+    ProposeUn {
+        country: CountryId,
+        motion: u8,
+        target: u32,
+        rate_bps: i32,
+    },
+    /// Apply to the NATO-style program (50 PP, 30-day processing).
+    NatoApply {
+        country: CountryId,
+    },
+    /// Alliance leader blacklists a non-member.
+    NatoBlacklist {
+        actor: CountryId,
+        target: CountryId,
+    },
+    /// Leave the alliance (100 PP, 270-day re-apply cooldown).
+    NatoLeave {
+        country: CountryId,
+    },
+    /// Invoke Article 5 for a member under attack.
+    InvokeArticle5 {
+        country: CountryId,
+    },
+    /// Establish a Satellite State at ≥ 81% influence share (card 8).
+    MakeSatellite {
+        from: CountryId,
+        to: CountryId,
     },
 }
 
@@ -264,6 +319,38 @@ impl RuleSet for RedlineRules {
                 world.fronts.dirty.set(s as u32);
                 Ok(())
             }
+            Cmd::InviteCoalition { country, party } => {
+                crate::politics::invite_coalition(world, *country, *party).map(|_| ())
+            }
+            Cmd::DismissCoalition { country, party } => {
+                crate::politics::dismiss_coalition(world, *country, *party).map(|_| ())
+            }
+            Cmd::SeatFaction { country, archetype } => {
+                crate::politics::seat_faction(world, *country, *archetype)
+            }
+            Cmd::DismissFaction { country, slot } => {
+                crate::politics::dismiss_faction(world, *country, *slot)
+            }
+            Cmd::ChangeLaw {
+                country,
+                law,
+                stance,
+            } => crate::politics::change_law(world, *country, *law, *stance, cx.tick),
+            Cmd::ProposeUn {
+                country,
+                motion,
+                target,
+                rate_bps,
+            } => crate::un::propose(world, *country, *motion, *target, *rate_bps, cx.tick),
+            Cmd::NatoApply { country } => crate::diplomacy::nato_apply(world, *country, cx.tick),
+            Cmd::NatoBlacklist { actor, target } => {
+                crate::diplomacy::nato_blacklist(world, *actor, *target, cx.tick)
+            }
+            Cmd::NatoLeave { country } => crate::diplomacy::nato_leave(world, *country, cx.tick),
+            Cmd::InvokeArticle5 { country } => {
+                crate::diplomacy::invoke_article5(world, *country, cx.tick)
+            }
+            Cmd::MakeSatellite { from, to } => crate::diplomacy::make_satellite(world, *from, *to),
         }
     }
 

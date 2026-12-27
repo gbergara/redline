@@ -8,6 +8,7 @@ use dzygar_world::{CanonicalState, Slots};
 
 use crate::arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
 use crate::ids::{CountryKind, EdgeKind, FrontKind, StateKind};
+use crate::un::UnProposal;
 
 /// Reserved world-generation purpose tag (not used inside ticks).
 pub const PURP_WORLDGEN: u16 = 0;
@@ -54,6 +55,15 @@ pub struct World {
     /// `autonomy_expiry_head` by the Events phase (no whole-country scans).
     pub autonomy_expiries: Vec<(u64, u32)>,
     pub autonomy_expiry_head: usize,
+    // --- Phase 2 statecraft: global diplomacy state ----------------------------------------
+    /// NATO-style program leader (country slot).
+    pub nato_leader: u32,
+    /// Active UN proposal (at most one world-wide) and UN bookkeeping.
+    pub un: UnProposal,
+    pub un_ga_members: u32,
+    pub un_budget_rate_bps: i32,
+    pub un_last_result_passed: u8,
+    pub un_last_result_tick: u64,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -230,6 +240,12 @@ impl World {
             blocs: Vec::new(),
             autonomy_expiries: Vec::new(),
             autonomy_expiry_head: 0,
+            nato_leader: 0,
+            un: UnProposal::default(),
+            un_ga_members: counts.nations,
+            un_budget_rate_bps: 5,
+            un_last_result_passed: 0,
+            un_last_result_tick: 0,
         };
 
         for i in 0..counts.nations {
@@ -594,6 +610,12 @@ impl World {
             blocs: Vec::with_capacity(3),
             autonomy_expiries: Vec::new(),
             autonomy_expiry_head: 0,
+            nato_leader: 0,
+            un: UnProposal::default(),
+            un_ga_members: 12,
+            un_budget_rate_bps: 5,
+            un_last_result_passed: 0,
+            un_last_result_tick: 0,
         };
 
         for (i, n) in S12.iter().enumerate() {
@@ -623,6 +645,26 @@ impl World {
                 potential_growth: Bps(n.potential),
             });
             w.countries.dirty.set(i as u32);
+        }
+
+        // Phase 2 statecraft scenario columns: UNSC seats (P5 by tag, elected for the rest),
+        // NATO membership from the existing bloc table, and varied ruling subideologies.
+        const P5_SLOTS: [usize; 5] = [0, 1, 2, 5, 6];
+        const NATO_SLOTS: [usize; 6] = [0, 3, 5, 6, 9, 10];
+        const SLOT_SUBIDEO: [u8; 12] = [11, 20, 15, 10, 14, 11, 5, 6, 3, 15, 10, 20];
+        for i in 0..12usize {
+            w.countries.un_sc_seat[i] = if P5_SLOTS.contains(&i) { 1 } else { 2 };
+            w.countries.subideology[i] = SLOT_SUBIDEO[i];
+            w.countries.ideology_group[i] = crate::politics::subideology_group(SLOT_SUBIDEO[i]);
+            w.countries.party_subideo[i] = [
+                SLOT_SUBIDEO[i],
+                (SLOT_SUBIDEO[i] + 5) % 24,
+                (SLOT_SUBIDEO[i] + 12) % 24,
+                (SLOT_SUBIDEO[i] + 18) % 24,
+            ];
+            if NATO_SLOTS.contains(&i) {
+                w.countries.nato_status[i] = crate::diplomacy::NATO_MEMBER;
+            }
         }
 
         let total_states = 12 * S12_STATES_PER_NATION;
@@ -715,6 +757,27 @@ impl World {
 impl CanonicalState for World {
     fn write_canonical(&self, w: &mut CanonicalHasher) {
         w.write_u32(self.dormant_cards);
+        w.write_u32(self.nato_leader);
+        w.write_u32(self.un_ga_members);
+        w.write_i32(self.un_budget_rate_bps);
+        w.write_u8(self.un_last_result_passed);
+        w.write_u64(self.un_last_result_tick);
+        w.write_u8(u8::from(self.un.active));
+        w.write_u8(self.un.motion);
+        w.write_u32(self.un.proposer);
+        w.write_u32(self.un.target);
+        w.write_i32(self.un.rate_bps);
+        w.write_u64(self.un.opened_tick);
+        w.write_u64(self.un.closes_tick);
+        w.write_u16(self.un.yes);
+        w.write_u16(self.un.no);
+        w.write_u16(self.un.abstain);
+        w.write_u8(u8::from(self.un.p5_veto));
+        w.write_u16(self.un.seats_total);
+        w.write_u32(self.un.pending_voters.len() as u32);
+        for v in &self.un.pending_voters {
+            w.write_u32(*v);
+        }
         w.write_u32(self.blocs.len() as u32);
         for b in &self.blocs {
             w.update(&b.tag);

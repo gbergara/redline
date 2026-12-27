@@ -4,6 +4,7 @@
 //!   redline-tools i18n build [--loc DIR]     regenerate en-XA.json from en.json
 //!   redline-tools bench publish [--reports DIR] [--paper FILE]
 //!   redline-tools pack validate [DIR]
+//!   redline-tools pack build [DIR] --out DIR
 //!   redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict]
 //!   redline-tools provenance check [--provenance FILE] [--code DIR]
 
@@ -22,6 +23,7 @@ usage:
   redline-tools i18n build [--loc DIR]
   redline-tools bench publish [--reports DIR] [--paper FILE]
   redline-tools pack validate [DIR]
+  redline-tools pack build [DIR] --out DIR
   redline-tools parity report [--doc FILE] [--tests DIR] [--json] [--strict]
   redline-tools provenance check [--provenance FILE] [--code DIR]";
 
@@ -92,21 +94,32 @@ fn run(args: &[String]) -> Result<(), Vec<String>> {
             }
         }
         "pack" => {
-            if args.get(1).map(String::as_str) != Some("validate") {
-                return Err(vec![format!("unknown pack action\n{USAGE}")]);
-            }
+            let action = args.get(1).map(String::as_str);
             let dir = Path::new(
                 args.get(2)
                     .filter(|a| !a.starts_with("--"))
                     .map(String::as_str)
                     .unwrap_or("content"),
             );
-            match pack::validate_dir(dir) {
-                Ok(msg) => {
-                    println!("{msg}");
-                    Ok(())
+            match action {
+                Some("validate") => match pack::validate_dir(dir) {
+                    Ok(msg) => {
+                        println!("{msg}");
+                        Ok(())
+                    }
+                    Err(errors) => Err(errors),
+                },
+                Some("build") => {
+                    let out = PathBuf::from(flag(args, "--out").unwrap_or_else(|| "packs".into()));
+                    match pack::build_dir(dir, &out) {
+                        Ok(msg) => {
+                            println!("{msg}");
+                            Ok(())
+                        }
+                        Err(errors) => Err(errors),
+                    }
                 }
-                Err(errors) => Err(errors),
+                _ => Err(vec![format!("unknown pack action\n{USAGE}")]),
             }
         }
         "parity" => {

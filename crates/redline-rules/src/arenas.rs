@@ -114,6 +114,36 @@ pub struct CountryArena {
     pub autonomy_restore_bps: Vec<Bps>,
     pub autonomy_until: Vec<u64>,
     pub last_autonomy_tick: Vec<u64>,
+    // --- Phase 2 statecraft: politics (App. B card 5) -------------------------------------
+    /// Ruling ideology group 0..4 and subideology 0..23.
+    pub ideology_group: Vec<u8>,
+    pub subideology: Vec<u8>,
+    /// Four parties: subideology, legislature share in bps (sums to 10 000), and whether each
+    /// party sits in the governing coalition (bitmask) with the PP cost paid on invite.
+    pub party_subideo: Vec<[u8; 4]>,
+    pub party_seats_bps: Vec<[u16; 4]>,
+    pub coalition_mask: Vec<u8>,
+    pub coalition_cost_paid: Vec<[i32; 4]>,
+    /// 12 core laws: current stance index and last change tick (`NO_TICK` = never).
+    pub law_stance: Vec<[u8; 12]>,
+    pub law_changed_tick: Vec<[u64; 12]>,
+    /// 3 active internal-faction slots: archetype id (0 = empty) and opinion 0..=100.
+    pub faction_id: Vec<[u8; 3]>,
+    pub faction_opinion: Vec<[u8; 3]>,
+    // --- Phase 2 statecraft: diplomacy / blocs (App. B cards 6 & 8) ------------------------
+    pub nato_status: Vec<u8>,
+    pub nato_applied_tick: Vec<u64>,
+    pub nato_reapply_after: Vec<u64>,
+    pub nato_blacklisted: Vec<u8>,
+    pub nato_article5_until: Vec<u64>,
+    pub un_member: Vec<u8>,
+    /// 0 none, 1 P5 permanent, 2 elected UNSC seat.
+    pub un_sc_seat: Vec<u8>,
+    pub unsc_cooldown_until: Vec<u64>,
+    pub ga_cooldown_until: Vec<u64>,
+    /// Subject ladder tier (0 independent, 1..4 ladder) and overlord slot (`u32::MAX` none).
+    pub subject_tier: Vec<u8>,
+    pub subject_overlord: Vec<u32>,
     pub dirty: BitSet,
 }
 
@@ -159,6 +189,27 @@ impl CountryArena {
             autonomy_restore_bps: Vec::with_capacity(n),
             autonomy_until: Vec::with_capacity(n),
             last_autonomy_tick: Vec::with_capacity(n),
+            ideology_group: Vec::with_capacity(n),
+            subideology: Vec::with_capacity(n),
+            party_subideo: Vec::with_capacity(n),
+            party_seats_bps: Vec::with_capacity(n),
+            coalition_mask: Vec::with_capacity(n),
+            coalition_cost_paid: Vec::with_capacity(n),
+            law_stance: Vec::with_capacity(n),
+            law_changed_tick: Vec::with_capacity(n),
+            faction_id: Vec::with_capacity(n),
+            faction_opinion: Vec::with_capacity(n),
+            nato_status: Vec::with_capacity(n),
+            nato_applied_tick: Vec::with_capacity(n),
+            nato_reapply_after: Vec::with_capacity(n),
+            nato_blacklisted: Vec::with_capacity(n),
+            nato_article5_until: Vec::with_capacity(n),
+            un_member: Vec::with_capacity(n),
+            un_sc_seat: Vec::with_capacity(n),
+            unsc_cooldown_until: Vec::with_capacity(n),
+            ga_cooldown_until: Vec::with_capacity(n),
+            subject_tier: Vec::with_capacity(n),
+            subject_overlord: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -208,6 +259,29 @@ impl CountryArena {
         self.autonomy_restore_bps.push(Bps(10_000));
         self.autonomy_until.push(0);
         self.last_autonomy_tick.push(crate::influence::NO_TICK);
+        // Phase 2 defaults: a conservative ruling party with a thin majority, 12 laws at
+        // their middle stance, no factions, UN member, no NATO status, independent subject.
+        self.ideology_group.push(2);
+        self.subideology.push(10);
+        self.party_subideo.push([10, 15, 5, 20]);
+        self.party_seats_bps.push([5_500, 2_500, 1_500, 500]);
+        self.coalition_mask.push(1);
+        self.coalition_cost_paid.push([0; 4]);
+        self.law_stance.push([1; 12]);
+        self.law_changed_tick.push([crate::influence::NO_TICK; 12]);
+        self.faction_id.push([0; 3]);
+        self.faction_opinion.push([0; 3]);
+        self.nato_status.push(0);
+        self.nato_applied_tick.push(0);
+        self.nato_reapply_after.push(0);
+        self.nato_blacklisted.push(0);
+        self.nato_article5_until.push(0);
+        self.un_member.push(1);
+        self.un_sc_seat.push(0);
+        self.unsc_cooldown_until.push(0);
+        self.ga_cooldown_until.push(0);
+        self.subject_tier.push(0);
+        self.subject_overlord.push(u32::MAX);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -242,7 +316,28 @@ impl CountryArena {
             self.autonomy_bps,
             self.autonomy_restore_bps,
             self.autonomy_until,
-            self.last_autonomy_tick
+            self.last_autonomy_tick,
+            self.ideology_group,
+            self.subideology,
+            self.party_subideo,
+            self.party_seats_bps,
+            self.coalition_mask,
+            self.coalition_cost_paid,
+            self.law_stance,
+            self.law_changed_tick,
+            self.faction_id,
+            self.faction_opinion,
+            self.nato_status,
+            self.nato_applied_tick,
+            self.nato_reapply_after,
+            self.nato_blacklisted,
+            self.nato_article5_until,
+            self.un_member,
+            self.un_sc_seat,
+            self.unsc_cooldown_until,
+            self.ga_cooldown_until,
+            self.subject_tier,
+            self.subject_overlord
         ) + self
             .inflation_ring
             .iter()
@@ -306,6 +401,55 @@ impl CountryArena {
         self.autonomy_restore_bps.write_canonical(w);
         self.autonomy_until.write_canonical(w);
         self.last_autonomy_tick.write_canonical(w);
+        self.ideology_group.write_canonical(w);
+        self.subideology.write_canonical(w);
+        for row in &self.party_subideo {
+            for v in row {
+                w.write_u8(*v);
+            }
+        }
+        for row in &self.party_seats_bps {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        self.coalition_mask.write_canonical(w);
+        for row in &self.coalition_cost_paid {
+            for v in row {
+                w.write_i32(*v);
+            }
+        }
+        for row in &self.law_stance {
+            for v in row {
+                w.write_u8(*v);
+            }
+        }
+        for row in &self.law_changed_tick {
+            for v in row {
+                w.write_u64(*v);
+            }
+        }
+        for row in &self.faction_id {
+            for v in row {
+                w.write_u8(*v);
+            }
+        }
+        for row in &self.faction_opinion {
+            for v in row {
+                w.write_u8(*v);
+            }
+        }
+        self.nato_status.write_canonical(w);
+        self.nato_applied_tick.write_canonical(w);
+        self.nato_reapply_after.write_canonical(w);
+        self.nato_blacklisted.write_canonical(w);
+        self.nato_article5_until.write_canonical(w);
+        self.un_member.write_canonical(w);
+        self.un_sc_seat.write_canonical(w);
+        self.unsc_cooldown_until.write_canonical(w);
+        self.ga_cooldown_until.write_canonical(w);
+        self.subject_tier.write_canonical(w);
+        self.subject_overlord.write_canonical(w);
     }
 }
 

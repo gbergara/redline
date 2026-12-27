@@ -1,0 +1,36 @@
+{
+  "packHash": "1131424da618668355082616d2206895f589e8ecd146861c7be1969d902a248e",
+  "packs": [
+    {
+      "bytes": 1521,
+      "contentHash": "d5bd67bbb3a0529e7cc0c0223bbc3a1789ce3cdec453afbbacc55a87e9a05c72",
+      "id": "core.history",
+      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
+      "manifestHash": "2237474ed495ce0460065a1ce086d19cca10af62315dd118a45e80e86899e7eb",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 1210,
+      "contentHash": "2d7b9ac14eeb98f446f2a99a5570d162473647943a276d0f157de273b409d9cd",
+      "id": "core.policy",
+      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
+      "manifestHash": "1e26d15de268f28cc7e5b91061c9b36a91a2dc1bf4b5b9b4dab88e35d8ae130a",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    },
+    {
+      "bytes": 500,
+      "contentHash": "4471d0ddbda1718e67de6201db1d05a861b7cd09987dec97bebd14d05bc4e060",
+      "id": "core.world",
+      "locHash": "d53fccb36b64aec07dc2a8b3d0fbaae180419f693d608916e31517ff541db13c",
+      "manifestHash": "e8d0252f3d828e841fba1ebb3ec893fab07400701d3cbe393313eba6d3e77019",
+      "ruleVersion": 1,
+      "schema": 1,
+      "version": 1
+    }
+  ],
+  "schema": 1
+}
