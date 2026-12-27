@@ -14,6 +14,8 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
 
 ## Status
 
+**Roadmap & open work:** [GitHub issues #1–#24](https://github.com/gbergara/redline/issues) — [#24](https://github.com/gbergara/redline/issues/24) is the ordered tracking index (P1 now → P4 release). The next dependency is C3: moving the legacy TypeScript map campaign layer into Rust.
+
 **v1.0 roadmap at 90% — Phase 0 kernel 97%, Phase 1 static vertical slice 100%, Phase 2 statecraft core 86%, Phase 3 war & operations 92%, Phase 4 content cut & release 82% (see the [worklog](docs/worklog/index.html)).** The workspace carries the deterministic Rust→WASM simulation, the map-first React + Vite client with the PixiJS 8 visual overhaul (real Equal Earth geography, terrain shader, unit miniatures, procedural audio, illustrated events and a character system), **simulation-owned campaign systems** (force structure, equipment market, designers, intelligence, research, decisions and AI in Rust, driven by an editable YAML data pack), a landing screen with a searchable Game Guide and First 30 Days walkthrough, the content compiler with seven authored packs, the 193-nation / 1,268-state map generator, the war/operations runtime and the release/Stability tooling: The workspace carries the deterministic Rust→WASM simulation, the map-first React + Vite client with the PixiJS 8 visual overhaul (real Equal Earth geography, terrain shader, unit miniatures, procedural audio, illustrated events and a character system), the content compiler with seven authored packs, the 193-nation / 1,268-state map generator, the war/operations runtime and the release/Stability tooling:
 
 - **Engine (`dzygar-*`, never imports `redline-*`):**
