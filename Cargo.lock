@@ -324,6 +324,7 @@ dependencies = [
  "dzygar-proto",
  "dzygar-snapshot",
  "dzygar-world",
+ "redline-ai",
 ]
 
 [[package]]

@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 6;
+pub const RULE_VERSION: u16 = 7;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -200,30 +200,45 @@ impl RuleSet for RedlineRules {
     ) -> MergeOutcome {
         // The driver hands patches over in plan order; every phase module asserts ascending keys.
         match phase {
-            0 => phases::economy::merge(
-                world,
-                collect(patches, |p| match p {
-                    Patch::Economy(x) => Some(x),
-                    _ => None,
-                }),
-                cx,
-            ),
-            1 => phases::politics::merge(
-                world,
-                collect(patches, |p| match p {
-                    Patch::Politics(x) => Some(x),
-                    _ => None,
-                }),
-                cx,
-            ),
-            2 => phases::diplomacy::merge(
-                world,
-                collect(patches, |p| match p {
-                    Patch::Diplomacy(x) => Some(x),
-                    _ => None,
-                }),
-                cx,
-            ),
+            0 => {
+                let touched = weekly_touched_slots(&patches, cx, 0);
+                let out = phases::economy::merge(
+                    world,
+                    collect(patches, |p| match p {
+                        Patch::Economy(x) => Some(x),
+                        _ => None,
+                    }),
+                    cx,
+                );
+                refresh_signals(world, &touched);
+                out
+            }
+            1 => {
+                let touched = weekly_touched_slots(&patches, cx, 1);
+                let out = phases::politics::merge(
+                    world,
+                    collect(patches, |p| match p {
+                        Patch::Politics(x) => Some(x),
+                        _ => None,
+                    }),
+                    cx,
+                );
+                refresh_signals(world, &touched);
+                out
+            }
+            2 => {
+                let touched = weekly_touched_slots(&patches, cx, 2);
+                let out = phases::diplomacy::merge(
+                    world,
+                    collect(patches, |p| match p {
+                        Patch::Diplomacy(x) => Some(x),
+                        _ => None,
+                    }),
+                    cx,
+                );
+                refresh_signals(world, &touched);
+                out
+            }
             3 => phases::influence::merge(
                 world,
                 collect(patches, |p| match p {
@@ -285,6 +300,7 @@ impl RuleSet for RedlineRules {
                 let slot = country.slot();
                 world.countries.stability[slot] = *value;
                 world.countries.dirty.set(slot as u32);
+                crate::signals::refresh_country_signals(world, slot as u32);
                 Ok(())
             }
             Cmd::AddTreasury { country, delta } => {
@@ -316,6 +332,8 @@ impl RuleSet for RedlineRules {
                 }
                 let s = front.slot();
                 world.fronts.posture[s] = *posture;
+                world.fronts.manual_order[s] = 1;
+                world.fronts.wake.clear(s as u32);
                 world.fronts.dirty.set(s as u32);
                 Ok(())
             }
@@ -378,6 +396,33 @@ impl RuleSet for RedlineRules {
     fn decode_snapshot(bytes: &[u8]) -> Result<Self::World, SimError> {
         crate::snapshot::decode_world(bytes)
             .map_err(|_| SimError::Unsupported("sim.snapshotCorrupt"))
+    }
+}
+
+/// Countries touched by economy/politics/diplomacy patches on weekly cadence, used to publish
+/// crisis signal crossings through the inverted index (empty on non-Monday ticks).
+fn weekly_touched_slots(patches: &[Patch], cx: &TickCtx, phase: usize) -> Vec<u32> {
+    if !cx.day().is_weekly() || cx.tick < crate::signals::SIGNAL_EPOCH_TICK {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for p in patches {
+        let slot = match (phase, p) {
+            (0, Patch::Economy(x)) => Some(x.slot),
+            (1, Patch::Politics(x)) => Some(x.slot),
+            (2, Patch::Diplomacy(x)) => Some(x.slot),
+            _ => None,
+        };
+        if let Some(s) = slot {
+            out.push(s);
+        }
+    }
+    out
+}
+
+fn refresh_signals(world: &mut World, slots: &[u32]) {
+    for &slot in slots {
+        crate::signals::refresh_country_signals(world, slot);
     }
 }
 

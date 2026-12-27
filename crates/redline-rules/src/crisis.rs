@@ -22,6 +22,8 @@ use crate::world::World;
 
 /// Number of built-in crisis cards (one bit per card in the country masks).
 pub const CRISIS_COUNT: usize = 6;
+/// Bitmask with every built-in card bit set.
+pub const ALL_CARDS_MASK: u8 = (1u8 << CRISIS_COUNT) - 1;
 
 /// Fixed-point effects applied to the country when a card fires (or its alt fallback).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]

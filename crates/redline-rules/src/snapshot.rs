@@ -12,12 +12,11 @@ use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena
 use crate::supply::StateNetwork;
 use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
-/// Magic + layout version of the Redline world snapshot body. v5 combines the Phase 1 slice
-/// columns (policy slots, crisis masks, autonomy, front posture/status) with the Phase 2
-/// statecraft state (politics, UN, NATO, subjects) and the Phase 3 state-level supply network,
-/// occupation set, front anchors and reserves.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW5";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 5;
+/// Magic + layout version of the Redline world snapshot body. v6 adds the Phase 3 runtime
+/// integration state: air/naval mission pools, nuclear stockpiles/deterrence scores, crisis
+/// signal wake masks, front wake bitsets/manual orders and the AI front sweep cursor.
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW6";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 6;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -134,6 +133,7 @@ pub fn encode_world(world: &World) -> Vec<u8> {
         w.write_u32(row.event_id);
         w.write_u32(row.country);
     }
+    w.write_u32(world.front_cursor);
 
     write_slots(&mut w, &world.country_slots).expect("slot table fits u32");
     write_slots(&mut w, &world.state_slots).expect("slot table fits u32");
@@ -234,6 +234,16 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u64_slice(&c.ga_cooldown_until).expect("fits u32");
     w.write_blob(&c.subject_tier).expect("fits u32");
     w.write_u32_slice(&c.subject_overlord).expect("fits u32");
+    write_i32s(&mut w, &c.air_pool_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &c.naval_pool_bps, |v| v.0).expect("fits u32");
+    let warheads: Vec<u32> = c.warheads.iter().map(|v| u32::from(*v)).collect();
+    w.write_u32_slice(&warheads).expect("fits u32");
+    write_i32s(&mut w, &c.survivable_fraction_bps, |v| v.0).expect("fits u32");
+    let deterrence: Vec<u32> = c.deterrence_score.iter().map(|v| u32::from(*v)).collect();
+    w.write_u32_slice(&deterrence).expect("fits u32");
+    w.write_blob(&c.crisis_dirty_mask).expect("fits u32");
+    w.write_blob(&c.crisis_signal_state).expect("fits u32");
+    write_bitset(&mut w, &c.crisis_dirty).expect("fits u32");
     write_bitset(&mut w, &c.dirty).expect("fits u32");
 
     // States.
@@ -265,6 +275,10 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u32_slice(&f.state_b).expect("fits u32");
     w.write_i32_slice(&f.reserves_a).expect("fits u32");
     w.write_i32_slice(&f.reserves_b).expect("fits u32");
+    w.write_blob(&f.manual_order).expect("fits u32");
+    w.write_blob(&f.cut_a).expect("fits u32");
+    w.write_blob(&f.cut_b).expect("fits u32");
+    write_bitset(&mut w, &f.wake).expect("fits u32");
     write_bitset(&mut w, &f.dirty).expect("fits u32");
 
     // Influence edges.
@@ -365,6 +379,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     if due_head > due_rows.len() {
         return Err(SnapshotError::Corrupt("due_head"));
     }
+    let front_cursor = r.read_u32()?;
 
     let country_slots = read_slots(&mut r)?;
     let state_slots = read_slots(&mut r)?;
@@ -496,6 +511,24 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let ga_cooldown_until = r.read_u64_vec()?;
     let subject_tier = r.read_blob()?.to_vec();
     let subject_overlord = r.read_u32_vec()?;
+    let air_pool_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let naval_pool_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let warheads_raw = r.read_u32_vec()?;
+    let warheads: Vec<u16> = warheads_raw
+        .into_iter()
+        .map(u16::try_from)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| SnapshotError::Corrupt("warheads"))?;
+    let survivable_fraction_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let deterrence_raw = r.read_u32_vec()?;
+    let deterrence_score: Vec<u16> = deterrence_raw
+        .into_iter()
+        .map(u16::try_from)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| SnapshotError::Corrupt("deterrence_score"))?;
+    let crisis_dirty_mask = r.read_blob()?.to_vec();
+    let crisis_signal_state = r.read_blob()?.to_vec();
+    let crisis_dirty = read_bitset(&mut r)?;
     let country_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("treasury", treasury.len()),
@@ -552,6 +585,13 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("ga_cooldown_until", ga_cooldown_until.len()),
         ("subject_tier", subject_tier.len()),
         ("subject_overlord", subject_overlord.len()),
+        ("air_pool_bps", air_pool_bps.len()),
+        ("naval_pool_bps", naval_pool_bps.len()),
+        ("warheads", warheads.len()),
+        ("survivable_fraction_bps", survivable_fraction_bps.len()),
+        ("deterrence_score", deterrence_score.len()),
+        ("crisis_dirty_mask", crisis_dirty_mask.len()),
+        ("crisis_signal_state", crisis_signal_state.len()),
     ] {
         check_len(c_rows, len, name)?;
     }
@@ -609,6 +649,14 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ga_cooldown_until,
         subject_tier,
         subject_overlord,
+        air_pool_bps,
+        naval_pool_bps,
+        warheads,
+        survivable_fraction_bps,
+        deterrence_score,
+        crisis_dirty_mask,
+        crisis_signal_state,
+        crisis_dirty,
         dirty: country_dirty,
     };
 
@@ -670,6 +718,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let state_b = r.read_u32_vec()?;
     let reserves_a = r.read_i32_vec()?;
     let reserves_b = r.read_i32_vec()?;
+    let manual_order = r.read_blob()?.to_vec();
+    let cut_a = r.read_blob()?.to_vec();
+    let cut_b = r.read_blob()?.to_vec();
+    let wake = read_bitset(&mut r)?;
     let front_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("front a", a.len()),
@@ -684,6 +736,9 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("state_b", state_b.len()),
         ("reserves_a", reserves_a.len()),
         ("reserves_b", reserves_b.len()),
+        ("manual_order", manual_order.len()),
+        ("cut_a", cut_a.len()),
+        ("cut_b", cut_b.len()),
     ] {
         check_len(f_rows, len, name)?;
     }
@@ -700,6 +755,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         state_b,
         reserves_a,
         reserves_b,
+        manual_order,
+        cut_a,
+        cut_b,
+        wake,
         dirty: front_dirty,
     };
 
@@ -799,8 +858,11 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         un_last_result_tick,
         network,
         occupied_states,
+        country_buckets: vec![Vec::new(); STAGGER_BUCKETS],
+        crisis_signal_index: crate::signals::crisis_signal_index(),
+        front_cursor,
     };
-    world.rebuild_influence_buckets();
+    world.rebuild_derived();
     Ok(world)
 }
 

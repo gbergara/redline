@@ -144,6 +144,23 @@ pub struct CountryArena {
     /// Subject ladder tier (0 independent, 1..4 ladder) and overlord slot (`u32::MAX` none).
     pub subject_tier: Vec<u8>,
     pub subject_overlord: Vec<u32>,
+    // --- Phase 3 integration: air/naval mission pools, nuclear deterrence, signal wake masks --
+    /// Theatre air mission pool 0..=10 000 bps (updated by the L2/AI phase).
+    pub air_pool_bps: Vec<Bps>,
+    /// Theatre naval mission pool 0..=10 000 bps (updated by the L2/AI phase).
+    pub naval_pool_bps: Vec<Bps>,
+    /// Nuclear warhead stockpile.
+    pub warheads: Vec<u16>,
+    /// Survivable second-strike fraction in bps.
+    pub survivable_fraction_bps: Vec<Bps>,
+    /// Derived nuclear deterrence score (`NUC.DETERRENCE`).
+    pub deterrence_score: Vec<u16>,
+    /// Per-country bitmask of crisis cards due for evaluation (6 bits).
+    pub crisis_dirty_mask: Vec<u8>,
+    /// Last published crisis signal bucket mask (6 bits, inverted-index source).
+    pub crisis_signal_state: Vec<u8>,
+    /// Sparse set of countries with any dirty crisis card bit (ascending iteration, no scans).
+    pub crisis_dirty: BitSet,
     pub dirty: BitSet,
 }
 
@@ -210,6 +227,14 @@ impl CountryArena {
             ga_cooldown_until: Vec::with_capacity(n),
             subject_tier: Vec::with_capacity(n),
             subject_overlord: Vec::with_capacity(n),
+            air_pool_bps: Vec::with_capacity(n),
+            naval_pool_bps: Vec::with_capacity(n),
+            warheads: Vec::with_capacity(n),
+            survivable_fraction_bps: Vec::with_capacity(n),
+            deterrence_score: Vec::with_capacity(n),
+            crisis_dirty_mask: Vec::with_capacity(n),
+            crisis_signal_state: Vec::with_capacity(n),
+            crisis_dirty: BitSet::with_capacity(rows),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -225,6 +250,7 @@ impl CountryArena {
     }
 
     pub fn push(&mut self, c: CountryInit) {
+        let slot = self.tag.len() as u32;
         self.tag.push(c.tag);
         self.treasury.push(c.treasury);
         self.debt.push(c.debt);
@@ -282,6 +308,16 @@ impl CountryArena {
         self.ga_cooldown_until.push(0);
         self.subject_tier.push(0);
         self.subject_overlord.push(u32::MAX);
+        self.air_pool_bps.push(Bps(0));
+        self.naval_pool_bps.push(Bps(0));
+        self.warheads.push(0);
+        self.survivable_fraction_bps.push(Bps(0));
+        self.deterrence_score.push(0);
+        // Every new country starts with all crisis cards queued for its first evaluation;
+        // later updates wake cards through the inverted signal index.
+        self.crisis_dirty_mask.push(crate::crisis::ALL_CARDS_MASK);
+        self.crisis_signal_state.push(0);
+        self.crisis_dirty.set(slot);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -337,13 +373,21 @@ impl CountryArena {
             self.unsc_cooldown_until,
             self.ga_cooldown_until,
             self.subject_tier,
-            self.subject_overlord
+            self.subject_overlord,
+            self.air_pool_bps,
+            self.naval_pool_bps,
+            self.warheads,
+            self.survivable_fraction_bps,
+            self.deterrence_score,
+            self.crisis_dirty_mask,
+            self.crisis_signal_state
         ) + self
             .inflation_ring
             .iter()
             .map(|r| core::mem::size_of_val(r.as_slice()))
             .sum::<usize>()
             + core::mem::size_of_val(self.dirty.words())
+            + core::mem::size_of_val(self.crisis_dirty.words())
     }
 
     /// Current annual inflation in bps: mean of the four quarterly prints in the ring.
@@ -450,6 +494,14 @@ impl CountryArena {
         self.ga_cooldown_until.write_canonical(w);
         self.subject_tier.write_canonical(w);
         self.subject_overlord.write_canonical(w);
+        self.air_pool_bps.write_canonical(w);
+        self.naval_pool_bps.write_canonical(w);
+        self.warheads.write_canonical(w);
+        self.survivable_fraction_bps.write_canonical(w);
+        self.deterrence_score.write_canonical(w);
+        self.crisis_dirty_mask.write_canonical(w);
+        self.crisis_signal_state.write_canonical(w);
+        self.crisis_dirty.write_canonical(w);
     }
 }
 
@@ -582,6 +634,13 @@ pub struct FrontArena {
     /// Reserve strength available to the attacker and defender sides (bps-like points).
     pub reserves_a: Vec<i32>,
     pub reserves_b: Vec<i32>,
+    /// 1 when a player command owns the posture (AI L2 must not overwrite it).
+    pub manual_order: Vec<u8>,
+    /// Cut flags for the attacker and defender sides (1 = network target is zero).
+    pub cut_a: Vec<u8>,
+    pub cut_b: Vec<u8>,
+    /// Sparse wake bitset set by signal crossings (supply cut/risk, strength risk).
+    pub wake: BitSet,
     pub dirty: BitSet,
 }
 
@@ -601,6 +660,10 @@ impl FrontArena {
             state_b: Vec::with_capacity(n),
             reserves_a: Vec::with_capacity(n),
             reserves_b: Vec::with_capacity(n),
+            manual_order: Vec::with_capacity(n),
+            cut_a: Vec::with_capacity(n),
+            cut_b: Vec::with_capacity(n),
+            wake: BitSet::with_capacity(rows),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -643,6 +706,9 @@ impl FrontArena {
         self.state_b.push(state_b);
         self.reserves_a.push(reserves_a);
         self.reserves_b.push(reserves_b);
+        self.manual_order.push(0);
+        self.cut_a.push(0);
+        self.cut_b.push(0);
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -658,8 +724,12 @@ impl FrontArena {
             self.state_a,
             self.state_b,
             self.reserves_a,
-            self.reserves_b
+            self.reserves_b,
+            self.manual_order,
+            self.cut_a,
+            self.cut_b
         ) + core::mem::size_of_val(self.dirty.words())
+            + core::mem::size_of_val(self.wake.words())
     }
 
     pub fn write_canonical(&self, w: &mut CanonicalHasher) {
@@ -675,6 +745,10 @@ impl FrontArena {
         self.state_b.write_canonical(w);
         self.reserves_a.write_canonical(w);
         self.reserves_b.write_canonical(w);
+        self.manual_order.write_canonical(w);
+        self.cut_a.write_canonical(w);
+        self.cut_b.write_canonical(w);
+        self.wake.write_canonical(w);
     }
 }
 

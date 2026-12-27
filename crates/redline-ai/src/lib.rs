@@ -22,6 +22,12 @@ pub const TASK_CLASS_FRONT: u8 = 2;
 pub const TASK_CLASS_RESPONDER: u8 = 3;
 /// Hard cap on front orders the L2 commander issues per weekly pass (paper §06: 96 segments).
 pub const MAX_FRONT_ORDERS_PER_WEEK: usize = 96;
+/// Front commands funded per work credit (weekly sweep share; authored AI.BUDGET).
+pub const FRONT_CALLS_PER_CREDIT: u32 = 7;
+/// Event-responder evaluations funded per work credit (authored AI.BUDGET).
+pub const RESPONDER_CALLS_PER_CREDIT: u32 = 16;
+/// Hard per-tick cap on L3 responder calls (authored AI.BUDGET).
+pub const MAX_RESPONDER_CALLS_PER_TICK: u32 = 512;
 
 /// Deterministic work credits for one tick (1 credit ≈ one cabinet / front / responder call).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -47,6 +53,26 @@ impl AiBudget {
             credits: max_cabinet as u32 * 2,
             max_cabinet,
             emergency_micros: 4_000,
+        }
+    }
+
+    /// Deterministic weekly L2 front-commander call quota funded by this budget.
+    pub const fn front_quota(&self) -> u32 {
+        let q = self.credits.saturating_mul(FRONT_CALLS_PER_CREDIT);
+        if q > MAX_FRONT_ORDERS_PER_WEEK as u32 {
+            MAX_FRONT_ORDERS_PER_WEEK as u32
+        } else {
+            q
+        }
+    }
+
+    /// Deterministic L3 responder evaluation quota funded by this budget.
+    pub const fn responder_quota(&self) -> u32 {
+        let q = self.credits.saturating_mul(RESPONDER_CALLS_PER_CREDIT);
+        if q > MAX_RESPONDER_CALLS_PER_TICK {
+            MAX_RESPONDER_CALLS_PER_TICK
+        } else {
+            q
         }
     }
 }
@@ -248,6 +274,21 @@ mod tests {
             score_action(&table, &[8_000], hesitate),
             dzygar_core::Bps(4_000)
         );
+    }
+
+    #[test]
+    fn budgets_fund_bounded_front_and_responder_quotas() {
+        let s = AiBudget::for_world(193);
+        assert_eq!(s.front_quota(), 96);
+        assert_eq!(s.responder_quota(), 224);
+        let small = AiBudget::for_world(12);
+        assert_eq!(small.front_quota(), 14);
+        assert_eq!(small.responder_quota(), 32);
+        let huge = AiBudget::for_world(100_000);
+        assert_eq!(huge.front_quota(), 96);
+        assert_eq!(huge.responder_quota(), 512);
+        assert_eq!(AiBudget::for_world(0).front_quota(), 0);
+        assert_eq!(AiBudget::for_world(0).responder_quota(), 0);
     }
 
     #[test]

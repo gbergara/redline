@@ -19,6 +19,7 @@ pub mod phases;
 pub mod policy;
 pub mod politics;
 pub mod rules;
+pub mod signals;
 pub mod snapshot;
 pub mod supply;
 pub mod templates;
