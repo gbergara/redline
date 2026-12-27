@@ -9,12 +9,14 @@ use dzygar_snapshot::{ByteReader, ByteWriter, SnapshotError};
 use dzygar_world::{BitSet, Slots};
 
 use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena};
+use crate::supply::StateNetwork;
 use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
-/// Magic + layout version of the Redline world snapshot body. v3 adds policy slots, crisis
-/// masks, the subject-autonomy columns and expiry queue, and front posture/status.
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW3";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 3;
+/// Magic + layout version of the Redline world snapshot body. v4 adds the state-level supply
+/// network (depots, control/resistance/garrison columns, adjacency topology), front state
+/// anchors and reserves, and the active occupation set.
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW4";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 4;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -174,6 +176,10 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     write_i32s(&mut w, &s.unrest_bps, |v| v.0).expect("fits u32");
     write_i32s(&mut w, &s.supply_bps, |v| v.0).expect("fits u32");
     w.write_blob(&s.terrain).expect("fits u32");
+    write_i32s(&mut w, &s.depot_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &s.control_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &s.resistance_bps, |v| v.0).expect("fits u32");
+    write_i32s(&mut w, &s.garrison_bps, |v| v.0).expect("fits u32");
     write_bitset(&mut w, &s.dirty).expect("fits u32");
 
     // Fronts.
@@ -186,6 +192,10 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     write_i32s(&mut w, &f.supply_b, |v| v.0).expect("fits u32");
     w.write_blob(&f.posture).expect("fits u32");
     w.write_blob(&f.status).expect("fits u32");
+    w.write_u32_slice(&f.state_a).expect("fits u32");
+    w.write_u32_slice(&f.state_b).expect("fits u32");
+    w.write_i32_slice(&f.reserves_a).expect("fits u32");
+    w.write_i32_slice(&f.reserves_b).expect("fits u32");
     write_bitset(&mut w, &f.dirty).expect("fits u32");
 
     // Influence edges.
@@ -194,6 +204,13 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     w.write_u32_slice(&e.target).expect("fits u32");
     write_i32s(&mut w, &e.share_bps, |v| v.0).expect("fits u32");
     write_bitset(&mut w, &e.dirty).expect("fits u32");
+
+    // State supply network topology + active occupation set.
+    w.write_u32_slice(&world.network.offsets).expect("fits u32");
+    w.write_u32_slice(&world.network.neighbors)
+        .expect("fits u32");
+    write_i32s(&mut w, &world.network.rail_bps, |v| v.0).expect("fits u32");
+    w.write_u32_slice(&world.occupied_states).expect("fits u32");
 
     w.into_vec()
 }
@@ -407,6 +424,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let unrest_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let supply_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let terrain = r.read_blob()?.to_vec();
+    let depot_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let control_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let resistance_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let garrison_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let state_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("owner", owner.len()),
@@ -416,6 +437,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("unrest_bps", unrest_bps.len()),
         ("supply_bps", supply_bps.len()),
         ("terrain", terrain.len()),
+        ("depot_bps", depot_bps.len()),
+        ("control_bps", control_bps.len()),
+        ("resistance_bps", resistance_bps.len()),
+        ("garrison_bps", garrison_bps.len()),
     ] {
         check_len(s_rows, len, name)?;
     }
@@ -427,6 +452,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         unrest_bps,
         supply_bps,
         terrain,
+        depot_bps,
+        control_bps,
+        resistance_bps,
+        garrison_bps,
         dirty: state_dirty,
     };
 
@@ -440,6 +469,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
     let supply_b = i32_vec_to_bps(r.read_i32_vec()?);
     let posture = r.read_blob()?.to_vec();
     let status = r.read_blob()?.to_vec();
+    let state_a = r.read_u32_vec()?;
+    let state_b = r.read_u32_vec()?;
+    let reserves_a = r.read_i32_vec()?;
+    let reserves_b = r.read_i32_vec()?;
     let front_dirty = read_bitset(&mut r)?;
     for (name, len) in [
         ("front a", a.len()),
@@ -450,6 +483,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("supply_b", supply_b.len()),
         ("posture", posture.len()),
         ("status", status.len()),
+        ("state_a", state_a.len()),
+        ("state_b", state_b.len()),
+        ("reserves_a", reserves_a.len()),
+        ("reserves_b", reserves_b.len()),
     ] {
         check_len(f_rows, len, name)?;
     }
@@ -462,6 +499,10 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         supply_b,
         posture,
         status,
+        state_a,
+        state_b,
+        reserves_a,
+        reserves_b,
         dirty: front_dirty,
     };
 
@@ -485,6 +526,42 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         dirty: edge_dirty,
     };
 
+    // State supply network topology + active occupation set.
+    let offsets = r.read_u32_vec()?;
+    let neighbors = r.read_u32_vec()?;
+    let rail_bps = i32_vec_to_bps(r.read_i32_vec()?);
+    let occupied_states = r.read_u32_vec()?;
+    if offsets.len() != s_rows + 1 {
+        return Err(SnapshotError::Corrupt("network offsets"));
+    }
+    if neighbors.len() != rail_bps.len() {
+        return Err(SnapshotError::Corrupt("network arcs"));
+    }
+    if offsets.first().copied() != Some(0) {
+        return Err(SnapshotError::Corrupt("network offsets"));
+    }
+    for w in offsets.windows(2) {
+        if w[0] > w[1] || w[1] as usize > neighbors.len() {
+            return Err(SnapshotError::Corrupt("network offsets"));
+        }
+    }
+    if offsets.last().copied().unwrap_or(0) as usize != neighbors.len() {
+        return Err(SnapshotError::Corrupt("network offsets"));
+    }
+    if neighbors.iter().any(|&n| n as usize >= s_rows) {
+        return Err(SnapshotError::Corrupt("network target"));
+    }
+    if occupied_states.iter().any(|&s| s as usize >= s_rows)
+        || occupied_states.windows(2).any(|w| w[0] >= w[1])
+    {
+        return Err(SnapshotError::Corrupt("occupied states"));
+    }
+    let network = StateNetwork {
+        offsets,
+        neighbors,
+        rail_bps,
+    };
+
     r.expect_end()?;
 
     let mut world = World {
@@ -503,6 +580,8 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         blocs,
         autonomy_expiries,
         autonomy_expiry_head,
+        network,
+        occupied_states,
     };
     world.rebuild_influence_buckets();
     Ok(world)

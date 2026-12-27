@@ -8,6 +8,9 @@ use dzygar_world::{CanonicalState, Slots};
 
 use crate::arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
 use crate::ids::{CountryKind, EdgeKind, FrontKind, StateKind};
+use crate::occupation::OCC_DEFAULT_GARRISON_BPS;
+use crate::supply::{SUPPLY_DEPOT_CAPACITY_BPS, StateNetwork};
+use crate::war::RESERVE_INITIAL;
 
 /// Reserved world-generation purpose tag (not used inside ticks).
 pub const PURP_WORLDGEN: u16 = 0;
@@ -54,6 +57,10 @@ pub struct World {
     /// `autonomy_expiry_head` by the Events phase (no whole-country scans).
     pub autonomy_expiries: Vec<(u64, u32)>,
     pub autonomy_expiry_head: usize,
+    /// Static state adjacency + corridor rail levels (supply network topology).
+    pub network: StateNetwork,
+    /// Sorted list of state slots controlled by a foreign power (active occupation set).
+    pub occupied_states: Vec<u32>,
 }
 
 /// Entity counts for one Scale-Lab rung (Appendix C).
@@ -230,6 +237,8 @@ impl World {
             blocs: Vec::new(),
             autonomy_expiries: Vec::new(),
             autonomy_expiry_head: 0,
+            network: StateNetwork::default(),
+            occupied_states: Vec::new(),
         };
 
         for i in 0..counts.nations {
@@ -283,6 +292,12 @@ impl World {
             let id = w.state_slots.alloc::<StateKind>();
             debug_assert_eq!(id.slot(), i as usize);
             let owner = i % counts.nations;
+            let row = i / counts.nations;
+            let depot = if row == 0 {
+                SUPPLY_DEPOT_CAPACITY_BPS
+            } else {
+                0
+            };
             w.states.push(
                 owner,
                 owner,
@@ -291,9 +306,32 @@ impl World {
                 Bps(val(seed, i, 22, 2_001) as i32),
                 Bps(5_000 + val(seed, i, 23, 5_001) as i32),
                 val(seed, i, 24, 5) as u8,
+                Bps(depot),
+                Bps(10_000),
+                Bps(0),
+                Bps(OCC_DEFAULT_GARRISON_BPS),
             );
         }
 
+        // State adjacency: a rows × nations grid. Vertical edges connect a country's own
+        // states (row 0 holds its depot); horizontal edges are borders between neighbours.
+        let mut edges: Vec<(u32, u32, Bps)> =
+            Vec::with_capacity(counts.states.saturating_mul(2) as usize);
+        for i in 0..counts.states {
+            if i.saturating_add(counts.nations) < counts.states {
+                edges.push((i, i + counts.nations, Bps(8_000 + (i % 4) as i32 * 400)));
+            }
+            let col = i % counts.nations;
+            if col + 1 < counts.nations && i + 1 < counts.states {
+                edges.push((i, i + 1, Bps(7_000 + (i % 3) as i32 * 500)));
+            }
+        }
+
+        let anchor_row = if counts.states >= counts.nations.saturating_mul(2) {
+            1
+        } else {
+            0
+        };
         for i in 0..counts.fronts {
             let id = w.front_slots.alloc::<FrontKind>();
             debug_assert_eq!(id.slot(), i as usize);
@@ -304,6 +342,16 @@ impl World {
             }
             let raw_a = (a) & 0x00FF_FFFF; // generation 0 for every synthetic country
             let raw_b = (b) & 0x00FF_FFFF;
+            let mut state_a = anchor_row * counts.nations + a;
+            if state_a >= counts.states {
+                state_a = a % counts.states;
+            }
+            let mut state_b = anchor_row * counts.nations + b;
+            if state_b >= counts.states {
+                state_b = b % counts.states;
+            }
+            // The front's two states share a corridor/border edge.
+            edges.push((state_a, state_b, Bps(8_500)));
             w.fronts.push(
                 raw_a,
                 raw_b,
@@ -313,8 +361,13 @@ impl World {
                 Bps(6_000 + val(seed, i, 33, 4_001) as i32),
                 crate::war::POSTURE_HOLD,
                 0,
+                state_a,
+                state_b,
+                RESERVE_INITIAL,
+                RESERVE_INITIAL,
             );
         }
+        w.network = StateNetwork::from_undirected(counts.states as usize, &edges);
 
         for i in 0..counts.influence_edges {
             let id = w.edge_slots.alloc::<EdgeKind>();
@@ -594,6 +647,8 @@ impl World {
             blocs: Vec::with_capacity(3),
             autonomy_expiries: Vec::new(),
             autonomy_expiry_head: 0,
+            network: StateNetwork::default(),
+            occupied_states: Vec::new(),
         };
 
         for (i, n) in S12.iter().enumerate() {
@@ -632,6 +687,8 @@ impl World {
             let owner = i / S12_STATES_PER_NATION;
             // Deterministic authored state profile from the state slot (no RNG dependency).
             let j = i % S12_STATES_PER_NATION;
+            // Each nation's border state carries its depot (j = 4).
+            let depot = if j == 4 { SUPPLY_DEPOT_CAPACITY_BPS } else { 0 };
             w.states.push(
                 owner,
                 owner,
@@ -640,8 +697,29 @@ impl World {
                 Bps(500 + ((i % 7) as i32) * 150),
                 Bps(7_500 + ((i % 5) as i32) * 500),
                 (i % 5) as u8,
+                Bps(depot),
+                Bps(10_000),
+                Bps(0),
+                Bps(OCC_DEFAULT_GARRISON_BPS),
             );
         }
+        // Authored corridor graph: a rail chain inside every nation plus the RUS–POL border.
+        let mut edges: Vec<(u32, u32, Bps)> = Vec::with_capacity(total_states as usize + 4);
+        for n in 0..12u32 {
+            let base = n * S12_STATES_PER_NATION;
+            for j in 0..(S12_STATES_PER_NATION - 1) {
+                let rail = match j {
+                    0 => 9_000,
+                    1 => 8_500,
+                    2 => 8_000,
+                    _ => 8_000,
+                };
+                edges.push((base + j, base + j + 1, Bps(rail)));
+            }
+        }
+        // RUS anchor state 14 borders POL anchor state 54.
+        edges.push((14, 54, Bps(9_000)));
+        w.network = StateNetwork::from_undirected(total_states as usize, &edges);
 
         // One authored land front for the slice: RUS (slot 2) facing POL (slot 10) on the
         // border, standing at Hold until a posture order changes it.
@@ -656,6 +734,10 @@ impl World {
             Bps(9_000),
             crate::war::POSTURE_HOLD,
             0,
+            14,
+            54,
+            RESERVE_INITIAL,
+            RESERVE_INITIAL,
         );
 
         let mut bloc = |tag: &[u8; 8], members: &[u8]| {
@@ -672,6 +754,20 @@ impl World {
         bloc(b"EU\0\0\0\0\0\0", &EU_MEMBERS);
         bloc(b"BRICS\0\0\0", &BRICS_MEMBERS);
         w
+    }
+
+    /// Insert a state into the sorted occupied set (no-op when already present).
+    pub fn mark_occupied(&mut self, state: u32) {
+        if let Err(pos) = self.occupied_states.binary_search(&state) {
+            self.occupied_states.insert(pos, state);
+        }
+    }
+
+    /// Remove a state from the sorted occupied set.
+    pub fn clear_occupied(&mut self, state: u32) {
+        if let Ok(pos) = self.occupied_states.binary_search(&state) {
+            self.occupied_states.remove(pos);
+        }
     }
 
     /// Live entity counts (for reports).
@@ -709,6 +805,8 @@ impl World {
             + buckets
             + self.blocs.capacity() * core::mem::size_of::<BlocRecord>()
             + self.autonomy_expiries.capacity() * core::mem::size_of::<(u64, u32)>()
+            + self.network.heap_bytes()
+            + self.occupied_states.capacity() * core::mem::size_of::<u32>()
     }
 }
 
@@ -746,6 +844,8 @@ impl CanonicalState for World {
         self.states.write_canonical(w);
         self.fronts.write_canonical(w);
         self.influence.write_canonical(w);
+        self.network.write_canonical(w);
+        self.occupied_states.write_canonical(w);
     }
 }
 

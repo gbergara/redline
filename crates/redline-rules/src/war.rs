@@ -23,6 +23,14 @@ pub const ATTRITION_DIV_ATTACKER: i64 = 250;
 pub const ATTRITION_DIV_DEFENDER: i64 = 200;
 /// Supply recovery per day in the supply phase (bps toward full supply).
 pub const SUPPLY_RECOVERY_PER_DAY_BPS: i32 = 150;
+/// Encircle posture drains this much extra defender supply per combat day (bps).
+pub const ENCIRCLE_DEFENDER_DRAIN_BPS: i32 = 100;
+/// Reinforce posture converts up to this much reserve into strength per day.
+pub const REINFORCE_STRENGTH_GAIN_PER_DAY: i32 = 100;
+/// Initial reserves on a generated front side (bps-like points).
+pub const RESERVE_INITIAL: i32 = 2_000;
+/// Reserve ceiling per front side.
+pub const RESERVE_MAX: i32 = 4_000;
 
 /// WAR.POSTURE — effective-power modifier applied to the attacker's strength × supply.
 #[inline]
@@ -61,6 +69,8 @@ pub struct CombatDay {
     pub loss_b: i32,
     /// Supply drained from the attacker this day (bps).
     pub drain_a: i32,
+    /// Extra supply drained from the defender by an Encircle posture (bps).
+    pub drain_b: i32,
     /// True when the defender collapses to the floor while the attacker is stronger.
     pub broken: bool,
 }
@@ -94,14 +104,33 @@ pub fn resolve_combat_day(
     let loss_a = div_round(i64::from(eff_b), ATTRITION_DIV_ATTACKER) as i32 + (roll / 3) % 3;
     let loss_b = div_round(i64::from(eff_a), ATTRITION_DIV_DEFENDER) as i32 + roll % 3;
     let broken = sb - loss_b <= STRENGTH_MIN && eff_a > eff_b;
+    let drain_b = if posture == POSTURE_ENCIRCLE {
+        ENCIRCLE_DEFENDER_DRAIN_BPS
+    } else {
+        0
+    };
     CombatDay {
         eff_a,
         eff_b,
         loss_a,
         loss_b,
         drain_a: posture_supply_drain_bps(posture),
+        drain_b,
         broken,
     }
+}
+
+/// WAR.REINFORCE — daily strength gained and reserve spent by a Reinforce order.
+///
+/// Transfers at most `REINFORCE_STRENGTH_GAIN_PER_DAY`, limited by the room to `STRENGTH_MAX`
+/// and by the reserves on hand. Returns `(strength_gain, reserve_spent)`.
+pub fn reinforce_transfer(strength: i32, reserves: i32) -> (i32, i32) {
+    if reserves <= 0 || strength >= STRENGTH_MAX {
+        return (0, 0);
+    }
+    let room = (STRENGTH_MAX - strength).max(0);
+    let gain = room.min(reserves).clamp(0, REINFORCE_STRENGTH_GAIN_PER_DAY);
+    (gain, gain)
 }
 
 #[cfg(test)]
