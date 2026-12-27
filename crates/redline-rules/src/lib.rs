@@ -8,19 +8,27 @@
 
 pub mod airnav;
 pub mod arenas;
+pub mod bilateral;
+pub mod corruption;
 pub mod crisis;
+pub mod decisions;
 pub mod diplomacy;
 pub mod economy;
+pub mod history;
 pub mod ids;
+pub mod industry;
 pub mod influence;
 pub mod nuclear;
 pub mod occupation;
 pub mod phases;
 pub mod policy;
 pub mod politics;
+pub mod procedural;
 pub mod rules;
+pub mod sanctions;
 pub mod snapshot;
 pub mod supply;
+pub mod tech;
 pub mod templates;
 pub mod un;
 pub mod war;

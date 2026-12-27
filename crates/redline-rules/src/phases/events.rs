@@ -8,6 +8,7 @@
 use dzygar_flow::{MergeOutcome, TickCtx};
 
 use crate::crisis::{self, CRISIS_COUNT, CrisisEffect, CrisisEvent};
+use crate::history;
 use crate::templates::{self, TEMPLATE_COUNT};
 use crate::world::World;
 
@@ -39,6 +40,12 @@ pub enum EventsPatch {
         slot: u32,
         template: u8,
         effect: Option<CrisisEffect>,
+    },
+    /// Compiled history card evaluation (paper §07): event id, eval kind and pure action.
+    History {
+        event_id: u32,
+        kind: u8,
+        action: history::HistoryAction,
     },
 }
 
@@ -80,11 +87,55 @@ pub fn plan(world: &World, cx: &TickCtx) -> Vec<u32> {
             }
         }
     }
+    // Compiled history cards: timing-wheel rows due now (skipping rows whose window is fully
+    // in the past; merge archives those in one catch-up pass) plus dirty subscribers whose
+    // cadence slot is due now. No catalog walk: only subscribed/due event ids are visited.
+    let mut history_shards: Vec<u32> = Vec::new();
+    let cat = history::catalog();
+    let mode = history::mode_profile(world.campaign_mode);
+    let sched_head = world
+        .history
+        .scheduled_head
+        .min(world.history.scheduled.len());
+    for due in &world.history.scheduled[sched_head..] {
+        if due.tick > cx.tick {
+            break;
+        }
+        if let Some(ev) = cat.event(due.event_id) {
+            let window = history::padded_window(ev, mode);
+            if window.latest < cx.tick || !history::cadence_due(ev, cx.tick) {
+                continue;
+            }
+            history_shards.push(history::encode_history_shard(due.event_id, due.kind));
+        }
+    }
+    for &event_id in &world.history.dirty {
+        if let Some(ev) = cat.event(event_id) {
+            if let Some(cursor) = world.history.cursor(event_id) {
+                if cursor.state == history::HISTORY_DORMANT && history::cadence_due(ev, cx.tick) {
+                    history_shards.push(history::encode_history_shard(
+                        event_id,
+                        history::EVAL_SIGNAL_GATE,
+                    ));
+                }
+            }
+        }
+    }
+    history_shards.sort_unstable();
+    history_shards.dedup();
+    out.extend(history_shards);
     out
 }
 
 pub fn eval(world: &World, shard: u32, cx: &TickCtx) -> EventsPatch {
-    if shard & CRISIS_TAG != 0 {
+    if let Some((event_id, kind)) = history::decode_history_shard(shard) {
+        let action = history::evaluate(world, event_id, kind, cx.tick, cx.seed);
+        EventsPatch::History {
+            event_id,
+            kind,
+            action,
+        }
+    } else if shard & CRISIS_TAG != 0 {
         let slot = (shard & !CRISIS_TAG) >> 8;
         let card = (shard & 0xFF) as usize;
         debug_assert!(card < CRISIS_COUNT);
@@ -118,7 +169,7 @@ pub fn eval(world: &World, shard: u32, cx: &TickCtx) -> EventsPatch {
     }
 }
 
-pub fn merge(world: &mut World, patches: Vec<EventsPatch>, _cx: &TickCtx) -> MergeOutcome {
+pub fn merge(world: &mut World, patches: Vec<EventsPatch>, cx: &TickCtx) -> MergeOutcome {
     let due_head = world.due_head.min(world.due_rows.len());
     let exp_head = world
         .autonomy_expiry_head
@@ -126,6 +177,54 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, _cx: &TickCtx) -> Mer
     let mut due_count = 0usize;
     let mut exp_count = 0usize;
     let mut signals = 0u32;
+
+    // Catch-up pass for history timing-wheel rows due at or before this tick. Rows whose
+    // padded window already ended before this tick never became shards in `plan`; archive
+    // dormant cursors (or route an armed cursor to its alt fallback) here, then drop every
+    // due row (current-window rows are handled by the History patches below).
+    let h_head = world
+        .history
+        .scheduled_head
+        .min(world.history.scheduled.len());
+    let mut h_due_end = h_head;
+    while h_due_end < world.history.scheduled.len()
+        && world.history.scheduled[h_due_end].tick <= cx.tick
+    {
+        h_due_end += 1;
+    }
+    let h_mode = history::mode_profile(world.campaign_mode);
+    let h_cat = history::catalog();
+    let mut overdue: Vec<u32> = Vec::new();
+    let mut reschedule: Vec<history::HistoryDue> = Vec::new();
+    {
+        let due_rows = world.history.scheduled[h_head..h_due_end].to_vec();
+        for due in &due_rows {
+            let Some(ev) = h_cat.event(due.event_id) else {
+                continue;
+            };
+            let window = history::padded_window(ev, h_mode);
+            if window.latest < cx.tick {
+                if !overdue.contains(&due.event_id) {
+                    overdue.push(due.event_id);
+                }
+            } else if !history::cadence_due(ev, cx.tick) {
+                reschedule.push(history::HistoryDue {
+                    tick: history::next_cadence_tick(ev, cx.tick),
+                    event_id: due.event_id,
+                    kind: due.kind,
+                });
+            }
+        }
+    }
+    if h_due_end > h_head {
+        world.history.scheduled.drain(h_head..h_due_end);
+    }
+    world.history.scheduled_head = h_head.min(world.history.scheduled.len());
+    for event_id in overdue {
+        if history::catch_up_overdue(world, event_id, cx.tick) {
+            signals = signals.saturating_add(1);
+        }
+    }
 
     for p in patches {
         match p {
@@ -209,10 +308,23 @@ pub fn merge(world: &mut World, patches: Vec<EventsPatch>, _cx: &TickCtx) -> Mer
                     signals = signals.saturating_add(1);
                 }
             }
+            EventsPatch::History {
+                event_id,
+                kind,
+                action,
+            } => {
+                if history::merge_patch(world, event_id, kind, action, cx.tick) {
+                    signals = signals.saturating_add(1);
+                }
+            }
         }
     }
 
     world.due_head = due_head.saturating_add(due_count);
     world.autonomy_expiry_head = exp_head.saturating_add(exp_count);
+    // Re-arm timing-wheel rows that were due but whose event cadence is not this tick.
+    for due in reschedule {
+        world.history.schedule(due);
+    }
     MergeOutcome { signals }
 }

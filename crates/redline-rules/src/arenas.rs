@@ -144,6 +144,33 @@ pub struct CountryArena {
     /// Subject ladder tier (0 independent, 1..4 ladder) and overlord slot (`u32::MAX` none).
     pub subject_tier: Vec<u8>,
     pub subject_overlord: Vec<u32>,
+    // --- Phase 2 statecraft: compiled-history runtime support ------------------------------
+    /// Diplomatic/event flags (bitset, ids 1..=64 map to bits 0..=63).
+    pub flags: Vec<u64>,
+    /// AI/strategic posture (0..=5 SURVIVE..EXPAND) used by `Cond::HasPosture`.
+    pub posture: Vec<u8>,
+    // --- Phase 2 statecraft: industry & tech + economy rows --------------------------------
+    /// Completed tech bitmask (tech ids 1..=64), research slots (tech id + progress bps),
+    /// typed unlock bits for equipment (32), buildings (32), laws (16).
+    pub tech_unlocked: Vec<u64>,
+    pub research_tech: Vec<[u16; 3]>,
+    pub research_progress_bps: Vec<[u16; 3]>,
+    pub equipment_unlocked: Vec<u32>,
+    pub buildings_unlocked: Vec<u32>,
+    pub laws_unlocked: Vec<u16>,
+    /// Production lines: equipment archetype id (0 = empty), capacity bps, efficiency bps.
+    pub line_equipment: Vec<[u16; 4]>,
+    pub line_capacity_bps: Vec<[u16; 4]>,
+    pub line_efficiency_bps: Vec<[u16; 4]>,
+    /// National equipment stockpiles (8 archetype slots) and 4 input-resource stocks.
+    pub stockpiles: Vec<[u32; 8]>,
+    pub resources: Vec<[i32; 4]>,
+    /// Doctrine axes (3), doctrine XP per axis, training level (0..=3).
+    pub doctrine_axis: Vec<[u8; 3]>,
+    pub doctrine_xp: Vec<[i32; 3]>,
+    pub training_level: Vec<u8>,
+    /// Corruption stock 0..=10 000 bps.
+    pub corruption_bps: Vec<Bps>,
     pub dirty: BitSet,
 }
 
@@ -210,6 +237,23 @@ impl CountryArena {
             ga_cooldown_until: Vec::with_capacity(n),
             subject_tier: Vec::with_capacity(n),
             subject_overlord: Vec::with_capacity(n),
+            flags: Vec::with_capacity(n),
+            posture: Vec::with_capacity(n),
+            tech_unlocked: Vec::with_capacity(n),
+            research_tech: Vec::with_capacity(n),
+            research_progress_bps: Vec::with_capacity(n),
+            equipment_unlocked: Vec::with_capacity(n),
+            buildings_unlocked: Vec::with_capacity(n),
+            laws_unlocked: Vec::with_capacity(n),
+            line_equipment: Vec::with_capacity(n),
+            line_capacity_bps: Vec::with_capacity(n),
+            line_efficiency_bps: Vec::with_capacity(n),
+            stockpiles: Vec::with_capacity(n),
+            resources: Vec::with_capacity(n),
+            doctrine_axis: Vec::with_capacity(n),
+            doctrine_xp: Vec::with_capacity(n),
+            training_level: Vec::with_capacity(n),
+            corruption_bps: Vec::with_capacity(n),
             dirty: BitSet::with_capacity(rows),
         }
     }
@@ -282,6 +326,24 @@ impl CountryArena {
         self.ga_cooldown_until.push(0);
         self.subject_tier.push(0);
         self.subject_overlord.push(u32::MAX);
+        self.flags.push(0);
+        self.posture.push(0);
+        self.tech_unlocked.push(0);
+        self.research_tech.push([0; 3]);
+        self.research_progress_bps.push([0; 3]);
+        self.equipment_unlocked.push(0);
+        self.buildings_unlocked.push(0);
+        self.laws_unlocked.push(0);
+        self.line_equipment.push([0; 4]);
+        self.line_capacity_bps.push([0; 4]);
+        self.line_efficiency_bps.push([0; 4]);
+        self.stockpiles.push([0; 8]);
+        self.resources
+            .push([crate::industry::RESOURCE_START_UNITS; 4]);
+        self.doctrine_axis.push([0; 3]);
+        self.doctrine_xp.push([0; 3]);
+        self.training_level.push(0);
+        self.corruption_bps.push(Bps(0));
     }
 
     pub fn heap_bytes(&self) -> usize {
@@ -337,7 +399,24 @@ impl CountryArena {
             self.unsc_cooldown_until,
             self.ga_cooldown_until,
             self.subject_tier,
-            self.subject_overlord
+            self.subject_overlord,
+            self.flags,
+            self.posture,
+            self.tech_unlocked,
+            self.research_tech,
+            self.research_progress_bps,
+            self.equipment_unlocked,
+            self.buildings_unlocked,
+            self.laws_unlocked,
+            self.line_equipment,
+            self.line_capacity_bps,
+            self.line_efficiency_bps,
+            self.stockpiles,
+            self.resources,
+            self.doctrine_axis,
+            self.doctrine_xp,
+            self.training_level,
+            self.corruption_bps
         ) + self
             .inflation_ring
             .iter()
@@ -450,6 +529,59 @@ impl CountryArena {
         self.ga_cooldown_until.write_canonical(w);
         self.subject_tier.write_canonical(w);
         self.subject_overlord.write_canonical(w);
+        self.flags.write_canonical(w);
+        self.posture.write_canonical(w);
+        self.tech_unlocked.write_canonical(w);
+        for row in &self.research_tech {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        for row in &self.research_progress_bps {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        self.equipment_unlocked.write_canonical(w);
+        self.buildings_unlocked.write_canonical(w);
+        self.laws_unlocked.write_canonical(w);
+        for row in &self.line_equipment {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        for row in &self.line_capacity_bps {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        for row in &self.line_efficiency_bps {
+            for v in row {
+                w.write_u16(*v);
+            }
+        }
+        for row in &self.stockpiles {
+            for v in row {
+                w.write_u32(*v);
+            }
+        }
+        for row in &self.resources {
+            for v in row {
+                w.write_i32(*v);
+            }
+        }
+        for row in &self.doctrine_axis {
+            for v in row {
+                w.write_u8(*v);
+            }
+        }
+        for row in &self.doctrine_xp {
+            for v in row {
+                w.write_i32(*v);
+            }
+        }
+        self.training_level.write_canonical(w);
+        self.corruption_bps.write_canonical(w);
     }
 }
 

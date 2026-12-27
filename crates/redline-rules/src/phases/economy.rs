@@ -74,7 +74,10 @@ pub fn eval(world: &World, slot: u32, cx: &TickCtx) -> EconomyPatch {
         economy::interest_rate_bps(debt_gdp, c.policy_rate[s], c.threat[s], c.tension[s]);
     let weekly_service = economy::weekly_debt_service(Cents(debt), interest, c.fx_factor[s]);
     let annual_service = economy::annual_debt_service(weekly_service);
-    let annual_revenue = mul_bps(gdp_cents, tax_rate);
+    let base_annual_revenue = mul_bps(gdp_cents, tax_rate);
+    // Corruption leaks revenue: collection efficiency = 10 000 − corruption_bps.
+    let efficiency = crate::corruption::collection_efficiency_bps(c.corruption_bps[s].0);
+    let annual_revenue = mul_bps(base_annual_revenue, Bps(efficiency));
 
     // Cash flow accumulates this tick's weekly service and monthly balance before it is
     // settled against treasury (then debt) in one pass — one deterministic outcome per tick.
@@ -202,6 +205,10 @@ pub fn merge(world: &mut World, patches: Vec<EconomyPatch>, cx: &TickCtx) -> Mer
             signals = signals.saturating_add(1);
         }
         c.dirty.set(p.slot);
+    }
+    let alive: Vec<u32> = world.country_slots.iter_alive().collect();
+    for slot in alive {
+        crate::industry::advance_production_day(world, slot as usize);
     }
     MergeOutcome { signals }
 }

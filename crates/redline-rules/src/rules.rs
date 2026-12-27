@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 6;
+pub const RULE_VERSION: u16 = 8;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -117,6 +117,50 @@ pub enum Cmd {
     MakeSatellite {
         from: CountryId,
         to: CountryId,
+    },
+    /// Set a country's strategic posture (0..=5 SURVIVE..EXPAND) for compiled history gates.
+    SetPosture {
+        country: CountryId,
+        posture: u8,
+    },
+    /// Start researching a compiled tech (year gate, prerequisites, 3 slots).
+    StartResearch {
+        country: CountryId,
+        tech: u16,
+    },
+    /// Pick a doctrine option once the axis XP threshold is met.
+    SetDoctrine {
+        country: CountryId,
+        axis: u8,
+        option: u8,
+    },
+    /// Set training level 0..=3 (20 PP).
+    SetTrainingLevel {
+        country: CountryId,
+        level: u8,
+    },
+    /// Assign/clear a production line (0 clears; capacity in bps).
+    SetProductionLine {
+        country: CountryId,
+        line: u8,
+        equipment: u16,
+        capacity_bps: u16,
+    },
+    /// Anti-corruption drive: 60 PP -> corruption −500 bps, stability +50 bps.
+    AntiCorruptionDrive {
+        country: CountryId,
+    },
+    /// Impose/refresh a typed sanction edge (40 PP, duration days).
+    ImposeSanction {
+        from: CountryId,
+        to: CountryId,
+        kind: u8,
+        days: u16,
+    },
+    /// Take a compiled decision (visibility Cond, PP cost, cooldown, Effects).
+    TakeDecision {
+        country: CountryId,
+        decision: u16,
     },
 }
 
@@ -351,6 +395,53 @@ impl RuleSet for RedlineRules {
                 crate::diplomacy::invoke_article5(world, *country, cx.tick)
             }
             Cmd::MakeSatellite { from, to } => crate::diplomacy::make_satellite(world, *from, *to),
+            Cmd::SetPosture { country, posture } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if *posture > 5 {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                world.countries.posture[slot] = *posture;
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+            Cmd::StartResearch { country, tech } => {
+                crate::tech::start_research(world, *country, *tech, cx.tick)
+            }
+            Cmd::SetDoctrine {
+                country,
+                axis,
+                option,
+            } => crate::tech::set_doctrine(world, *country, *axis, *option),
+            Cmd::SetTrainingLevel { country, level } => {
+                crate::tech::set_training_level(world, *country, *level)
+            }
+            Cmd::SetProductionLine {
+                country,
+                line,
+                equipment,
+                capacity_bps,
+            } => crate::industry::set_production_line(
+                world,
+                *country,
+                *line,
+                *equipment,
+                *capacity_bps,
+            ),
+            Cmd::AntiCorruptionDrive { country } => {
+                crate::corruption::anti_corruption_drive(world, *country)
+            }
+            Cmd::ImposeSanction {
+                from,
+                to,
+                kind,
+                days,
+            } => crate::sanctions::impose_sanction(world, *from, *to, *kind, *days, cx.tick),
+            Cmd::TakeDecision { country, decision } => {
+                crate::decisions::take_decision(world, *country, *decision, cx.tick)
+            }
         }
     }
 
