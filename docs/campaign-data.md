@@ -1,0 +1,138 @@
+# Campaign data pack — schema, validation, load order and modding guide
+
+The 2000 campaign baseline lives in **versioned YAML files** under `web/public/campaign/`.
+The simulation worker fetches and parses them at startup and hands the Rust engine a JSON pack
+(`{ manifest, files: [{ entry, data }] }`). Editing YAML changes the game on the next page load —
+no rebuild and no Rust change. Invalid packs are rejected by the engine before they can enter
+authoritative state.
+
+```
+web/public/campaign/
+  manifest.yaml               schema_version, start_date, latest_historical_date, load_order
+  equipment/{categories,infantry,ground,air,naval}.yaml
+  research/techs.yaml
+  designers/{fighter,helicopter,armor,naval}.yaml
+  templates/{unit_types,templates,synthetic_test}.yaml
+  markets/offers.yaml
+  intelligence/agencies.yaml
+  events/2000.yaml
+  decisions/2000.yaml
+  countries/{USA,RUS}.yaml
+```
+
+## Commands
+
+```sh
+# quick JS validator (full YAML parser + reference/date/quantity/module checks); --selftest proves
+# it rejects duplicate ids, broken references, impossible dates, negative inventory, incompatible
+# modules and offers exceeding stock; --coverage prints the coverage matrix
+node web/scripts/campaign/validate.mjs --coverage
+node web/scripts/campaign/validate.mjs --selftest
+
+# convert the YAML pack to the JSON payload consumed by the engine (used by tests/tooling)
+node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json
+
+# engine tests (includes validating the fixture and the acceptance scenario)
+cargo test -p redline-campaign -p redline-wasm
+npm run e2e:systems --workspace web     # end-to-end incl. live YAML edit without code change
+```
+
+The Rust engine re-validates the pack in `Definitions::from_pack_json` (duplicate ids, broken
+references, impossible dates, negative quantities, incompatible modules, offers exceeding seller
+stock). `GameSession::loadCampaignDefs` returns `{ ok:false, errors:[…] }` with file-qualified
+messages and refuses to load an invalid pack. The two validators intentionally mirror each other;
+the Node one also checks files on disk against `load_order` and the character roster.
+
+## Load order & override rules
+
+1. Files are loaded in the order listed in `manifest.load_order`. Cross-file references are
+   resolved after all files are parsed, so order only matters for **duplicate ID detection**.
+2. Duplicate IDs are an error, never an override. To replace content, edit the definition (or
+   ship a different pack root selected by the manifest).
+3. `load_order` must list every `.yaml` file present in the known subdirectories (the JS
+   validator flags files on disk that the manifest never loads).
+4. The pack is identified by `pack_id`; the id and state version are stored in snapshots so a
+   save remembers which data it was played with. Changing pack data does **not** rewrite an
+   existing save: campaign state is persisted separately from definitions.
+
+## Schema (schema_version 1)
+
+Every file has `schema_version: 1` and a `kind`. IDs are dotted lower-case
+(`equipment.bmp3`, `template.armored_battalion`, `designer.usa.lockheed`, …). Dates are ISO
+`YYYY-MM-DD` strings and validated as real calendar dates. Money is integer **cents**;
+percent effects use `*_pct` integer keys. `source: { ref, status }` is required on models,
+unit types, templates and offers (`verified|estimated|disputed|projected|example`).
+
+| File kind | Key fields |
+|---|---|
+| `manifest` | `schema_version`, `pack_id`, `title_key`, `start_date`, `latest_historical_date`, `projection_policy`, `load_order` |
+| `equipment_categories` | `categories[]: { id, name_key, branch }` |
+| `equipment_models` | `models[]: { id, name_key, category, origin, introduced, cost_cents, build_days, upkeep_cents_per_day, fuel_litres_per_day, crew, stats{}, source }` |
+| `techs` | `techs[]: { id, name_key, summary_key, days, prerequisites[], effects.unlocks[] }` |
+| `designer_category` | `category`, `category_name_key`, `slots[]`, `modules[]: { id, name_key, slot, weight, available_from, requires_tech?, effects{} }`, `designers[]: { id, name_key, country, requires_tech?, capacity, platforms[]: { id, name_key, base_model, max_weight, base_stats{}, slots[], allowed_modules[] } }` |
+| `unit_types` | `unit_types[]: { id, name_key, branch, personnel, equipment[{category,count}], fuel_litres_per_day, supply_tons_per_day, training_days, base_cost_cents, mobility{speed_kmh,mode}, combat{attack,defense,breakthrough}, tags[]?, source }` |
+| `templates` | `templates[]: { id, name_key, available_from, tags[], components[{type,count}], equipment_policy{category,allow_older_models}, source }` |
+| `market` | `offers[]: { id, name_key, seller, model, quantity, condition, unit_price_cents, currency, available_from, export{embargoed_to[]}, lead_days, lot_size, lot_interval_days, source }` |
+| `intelligence` | `funding_levels[]: { level, name_key, daily_cost_cents, success_bonus_bps }`, `missions[]: { id, name_key, description_key, domain, duration_days, cost_cents, exposure_bps, skill }`, `agencies[]: { id, name_key, country }` |
+| `events` | `events[]: { id, name_key, body_key, kind, once, trigger{date_from,date_to,countries[],flags_absent[],conditions[]}, choices[]: { id, label_key, effects[] } }` |
+| `decisions` | `decisions[]: { id, name_key, description_key, available_from, cost_cents, cooldown_days, effects[] }` |
+| `country` | `id`, `tag`, `name_key`, `start_date`, `data_status{}`, `start{population,gdp_musd,budget_cents,budget_income_cents_per_day}`, `government{leader,party_key,ideology_key,term_end}`, `military{doctrine_key,reserve_personnel,techs[]}`, `designers[]`, `agency`, `inventory.stockpile{}`, `formations[]: { id, name_key, template, equipment{category:{model:qty}}, training?, supply?, fuel? }`, `sources[]` |
+
+### Effect grammar (events/decisions)
+
+| `type` | Fields | Meaning |
+|---|---|---|
+| `budget_cents` | `value` (signed int) | Add to the campaign ledger (clamped at 0) |
+| `modifier` | `key` in `readiness_bonus\|construction_pct\|research_pct`, `value`, `days` | Timed modifier (readiness bonus is active in formation readiness) |
+| `flag` | `value` (string) | Set a persistent country flag (`flags_absent` conditions test it) |
+| `intel_security` | `value` | Add agency security (0..100) |
+| `research_progress` | `value` days | Advance the active research project |
+
+### Rejection examples (from `--selftest`)
+
+```
+equipment/infantry.yaml: duplicate id "equipment.m4_carbine" (equipment); already defined as equipment in equipment/infantry.yaml
+templates/templates.yaml: template.training_mechanized: component references unknown unit type "unit.wizards"
+countries/USA.yaml: country.usa: government.term_end is not a valid date
+countries/RUS.yaml: country.rus: inventory.stockpile.equipment.bmp3 must be a non-negative integer (got -4)
+designers/armor.yaml: platform.m1a2: incompatible module "module.fighter.fuel.drop_tanks" (equipment.fighter) for equipment.mbt platform
+markets/offers.yaml: offer.rus.bmp3_surplus: seller RUS holds 15 × equipment.bmp3 in stockpile, but the offer promises 99
+```
+
+## Modding guide — add a country or a system in five steps
+
+1. Copy `countries/USA.yaml` to `countries/XXX.yaml`, set `tag` to an existing playable tag
+   (`world.json → playable`), fill `start`, `techs`, `designers`, `agency`, `inventory` and
+   `formations`. Add the file to `manifest.load_order`.
+2. Add the equipment models it uses under `equipment/*.yaml` (or reuse existing ones). Models
+   must be operated by their `origin` country to be offered by that seller.
+3. Validate: `node web/scripts/campaign/validate.mjs --coverage`. The validator tells you which
+   reference, date, quantity or module is wrong and in which file.
+4. Add localisation keys for every `name_key` / `summary_key` / `description_key` you introduced
+   to `web/src/i18n/loc/en.json` and `es.json`, then run
+   `cargo run -p redline-tools -- i18n build` (regenerates `en-XA`) and `npm test --workspace web`.
+5. For cargo tests regenerate the fixture
+   (`node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json`).
+   In the browser just reload — the worker fetches the edited YAML.
+
+**Worked example (system e2e §9):** changing `unit.armor.personnel` from `220` to `240` in
+`templates/unit_types.yaml` makes the Armored Battalion template total change from 820 to 880
+personnel in the UI and in the engine projection with no code change.
+
+## Change process & migrations
+
+- **Additive** changes (new optional definitions, new events, new countries) need no state
+  migration.
+- **Breaking** schema changes bump `manifest.schema_version` and `STATE_VERSION` in
+  `crates/redline-campaign/src/state.rs`; `Campaign::from_snapshot` rejects unknown state
+  versions with a typed snapshot error instead of silently misreading a save. A migration
+  function must be added alongside the bump (pattern: `from_snapshot` reads the old version,
+  rewrites missing fields, then deserialises into the current type).
+- **Campaign pack vs world packs**: the campaign pack is separate from `content/*.toml` (the
+  compiled `core.*` world packs). The `redline-tools pack validate content/` gate is unchanged.
+- Snapshot format: `RLC1 | defs_len u32 | state_len u32 | pack JSON | state JSON | engine bundle`;
+  plain legacy bundles without `RLC1` still restore the engine world and the worker attaches a
+  fresh campaign pack at the saved tick (`needsCampaignDefs()`).
+
+See also: `docs/architecture-campaign.md` (ownership & boundaries), `docs/research/coverage.md`,
+`docs/research/millennium-dawn.md`, `docs/research/assessment.md`.

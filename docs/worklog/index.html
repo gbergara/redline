@@ -77,9 +77,9 @@
   <div class="cards">
     <div class="card">
       <div class="k">v1.0 roadmap</div>
-      <div class="v">87<small>%</small></div>
-      <div class="bar" style="margin:10px 0 8px"><i style="width:87%"></i></div>
-      <div class="n">Weighted by the 42-week schedule: P0 9.5% × 97% + P1 16.7% × 100% + P2 21.4% × 82% + P3 23.8% × 90% + P4 28.6% × 78% = 87.2%.</div>
+      <div class="v">90<small>%</small></div>
+      <div class="bar" style="margin:10px 0 8px"><i style="width:90%"></i></div>
+      <div class="n">Weighted by the 42-week schedule: P0 9.5% × 97% + P1 16.7% × 100% + P2 21.4% × 86% + P3 23.8% × 92% + P4 28.6% × 82% = 89.8%.</div>
     </div>
     <div class="card">
       <div class="k">Phase 0 · kernel truth</div>
@@ -143,17 +143,17 @@
         </tr>
         <tr>
           <td><b>2 · Statecraft core</b></td><td class="mono">12–20</td><td class="num">21.4%</td>
-          <td><div class="bar teal"><i style="width:82%"></i></div></td><td class="num">82%</td>
+          <td><div class="bar teal"><i style="width:86%"></i></div></td><td class="num">86%</td>
           <td>Done: rlpack compiler + 7 authored packs (193 countries / 1,268 states, 224 policies, 15 events, 956 loc keys), politics, diplomacy, compiled history runtime, tech/industry/production, corruption, sanctions, decisions, bilateral peace, procedural minors, 193-nation map generator. Left: full 12 authored majors, remaining planner depth (ministers, bloc agents), browser-world wiring.</td>
         </tr>
         <tr>
           <td><b>3 · War &amp; operations</b></td><td class="mono">21–30</td><td class="num">23.8%</td>
-          <td><div class="bar teal"><i style="width:90%"></i></div></td><td class="num">90%</td>
+          <td><div class="bar teal"><i style="width:92%"></i></div></td><td class="num">92%</td>
           <td>Done: state supply network, fronts over states, occupation/resistance, air/naval pools and nuclear deterrence driven from ticks, L2 GOAP front commander + L3 responder under the credit budget, signal-indexed wake-ups. Left: full 193-nation / 1,268-state world inside the worker and the low-end device profile.</td>
         </tr>
         <tr>
           <td><b>4 · Content cut &amp; release</b></td><td class="mono">31–42</td><td class="num">28.6%</td>
-          <td><div class="bar teal"><i style="width:78%"></i></div></td><td class="num">78%</td>
+          <td><div class="bar teal"><i style="width:82%"></i></div></td><td class="num">82%</td>
           <td>Done: manual Stability workflow hardened, bench soak invariants, parity matrix refreshed (v1.0 green 12/35), provenance check (88 FormulaIds / 90 fixture pointers), budget gate, modding docs + validating alt-history pack. Left: PWA offline install, content cut (majors + card library), green Stability run marking v1.0.0 stable.</td>
         </tr>
       </tbody>
@@ -270,7 +270,7 @@
   <h2>Phases 2–4 · parallel pass</h2>
   <p class="sub">Three independent phase agents ran in parallel worktrees for round 1; round 2 continued from the merged integration tip and was merged with conflicts resolved (<code>RULE_VERSION = 9</code>, snapshot <code>RLW8</code>).</p>
 
-  <div class="grp">Phase 2 · statecraft core — 82%</div>
+  <div class="grp">Phase 2 · statecraft core — 86%</div>
   <div class="panel">
     <table>
       <tbody>
@@ -285,7 +285,7 @@
     </table>
   </div>
 
-  <div class="grp">Phase 3 · war &amp; operations — 90%</div>
+  <div class="grp">Phase 3 · war &amp; operations — 92%</div>
   <div class="panel">
     <table>
       <tbody>
@@ -299,7 +299,7 @@
     </table>
   </div>
 
-  <div class="grp">Phase 4 · content cut &amp; release — 78%</div>
+  <div class="grp">Phase 4 · content cut &amp; release — 82%</div>
   <div class="panel">
     <table>
       <tbody>
@@ -334,6 +334,21 @@
     </tbody></table>
   </div>
 
+  <h2>Round 4 · playable campaign systems, guide &amp; data pack</h2>
+  <p class="sub">Research table, repository assessment, data coverage, YAML schema/validator, a Rust-owned campaign systems layer, a landing screen with Game Guide and a live First 30 Days walkthrough, and rebalanced audio settings.</p>
+  <div class="grp">Ownership — what went into Rust and why</div>
+  <div class="panel">
+    <table><tbody>
+      <tr><td style="width:56%"><b>Force structure, equipment market, designers, research, intelligence, dispatches, decisions and their AI are owned by the simulation</b> in <code>crates/redline-campaign</code> (pure rules crate, serde only), hosted by <code>GameSession</code> in <code>redline-wasm</code>. Commands arrive through the worker channel; panels read only the public projection; hidden truths (intel ground truth, rolls) never leave Rust. Campaign state is persisted inside the sealed snapshot (<code>RLC1</code> wrapper; legacy saves still load). Boundaries and migration plan: <code>docs/architecture-campaign.md</code>.</td><td><span class="chip done">done</span></td><td><code>crates/redline-campaign</code> (9 tests), <code>redline-wasm</code> campaign snapshot test, <code>web/test/campaign-systems-e2e.mjs</code> (48 checks)</td></tr>
+      <tr><td><b>Editable YAML campaign pack</b> for the 1 Jan 2000 baseline: 26 equipment models, 13 categories, 8 techs, 8 designers/8 platforms/46 modules across fighters, helicopters, armor and naval, 13 unit types, 6 templates (incl. the brief's <code>training_mechanized</code> example and a 30-IFV fixture), 4 market offers, 2 agencies/4 missions, 3 events, 3 decisions, USA + RUS baselines. Validator rejects duplicate IDs, broken references, impossible dates, negative inventory, incompatible modules and offers exceeding stock with file paths; coverage matrix separates verified/estimated/projected/missing.</td><td><span class="chip done">done</span></td><td><code>web/public/campaign/</code>, <code>web/scripts/campaign/validate.mjs --selftest</code>, <code>docs/campaign-data.md</code>, <code>docs/research/coverage.md</code></td></tr>
+      <tr><td><b>Research &amp; comparison</b>: 35-row mechanic comparison (source/version, decision, prerequisites, costs, timing, outcome, AI, dependencies, current Redline support, missing work, priority, acceptance test), verified vs reported vs proposed evidence, unresolved questions, deferred features.</td><td><span class="chip done">done</span></td><td><code>docs/research/millennium-dawn.md</code>, <code>assessment.md</code></td></tr>
+      <tr><td><b>Self-teaching</b>: landing screen (Continue / New Game with seed / Game Guide / First 30 Days / audio), searchable guide with 9 chapters and an 18-term glossary linking to the relevant panels, skippable walkthrough with live values, resume/restart and pending-delivery explanation.</td><td><span class="chip done">done</span></td><td><code>web/src/ui/Guide.tsx</code>, <code>SoundSettings.tsx</code>, systems e2e §1–3</td></tr>
+      <tr><td><b>Acceptance scenario (Rust + browser)</b>: 30-vehicle requirement, 20 assigned, none in reserve → buy 10 from a seller holding 15 → reserved stock cannot be resold → deliver 6 (26/30, 4 outstanding) → save/reload through snapshot → deliver 4 (30/30, 5 left with seller, paid/refunded exact, no duplicate delivery) → equipment penalty removed while supply/fuel/training penalties remain; interruption, cancellation, embargo and idempotent settlement rules; AI-only 60-day run deterministic; intelligence confidence bands narrow with networks and decay with age; module edits change cost/production/mission power; YAML edit changes template totals with no code change.</td><td><span class="chip done">done</span></td><td><code>cargo test -p redline-campaign</code>, <code>npm run e2e:systems --workspace web</code></td></tr>
+      <tr><td><b>Audio</b>: master mute + 0–100 master volume on landing and in game, separate interface/effects/ambience buses, remembered volume on unmute (restores last non-zero), ambient drone, persisted prefs, rate limiting and voice cap, visual equivalents for every cue.</td><td><span class="chip done">done</span></td><td><code>web/src/audio/sound.ts</code>, <code>web/src/ui/SoundSettings.tsx</code>, systems e2e §2</td></tr>
+      <tr><td><b>Known limits disclosed</b>: legacy TS map campaign layer still in localStorage (migration C3 planned); campaign data only for USA/RUS; designs produce base models; export flag only; no missiles/satellites/resources-flow/focus trees; AI does not design new variants.</td><td><span class="chip partial">partial</span></td><td><code>docs/architecture-campaign.md</code> §limits</td></tr>
+    </tbody></table>
+  </div>
+
   <h2>Scale-Lab snapshot</h2>
   <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>8a22ce6</code> (rule_version 9, Phase 2/3 runtime + content merged). Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>; publish with <code>redline-tools bench publish</code>.</p>
   <div class="panel">
@@ -355,16 +370,16 @@
   <h2>What's next</h2>
   <div class="next">
     <div class="card">
-      <h3>1 · Finish the portrait collection</h3>
-      <p>Let the paced generator complete the remaining fictional ministers/opposition leaders, then refresh <code>available.json</code> and the contact sheet; swap any remaining painted fallbacks.</p>
+      <h3>1 · One persistence surface</h3>
+      <p>Migrate the legacy TypeScript map campaign layer (units, orders, plans, construction, illustrated events, appointments) into <code>redline-campaign</code> (migration C3) so all campaign state lives in the sealed snapshot and localStorage is view prefs only.</p>
     </div>
     <div class="card">
-      <h3>2 · Simulation-side formations</h3>
-      <p>Promote campaign armies, movement and construction into Rust entities/commands with snapshot layout, RULE_VERSION bump, migrations and parity fixtures so battles can track organisation and casualties.</p>
+      <h3>2 · Country &amp; year packs</h3>
+      <p>Author campaign data packs for the remaining 10 playable powers and later 2000s years; AI-designed variants, designer export market, per-revision equipment ids, more dispatches.</p>
     </div>
     <div class="card">
       <h3>3 · Content, browser world &amp; PWA</h3>
-      <p>Authored majors/card library, the 193-nation world inside the worker, PWA offline, low-end device profile, green Stability run marking v1.0.0 stable.</p>
+      <p>Authored majors/card library, the 193-nation world inside the worker, PWA offline, hardware-GPU performance profile, green Stability run marking v1.0.0 stable.</p>
     </div>
     <div class="card">
       <h3>4 · Merge to main</h3>
