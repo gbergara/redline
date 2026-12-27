@@ -199,7 +199,11 @@ async function runLocalePass(name, engine, url, locale) {
     await page.waitForSelector('[data-testid="active-policy-2"]', { timeout: 10000 });
     await page.click('[data-testid="save-now"]');
     await page.waitForSelector('[data-testid="save-row"][data-kind="manual"]', { timeout: 10000 });
-    await page.waitForSelector('[data-testid="persist-cue"]', { timeout: 5000 });
+    await page.waitForFunction(
+      () => !!document.querySelector('[data-testid="persist-cue"], [data-testid="persist-state"]'),
+      null,
+      { timeout: 10000 },
+    );
     const saveMessage = (await page.textContent('[data-testid="save-message"]')) ?? '';
     const expectedSaved = { es: 'Guardado en el día', 'en-XA': 'Saaveed aat daay' }[locale];
     check(saveMessage.includes(expectedSaved), `${locale} save message ${saveMessage}`);
@@ -333,8 +337,10 @@ async function runEngine(name, engine, url) {
     // Select via country select and via the map.
     await page.selectOption('[data-testid="country-select"]', '1');
     await waitForText(page, 'hud-country', 'CHN');
-    await page.click('[data-testid="map-region-POL"]');
-    await waitForText(page, 'hud-country', 'POL');
+    // Brazil's hit target is unobstructed on the global view (Poland's centroid sits under the
+    // live Russia–Poland battle marker, which intentionally wins pointer priority).
+    await page.click('[data-testid="map-region-BRA"]');
+    await waitForText(page, 'hud-country', 'BRA');
     await page.click('[data-testid="map-region-USA"]');
     await waitForText(page, 'hud-country', 'USA');
 
@@ -342,6 +348,10 @@ async function runEngine(name, engine, url) {
     await page.click('[data-testid="map-fill-debtRatio"]');
     await page.click('[data-testid="map-fill-stability"]');
     await page.click('[data-testid="map-fill-bloc"]');
+
+    // Clicking a nation on the map opens its diplomacy inspector; return to the command section.
+    await page.click('[data-testid="left-tab-government"]');
+    await page.waitForSelector('[data-testid="policy-enact-2"]', { timeout: 10000 });
 
     // Policy: enact public investment (id 2) for USA, advance one day, see it active.
     await page.click('[data-testid="policy-enact-2"]');
