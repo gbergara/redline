@@ -166,7 +166,9 @@ export class LabelLayer {
       else if (pop >= 180_000) minZoom = 7.2;
       else if (pop >= 80_000) minZoom = 8.8;
       else minZoom = 10.4;
-      const maxZoom = 22;
+      // City and capital names never fade out at maximum zoom: the old maxZoom of 22 made them
+      // fade to zero between 21.2 and 22, so fully zooming in hid every city name.
+      const maxZoom = 64;
       // Rank is population-led with a modest capital bump, so big cities are never starved by a
       // wall of small capitals, and rank order stays stable while zooming (more slots fill in).
       const popScore = Math.min(280, Math.log10(Math.max(pop, 10_000)) * 42);
@@ -177,7 +179,7 @@ export class LabelLayer {
       this.items.push({
         key: `p${idx}`, kind: isCap ? 'capital' : 'city', text: c.n.replace(/\s+/g, ' '), x: c.x / 10, y: c.y / 10,
         priority: popScore + capScore,
-        minZoom, fadeIn: 0.5, fadeOut: 0.8, maxZoom,
+        minZoom, fadeIn: 0.5, fadeOut: 0, maxZoom,
         fontSize, weight: 600, italic: false, tracking: isCap ? 0.02 : 0.005, uppercase: false,
         el: null, w: 0, h: 0, lastX: NaN, lastY: NaN, lastOpacity: -1, shown: false,
       });
