@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REDLINE — Worklog</title>
+<meta name="description" content="Redline worklog: what is built, what is left, and how far along each phase of the v1.0 roadmap is.">
+<style>
+  :root{
+    --bg:#070b10;--ink:#dde6ef;--muted:#8b9cae;--dim:#65788c;
+    --crimson:#e35863;--amber:#e6a84a;--teal:#3fb8a6;
+    --line:#1b2836;--panel:#0f1721;--panel2:#0c131c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(900px 520px at 82% -8%,rgba(230,168,74,.07),transparent 60%),radial-gradient(720px 520px at 0% 100%,rgba(227,88,99,.06),transparent 60%),var(--bg);
+       color:var(--ink);font:16px/1.6 Inter,"Helvetica Neue","Segoe UI",system-ui,-apple-system,sans-serif}
+  a{color:var(--amber);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 24px 64px}
+  .eyebrow{font:600 11px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+  h1{font-size:clamp(44px,9vw,96px);line-height:.92;letter-spacing:-.045em;font-weight:850;margin:16px 0 12px;color:#f4f8fc}
+  h1 span{color:var(--crimson)}
+  .tag{font-size:clamp(17px,2.2vw,22px);line-height:1.35;font-weight:600;letter-spacing:-.015em;color:#c9d6e3;margin:0 0 22px;max-width:680px}
+  .rule{height:4px;background:linear-gradient(90deg,var(--crimson) 0 38%,rgba(227,88,99,.15) 38% 100%);border-radius:2px;margin:0 0 26px}
+  .meta{font:500 12px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.03em;color:var(--dim);margin-bottom:30px}
+  .meta b{color:var(--muted);font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:0 0 38px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+  .card .k{font:600 10px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .card .v{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em;color:#f4f8fc}
+  .card .v small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .card .n{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.45}
+  h2{font-size:24px;letter-spacing:-.02em;margin:44px 0 6px;color:#f1f6fb}
+  .sub{color:var(--muted);margin:0 0 18px;max-width:760px;font-size:14.5px}
+  .bar{height:8px;background:#111b26;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--crimson),var(--amber))}
+  .bar.teal > i{background:linear-gradient(90deg,#2c8f81,var(--teal))}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+  th{font:600 10.5px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 10px;border-bottom:1px solid rgba(27,40,54,.7);vertical-align:top;color:#c9d6e3}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.mono,th.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
+  .panel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 16px 8px;margin:12px 0 0;overflow-x:auto}
+  .chip{display:inline-block;font:700 10px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+  .done{color:#8ee6d7;background:rgba(63,184,166,.12);border-color:rgba(63,184,166,.35)}
+  .partial{color:#f1c987;background:rgba(230,168,74,.12);border-color:rgba(230,168,74,.35)}
+  .todo{color:#93a3b5;background:rgba(139,156,174,.08);border-color:rgba(139,156,174,.25)}
+  .grp{font:700 12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin:26px 0 2px}
+  .note{font-size:13px;color:var(--muted);margin-top:8px}
+  code{font:12.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:#101a25;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#cfe0ef}
+  ul{margin:8px 0 0;padding-left:20px;color:#c9d6e3}
+  li{margin:6px 0}
+  li b{color:#eef4fa}
+  .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+  .next .card{padding:16px}
+  .next .card h3{margin:0 0 6px;font-size:15px;letter-spacing:-.01em;color:#eef4fa}
+  .next .card p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+  footer{margin-top:52px;padding-top:16px;border-top:1px solid var(--line);font:500 11px/1.8 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--dim)}
+  footer b{color:var(--muted);font-weight:600}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Redline · worklog · v1.0 roadmap · phase 0</div>
+  <h1>WORK<span>LOG</span></h1>
+  <p class="tag">What is built, what is left, and how close each phase is to the 42-week v1.0 line.</p>
+  <div class="rule"></div>
+  <div class="meta">
+    <b>Last updated:</b> 27 Dec 2026 &nbsp;·&nbsp; <b>Branch:</b> feat/phase0-kernel &nbsp;·&nbsp;
+    <b>Version:</b> v0.0.0 (unreleased; semantic-release cuts the first release on merge to main) &nbsp;·&nbsp;
+    <b>Links:</b> <a href="../">landing</a> · <a href="../initial-design/">design paper</a> · <a href="https://github.com/gbergara/redline">github</a>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="k">v1.0 roadmap</div>
+      <div class="v">8<small>%</small></div>
+      <div class="bar" style="margin:10px 0 8px"><i style="width:8%"></i></div>
+      <div class="n">Weighted by the 42-week schedule: Phase 0 is 4 of 42 weeks (9.5%) and is 81% done → 7.7%, rounded to 8%.</div>
+    </div>
+    <div class="card">
+      <div class="k">Phase 0 · kernel truth</div>
+      <div class="v">81<small>%</small></div>
+      <div class="bar teal" style="margin:10px 0 8px"><i style="width:81%"></i></div>
+      <div class="n">22 of 27 items (21 done + 2 partial at half weight). Weeks 1–4: headless + WASM smoke + release plumbing.</div>
+    </div>
+    <div class="card">
+      <div class="k">Release train</div>
+      <div class="v">v1.0.0<small> next</small></div>
+      <div class="n">semantic-release on <code>main</code>: Conventional Commits → CHANGELOG.md + tag + GitHub Release + <code>redline-vX.Y.Z.tar.gz</code> → Pages (<code>/</code> stable, <code>/latest/</code> main).</div>
+    </div>
+    <div class="card">
+      <div class="k">S-rung tick p95</div>
+      <div class="v">0.065<small> ms</small></div>
+      <div class="n">193 nations · 1,268 states · 96 fronts · 50k dormant cards, 20 years. Budget 12 ms; hot world 182 KB (budget 2 MB).</div>
+    </div>
+  </div>
+
+  <h2>Roadmap</h2>
+  <p class="sub">Phases 0–4 build v1.0 only. Percentages are weighted by each phase's share of the 42 weeks and count done items as 1 and partial items as 0.5.</p>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr><th>Phase</th><th>Weeks</th><th class="num">Share</th><th style="width:26%">Progress</th><th class="num">Done</th><th>Focus / what is left</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>0 · Kernel truth</b></td><td class="mono">1–4</td><td class="num">9.5%</td>
+          <td><div class="bar teal"><i style="width:81%"></i></div></td><td class="num">81%</td>
+          <td>Fixed-point core, SoA arenas, 8-phase skeleton, determinism harness, bench, CI + release train. Left: snapshot/proto/bridge crates, WASM worker smoke, i18n scaffolding.</td>
+        </tr>
+        <tr>
+          <td><b>1 · Static vertical slice</b></td><td class="mono">5–11</td><td class="num">16.7%</td>
+          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
+          <td>12-nation theatre (~60 states, 3 blocs, 10 years), economy core + influence, React + Vite client, worker protocol, IndexedDB saves, en/es catalogs, playable on Pages.</td>
+        </tr>
+        <tr>
+          <td><b>2 · Statecraft core</b></td><td class="mono">12–20</td><td class="num">21.4%</td>
+          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
+          <td>Politics, diplomacy, UN/NATO, history engine, AI L0/L1, 193-nation map pack, 12 authored majors, content packs.</td>
+        </tr>
+        <tr>
+          <td><b>3 · War &amp; operations</b></td><td class="mono">21–30</td><td class="num">23.8%</td>
+          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
+          <td>Fronts, supply network, air/naval mission budgets, nuclear deterrence, AI L2/L3, whole world in one worker.</td>
+        </tr>
+        <tr>
+          <td><b>4 · Content cut &amp; release</b></td><td class="mono">31–42</td><td class="num">28.6%</td>
+          <td><div class="bar"><i style="width:0%"></i></div></td><td class="num">0%</td>
+          <td>12–24 authored majors, all v1.0 fixtures green, 50-year soak flat, modding + PWA + polish, green Stability run → v1.0.0 at <code>/redline/</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Phase 0 · item checklist</h2>
+  <p class="sub">The paper's Phase-0 deliverables and exit criteria, item by item. <span class="chip done">done</span> <span class="chip partial">partial</span> <span class="chip todo">todo</span></p>
+
+  <div class="grp">Foundations</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:58%">Operating manual extracted from the paper: <code>AGENTS.md</code>, <code>DESIGN.md</code>, eight <code>skills/*/SKILL.md</code></td><td><span class="chip done">done</span></td><td>Verbatim from §14</td></tr>
+        <tr><td>Cargo workspace, edition 2024, pinned stable toolchain, wasm32 target, clippy bans on HashMap/f32/f64 in sim crates</td><td><span class="chip done">done</span></td><td>6 crates in <code>crates/</code></td></tr>
+        <tr><td>Release plumbing: <code>ci.yml</code>, <code>.releaserc.json</code>, <code>release.yml</code>, reusable <code>deploy-pages.yml</code>, <code>setVersion.mjs</code>, <code>stage-site.sh</code>, <code>CHANGELOG.md</code> flow</td><td><span class="chip done">done</span></td><td>This branch; first release on merge to main</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Crates</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:58%"><code>dzygar-core</code> — fixed point, generational IDs, keyed RNG substreams, calendar math, canonical xxh3-128 hashing</td><td><span class="chip done">done</span></td><td>24 unit tests</td></tr>
+        <tr><td><code>dzygar-world</code> — <code>BitSet</code>, generational <code>Slots</code>, <code>CanonicalState</code> encoding</td><td><span class="chip done">done</span></td><td>10 unit tests</td></tr>
+        <tr><td><code>dzygar-flow</code> — cadence scheduler, phase barrier, sequential + native-parallel <code>run_phase</code>, deterministic merge, command queue, <code>advance_tick</code></td><td><span class="chip done">done</span></td><td>8 unit tests</td></tr>
+        <tr><td><code>redline-rules</code> — eight phases as budgeted stubs, SoA arenas, synthetic world generator (S/M/L/XL), commands, canonical hash</td><td><span class="chip done">done</span></td><td>10 tests incl. 10-year replay</td></tr>
+        <tr><td><code>dzygar-bench</code> — <code>bench</code> / <code>replay</code> / <code>report</code> CLI and Appendix-C JSON writer; rung E micro bench</td><td><span class="chip done">done</span></td><td>5 reports in <code>bench/reports/</code></td></tr>
+        <tr><td><code>redline-wasm</code> — wasm32 entry points (<code>replay_hash</code>, <code>replay_hash_ticks</code>, <code>rules_version</code>, <code>phase_count</code>)</td><td><span class="chip partial">partial</span></td><td>wasm32 builds; native test equals native hash; worker bridge + browser smoke pending</td></tr>
+        <tr><td><code>dzygar-snapshot</code>, <code>dzygar-proto</code>, <code>dzygar-bridge</code>, <code>dzygar-data</code>, <code>dzygar-events</code>, <code>dzygar-ai</code>, <code>redline-ai</code>, <code>redline-tools</code>, <code>dzygar-demo</code> RuleSet test</td><td><span class="chip todo">todo</span></td><td>Phase 0 remaining crates</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Kernel truth</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:58%">Fixed-point module + property tests covering overflow, saturation and sign rules O1–O5 (<code>mul_bps</code>, <code>mul_micro</code>, <code>mul_q32</code>, <code>div_round</code>)</td><td><span class="chip done">done</span></td><td>1M-pair sweep + boundary vectors</td></tr>
+        <tr><td>Generational IDs (24-bit slot + 8-bit gen) and generational slot reuse with stale-handle rejection</td><td><span class="chip done">done</span></td><td>Slot retired at gen wrap</td></tr>
+        <tr><td>Country / state / front / influence arenas + dirty bitsets + canonical column hash</td><td><span class="chip done">done</span></td><td>Columns LE, length-prefixed</td></tr>
+        <tr><td>Scheduler with cadence tiers (D/W/M/Q) and monthly / quarterly country stagger (slot mod 28 + 1)</td><td><span class="chip done">done</span></td><td>AI cabinet: 7 nations/day at 193</td></tr>
+        <tr><td><code>advance_tick</code> + sequential <code>run_phase</code> (+ native <code>parallel</code> feature) + deterministic merge + canonical hash</td><td><span class="chip done">done</span></td><td>Seq = parallel hash</td></tr>
+        <tr><td>Phases 01–08 as budgeted v1.0 stubs (Economy → Politics → Diplomacy → Influence → AI → Supply → Combat → Events)</td><td><span class="chip done">done</span></td><td>Real formulas arrive Phase 1 with fixtures</td></tr>
+        <tr><td>Simulation crates compile for <code>wasm32-unknown-unknown</code> from the first commit</td><td><span class="chip done">done</span></td><td>CI builds every push</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Determinism &amp; proof</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:58%">Replay determinism: same seed → same hash over 10 years; seed, start tick, pack hash and rule_version all change the hash</td><td><span class="chip done">done</span></td><td><code>c13550b2853bd8952aad20ec855f41d2</code> (S, seed 42, 10y)</td></tr>
+        <tr><td>Command intake D6: sorted by (seat, seq), duplicate seq no-op, stale tick guard rejected, generational handle validation</td><td><span class="chip done">done</span></td><td>Shuffled-order fuzz + driver test</td></tr>
+        <tr><td>Full D1–D10 audit: 1 / 4 / 8-thread native replay equality, WASM hash equality in-browser, snapshot equality (D9), save pinning (D10)</td><td><span class="chip partial">partial</span></td><td>Seq = Rayon parity proven; WASM bounded, snapshot &amp; saves pending</td></tr>
+        <tr><td>WASM smoke: eight-phase skeleton in a Web Worker under headless Chrome, Firefox and WebKit</td><td><span class="chip todo">todo</span></td><td>Needs wasm-pack + web harness</td></tr>
+        <tr><td>i18n scaffolding: <code>en</code>, <code>es</code>, pseudo-locale <code>en-XA</code>, key/placeholder parity check</td><td><span class="chip todo">todo</span></td><td>No user-facing strings yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grp">Budgets &amp; Scale Lab</div>
+  <div class="panel">
+    <table>
+      <tbody>
+        <tr><td style="width:58%">20-year headless S-rung p95 ≤ 12 ms and ≤ 1.25× the year-1 p95</td><td><span class="chip done">done</span></td><td>p95 0.065 ms; year-1 p95 0.047–0.061 ms (noise floor)</td></tr>
+        <tr><td>Hot state ≤ 2 MB at S rung</td><td><span class="chip done">done</span></td><td>182 KB</td></tr>
+        <tr><td>50,000 dormant event cards &lt; 50 µs/day average</td><td><span class="chip done">done</span></td><td>Events phase ≈ 0.0001 ms/day; catalog stays in the pack</td></tr>
+        <tr><td>Snapshot ≤ 1 MB raw / ≤ 250 KB Zstd + snapshot/restore mid-tick hash equality</td><td><span class="chip todo">todo</span></td><td>Needs <code>dzygar-snapshot</code></td></tr>
+        <tr><td>First Appendix-C ledger rows recorded for S, M, L, XL and E</td><td><span class="chip done">done</span></td><td><code>bench/reports/2026-12-27-*-910383a.json</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Scale-Lab snapshot</h2>
+  <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>910383a</code>. Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>.</p>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr><th>Rung</th><th class="num">Nations / states / fronts / cards</th><th class="num">Ticks</th><th class="num">Mean ms</th><th class="num">p95 ms</th><th class="num">Hot world</th><th class="mono">Replay hash</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>S</b> · Redline world</td><td class="num">193 / 1,268 / 96 / 50,000</td><td class="num">7,300 (20y)</td><td class="num">0.043</td><td class="num">0.065</td><td class="num">182 KB</td><td class="mono">bb6f6f790ea9f2860fe54f6891c1ed69</td></tr>
+        <tr><td><b>M</b> · 10× world</td><td class="num">2,000 / 12,000 / 1,000 / 500,000</td><td class="num">7,300 (20y)</td><td class="num">0.375</td><td class="num">0.415</td><td class="num">1.42 MB</td><td class="mono">c3d3cf04dd4cd5c1289c97ad8b2dcb16</td></tr>
+        <tr><td><b>L</b> · 100× world</td><td class="num">20,000 / 120,000 / 10,000 / 5,000,000</td><td class="num">7,300 (20y)</td><td class="num">3.77</td><td class="num">4.47</td><td class="num">15.2 MB</td><td class="mono">9d7fd78f60d13447fa417bc593c2b3f7</td></tr>
+        <tr><td><b>XL</b> · break test</td><td class="num">100,000 / 1,000,000 / 50,000 / 25,000,000</td><td class="num">1,825 (5y)</td><td class="num">19.0</td><td class="num">22.2</td><td class="num">77.7 MB</td><td class="mono">bcbafe8407fe2e5982c2b9f59e18728c</td></tr>
+        <tr><td><b>E</b> · entity micro</td><td class="num">1,000,000 rows × 5 passes</td><td class="num">5,000,000 row-ops</td><td class="num">9.41 p50 · 10.27 p95 per pass</td><td class="num">—</td><td class="num">20 MB</td><td class="mono">d1934b040a11ccf7321311a1307e6475</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">L and XL exceed the 12 ms S-rung budget as expected: they are curve checks, not shipping gates. Per-entity cost stays flat S → M → L (≈ 2 µs/entity/tick on this machine).</p>
+
+  <h2>What's left in Phase 0</h2>
+  <div class="next">
+    <div class="card">
+      <h3>1 · Snapshot &amp; deltas</h3>
+      <p><code>dzygar-snapshot</code> (Zstd chunks, manifest, blake3, restore-equality test), <code>dzygar-proto</code> (WorldDelta), <code>dzygar-bridge</code> (worker session).</p>
+    </div>
+    <div class="card">
+      <h3>2 · Remaining scaffolds</h3>
+      <p><code>dzygar-data</code>, <code>dzygar-events</code>, <code>dzygar-ai</code>, <code>redline-ai</code>, <code>redline-tools</code>, and the small <code>dzygar-demo</code> RuleSet integration test proving the engine boundary.</p>
+    </div>
+    <div class="card">
+      <h3>3 · WASM smoke + i18n</h3>
+      <p>wasm-pack build, worker harness, equal hash in headless Chrome/Firefox/WebKit; <code>en</code> / <code>es</code> / <code>en-XA</code> catalogues with parity check.</p>
+    </div>
+    <div class="card">
+      <h3>4 · Then Phase 1</h3>
+      <p>12-nation / 10-year vertical slice on Pages: real economy formulas with parity fixtures, influence pool, first crisis cards, React + Vite UI, bilingual from the first string.</p>
+    </div>
+  </div>
+
+  <h2>Versioning &amp; changelog</h2>
+  <ul>
+    <li><b>Commit convention:</b> Conventional Commits only. <code>feat</code> → minor, <code>fix</code>/<code>perf</code>/<code>revert</code> → patch, <code>type!</code> or <code>BREAKING CHANGE</code> → major; <code>docs</code>, <code>ci</code>, <code>chore</code>, <code>refactor</code>, <code>test</code>, <code>style</code>, <code>build</code> do not cut a release.</li>
+    <li><b>On push to main:</b> tests → semantic-release (next <code>vX.Y.Z</code>, <code>CHANGELOG.md</code>, tag, GitHub Release) → attach <code>redline-vX.Y.Z.tar.gz</code> → Pages deploys stable at <code>/redline/</code> (latest release marked <code>stable/vX.Y.Z</code>, or main until then) and main at <code>/redline/latest/</code>.</li>
+    <li><b>Single version writer:</b> <code>scripts/setVersion.mjs</code> updates root <code>package.json</code>, <code>package-lock.json</code>, <code>[workspace.package]</code> in <code>Cargo.toml</code>, and workspace packages in <code>Cargo.lock</code> in the release commit <code>chore(release): vX.Y.Z [skip ci]</code>.</li>
+    <li><b>First release:</b> merging this branch brings <code>feat(kernel)</code> commits to main; with no prior tags semantic-release starts at <b>v1.0.0</b> and writes the first <code>CHANGELOG.md</code> entry.</li>
+  </ul>
+
+  <footer>
+    <b>Engine:</b> Дзиґар / Dzygar &nbsp;·&nbsp; <b>Paper:</b> v2.1 &nbsp;·&nbsp; <b>Updated by hand in v0.0.0</b> — this page is regenerated when the game build exists.<br>
+    <a href="../">← redline</a> · <a href="../initial-design/">initial design paper</a> · <a href="https://github.com/gbergara/redline/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+  </footer>
+</div>
+</body>
+</html>
