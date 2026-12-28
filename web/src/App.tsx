@@ -70,6 +70,7 @@ const ForcePanel = lazy(() => import('./ui/ForcePanel').then((m) => ({ default: 
 const DesignPanel = lazy(() => import('./ui/DesignPanel').then((m) => ({ default: m.DesignPanel })));
 const MarketPanel = lazy(() => import('./ui/MarketPanel').then((m) => ({ default: m.MarketPanel })));
 const IntelPanel = lazy(() => import('./ui/IntelPanel').then((m) => ({ default: m.IntelPanel })));
+const MilitaryCommandCenter = lazy(() => import('./ui/military/MilitaryCommandCenter').then((m) => ({ default: m.default })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
@@ -104,6 +105,7 @@ function AppInner() {
   const [writerHeld, setWriterHeld] = useState<boolean | null>(null);
   const [persistState, setPersistState] = useState<PersistState>('unknown');
   const [savesVersion, setSavesVersion] = useState(0);
+  const [militaryLoaded, setMilitaryLoaded] = useState(false);
   const persistAsked = useRef(false);
   const leaseRef = useRef<SaveLease | null>(null);
   const prevTickRef = useRef<number | null>(null);
@@ -137,6 +139,11 @@ function AppInner() {
       store.client.terminate();
     };
   }, [store, campaign]);
+
+  useEffect(() => { if (ui.militaryOpen) setMilitaryLoaded(true); }, [ui.militaryOpen]);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(ui.uiScale / 100));
+  }, [ui.uiScale]);
 
   // Keep the campaign layer synchronised with the authoritative simulation mirror.
   useEffect(() => {
@@ -450,6 +457,10 @@ function AppInner() {
                 {ui.soundMuted ? <path d="M17 9l4 6M21 9l-4 6" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a8 8 0 0 1 0 11" /></>}
               </svg>
             </button>
+            <button type="button" className="btn small military-center-button" data-testid="open-military-center" onClick={() => { uiStore.openMilitary(); sound.play('click'); }}>
+              <Icon name="shield" size={14} /> {t('mil.open')}
+            </button>
+            <label className="scale-control"><span className="sr-only">{t('ui.scale')}</span><select data-testid="ui-scale" aria-label={t('ui.scale')} value={ui.uiScale} onChange={(e) => uiStore.setUiScale(Number(e.target.value))}>{[90, 100, 110, 125].map((v) => <option key={v} value={v}>{v}%</option>)}</select></label>
             <button
               type="button"
               className="btn small crisis-button"
@@ -533,6 +544,11 @@ function AppInner() {
           </>
         )}
 
+        {militaryLoaded && (
+          <Suspense fallback={null}>
+            <MilitaryCommandCenter open={ui.militaryOpen} />
+          </Suspense>
+        )}
         <CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} />
         <GameGuide />
         <First30Days state={state} store={store} />

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "source": "procedural Blender renders (render-equipment.py + render-units.py models)",
+  "types": {
+    "mbt": {
+      "file": "mbt.webp",
+      "family": "ground",
+      "label": "Main Battle Tank",
+      "branch": "army",
+      "categories": [
+        "equipment.mbt"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "ifv": {
+      "file": "ifv.webp",
+      "family": "ground",
+      "label": "Infantry Fighting Vehicle",
+      "branch": "army",
+      "categories": [
+        "equipment.ifv",
+        "equipment.apc"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "spg": {
+      "file": "spg.webp",
+      "family": "ground",
+      "label": "Self-Propelled Artillery",
+      "branch": "army",
+      "categories": [
+        "equipment.spg",
+        "equipment.mlrs"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "mlrs": {
+      "file": "mlrs.webp",
+      "family": "ground",
+      "label": "Rocket Artillery",
+      "branch": "army",
+      "categories": [],
+      "width": 1024,
+      "height": 576
+    },
+    "sam": {
+      "file": "sam.webp",
+      "family": "ground",
+      "label": "Mobile Air Defence",
+      "branch": "army",
+      "categories": [
+        "equipment.sam"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "truck": {
+      "file": "truck.webp",
+      "family": "ground",
+      "label": "Logistics Truck",
+      "branch": "army",
+      "categories": [
+        "equipment.truck"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "fighter": {
+      "file": "fighter.webp",
+      "family": "air",
+      "label": "Multirole Fighter",
+      "branch": "air",
+      "categories": [
+        "equipment.fighter"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "heli": {
+      "file": "heli.webp",
+      "family": "air",
+      "label": "Attack Helicopter",
+      "branch": "air",
+      "categories": [
+        "equipment.helicopter"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "frigate": {
+      "file": "frigate.webp",
+      "family": "naval",
+      "label": "Guided-Missile Frigate",
+      "branch": "navy",
+      "categories": [
+        "equipment.frigate"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "carrier": {
+      "file": "carrier.webp",
+      "family": "naval",
+      "label": "Aircraft Carrier",
+      "branch": "navy",
+      "categories": [
+        "equipment.carrier"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "submarine": {
+      "file": "submarine.webp",
+      "family": "naval",
+      "label": "Attack Submarine",
+      "branch": "navy",
+      "categories": [
+        "equipment.submarine"
+      ],
+      "width": 1024,
+      "height": 576
+    },
+    "rifle": {
+      "file": "rifle.webp",
+      "family": "ground",
+      "label": "Infantry Weapons & Supplies",
+      "branch": "army",
+      "categories": [
+        "equipment.rifle"
+      ],
+      "width": 1024,
+      "height": 576
+    }
+  }
+}

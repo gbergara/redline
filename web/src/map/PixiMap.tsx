@@ -1140,9 +1140,9 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         };
 
         ctrlRef.current = {
-          reset: () => setCamera({ x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 }, false),
-          zoomBy: (factor: number) => { target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom * factor); },
-          setCamera,
+          reset: () => { touch(); setCamera({ x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 }, false); },
+          zoomBy: (factor: number) => { touch(); target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom * factor); },
+          setCamera: (cam, immediate) => { touch(); setCamera(cam, immediate); },
           getCamera: () => ({ ...target }),
           focus: (slot: number) => {
             const c = world.countries.find((x) => x.s === slot);

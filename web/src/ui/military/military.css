@@ -1,0 +1,445 @@
+/* REDLINE — Military Command Center visual system (original command-table / technical dossier). */
+
+.military-center-overlay {
+  position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(1200px 700px at 70% -10%, rgba(215,178,108,.07), transparent 60%), rgba(4,7,10,.86);
+  backdrop-filter: blur(7px);
+  --mil-accent: #c8b16c; --mil-accent-2: #8e9b61; --mil-glow: rgba(215,178,108,.22); --mil-panel: #0d141b00;
+}
+.military-center-overlay.hidden { display: none; }
+.military-center-overlay.mil-branch-army { --mil-accent: #b8c27a; --mil-accent-2: #7f8e4d; --mil-glow: rgba(163,180,104,.20); }
+.military-center-overlay.mil-branch-navy { --mil-accent: #8ec8df; --mil-accent-2: #4c809b; --mil-glow: rgba(96,156,190,.22); }
+.military-center-overlay.mil-branch-air { --mil-accent: #b9cde0; --mil-accent-2: #718aa0; --mil-glow: rgba(145,170,194,.20); }
+.military-center-shell {
+  width: 97%; height: 95%; max-width: 3320px; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid rgba(215,178,108,.34); border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(18,26,34,.99), rgba(8,12,17,.995)),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(255,255,255,.014) 31px 32px);
+  box-shadow: 0 28px 100px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,244,218,.08);
+  color: var(--text);
+}
+.mil-topbar { flex: none; display: flex; align-items: center; gap: 20px; padding: 10px 16px; border-bottom: 1px solid rgba(215,178,108,.24); background: linear-gradient(180deg, #151f29, #0d151d); }
+.mil-topbar-brand { display: flex; align-items: center; gap: 11px; min-width: 260px; }
+.mil-brand-mark { width: 36px; height: 36px; display: grid; place-items: center; font-family: var(--font-cond); font-weight: 700; font-size: 22px; border: 1px solid var(--mil-accent); color: var(--mil-accent); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: rgba(215,178,108,.08); }
+.mil-eyebrow { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--mil-accent); }
+.mil-topbar h1 { margin: 2px 0 0; font-size: 23px; text-transform: uppercase; letter-spacing: .07em; color: #f4efe3; }
+.mil-topbar-nation { display: flex; align-items: center; gap: 9px; padding: 4px 12px; border-left: 1px solid rgba(215,178,108,.18); border-right: 1px solid rgba(215,178,108,.18); }
+.mil-topbar-nation > div:last-child { display: flex; flex-direction: column; line-height: 1.2; }
+.mil-topbar-nation strong { font-size: 14px; color: #f0e8d8; }
+.mil-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.mil-topbar-actions [data-testid="mil-back"] svg { transform: rotate(180deg); }
+.mil-scale-control { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #93a0aa; }
+.mil-scale-control select { min-height: 24px; width: 62px; padding: 2px 4px; font-size: 10px; }
+.mil-close-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(215,178,108,.3); background: rgba(255,255,255,.03); color: var(--text); cursor: pointer; border-radius: 2px; }
+.mil-close-btn:hover { border-color: var(--crimson); color: #ffb6bb; }
+.mil-primary-nav { flex: none; display: flex; align-items: stretch; gap: 2px; overflow-x: auto; padding: 0 12px; border-bottom: 1px solid rgba(215,178,108,.2); background: rgba(7,11,15,.7); scrollbar-width: none; }
+.mil-primary-nav::-webkit-scrollbar { display: none; }
+.mil-nav-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #aab4bd; font-family: var(--font-cond); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.mil-nav-tab:hover { color: #f1e9d8; background: rgba(215,178,108,.06); }
+.mil-nav-tab.active { color: var(--mil-accent); border-bottom-color: var(--mil-accent); background: linear-gradient(180deg, transparent, var(--mil-glow)); }
+.mil-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 16px; }
+.mil-workspace-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.mil-mode-switch { display: flex; gap: 4px; padding: 3px; border: 1px solid rgba(215,178,108,.2); background: rgba(0,0,0,.25); border-radius: 3px; }
+.mil-mode-tab { border: 0; background: transparent; color: #9eabb5; padding: 7px 14px; font-family: var(--font-cond); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; border-radius: 2px; font-size: 13px; }
+.mil-mode-tab.active { background: linear-gradient(180deg, rgba(215,178,108,.22), rgba(215,178,108,.08)); color: var(--brass-bright); }
+.mil-head-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mil-head-facts { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #b8c0c8; }
+.mil-head-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.mil-head-facts b { color: #f0e8d8; }
+.mil-panel-block, .mil-panel-title { border: 1px solid rgba(215,178,108,.16); background: linear-gradient(180deg, rgba(17,25,33,.92), rgba(9,14,19,.96)); border-radius: 3px; padding: 12px; box-shadow: inset 0 1px 0 rgba(255,244,218,.04); }
+.mil-panel-title { padding: 8px 10px; margin-bottom: 8px; font-family: var(--font-cond); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; color: var(--mil-accent); }
+.mil-panel-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 8px; }
+.mil-panel-head-row h3 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .1em; color: #d8cfbc; }
+.mil-section-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 2px 14px; border-bottom: 1px solid rgba(215,178,108,.15); margin-bottom: 14px; }
+.mil-section-title-main { display: flex; align-items: center; gap: 12px; }
+.mil-section-title h2 { margin: 0; font-size: 24px; color: #f4eee0; }
+.mil-section-title p { margin: 2px 0 0; }
+.mil-section-title-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mil-emblem { color: var(--mil-accent); flex: none; }
+.mil-art { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 80px; background: radial-gradient(ellipse at 50% 55%, rgba(120,140,150,.12), rgba(4,7,10,.15) 62%, transparent 72%); }
+.mil-art img { position: relative; z-index: 1; width: 100%; height: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(0,0,0,.55)); }
+.mil-art-grid::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(185,205,210,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(185,205,210,.055) 1px, transparent 1px); background-size: 36px 36px; mask-image: radial-gradient(ellipse at center, #000 25%, transparent 78%); }
+.mil-art-glow { position: absolute; inset: 12% 10%; background: radial-gradient(ellipse at 50% 60%, var(--mil-glow), transparent 68%); pointer-events: none; }
+.mil-empty-note { padding: 28px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-align: center; }
+.mil-status-line { margin-top: 8px; padding: 7px 10px; border-left: 3px solid var(--mil-accent); background: var(--mil-glow); color: #e6dcc6; font-size: 12px; }
+.mil-bar { display: block; height: 7px; min-width: 70px; background: rgba(0,0,0,.5); border: 1px solid rgba(215,178,108,.16); overflow: hidden; border-radius: 1px; }
+.mil-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--mil-accent-2), var(--mil-accent)); }
+.mil-bar.warn i { background: linear-gradient(90deg, #a97936, #e2ae58); }
+.mil-bar.bad i { background: linear-gradient(90deg, #963a43, #e25f6b); }
+.warn-text { color: #f0b76a !important; } .ok-text { color: #8edccf !important; } .pos { color: #8fdccf; } .neg { color: #f08a8f; }
+.mil-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.mil-filter-row input[type="search"] { flex: 1 1 150px; min-width: 120px; }
+.mil-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Overview */
+.mil-overview { display: flex; flex-direction: column; gap: 11px; }
+.mil-overview-hero { display: flex; gap: 20px; justify-content: space-between; align-items: stretch; padding: 14px 18px; border: 1px solid rgba(215,178,108,.24); background: radial-gradient(600px 260px at 0% 0%, var(--mil-glow), transparent 68%), linear-gradient(120deg, #13202b, #0a1117 70%); border-radius: 4px; }
+.mil-hero-command { flex: 1; }
+.mil-hero-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--mil-accent); margin-bottom: 5px; }
+.mil-hero-command h2 { font-size: 30px; margin: 0 0 10px; color: #f7f0e1; letter-spacing: .02em; text-transform: none; }
+.mil-hero-command h2 span { color: var(--mil-accent); font-size: 20px; letter-spacing: .1em; text-transform: uppercase; margin-left: 8px; }
+.mil-hero-stats { display: grid; grid-template-columns: repeat(5, minmax(82px, 1fr)); gap: 8px; }
+.mil-hero-stats > div, .mil-summary-card { border: 1px solid rgba(215,178,108,.16); background: rgba(4,8,12,.45); padding: 9px 11px; border-radius: 2px; }
+.mil-hero-stats span, .mil-summary-card span { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #8d9aa4; }
+.mil-hero-stats b { display: block; font-size: 23px; font-family: var(--font-cond); color: #f1e7d3; line-height: 1.1; }
+.mil-hero-readiness { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 12px; color: #b9c1c7; }
+.mil-hero-readiness .mil-bar { flex: 1; }
+.mil-hero-portrait { width: 260px; flex: none; display: flex; align-items: center; gap: 12px; padding-left: 16px; border-left: 1px solid rgba(215,178,108,.18); }
+.mil-hero-portrait > div:last-child { min-width: 0; }
+.mil-hero-portrait > div:last-child { display: flex; flex-direction: column; gap: 3px; }
+.mil-hero-portrait strong { font-size: 16px; color: #f2ebdd; }
+.mil-branch-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mil-branch-card { display: flex; align-items: stretch; gap: 4px; text-align: left; padding: 0; overflow: hidden; border: 1px solid rgba(215,178,108,.2); background: linear-gradient(120deg, #111a22, #090e14); color: var(--text); cursor: pointer; border-radius: 3px; transition: border-color 120ms, transform 120ms; }
+.mil-branch-card:hover { border-color: var(--mil-accent); transform: translateY(-1px); }
+.mil-branch-card-art { width: 42%; min-height: 128px; pointer-events: none; }
+.mil-branch-card.branch-navy { --mil-accent: #8ec8df; --mil-glow: rgba(96,156,190,.22); }
+.mil-branch-card.branch-air { --mil-accent: #b9cde0; --mil-glow: rgba(145,170,194,.2); }
+.mil-branch-card.branch-army { --mil-accent: #b8c27a; --mil-glow: rgba(163,180,104,.2); }
+.mil-branch-card-body { flex: 1; padding: 12px 12px 10px 4px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.mil-branch-card-head { display: flex; align-items: center; gap: 8px; }
+.mil-branch-card-head strong { font-size: 16px; color: #f1e9d9; }
+.mil-branch-card-head .badge { margin-left: auto; }
+.mil-branch-meter { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--mil-accent); }
+.mil-branch-meter .mil-bar { flex: 1; }
+.mil-overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; }
+.mil-alert-list { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mil-alert-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid rgba(217,162,76,.22); border-left: 3px solid var(--amber); background: rgba(217,162,76,.06); color: #e7d7b8; padding: 6px 9px; cursor: pointer; font-size: 12px; text-align: left; }
+.mil-alert-list button:hover { background: rgba(217,162,76,.13); }
+.mil-mini-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mil-mini-lines li { display: flex; align-items: center; gap: 8px; }
+.mil-mini-lines .mil-art { width: 66px; height: 42px; min-height: 0; flex: none; }
+.mil-mini-lines span { display: flex; flex-direction: column; }
+.mil-army-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mil-army-chip { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(215,178,108,.18); background: rgba(4,8,12,.35); padding: 5px 9px 5px 5px; cursor: pointer; color: var(--text); text-align: left; border-radius: 2px; }
+.mil-army-chip:hover { border-color: var(--mil-accent); }
+.mil-army-chip span { display: flex; flex-direction: column; line-height: 1.25; }
+.mil-featured-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mil-featured-tile { border: 1px solid rgba(215,178,108,.15); background: rgba(4,8,12,.35); color: #cdd3d6; cursor: pointer; padding: 4px; display: flex; flex-direction: column; gap: 3px; font-family: var(--font-cond); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; }
+.mil-featured-tile .mil-art { height: 76px; min-height: 0; }
+.mil-featured-tile:hover { border-color: var(--mil-accent); color: #f1e8d6; }
+.mil-quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Equipment designer */
+.mil-equipment-workspace { display: flex; flex-direction: column; min-height: 0; }
+.mil-equipment-workspace[data-mode="designer"] { height: 100%; }
+.mil-designer { flex: 1; display: grid; grid-template-columns: 280px minmax(0, 1fr) 390px; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; }
+.mil-designer-left, .mil-designer-right { min-height: 0; overflow-y: auto; padding-right: 2px; }
+.mil-designer-left { display: flex; flex-direction: column; gap: 6px; }
+.mil-designer-center { min-width: 0; min-height: 0; overflow-y: auto; padding-right: 2px; display: flex; flex-direction: column; gap: 10px; }
+.mil-designer-center-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 4px 2px; }
+.mil-designer-center-head h2 { margin: 3px 0 0; font-size: 25px; text-transform: none; letter-spacing: .01em; color: #f5eee0; }
+.mil-slot-summary { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 42%; }
+.mil-slot-dot { font-family: var(--font-mono); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 6px; border: 1px solid rgba(215,178,108,.16); color: #94a0a9; }
+.mil-slot-dot.active { color: var(--mil-accent); border-color: var(--mil-accent); background: var(--mil-glow); }
+.mil-art-stage { position: relative; min-height: 270px; flex: 1 1 auto; border: 1px solid rgba(215,178,108,.17); background: radial-gradient(ellipse at 50% 62%, rgba(96,120,132,.15), rgba(3,6,9,.75) 72%); overflow: hidden; }
+.mil-art-stage .mil-art { height: 100%; min-height: 270px; }
+.mil-art-stage .mil-art img { max-height: 410px; padding: 4px 6% 14px; }
+.mil-tech-readout { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-left: 2px solid var(--mil-accent); background: rgba(4,8,12,.68); backdrop-filter: blur(3px); font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #93a3ae; }
+.mil-tech-readout b { color: #e9dfca; font-weight: 500; font-size: 10px; }
+.mil-readout-tl { top: 12px; left: 12px; } .mil-readout-tr { top: 12px; right: 12px; text-align: right; border-left: 0; border-right: 2px solid var(--mil-accent); }
+.mil-hotspot { position: absolute; z-index: 3; display: flex; align-items: center; gap: 7px; background: rgba(4,9,13,.72); border: 1px solid rgba(215,178,108,.32); color: #efe5cf; padding: 4px 8px; cursor: pointer; border-radius: 2px; backdrop-filter: blur(3px); transform: translate(-50%, -50%); transition: border-color 120ms, background 120ms, box-shadow 120ms; }
+.mil-hotspot:hover, .mil-hotspot.active { border-color: var(--mil-accent); background: rgba(24,34,42,.92); box-shadow: 0 0 0 2px var(--mil-glow); }
+.mil-hotspot-pin { width: 8px; height: 8px; border-radius: 50%; background: var(--mil-accent); box-shadow: 0 0 10px var(--mil-accent); flex: none; }
+.mil-hotspot-label { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.mil-hotspot-label small { font-family: var(--font-mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; color: #8fa2ad; }
+.mil-hotspot-label b { font-family: var(--font-cond); font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #f4ecda; }
+.mil-hotspot-0 { top: 26%; left: 24%; } .mil-hotspot-1 { top: 19%; left: 63%; } .mil-hotspot-2 { top: 48%; left: 82%; } .mil-hotspot-3 { top: 78%; left: 68%; } .mil-hotspot-4 { top: 78%; left: 31%; } .mil-hotspot-5 { top: 47%; left: 15%; }
+.mil-module-picker { border: 1px solid rgba(215,178,108,.15); background: rgba(8,13,18,.78); padding: 10px; }
+.mil-module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 7px; max-height: 190px; overflow-y: auto; }
+.mil-module-card { text-align: left; border: 1px solid rgba(215,178,108,.16); background: linear-gradient(180deg, #131d25, #0b1218); color: var(--text); padding: 8px 9px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; border-radius: 2px; }
+.mil-module-card:hover:not(:disabled) { border-color: var(--mil-accent); }
+.mil-module-card.active { border-color: var(--mil-accent); box-shadow: inset 0 0 0 1px var(--mil-accent), 0 0 0 1px var(--mil-glow); background: linear-gradient(180deg, #1a2832, #101820); }
+.mil-module-card:disabled { opacity: .42; cursor: not-allowed; }
+.mil-module-card.empty { justify-content: center; }
+.mil-module-effects { display: flex; flex-wrap: wrap; gap: 4px; }
+.mil-module-effects span { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 4px; border: 1px solid rgba(255,255,255,.08); }
+.mil-module-effects .eff-pos { color: #9cdccf; } .mil-module-effects .eff-neg { color: #f0a07a; }
+.mil-platform-list, .mil-design-list { display: flex; flex-direction: column; gap: 5px; max-height: 33vh; overflow-y: auto; padding-right: 2px; }
+.mil-catalog-item { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid rgba(215,178,108,.14); background: rgba(8,13,18,.62); color: var(--text); padding: 5px; cursor: pointer; border-radius: 2px; }
+.mil-catalog-item:hover { border-color: rgba(215,178,108,.45); }
+.mil-catalog-item.selected { border-color: var(--mil-accent); background: linear-gradient(90deg, var(--mil-glow), rgba(8,13,18,.75)); }
+.mil-catalog-thumb { width: 70px; height: 46px; flex: none; }
+.mil-catalog-thumb .mil-art { height: 100%; min-height: 0; }
+.mil-catalog-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.mil-catalog-copy strong { font-size: 12.5px; color: #eee5d3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mil-catalog-copy .muted { font-size: 10px; }
+.mil-designer-right { display: flex; flex-direction: column; gap: 8px; }
+.mil-designer-right .mil-panel-title { margin-bottom: 0; }
+.mil-stats-panel { border: 1px solid rgba(215,178,108,.15); background: rgba(8,13,18,.7); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.mil-stat-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 42px; align-items: center; gap: 7px; font-size: 11.5px; }
+.mil-stat-row > span:first-child { color: #aab5bd; font-family: var(--font-cond); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.mil-stat-bar-wrap { display: flex; align-items: center; gap: 7px; }
+.mil-stat-bar-wrap .mil-bar { flex: 1; }
+.mil-stat-bar-wrap b { min-width: 34px; text-align: right; font-family: var(--font-mono); font-size: 11px; color: #f0e7d3; }
+.mil-stat-row em { font-style: normal; font-family: var(--font-mono); font-size: 10px; text-align: right; color: #7c8992; }
+.mil-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mil-spec-grid > div, .mil-stat-grid > div { border: 1px solid rgba(215,178,108,.14); background: rgba(8,13,18,.66); padding: 6px 8px; }
+.mil-spec-grid span, .mil-stat-grid span { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: #8897a2; }
+.mil-spec-grid b, .mil-stat-grid b { display: block; font-family: var(--font-cond); font-size: 15px; font-weight: 600; color: #f0e7d5; letter-spacing: .02em; }
+.mil-validation { border: 1px solid rgba(74,174,161,.35); background: rgba(74,174,161,.07); padding: 7px 9px; font-size: 11px; display: flex; flex-direction: column; gap: 2px; }
+.mil-validation b { color: #8edccf; text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono); font-size: 10px; }
+.mil-validation span { color: #aab5bd; }
+.mil-validation.bad { border-color: rgba(220,90,100,.42); background: rgba(220,90,100,.08); }
+.mil-validation.bad b { color: #ffb4b9; } .mil-validation ul { margin: 2px 0 0; padding-left: 16px; color: #ffc9cc; }
+.mil-compare-box { border: 1px solid rgba(215,178,108,.2); background: rgba(8,13,18,.78); padding: 8px; }
+.mil-compare-box select { max-width: 160px; min-height: 24px; font-size: 11px; }
+.mil-compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+.mil-compare-table th, .mil-compare-table td { padding: 3px 4px; border-bottom: 1px solid rgba(215,178,108,.09); text-align: right; }
+.mil-compare-table th:first-child, .mil-compare-table td:first-child { text-align: left; }
+.mil-designer-bottom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; padding: 10px 12px; border: 1px solid rgba(215,178,108,.22); background: linear-gradient(180deg, #121c25, #0a1016); box-shadow: 0 -4px 18px rgba(0,0,0,.3); border-radius: 3px; }
+.mil-bottom-field { flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px; }
+.mil-bottom-field .field { flex-direction: row; align-items: center; gap: 10px; font-size: 0; }
+.mil-bottom-field input { max-width: 360px; font-family: var(--font-cond); font-size: 17px; font-weight: 600; letter-spacing: .03em; min-height: 34px; }
+.mil-bottom-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mil-bottom-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mil-armory { display: flex; flex-direction: column; gap: 12px; }
+.mil-armory-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.mil-armory-summary { display: flex; gap: 8px; }
+.mil-armory-summary > div { border: 1px solid rgba(215,178,108,.16); background: rgba(8,13,18,.65); padding: 6px 12px; min-width: 100px; }
+.mil-armory-summary span { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: #8b98a2; }
+.mil-armory-summary b { font-family: var(--font-cond); font-size: 20px; color: #f2e9d7; }
+.mil-armory-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; min-height: 440px; }
+.mil-armory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 9px; align-content: start; }
+.mil-armory-card { display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid rgba(215,178,108,.15); background: linear-gradient(120deg, #101922, #090f15); color: var(--text); padding: 6px; cursor: pointer; border-radius: 2px; }
+.mil-armory-card:hover { border-color: rgba(215,178,108,.48); }
+.mil-armory-card.selected { border-color: var(--mil-accent); box-shadow: inset 0 0 0 1px var(--mil-accent); }
+.mil-armory-card.has-shortage { border-left: 3px solid var(--amber); }
+.mil-armory-thumb { width: 96px; height: 64px; flex: none; }
+.mil-armory-thumb .mil-art { height: 100%; min-height: 0; }
+.mil-armory-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mil-armory-main strong { font-size: 13px; color: #eee4d1; }
+.mil-armory-pills, .mil-design-stats, .mil-dyn-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.mil-armory-pills .eq-pill, .mil-design-stats .eq-pill { font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px; border: 1px solid rgba(215,178,108,.16); background: rgba(0,0,0,.25); }
+.mil-armory-pills .eq-pill.short { border-color: rgba(217,162,76,.42); color: #f1c27f; }
+.mil-armory-detail { border: 1px solid rgba(215,178,108,.18); background: linear-gradient(180deg, rgba(16,24,32,.94), rgba(8,13,18,.97)); padding: 10px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+.mil-armory-hero { height: 190px; }
+.mil-armory-hero .mil-art { height: 100%; min-height: 0; }
+.mil-armory-detail h3 { margin: 0; font-size: 19px; text-transform: none; letter-spacing: .01em; color: #f6eee0; }
+.mil-stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.mil-detail-section h4 { margin: 2px 0 4px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mil-accent); }
+.mil-used-list { margin: 0; padding-left: 17px; font-size: 11.5px; color: #c6cdd2; }
+.mil-stat-bars { display: flex; flex-direction: column; gap: 4px; }
+
+/* Formation designer */
+.mil-formation-workspace { display: flex; flex-direction: column; gap: 12px; }
+.mil-formation-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 330px; gap: 12px; min-height: 430px; }
+.mil-formation-left, .mil-formation-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.mil-template-list { display: flex; flex-direction: column; gap: 5px; }
+.mil-template-actions { margin-top: 4px; gap: 5px; }
+.mil-template-item { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 6px; border: 1px solid rgba(215,178,108,.14); background: rgba(8,13,18,.62); color: var(--text); cursor: pointer; border-radius: 2px; }
+.mil-template-item:hover { border-color: rgba(215,178,108,.45); }
+.mil-template-item.selected { border-color: var(--mil-accent); background: linear-gradient(90deg, var(--mil-glow), rgba(8,13,18,.75)); }
+.mil-template-item.retired { opacity: .6; }
+.mil-template-insignia { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 1px solid var(--mil-accent); background: rgba(0,0,0,.35); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: 15px; color: #f4eddc; }
+.mil-template-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.mil-template-copy strong { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mil-template-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.mil-formation-center { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mil-formation-center-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 8px 10px; border: 1px solid rgba(215,178,108,.16); background: rgba(8,13,18,.7); }
+.mil-field-inline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mil-field-inline > span { font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #8a97a1; white-space: nowrap; }
+.mil-field-inline input { flex: 1; min-height: 32px; font-family: var(--font-cond); font-size: 17px; font-weight: 600; letter-spacing: .03em; }
+.mil-inline-actions { margin: 0; grid-column: 1 / -1; justify-content: flex-start; }
+.mil-formation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; min-height: 150px; padding: 10px; border: 1px dashed rgba(215,178,108,.24); background: radial-gradient(ellipse at 50% 40%, rgba(120,140,150,.1), rgba(4,8,12,.4)); position: relative; }
+.mil-grid-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
+.mil-grid-section-head h3 { margin: 0; font-size: 12px; color: var(--mil-accent); }
+.mil-formation-tile { display: flex; flex-direction: column; gap: 4px; position: relative; border: 1px solid rgba(215,178,108,.22); border-top: 2px solid var(--mil-accent); background: linear-gradient(180deg, #17232c, #0c141b); padding: 7px 7px 5px; cursor: grab; border-radius: 2px; transition: border-color 120ms, transform 120ms; }
+.mil-formation-tile:hover { border-color: var(--mil-accent); transform: translateY(-1px); }
+.mil-formation-tile.selected { box-shadow: inset 0 0 0 1px var(--mil-accent), 0 0 0 1px var(--mil-glow); }
+.mil-formation-tile.support { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 5px 6px; border-top-width: 1px; }
+.mil-support-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 6px; min-height: 72px; padding: 8px; border: 1px dashed rgba(215,178,108,.18); background: rgba(4,8,12,.32); }
+.mil-tile-glyph { display: flex; justify-content: center; color: var(--mil-accent); }
+.mil-tile-copy { display: flex; flex-direction: column; line-height: 1.25; gap: 1px; min-width: 0; }
+.mil-tile-copy strong { font-size: 12.5px; color: #f0e8d7; }
+.mil-tile-copy .muted { font-size: 9.5px; }
+.mil-tile-controls { display: flex; align-items: center; gap: 3px; margin-top: auto; flex-wrap: wrap; }
+.mil-tile-controls .chip { padding: 2px 6px; font-size: 11px; min-width: 24px; }
+.mil-formation-tile.support .tile-controls, .mil-formation-tile.support .mil-tile-controls { margin-left: auto; }
+.mil-formation-tile.support .mil-tile-glyph svg { width: 40px; height: 40px; }
+.mil-add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 120px; border: 1px dashed rgba(215,178,108,.35); background: rgba(215,178,108,.03); color: var(--mil-accent); cursor: pointer; font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.mil-add-tile span { color: #b8c1c8; }
+.mil-add-tile.support { min-height: 56px; }
+.mil-add-tile:hover { background: var(--mil-glow); border-color: var(--mil-accent); }
+.mil-unit-palette { border: 1px solid rgba(215,178,108,.15); background: rgba(8,13,18,.7); padding: 8px 10px; }
+.mil-unit-palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 5px; max-height: 142px; overflow-y: auto; }
+.mil-unit-option { display: flex; align-items: center; gap: 6px; text-align: left; color: var(--text); border: 1px solid rgba(215,178,108,.14); background: rgba(12,19,26,.8); padding: 4px 6px; cursor: pointer; border-radius: 2px; }
+.mil-unit-option:hover { border-color: var(--mil-accent); }
+.mil-unit-option span { display: flex; flex-direction: column; line-height: 1.2; }
+.mil-unit-option strong { font-size: 11.5px; }
+.mil-unit-option small { font-size: 9.5px; }
+.mil-unit-glyph { color: #c7cfd3; flex: none; }
+.mil-division-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mil-division-stats > div { border: 1px solid rgba(215,178,108,.14); background: rgba(8,13,18,.65); padding: 6px 8px; }
+.mil-division-stats span { display: block; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .09em; text-transform: uppercase; color: #8897a2; }
+.mil-division-stats b { display: block; font-family: var(--font-cond); font-size: 18px; color: #f1e8d5; }
+.mil-division-stats .mil-bar { margin-top: 3px; }
+.mil-policy-box { border: 1px solid rgba(215,178,108,.14); background: rgba(8,13,18,.65); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mil-check { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #aeb8bf; }
+.mil-check input { width: auto; min-height: 0; }
+.mil-conversion-preview { border: 1px solid rgba(215,178,108,.2); background: rgba(15,23,31,.8); padding: 8px; }
+.mil-conversion-preview h4 { margin: 0 0 3px; font-family: var(--font-cond); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mil-accent); }
+.mil-conversion-rows { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.mil-conversion-rows em { font-style: normal; font-family: var(--font-mono); font-size: 10px; }
+.mil-requirements { border: 1px solid rgba(215,178,108,.17); background: rgba(8,13,18,.72); padding: 10px 12px; }
+.mil-requirements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.mil-requirement-card { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid rgba(215,178,108,.16); background: linear-gradient(120deg, #121c25, #0a1016); color: var(--text); padding: 6px; cursor: pointer; border-radius: 2px; }
+.mil-requirement-card:hover { border-color: var(--mil-accent); }
+.mil-requirement-card.short { border-left: 3px solid var(--amber); }
+.mil-requirement-card .mil-art { width: 104px; height: 68px; min-height: 0; flex: none; }
+.mil-requirement-card > div:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mil-requirement-card strong { font-size: 12.5px; color: #efe6d3; }
+.mil-requirement-card .mono { font-size: 10px; color: #aab4bc; }
+.mil-formation-tree { border: 1px solid rgba(215,178,108,.16); background: rgba(8,13,18,.65); padding: 14px; min-height: 220px; }
+.mil-tree-root { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--mil-accent); padding: 6px 12px; background: var(--mil-glow); margin-bottom: 10px; }
+.mil-tree-root strong { font-size: 15px; color: #f4ecda; }
+.mil-formation-tree ul { list-style: none; margin: 0 0 0 22px; padding: 0 0 0 18px; border-left: 1px solid rgba(215,178,108,.32); display: flex; flex-direction: column; gap: 6px; }
+.mil-formation-tree li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-left: 1px solid rgba(215,178,108,.25); }
+.mil-formation-tree li.support { opacity: .9; }
+
+/* Branch workspaces */
+.mil-branch-summary-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 10px; margin-bottom: 12px; }
+.mil-summary-card { display: flex; flex-direction: column; gap: 2px; min-height: 86px; justify-content: center; }
+.mil-summary-card b { font-size: 27px; font-family: var(--font-cond); color: #f2e9d6; }
+.mil-summary-card small { font-size: 10px; }
+.mil-summary-art { padding: 0; min-height: 86px; overflow: hidden; }
+.mil-summary-art .mil-art { height: 86px; min-height: 0; }
+.mil-branch-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+.mil-formation-cards, .mil-design-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; align-content: start; }
+.mil-branch-unit-card, .mil-design-card { border: 1px solid rgba(215,178,108,.16); background: linear-gradient(150deg, #111a22, #090f15); color: var(--text); padding: 9px; border-radius: 2px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+button.mil-branch-unit-card { cursor: pointer; }
+button.mil-branch-unit-card:hover, .mil-branch-unit-card.selected { border-color: var(--mil-accent); }
+.mil-branch-unit-card.selected { box-shadow: inset 0 0 0 1px var(--mil-accent); }
+.mil-unit-commander { display: flex; align-items: center; gap: 7px; }
+.mil-unit-commander span { display: flex; flex-direction: column; line-height: 1.25; }
+.mil-unit-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.mil-unit-tags .eq-pill { font-family: var(--font-mono); font-size: 9px; padding: 2px 5px; border: 1px solid rgba(215,178,108,.14); }
+.mil-design-card .mil-art { height: 92px; min-height: 0; }
+.mil-selected-formation { margin-top: 12px; border: 1px solid rgba(215,178,108,.18); background: rgba(8,13,18,.7); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.mil-formation-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mil-formation-stats-grid > div { border: 1px solid rgba(215,178,108,.12); padding: 6px; }
+.mil-formation-stats-grid span { display: block; font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase; letter-spacing: .08em; color: #8a97a2; }
+.mil-formation-stats-grid b { font-family: var(--font-cond); font-size: 17px; color: #f0e6d4; }
+
+/* Production / logistics / commanders / doctrine */
+.mil-production-layout, .mil-logistics-layout, .mil-commanders-layout, .mil-doctrine-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
+.mil-production-lines, .mil-demand-list, .mil-logistics-list, .mil-shortage-list, .mil-army-command-list, .mil-high-command, .mil-tech-list, .mil-unlocked-list { display: flex; flex-direction: column; gap: 7px; }
+.mil-production-line { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px solid rgba(215,178,108,.16); background: linear-gradient(120deg, #111a23, #090f15); padding: 6px 8px; border-radius: 2px; }
+.mil-production-line.active { border-left: 3px solid var(--mil-accent); }
+.mil-line-art { height: 82px; }
+.mil-line-art .mil-art { height: 100%; min-height: 0; }
+.mil-line-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mil-line-progress { display: flex; align-items: center; gap: 8px; }
+.mil-line-progress .mil-bar { flex: 1; }
+.mil-production-start { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.mil-demand-card, .mil-shortage-card, .mil-requirement-card { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid rgba(215,178,108,.16); background: rgba(10,16,22,.8); color: var(--text); padding: 5px 8px; border-radius: 2px; cursor: pointer; }
+.mil-demand-card .mil-art, .mil-shortage-card .mil-art { width: 92px; height: 58px; min-height: 0; flex: none; }
+.mil-demand-copy, .mil-shortage-card > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.mil-shortage-card { width: 100%; flex-direction: row; }
+.mil-shortage-card.active { border-color: var(--mil-accent); background: linear-gradient(90deg, var(--mil-glow), rgba(10,16,22,.8)); }
+.mil-logistics-card { border: 1px solid rgba(215,178,108,.16); background: linear-gradient(140deg, #111a23, #090f15); padding: 9px 10px; border-radius: 2px; display: flex; flex-direction: column; gap: 7px; }
+.mil-logistics-card.warn { border-left: 3px solid var(--amber); }
+.mil-logistics-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.mil-logistics-card-head > div { display: flex; flex-direction: column; gap: 2px; }
+.mil-logistics-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mil-logistics-bars > div { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px; font-size: 10.5px; color: #aab5bd; }
+.mil-logistics-bars b { font-family: var(--font-mono); font-size: 10.5px; color: #e9dfca; }
+.mil-logistics-short-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.mil-logistics-short-row .eq-pill { font-family: var(--font-mono); font-size: 9.5px; padding: 2px 5px; border: 1px solid rgba(217,162,76,.35); color: #f0bf80; }
+.mil-army-command-card { display: flex; gap: 10px; align-items: center; border: 1px solid rgba(215,178,108,.16); background: linear-gradient(120deg, #111a23, #090f15); padding: 8px; border-radius: 2px; }
+.mil-command-copy { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mil-command-assign { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.mil-command-assign select { max-width: 210px; min-height: 26px; font-size: 11px; }
+.mil-roster-card { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(215,178,108,.14); background: rgba(10,16,22,.75); padding: 6px; border-radius: 2px; }
+.mil-roster-card > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.mil-trait-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.mil-trait-row .eq-pill { font-family: var(--font-mono); font-size: 8.5px; padding: 1px 4px; border: 1px solid rgba(215,178,108,.14); color: #b9c2c9; }
+.mil-research-current { border: 1px solid rgba(215,178,108,.2); background: rgba(15,23,31,.8); padding: 10px; margin-bottom: 10px; }
+.mil-tech-card { display: flex; align-items: center; gap: 9px; border: 1px solid rgba(215,178,108,.15); background: linear-gradient(120deg, #111a23, #090f15); padding: 7px 8px; border-radius: 2px; }
+.mil-tech-icon { flex: none; } .mil-tech-copy { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mil-unlocked-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-left: 2px solid rgba(74,174,161,.45); background: rgba(74,174,161,.04); }
+.mil-unlocked-row > div { display: flex; flex-direction: column; gap: 1px; }
+.mil-doctrine-note { margin-top: 12px; display: flex; gap: 10px; align-items: center; border: 1px solid rgba(215,178,108,.16); padding: 8px; background: rgba(8,13,18,.6); }
+.mil-doctrine-note .mil-art { width: 130px; height: 86px; min-height: 0; flex: none; }
+.mil-doctrine-note > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+
+/* Order of Battle */
+.mil-oob { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.mil-oob-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+.mil-oob-head h2 { margin: 2px 0 0; font-size: 24px; color: #f3ebdb; }
+.mil-oob-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mil-oob-tools input { width: 210px; min-height: 28px; }
+.mil-oob-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; }
+.mil-oob-canvas-wrap { border: 1px solid rgba(215,178,108,.18); background: radial-gradient(ellipse at 20% 20%, rgba(90,120,140,.12), rgba(4,7,10,.55) 65%); position: relative; overflow: hidden; min-height: 480px; }
+.mil-oob-canvas { position: absolute; inset: 0; overflow: hidden; cursor: grab; background-image: radial-gradient(rgba(215,178,108,.14) 1px, transparent 1px); background-size: 22px 22px; }
+.mil-oob-transform { transform-origin: 10% 10%; position: absolute; top: 22px; left: 22px; display: flex; }
+.mil-oob-branch { display: flex; align-items: center; }
+.mil-oob-children { display: flex; flex-direction: column; margin-left: 26px; position: relative; }
+.mil-oob-children::before { content: ''; position: absolute; left: -14px; top: 16px; bottom: 16px; width: 1px; background: linear-gradient(180deg, var(--mil-accent), rgba(215,178,108,.12)); }
+.mil-oob-children > .mil-oob-branch { position: relative; margin: 4px 0; }
+.mil-oob-children > .mil-oob-branch::before { content: ''; position: absolute; left: -14px; top: 50%; width: 14px; height: 1px; background: rgba(215,178,108,.32); }
+.mil-oob-node { position: relative; display: flex; align-items: center; gap: 8px; min-width: 205px; max-width: 320px; padding: 6px 8px; border: 1px solid rgba(215,178,108,.22); border-left: 3px solid var(--mil-accent); background: linear-gradient(120deg, #14202a, #0b1218); border-radius: 2px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.mil-oob-node:hover { border-color: var(--mil-accent); }
+.mil-oob-node.selected { box-shadow: inset 0 0 0 1px var(--mil-accent), 0 0 0 2px var(--mil-glow); }
+.mil-oob-node.kind-command { border-left-color: var(--brass-bright); background: linear-gradient(120deg, #22303a, #101920); }
+.mil-oob-node.kind-branch { border-left-color: var(--mil-accent); }
+.mil-oob-node.kind-army { min-width: 230px; }
+.mil-oob-node.kind-unit { min-width: 170px; padding: 4px 7px; border-left-color: rgba(184,200,205,.6); }
+.mil-oob-node.kind-formation { border-left-color: var(--teal); }
+.mil-oob-node.drag-over { box-shadow: 0 0 0 2px var(--brass-bright); }
+.mil-oob-node-copy { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
+.mil-oob-node-copy strong { font-size: 12.5px; color: #f0e8d7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mil-oob-node-copy small { font-size: 9.5px; color: #8e9da8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mil-oob-toggle { flex: none; width: 20px; height: 20px; border: 1px solid rgba(215,178,108,.26); background: rgba(0,0,0,.35); color: var(--mil-accent); cursor: pointer; border-radius: 2px; line-height: 1; }
+.mil-oob-formation-mark { color: var(--teal); font-size: 15px; }
+.mil-oob-detail { border: 1px solid rgba(215,178,108,.18); background: linear-gradient(180deg, rgba(17,25,33,.95), rgba(8,13,18,.97)); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.mil-oob-detail-head { display: flex; align-items: center; gap: 10px; }
+.mil-oob-detail-head h3 { margin: 0; font-size: 18px; text-transform: none; letter-spacing: .01em; color: #f4edde; }
+.mil-oob-detail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mil-oob-detail-stats > div { border: 1px solid rgba(215,178,108,.14); padding: 6px; }
+.mil-oob-detail-stats span { display: block; font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase; color: #8b99a3; }
+.mil-oob-detail-stats b { font-family: var(--font-cond); font-size: 18px; color: #f0e7d5; }
+.mil-oob-commander { display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(215,178,108,.14); padding-top: 8px; }
+.mil-oob-commander > div { display: flex; flex-direction: column; }
+.mil-oob-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.mil-oob-commander-pick { align-items: center; font-size: 11px; }
+.mil-oob-commander-pick select { flex: 1; min-height: 28px; font-size: 11px; }
+.mil-oob-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mil-oob-table th { text-align: left; font-family: var(--font-mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: #8c99a3; padding: 7px 8px; border-bottom: 1px solid rgba(215,178,108,.22); }
+.mil-oob-table td { padding: 6px 8px; border-bottom: 1px solid rgba(215,178,108,.09); vertical-align: top; }
+.mil-oob-table tr { cursor: pointer; } .mil-oob-table tr:hover, .mil-oob-table tr.selected { background: var(--mil-glow); }
+.mil-oob-table small { display: block; font-size: 10px; }
+
+@media (max-width: 1500px) {
+  .mil-designer { grid-template-columns: 245px minmax(0, 1fr) 330px; }
+  .mil-hero-portrait { width: 225px; }
+  .mil-hero-command h2 { font-size: 27px; }
+}
+@media (max-height: 840px) {
+  .mil-body { padding: 10px 14px 12px; }
+  .mil-overview-hero { padding: 11px 15px; }
+  .mil-hero-command h2 { font-size: 25px; margin-bottom: 8px; }
+  .mil-hero-stats > div { padding: 6px 9px; }
+  .mil-hero-stats b { font-size: 20px; }
+  .mil-branch-card-art { min-height: 108px; }
+  .mil-hero-portrait .portrait-btn { width: 84px !important; height: 84px !important; }
+  .mil-hero-readiness { margin-top: 8px; }
+}
+@media (max-width: 1200px) {
+  .mil-designer, .mil-formation-layout { grid-template-columns: 220px minmax(0, 1fr); }
+  .mil-designer-right, .mil-formation-right { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .mil-designer-bottom { grid-column: 1 / -1; }
+  .mil-overview-grid, .mil-branch-layout, .mil-production-layout, .mil-logistics-layout, .mil-commanders-layout, .mil-doctrine-layout, .mil-armory-layout, .mil-oob-body { grid-template-columns: 1fr; }
+  .mil-branch-cards { grid-template-columns: 1fr; }
+  .mil-overview-hero { flex-direction: column; } .mil-hero-portrait { width: auto; border-left: 0; border-top: 1px solid rgba(215,178,108,.18); padding: 12px 0 0; }
+  .mil-branch-summary-row { grid-template-columns: 1fr 1fr; }
+  .military-center-shell { width: 99vw; height: 97vh; }
+}
+@media (max-width: 760px) {
+  .mil-designer, .mil-formation-layout { grid-template-columns: 1fr; }
+  .mil-body { padding: 8px; }
+  .mil-overview-hero, .mil-panel-block { padding: 10px; }
+  .mil-primary-nav { padding: 0 4px; }
+  .mil-nav-tab { padding: 8px 9px; font-size: 12px; }
+  .mil-topbar { flex-wrap: wrap; gap: 8px; }
+}

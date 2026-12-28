@@ -2034,3 +2034,19 @@ body { overflow: hidden; overscroll-behavior: none; }
 .dock-tab { padding: 6px 6px 5px; font-size: 10.5px; flex: 0 0 auto; }
 .template-rename-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .template-rename-row input { flex: 1 1 140px; min-height: 26px; padding: 2px 6px; }
+
+
+/* Military Command Center top-bar entry, persistent interface scale (main shell rules). */
+/* Scale the app with a top-centre transform and an inverse layout box so 100% fills the viewport
+   exactly while fixed overlays and docks remain relative to the transformed app box. */
+#root { overflow: hidden; }
+.app {
+  width: calc(100% / var(--ui-scale, 1));
+  height: calc(100dvh / var(--ui-scale, 1));
+  max-height: calc(100dvh / var(--ui-scale, 1));
+  max-width: calc(1920px / var(--ui-scale, 1));
+  transform: scale(var(--ui-scale, 1));
+  transform-origin: top center;
+}
+.military-center-button { border-color: rgba(215, 178, 108, .5) !important; color: var(--brass-bright) !important; }
+.scale-control select { min-height: 24px; width: 62px; padding: 2px 4px; font-size: 10px; }

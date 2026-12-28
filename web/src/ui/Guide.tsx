@@ -23,6 +23,7 @@ export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'force', titleKey: 'guide.ch.force', bodyKeys: ['guide.force.p1', 'guide.force.p2', 'guide.force.p3'], links: [{ section: 'force', key: 'left.force' }] },
   { id: 'market', titleKey: 'guide.ch.market', bodyKeys: ['guide.market.p1', 'guide.market.p2', 'guide.market.p3', 'guide.market.p4'], links: [{ section: 'market', key: 'left.market' }] },
   { id: 'designers', titleKey: 'guide.ch.designers', bodyKeys: ['guide.designers.p1', 'guide.designers.p2', 'guide.designers.p3'], links: [{ section: 'designers', key: 'left.designers' }] },
+  { id: 'military', titleKey: 'guide.ch.military', bodyKeys: ['guide.military.p1', 'guide.military.p2', 'guide.military.p3'] },
   { id: 'intel', titleKey: 'guide.ch.intel', bodyKeys: ['guide.intel.p1', 'guide.intel.p2', 'guide.intel.p3'], links: [{ section: 'intelligence', key: 'left.intelligence' }] },
   { id: 'research', titleKey: 'guide.ch.research', bodyKeys: ['guide.research.p1', 'guide.research.p2'], links: [{ section: 'force', key: 'left.force' }] },
   { id: 'glossary', titleKey: 'guide.ch.glossary', bodyKeys: ['guide.glossary.intro'] },

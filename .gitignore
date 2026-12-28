@@ -7,3 +7,6 @@ web/dist
 .DS_Store
 /web/test/screenshots
 /web/test/.*-tmp
+
+__pycache__/
+*.pyc

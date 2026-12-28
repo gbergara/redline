@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { MilSection } from './military/common';
 
 // Small UI-state store shared by the map-first workspace: dock sections, inspected character and
 // country, battle inspector, active event modal, map camera focus requests, guide/walkthrough
@@ -34,6 +35,9 @@ export interface UiState {
   tabHint: string | null;
   inspectedArmyId: string | null;
   inspectedFormationId: string | null;
+  militaryOpen: boolean;
+  militarySection: MilSection;
+  uiScale: number;
 }
 
 const PREFS_KEY = 'redline.ui.prefs.v1';
@@ -55,6 +59,7 @@ function loadPrefs(): Partial<UiState> {
         uiVolume: typeof p.uiVolume === 'number' ? clamp01(p.uiVolume) : 0.7,
         effectsVolume: typeof p.effectsVolume === 'number' ? clamp01(p.effectsVolume) : 0.8,
         ambienceVolume: typeof p.ambienceVolume === 'number' ? clamp01(p.ambienceVolume) : 0.6,
+        uiScale: typeof p.uiScale === 'number' ? Math.max(80, Math.min(150, p.uiScale)) : 100,
       };
     }
   } catch { /* storage unavailable */ }
@@ -87,6 +92,9 @@ class UiStore {
     guideChapter: 'overview',
     guideQuery: '',
     walkOpen: false,
+    militaryOpen: false,
+    militarySection: 'overview',
+    uiScale: 100,
     ...loadPrefs(),
   };
   private listeners = new Set<() => void>();
@@ -103,7 +111,7 @@ class UiStore {
           leftOpen: this.state.leftOpen, rightOpen: this.state.rightOpen,
           soundMuted: this.state.soundMuted, musicOn: this.state.musicOn, soundVolume: this.state.soundVolume,
           prevVolume: this.state.prevVolume, uiVolume: this.state.uiVolume, effectsVolume: this.state.effectsVolume,
-          ambienceVolume: this.state.ambienceVolume,
+          ambienceVolume: this.state.ambienceVolume, uiScale: this.state.uiScale,
         }));
       } catch { /* ignore */ }
     }
@@ -156,6 +164,10 @@ class UiStore {
     this.returnToLanding = false;
   }
   setTabHint(hint: string | null): void { this.set({ tabHint: hint }); }
+  openMilitary(section?: MilSection): void { this.set({ militaryOpen: true, militarySection: section ?? this.state.militarySection }); }
+  closeMilitary(): void { this.set({ militaryOpen: false }); }
+  setMilitarySection(section: MilSection): void { this.set({ militarySection: section }); }
+  setUiScale(scale: number): void { this.set({ uiScale: Math.max(80, Math.min(150, Math.round(scale))) }, true); }
   focusMap(x: number, y: number, zoom?: number): void {
     this.focusToken += 1;
     this.set({ focusRequest: { x, y, zoom, token: this.focusToken } });

@@ -15,7 +15,8 @@
     "e2e:audit": "node test/exit-audit.mjs",
     "e2e:campaign": "node test/campaign-e2e.mjs",
     "campaign:validate": "node scripts/campaign/validate.mjs",
-    "e2e:systems": "node test/campaign-systems-e2e.mjs"
+    "e2e:systems": "node test/campaign-systems-e2e.mjs",
+    "e2e:military": "node test/military-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

@@ -110,6 +110,34 @@ It exists because the boundary is a design decision, not an accident.
   commander/minister trait multipliers deterministically for movement speed, construction
   cost/duration and army readiness. Old packs/saves without it fall back to untraited defaults.
 
+### Military Command Center (issue #26) — presentation-only layer
+
+The Military Command Center (`web/src/ui/military/`) is a lazy React workspace over the existing
+simulation projection. It adds **no authoritative state**: drafts (module edits, unsaved templates,
+compare targets, view filters) remain UI view state, while every committed action goes through
+the existing worker commands (`create_design`, `upgrade_design`, `start_production`,
+`set_exportable`, `retire_design`, `create_template`, `revise_template`, `rename_template`,
+`duplicate_template`, `retire_template`, `create_formation`, `apply_revision`, `auto_fill`,
+`resupply_formation`, `assign_commander`, `appoint_minister`, `assign_units_to_army`,
+`set_research`, `stop_line`, `set_line_rate`). No save format, state version or simulation rule
+changed.
+
+- Sections: Overview, Army, Navy, Air Force, Equipment (Designer + Armory), Templates,
+  Production, Logistics, Commanders, Doctrine, plus the interactive Order of Battle overlay.
+- Cross-screen history and cached drafts preserve context while the overlay is open; the map
+  camera, country selection and simulation keep running untouched behind it. Escape closes the
+  OOB layer first, then the center. Locate actions reuse `uiStore.focusMap`; a small PixiMap fix
+  wakes the idle map ticker so programmatic camera focus animates reliably when no frame loop is
+  active.
+- **Disclosed limits:** the simulation models armies, map units, templates, deployed formations,
+  designs/revisions and stockpiles — not individual ships, aircraft airframes, airbases or naval
+  ports. Navy/Air Force workspaces therefore show map units, formations and designs grouped by
+  branch rather than hull-by-hull or tail-number records; home-port/airbase assignment is a
+  content milestone. Equipment artwork covers 12 family renders (with APC sharing IFV art and
+  one small-arms still life) rather than a unique illustration per platform generation.
+  Layer-swap module artwork, user-authored template favourites and ship/flight designers remain
+  future increments; existing Force/Design/Market panels are kept for compatibility.
+
 ## Migration plan
 
 | Step | Change | Save impact | Status |
