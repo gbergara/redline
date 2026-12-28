@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "source": "World Bank Open Data API v2 (https://api.worldbank.org/v2/)",
+  "license": "CC BY 4.0",
+  "year": 2000,
+  "indicators": {
+    "gdp": "NY.GDP.MKTP.CD",
+    "population": "SP.POP.TOTL"
+  },
+  "retrieved": "2026-12-28",
+  "note": "GDP is rounded to integer millions USD for the campaign pack; raw USD is retained in gdpUsd.",
+  "countries": {
+    "BRA": {
+      "iso3": "BRA",
+      "gdpUsd": 655448231984,
+      "gdpMusd": 655448,
+      "population": 174018282
+    },
+    "CHN": {
+      "iso3": "CHN",
+      "gdpUsd": 1223754919971,
+      "gdpMusd": 1223755,
+      "population": 1262645000
+    },
+    "DEU": {
+      "iso3": "DEU",
+      "gdpUsd": 1966980701145,
+      "gdpMusd": 1966981,
+      "population": 82211508
+    },
+    "FRA": {
+      "iso3": "FRA",
+      "gdpUsd": 1360959069477,
+      "gdpMusd": 1360959,
+      "population": 60918661
+    },
+    "GBR": {
+      "iso3": "GBR",
+      "gdpUsd": 1664952337721,
+      "gdpMusd": 1664952,
+      "population": 58892514
+    },
+    "IND": {
+      "iso3": "IND",
+      "gdpUsd": 468395521654,
+      "gdpMusd": 468396,
+      "population": 1057922733
+    },
+    "JPN": {
+      "iso3": "JPN",
+      "gdpUsd": 5042381838343,
+      "gdpMusd": 5042382,
+      "population": 126843000
+    },
+    "POL": {
+      "iso3": "POL",
+      "gdpUsd": 172953527033,
+      "gdpMusd": 172954,
+      "population": 38258629
+    },
+    "RUS": {
+      "iso3": "RUS",
+      "gdpUsd": 259710142197,
+      "gdpMusd": 259710,
+      "population": 146596869
+    },
+    "TUR": {
+      "iso3": "TUR",
+      "gdpUsd": 274748463179,
+      "gdpMusd": 274748,
+      "population": 65425961
+    },
+    "USA": {
+      "iso3": "USA",
+      "gdpUsd": 10250952000000,
+      "gdpMusd": 10250952,
+      "population": 282162411
+    },
+    "ZAF": {
+      "iso3": "ZAF",
+      "gdpUsd": 151752757215,
+      "gdpMusd": 151753,
+      "population": 47159719
+    }
+  }
+}

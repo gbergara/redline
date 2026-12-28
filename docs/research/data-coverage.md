@@ -16,18 +16,18 @@ estimate) · `projected` (gameplay value chosen for balance) · `missing` (not m
 
 | Country | borders | government | population | gdp | budget | inventory | formations | equipment_stats | designers | research | intelligence |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **USA** | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **RUS** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **CHN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **DEU** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **JPN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **GBR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **FRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **IND** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **BRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **TUR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **POL** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **ZAF** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **USA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **RUS** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **CHN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
 
 ## 2 · Historical leaders on the scenario start date
 
@@ -56,136 +56,147 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 
 ### USA — country.USA
 
-- Start values: population 282,000,000 · GDP 10,280,000 M USD (gameplay baseline; see data status)
+- Start values: population 282,162,411 · GDP 10,250,952 M USD (gameplay baseline; see data status)
 - Government: USA-leader · party.usa.democratic · ideology.third_way
 - Formations: 4
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [verified] US Census Bureau population estimates, 1 Jan 2000
-  - [estimated] World Bank GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/USA/indicator/SP.POP.TOTL?date=2000
 
 ### RUS — country.RUS
 
-- Start values: population 146,000,000 · GDP 260,000 M USD (gameplay baseline; see data status)
+- Start values: population 146,596,869 · GDP 259,710 M USD (gameplay baseline; see data status)
 - Government: RUS-leader · party.rus.unity · ideology.centrism
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] Rosstat / World Bank population and GDP estimates for 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/RUS/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/RUS/indicator/SP.POP.TOTL?date=2000
 
 ### CHN — country.CHN
 
-- Start values: population 1,262,000,000 · GDP 1,211,000 M USD (gameplay baseline; see data status)
+- Start values: population 1,262,645,000 · GDP 1,223,755 M USD (gameplay baseline; see data status)
 - Government: CHN-leader · party.chn.communist · ideology.state_socialism
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/SP.POP.TOTL?date=2000
 
 ### DEU — country.DEU
 
-- Start values: population 82,200,000 · GDP 1,950,000 M USD (gameplay baseline; see data status)
+- Start values: population 82,211,508 · GDP 1,966,981 M USD (gameplay baseline; see data status)
 - Government: DEU-leader · party.deu.spd · ideology.social_democracy
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/DEU/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/DEU/indicator/SP.POP.TOTL?date=2000
 
 ### JPN — country.JPN
 
-- Start values: population 126,800,000 · GDP 4,970,000 M USD (gameplay baseline; see data status)
+- Start values: population 126,843,000 · GDP 5,042,382 M USD (gameplay baseline; see data status)
 - Government: JPN-leader · party.jpn.ldp · ideology.conservatism
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2000
 
 ### GBR — country.GBR
 
-- Start values: population 58,900,000 · GDP 1,660,000 M USD (gameplay baseline; see data status)
+- Start values: population 58,892,514 · GDP 1,664,952 M USD (gameplay baseline; see data status)
 - Government: GBR-leader · party.gbr.labour · ideology.third_way
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/GBR/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/GBR/indicator/SP.POP.TOTL?date=2000
 
 ### FRA — country.FRA
 
-- Start values: population 60,900,000 · GDP 1,360,000 M USD (gameplay baseline; see data status)
+- Start values: population 60,918,661 · GDP 1,360,959 M USD (gameplay baseline; see data status)
 - Government: FRA-leader · party.fra.rpr · ideology.conservatism
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/FRA/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/FRA/indicator/SP.POP.TOTL?date=2000
 
 ### IND — country.IND
 
-- Start values: population 1,056,000,000 · GDP 468,000 M USD (gameplay baseline; see data status)
+- Start values: population 1,057,922,733 · GDP 468,396 M USD (gameplay baseline; see data status)
 - Government: IND-leader · party.ind.bjp · ideology.national_conservatism
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2000
 
 ### BRA — country.BRA
 
-- Start values: population 175,900,000 · GDP 655,000 M USD (gameplay baseline; see data status)
+- Start values: population 174,018,282 · GDP 655,448 M USD (gameplay baseline; see data status)
 - Government: BRA-leader · party.bra.psdb · ideology.social_democracy
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/BRA/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/BRA/indicator/SP.POP.TOTL?date=2000
 
 ### TUR — country.TUR
 
-- Start values: population 64,100,000 · GDP 273,000 M USD (gameplay baseline; see data status)
+- Start values: population 65,425,961 · GDP 274,748 M USD (gameplay baseline; see data status)
 - Government: TUR-leader · party.tur.dsp · ideology.social_democracy
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/TUR/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL?date=2000
 
 ### POL — country.POL
 
-- Start values: population 38,600,000 · GDP 172,000 M USD (gameplay baseline; see data status)
+- Start values: population 38,258,629 · GDP 172,954 M USD (gameplay baseline; see data status)
 - Government: POL-leader · party.pol.sld · ideology.social_democracy
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/POL/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/POL/indicator/SP.POP.TOTL?date=2000
 
 ### ZAF — country.ZAF
 
-- Start values: population 44,900,000 · GDP 136,000 M USD (gameplay baseline; see data status)
+- Start values: population 47,159,719 · GDP 151,753 M USD (gameplay baseline; see data status)
 - Government: ZAF-leader · party.zaf.anc · ideology.social_democracy
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [estimated] World Bank population and GDP current USD 2000 (rounded)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/ZAF/indicator/NY.GDP.MKTP.CD?date=2000
+  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/ZAF/indicator/SP.POP.TOTL?date=2000
 
 ## 4 · Coverage by domain
 

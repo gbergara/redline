@@ -518,6 +518,13 @@
     </tbody></table>
   </div>
 
+  <h2>Round 19 · verified World Bank 2000 baselines and reproducible import pipeline</h2>
+  <p class="sub">Population and GDP for all twelve playable powers now come from the World Bank Open Data API for 1 January 2000 instead of rounded estimates. A vendored snapshot plus a offline-capable import/check script keep the country YAMLs reproducible and auditable.</p>
+  <div class="panel"><table><tbody>
+    <tr><td style="width:56%"><b>World Bank import (<code>import-worldbank.mjs</code>):</b> <code>--refresh</code> fetches <code>SP.POP.TOTL</code> and <code>NY.GDP.MKTP.CD</code> for 2000 for the 12 playable ISO3 codes, writes <code>web/scripts/campaign/sources/worldbank-2000.json</code> (raw USD retained, GDP rounded to integer millions for the pack) and updates each country YAML’s <code>start.population</code>, <code>start.gdp_musd</code>, <code>data_status</code> (verified) and verified API source URLs. Offline reruns read the snapshot; <code>--check</code> fails on drift. No network is required at build or test time.</td><td><span class="chip done">done</span></td><td><code>web/scripts/campaign/{import-worldbank.mjs,sources/worldbank-2000.json}</code>, <code>web/public/campaign/countries/*.yaml</code></td></tr>
+    <tr><td><b>Coverage, docs &amp; report:</b> validator coverage matrix now shows population and GDP verified for all 12 powers (alongside borders and government); generated <code>docs/research/data-coverage.md</code>, narrative <code>coverage.md</code>, <code>docs/campaign-data.md</code> and the Engine Observatory heatmap reflect the verified baseline. Country YAMLs, fixture pack JSON, coverage report and tests remain in sync; baseline values flow into industrial capacity and projection checks.</td><td><span class="chip done">done</span></td><td><code>docs/research/coverage.md</code>, <code>docs/engine-report/index.html</code>, <code>crates/redline-campaign/tests/fixtures/pack.json</code></td></tr>
+  </tbody></table></div>
+
   <h2>Scale-Lab snapshot</h2>
   <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>8a22ce6</code> (rule_version 9, Phase 2/3 runtime + content merged). Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>; publish with <code>redline-tools bench publish</code>.</p>
   <div class="panel">

@@ -9,7 +9,7 @@ start_date: "2000-01-01"
 data_status:
   borders: verified
   population: verified
-  gdp_musd: estimated
+  gdp_musd: verified
   budget: projected
   inventory: estimated
   formations: projected
@@ -19,8 +19,8 @@ data_status:
   intelligence: estimated
   government: verified
 start:
-  population: 282000000
-  gdp_musd: 10280000
+  population: 282162411
+  gdp_musd: 10250952
   budget_cents: 600000000000
   budget_income_cents_per_day: 4500000000
 government:
@@ -93,11 +93,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "US Census Bureau population estimates, 1 Jan 2000"
-    status: verified
-  - ref: "World Bank GDP current USD 2000 (rounded)"
-    status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
   - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified
+  - ref: "World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.CD?date=2000"
+    status: verified
+  - ref: "World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/USA/indicator/SP.POP.TOTL?date=2000"
     status: verified

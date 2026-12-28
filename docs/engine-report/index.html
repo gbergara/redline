@@ -364,7 +364,7 @@ footer b{color:var(--muted)}
 </section>
 
 <section id="data" class="reveal">
-  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
+  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Population and GDP are verified against the World Bank API 2000 snapshot; statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
   <div class="panel">
     <div class="filter-row" id="coverageFilters" role="group" aria-label="Filter coverage cells by status">
       <button type="button" class="fbtn active" data-filter="all">All statuses</button>
@@ -521,18 +521,18 @@ const DATA = {
     cats: ['borders','government','population','gdp','budget','inventory','formations','equipment_stats','designers','research','intelligence'],
     labels: { borders:'Borders', government:'Government', population:'Population', gdp:'GDP', budget:'Budget', inventory:'Inventory', formations:'Formations', equipment_stats:'Equipment', designers:'Designers', research:'Research', intelligence:'Intelligence' },
     rows: [
-      ['USA', ['verified','verified','verified','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['RUS', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['CHN', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['DEU', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['JPN', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['GBR', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['FRA', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['IND', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['BRA', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['TUR', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['POL', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['ZAF', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']]
+      ['USA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['RUS', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['CHN', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['DEU', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['JPN', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['GBR', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['FRA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['IND', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['BRA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['TUR', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['POL', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['ZAF', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']]
     ],
     leaders: [
       ['USA','Bill Clinton','President','Democratic Party'],

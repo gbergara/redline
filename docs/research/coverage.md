@@ -23,27 +23,30 @@ or rounded figure) · `projected` (gameplay value chosen for balance) · `missin
 | Country | borders | government | population | gdp | budget ledger | inventory | formations | equipment stats | designers | research | intelligence |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **USA** | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **RUS** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **CHN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **DEU** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **JPN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **GBR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **FRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **IND** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **BRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **TUR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **POL** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **ZAF** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **RUS** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **CHN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
 | 181 other polities (cartographic context) | verified | cartographic only | cartographic only | cartographic only | — | — | — | — | — | — | — |
 
 All twelve playable powers (`world.json → playable`) now carry complete 1 Jan 2000 country
 baselines in `web/public/campaign/countries/{USA,RUS,CHN,DEU,JPN,GBR,FRA,IND,BRA,TUR,POL,ZAF}.yaml`.
+Population and GDP (current US$, rounded to integer millions) are verified against the World
+Bank Open Data API v2 indicators `SP.POP.TOTL` and `NY.GDP.MKTP.CD` for 2000; the vendored
+snapshot lives at `web/scripts/campaign/sources/worldbank-2000.json` and `import-worldbank.mjs
+--check` verifies the YAML stays in sync.
 Each carries the same `data_status` map read by this table, a `sources` list, techs, at least one
 designer, an intelligence agency, an inventory stockpile and 2–4 formations. There are **no
-missing categories** for a playable power. CHN, DEU, JPN, GBR, FRA, IND, TUR, POL and ZAF use
-rounded World Bank 2000 population and GDP figures marked `estimated`; all budgets, stockpiles,
-formation organisations and equipment indices are scenario `projected` / gameplay-`estimated`
-values.
+missing categories** for a playable power. All twelve now use World Bank 2000 population and GDP values marked `verified` with API URLs;
+budgets, stockpiles, formation organisations and equipment indices remain scenario `projected` /
+gameplay-`estimated` values.
 
 ## 2 · Coverage by domain
 

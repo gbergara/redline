@@ -8,8 +8,8 @@ name_key: country.CHN
 start_date: "2000-01-01"
 data_status:
   borders: verified
-  population: estimated
-  gdp_musd: estimated
+  population: verified
+  gdp_musd: verified
   budget: projected
   inventory: estimated
   formations: projected
@@ -19,8 +19,8 @@ data_status:
   intelligence: estimated
   government: verified
 start:
-  population: 1262000000
-  gdp_musd: 1211000
+  population: 1262645000
+  gdp_musd: 1223755
   budget_cents: 400000000000
   budget_income_cents_per_day: 2200000000
 government:
@@ -82,9 +82,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "World Bank population and GDP current USD 2000 (rounded)"
-    status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
   - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified
+  - ref: "World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.MKTP.CD?date=2000"
+    status: verified
+  - ref: "World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/SP.POP.TOTL?date=2000"
     status: verified
