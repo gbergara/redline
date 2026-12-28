@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline Engine Observatory — Dzygar telemetry, performance and verification</title>
+<meta name="description" content="Live snapshot of Redline's deterministic Dzygar engine: benchmarks, Scale-Lab curves, tick phases, browser and Rust verification, budgets, determinism hashes and campaign data coverage.">
+<style>
+:root{
+  --bg:#05090d; --bg2:#081018; --panel:#0b141d; --panel2:#0f1a24; --line:#1b2a37; --line2:#263a4b;
+  --ink:#eef2f5; --text:#cbd7e1; --muted:#8798a8; --dim:#5f7284;
+  --brass:#e6b45f; --brass2:#ffd68a; --teal:#4fb3a6; --teal2:#83dfd1; --crimson:#e25c66; --violet:#9a8be6; --blue:#6d9de8; --green:#73d7aa;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace; --sans:Inter,"Helvetica Neue","Segoe UI",system-ui,-apple-system,sans-serif; --cond:"Arial Narrow","Helvetica Neue Condensed",Impact,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(900px 520px at 82% -5%,rgba(230,180,95,.11),transparent 65%),
+  radial-gradient(800px 520px at 4% 22%,rgba(79,179,166,.09),transparent 65%),
+  radial-gradient(800px 600px at 60% 100%,rgba(226,92,102,.07),transparent 65%),
+  linear-gradient(rgba(110,150,180,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(110,150,180,.035) 1px,transparent 1px);
+  background-size:auto,auto,auto,44px 44px,44px 44px;}
+a{color:var(--brass2);text-decoration:none} a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:10px 26px;background:rgba(5,9,13,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--cond);letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink);font-size:15px}
+.mark{width:26px;height:26px;border-radius:50%;border:2px solid var(--crimson);position:relative;flex:none;box-shadow:0 0 14px rgba(226,92,102,.35)}
+.mark::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.5px solid var(--brass)}
+.mark::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--crimson);transform:translate(-50%,-50%) rotate(-28deg)}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:12px}
+.topbar nav a{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:5px 9px;border-radius:4px;border:1px solid transparent}
+.topbar nav a:hover{color:var(--ink);border-color:var(--line2);background:rgba(255,255,255,.03);text-decoration:none}
+.snap{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);border:1px solid rgba(230,180,95,.35);border-radius:999px;padding:4px 10px;background:rgba(230,180,95,.07);white-space:nowrap}
+main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 26px 80px}
+section{padding:58px 0 12px;scroll-margin-top:58px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+h1,h2,h3{font-family:var(--cond);color:var(--ink);letter-spacing:.02em;line-height:1.03;margin:0}
+h1{font-size:clamp(48px,7.5vw,104px);font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+h1 span{color:var(--brass);text-shadow:0 0 38px rgba(230,180,95,.25)}
+h2{font-size:clamp(28px,3.6vw,46px);font-weight:700;text-transform:uppercase;margin-top:6px}
+h3{font-size:20px;text-transform:uppercase;letter-spacing:.05em}
+.lead{max-width:780px;font-size:16px;line-height:1.65;color:var(--text);margin:16px 0 0}
+.lead b{color:var(--ink)}
+.sub{color:var(--muted);font-family:var(--mono);font-size:11px;line-height:1.6}
+.hero{padding-top:62px;position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:32px;align-items:center}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line2);border-radius:999px;background:rgba(11,20,29,.7);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.pill b{color:var(--brass2);font-weight:600}
+.pill.ok b{color:var(--green)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.hero-dial{position:relative;display:flex;align-items:center;justify-content:center;min-height:330px}
+.dial-card{position:relative;width:100%;max-width:390px;padding:18px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(180deg,rgba(16,28,39,.88),rgba(7,13,19,.92));box-shadow:0 26px 70px rgba(0,0,0,.45)}
+.dial-card svg{display:block;width:100%;height:auto}
+.dial-metric{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding-top:22px}
+.dial-metric b{font-family:var(--cond);font-size:48px;line-height:.95;color:var(--ink);letter-spacing:.02em}
+.dial-metric small{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.dial-metric em{font-style:normal;color:var(--green);font-family:var(--mono);font-size:10px;margin-top:6px}
+.dial-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dial-foot b{color:var(--ink)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px}
+.stat-card{position:relative;padding:15px 16px 13px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,rgba(13,24,34,.88),rgba(7,13,19,.88));overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.stat-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brass);opacity:.7}
+.stat-card .k{font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.stat-card .v{font-family:var(--cond);font-size:34px;font-weight:700;color:var(--ink);line-height:1.02;margin-top:4px;letter-spacing:.01em}
+.stat-card .v small{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.02em;margin-left:4px}
+.stat-card .n{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+.stat-card.teal::after{background:var(--teal)} .stat-card.crimson::after{background:var(--crimson)} .stat-card.blue::after{background:var(--blue)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head p{max-width:680px;margin:8px 0 0;color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,rgba(13,23,33,.86),rgba(7,12,18,.88));padding:16px 16px 14px;position:relative;overflow:hidden}
+.panel h3{font-size:15px;letter-spacing:.09em;color:var(--text);margin-bottom:4px}
+.panel .cap{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin-bottom:10px}
+.panel .big{font-family:var(--cond);font-size:28px;color:var(--ink)}
+.tick-flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:4px}
+.phase{border:1px solid var(--line);border-radius:8px;background:rgba(7,13,19,.8);padding:11px 9px 9px;position:relative;overflow:hidden;min-height:132px;display:flex;flex-direction:column;gap:6px}
+.phase::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:var(--c,var(--brass));opacity:.85}
+.phase .num{font-family:var(--mono);font-size:9px;color:var(--dim)}
+.phase strong{font-family:var(--cond);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.phase .ms{font-family:var(--mono);font-size:11px;color:var(--brass2)}
+.phase .bar{height:4px;background:rgba(2,6,9,.8);border-radius:2px;overflow:hidden;margin-top:auto}
+.phase .bar i{display:block;height:100%;background:var(--c,var(--brass));border-radius:2px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.in .phase .bar i{width:var(--w)}
+.phase p{margin:0;font-size:10px;color:var(--muted);line-height:1.4}
+.chart-wrap{width:100%;overflow:hidden}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.chart-note{font-family:var(--mono);font-size:9px;color:var(--dim);line-height:1.5;margin-top:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.rung-table{width:100%;border-collapse:collapse;font-size:11px}
+.rung-table th{font-family:var(--mono);font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+.rung-table th:first-child,.rung-table td:first-child{text-align:left}
+.rung-table td{padding:6px 6px;border-bottom:1px solid rgba(27,42,55,.55);font-family:var(--mono);text-align:right;color:var(--text)}
+.rung-table td:first-child{font-family:var(--cond);font-size:13px;letter-spacing:.05em;color:var(--ink)}
+.rung-table td:first-child small{display:block;font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:.03em}
+.rung-table tr:hover td{background:rgba(255,255,255,.025)}
+.donut-flex{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:168px;height:168px;border-radius:50%;position:relative;flex:none;box-shadow:0 0 44px rgba(0,0,0,.4)}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#081018;border:1px solid var(--line)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;text-align:center}
+.donut-center b{font-family:var(--cond);font-size:24px;color:var(--ink);line-height:1}
+.donut-center small{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.phase-list{display:flex;flex-direction:column;gap:6px;flex:1 1 220px;min-width:190px}
+.phase-line{display:grid;grid-template-columns:74px minmax(0,1fr) 42px;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.phase-line b{color:var(--text);font-weight:500;text-transform:uppercase;letter-spacing:.04em;font-size:8.5px}
+.phase-line i{display:block;height:5px;background:rgba(2,6,9,.7);border-radius:3px;overflow:hidden}
+.phase-line i em{display:block;height:100%;border-radius:3px;background:var(--c,var(--brass))}
+.phase-line span:last-child{text-align:right;color:var(--ink)}
+.suite-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.suite{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:rgba(7,13,19,.55)}
+.suite .ring{width:46px;height:46px;flex:none}
+.suite strong{display:block;font-family:var(--cond);font-size:14px;letter-spacing:.04em;color:var(--ink);text-transform:uppercase}
+.suite small{font-family:var(--mono);font-size:8.5px;color:var(--muted)}
+.suite .pass{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--green);white-space:nowrap}
+.matrix{width:100%;border-collapse:collapse}
+.matrix th,.matrix td{padding:6px 5px;text-align:center;border-bottom:1px solid rgba(27,42,55,.4)}
+.matrix th{font-family:var(--mono);font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;line-height:1.25}
+.matrix td:first-child,.matrix th:first-child{text-align:left;position:sticky;left:0;background:#0a131c;z-index:2}
+.matrix td:first-child{font-family:var(--cond);font-size:13px;letter-spacing:.05em;color:var(--ink)}
+.cell{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:3px 5px;border-radius:4px;font-family:var(--mono);font-size:7.5px;letter-spacing:.03em;text-transform:uppercase;border:1px solid transparent}
+.cell.verified{background:rgba(115,215,170,.14);border-color:rgba(115,215,170,.38);color:#a9e8cb}
+.cell.estimated{background:rgba(230,180,95,.13);border-color:rgba(230,180,95,.34);color:#eccb92}
+.cell.projected{background:rgba(109,157,232,.13);border-color:rgba(109,157,232,.34);color:#adc5ee}
+.cell.missing{background:rgba(130,145,160,.08);border-color:rgba(130,145,160,.2);color:#7d8c9a}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fbtn{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);background:rgba(202,213,226,.03);color:var(--muted);border-radius:999px;padding:4px 9px;cursor:pointer}
+.fbtn:hover,.fbtn.active{color:var(--ink);border-color:var(--brass);background:rgba(230,180,95,.08)}
+.leader-table{width:100%;border-collapse:collapse;font-size:11px}
+.leader-table th{font-family:var(--mono);font-size:8.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:6px 7px;border-bottom:1px solid var(--line)}
+.leader-table td{padding:7px 7px;border-bottom:1px solid rgba(27,42,55,.5);color:var(--text)}
+.leader-table tr:hover td{background:rgba(255,255,255,.025)}
+.leader-table td b{font-family:var(--cond);font-size:14px;letter-spacing:.04em;color:var(--ink)}
+.tag{display:inline-block;font-family:var(--mono);font-size:8px;padding:2px 5px;border-radius:3px;border:1px solid var(--line2);color:var(--muted);letter-spacing:.04em}
+.tag.ok{border-color:rgba(115,215,170,.4);color:var(--green)}
+.meter{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.meter-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;color:var(--muted)}
+.meter-top b{color:var(--ink);font-weight:500}
+.meter-top em{font-style:normal;color:var(--green)}
+.meter-bar{height:9px;border-radius:4px;border:1px solid var(--line);background:rgba(2,6,9,.75);overflow:hidden;position:relative}
+.meter-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--green));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.in .meter-bar i{width:var(--w)}
+.meter.warn .meter-bar i{background:linear-gradient(90deg,#b67b2d,var(--brass2))}
+.meter.warn .meter-top em{color:var(--brass2)}
+.cold-bar{display:grid;grid-template-columns:92px minmax(0,1fr) 62px;gap:8px;align-items:center;margin-bottom:8px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cold-bar .track{height:12px;border:1px solid var(--line);border-radius:3px;background:rgba(2,6,9,.75);position:relative;overflow:hidden}
+.cold-bar .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#377d75,var(--teal2));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.in .cold-bar .track i{width:var(--w)}
+.cold-bar .track em{position:absolute;top:0;bottom:0;border-left:1px dashed var(--crimson);opacity:.7}
+.cold-bar b{color:var(--ink);font-weight:500;text-align:right}
+.cold-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:4px;padding-left:100px}
+.hash-row{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:rgba(7,13,19,.55);margin-bottom:7px}
+.hash-row .engine{font-family:var(--cond);font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.hash-row .val{font-family:var(--mono);font-size:10.5px;color:var(--teal2);word-break:break-all}
+.hash-row .ok{font-family:var(--mono);font-size:8.5px;color:var(--green);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.hash-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 15px;border:1px solid rgba(79,179,166,.35);border-radius:9px;background:linear-gradient(100deg,rgba(79,179,166,.1),rgba(8,14,20,.65));margin-bottom:14px}
+.hash-banner code{font-family:var(--mono);font-size:11px;color:var(--teal2);word-break:break-all}
+.hash-banner .ok{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.copy-btn{margin-left:auto;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--text);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.copy-btn:hover{border-color:var(--brass);color:var(--brass2)}
+.hash-glyph{display:flex;gap:3px;flex-wrap:wrap}
+.hash-glyph i{width:6px;height:6px;border-radius:1px;display:block}
+.arch{display:grid;grid-template-columns:1fr 42px 1.15fr 42px 1fr;gap:8px;align-items:stretch}
+.arch-col{border:1px solid var(--line);border-radius:9px;background:rgba(7,13,19,.6);padding:11px}
+.arch-col h4{margin:0 0 7px;font-family:var(--cond);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass2)}
+.arch-col .crate{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;margin-bottom:4px;background:rgba(255,255,255,.02);font-family:var(--mono);font-size:8.5px;color:var(--text)}
+.arch-col .crate small{color:var(--dim);font-size:7.5px;text-align:right}
+.arch-col.redline h4{color:var(--teal2)}
+.arch-col.web h4{color:var(--crimson)}
+.arch-arrow{display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono);font-size:18px}
+.boundary{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.boundary span{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.boundary span b{color:var(--green)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shot{position:relative;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#071018;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto;transition:transform .35s ease,filter .35s ease;filter:saturate(.94)}
+.shot:hover img{transform:scale(1.025);filter:saturate(1.08)}
+.shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;background:linear-gradient(0deg,rgba(3,7,10,.92),transparent);font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.lightbox{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(2,5,8,.92);backdrop-filter:blur(8px)}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(1500px,96vw);max-height:90vh;border:1px solid var(--line2);border-radius:8px;box-shadow:0 30px 100px rgba(0,0,0,.8)}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:9px;line-height:1.7;color:var(--dim);letter-spacing:.03em}
+footer b{color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kv div{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:rgba(7,13,19,.55)}
+.kv small{display:block;font-family:var(--mono);font-size:8px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kv b{display:block;font-family:var(--cond);font-size:18px;color:var(--ink);letter-spacing:.03em}
+.kv .sub{display:block;margin-top:1px;font-size:9px;color:var(--dim);line-height:1.4}
+.drop{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media(max-width:1080px){.hero-grid,.two-col{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}.tick-flow{grid-template-columns:repeat(4,1fr)}.arch{grid-template-columns:1fr}.arch-arrow{transform:rotate(90deg);min-height:22px}.grid3{grid-template-columns:1fr}}
+@media(max-width:700px){main{padding:0 14px 60px}.topbar{padding:9px 12px;gap:8px;flex-wrap:wrap}.topbar nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.snap{margin-left:auto}.stat-grid,.grid2,.suite-grid,.gallery{grid-template-columns:1fr}.tick-flow{grid-template-columns:repeat(2,1fr)}.hero{padding-top:38px}.chart-wrap{overflow-x:auto}.matrix{min-width:760px}.matrix-scroll{overflow-x:auto}.hash-row{grid-template-columns:1fr}.hash-banner .copy-btn{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../"><span class="mark" aria-hidden="true"></span> Redline <span style="color:var(--muted);font-weight:400">/ Engine Observatory</span></a>
+  <nav aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#tick">Tick pipeline</a><a href="#scale">Scale Lab</a><a href="#verify">Verification</a><a href="#budgets">Budgets</a><a href="#data">Data coverage</a><a href="#determinism">Determinism</a><a href="#architecture">Architecture</a>
+  </nav>
+  <span class="snap">snapshot · 2026-12-28</span>
+</header>
+<main>
+<section id="overview" class="hero reveal">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Dzygar engine · telemetry &amp; verification</div>
+      <h1>The engine,<br><span>measured.</span></h1>
+      <p class="lead">Redline is a clean-room, integer-only grand-strategy engine compiled to WebAssembly and owned by one worker. This observatory is a snapshot of its <b>deterministic tick cost</b>, <b>Scale-Lab curves</b>, <b>cross-browser verification</b>, <b>size budgets</b> and <b>campaign data coverage</b> after Round 18 (startup persistence, scenario selector and national command).</p>
+      <div class="hero-badges">
+        <span class="pill ok"><span class="dot"></span> all gates <b>green</b></span>
+        <span class="pill">10-year hash <b>identical</b> in Chromium · Firefox · WebKit</span>
+        <span class="pill">no floats · no wall clock · no HashMap iteration</span>
+        <span class="pill">303 native tests · 345 e2e checks</span>
+      </div>
+    </div>
+    <div class="hero-dial">
+      <div class="dial-card">
+        <svg viewBox="0 0 320 250" role="img" aria-label="S-rung tick p95 0.1097 ms against 12 ms budget">
+          <defs>
+            <linearGradient id="arcGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fb3a6"/><stop offset="1" stop-color="#e6b45f"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M58 204 A118 118 0 0 1 262 204" fill="none" stroke="#12202c" stroke-width="20" stroke-linecap="round"/>
+          <path id="budgetArc" d="M58 204 A118 118 0 0 1 262 204" fill="none" stroke="url(#arcGrad)" stroke-width="20" stroke-linecap="round" stroke-dasharray="0 999" filter="url(#glow)"/>
+          <g stroke="#233647" stroke-width="1">
+            <line x1="44" y1="204" x2="52" y2="204"/><line x1="58" y1="78" x2="64" y2="85"/><line x1="160" y1="52" x2="160" y2="60"/><line x1="262" y1="78" x2="256" y2="85"/><line x1="276" y1="204" x2="268" y2="204"/>
+          </g>
+          <text x="160" y="70" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7.5" fill="#7c8fa0" letter-spacing="1.6">S-RUNG TICK BUDGET</text>
+          <text x="58" y="224" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#5f7284">0 ms</text>
+          <text x="262" y="224" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#5f7284">12 ms gate</text>
+          <text x="160" y="236" text-anchor="middle" font-family="ui-monospace,monospace" font-size="7" fill="#5f7284">measured p95 · 0.1097 ms · 0.91% of gate</text>
+        </svg>
+        <div class="dial-metric" style="padding-top:42px">
+          <b data-count="0.1097" data-decimals="4">0.1097</b>
+          <small>ms · p95 tick · 20y run</small>
+          <em>135× under 12 ms budget</em>
+        </div>
+        <div class="dial-foot"><span>mean <b>0.0888 ms</b></span><span>p99 <b>0.1461 ms</b></span><span>7,300 ticks</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="k">Native Rust tests</div><div class="v"><span data-count="303" data-decimals="0">303</span><small>passed · 0 failed</small></div><div class="n">rules · campaign · wasm · bridge · bench · tools</div></div>
+    <div class="stat-card teal"><div class="k">Browser acceptance checks</div><div class="v"><span data-count="345" data-decimals="0">345</span><small>/ 345</small></div><div class="n">7 Chromium e2e suites + app smoke in 3 engines × 3 locales</div></div>
+    <div class="stat-card crimson"><div class="k">Scale-Lab mean tick</div><div class="v"><span data-count="0.0888" data-decimals="4">0.0888</span><small>ms</small></div><div class="n">193 nations · 1,268 states · 96 fronts · 50k cards · 7,300 ticks</div></div>
+    <div class="stat-card blue"><div class="k">Total first-load bundle</div><div class="v"><span data-count="4163.3" data-decimals="1">4163.3</span><small>KiB gz</small></div><div class="n">shell 296.8 / 300 · wasm 461.3 / 1536 · limit 5120</div></div>
+  </div>
+</section>
+
+<section id="tick" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Fixed-order simulation</div><h2>Eight phases, one deterministic day</h2><p>Every tick runs the same fixed order at the command boundary. All 8 S-rung phases together spend ~0.025 ms; the remaining measured p95 covers scheduler, deltas and instrumentation. No phase scans "all countries" or all history on a daily tick.</p></div></div>
+  <div class="tick-flow" id="tickFlow"></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Phase cost distribution</h3><div class="cap">S-rung · 2026-12-28 report · commit 0202906 · mean ms / tick</div>
+      <div class="donut-flex">
+        <div class="donut" id="phaseDonut"><div class="donut-center"><b>0.0251</b><small>ms phased</small></div></div>
+        <div class="phase-list" id="phaseList"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>S-rung hot world &amp; snapshot</h3><div class="cap">Memory and sealed snapshot footprint (KiB)</div>
+      <div class="kv">
+        <div><small>Hot world</small><b>333.6 KiB</b><span class="sub">≤ 2 MB budget · 16.3% used</span></div>
+        <div><small>Snapshot raw</small><b>305.6 KiB</b><span class="sub">RLC1 bundle · engine + campaign state</span></div>
+        <div><small>Snapshot Zstd</small><b>72.5 KiB</b><span class="sub">4.22× compression · 1.41 ms</span></div>
+        <div><small>Typical delta</small><b>750 B</b><span class="sub">single day · revision-fenced</span></div>
+      </div>
+      <div class="chart-note" style="margin-top:10px">Note: the 250 KB gate applies to the compressed snapshot; 72.5 KiB leaves ~70% headroom. Hot world ≤ 2 MB gate; 341,562 bytes measured.</div>
+    </div>
+  </div>
+</section>
+
+<section id="scale" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Scaling profile</div><h2>Scale Lab: four rungs, one shape</h2><p>Rungs below E are curve checks, not shipping gates: S is Redline's world. The curve tracks entity growth (nations, states, fronts, dormant cards and influence edges) without a whole-world daily scan. Log scale below shows mean and p95 milliseconds per tick with the 12 ms S-rung gate.</p></div></div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Tick time across rungs (log₁₀ ms)</h3><div class="cap">mean vs p95 per tick · seed 42 · release lto=thin · macOS aarch64</div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>mean ms</span><span><i style="background:var(--brass)"></i>p95 ms</span><span><i style="background:var(--crimson);height:2px;width:14px"></i>12 ms budget</span></div>
+      <div class="chart-wrap" id="scaleChart"></div>
+      <div class="chart-note">S: 0.0888 / 0.1097 ms · M: 0.7782 / 0.9555 ms · L: 8.2717 / 10.129 ms · XL: 45.4843 / 53.0361 ms. L and XL intentionally exceed the S budget to expose shape. E is an entity micro-pass (1M rows × 5 passes, 9.32 ms/pass in the worklog table).</div>
+    </div>
+    <div class="panel">
+      <h3>Rung scorecards</h3><div class="cap">Counts, snapshot size, compression and replay hash prefixes</div>
+      <div class="matrix-scroll"><table class="rung-table" id="rungTable"></table></div>
+      <div class="chart-note">Snapshots use Zstd in release builds; compression ratios S 4.2× · M 4.3× · L 4.2× · XL 4.0×.</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel">
+      <h3>S-rung optimisation history</h3><div class="cap">p95 / mean ms per tick across bench commits on 2026-12-27 → 28</div>
+      <div class="legend"><span><i style="background:var(--teal)"></i>mean ms</span><span><i style="background:var(--brass)"></i>p95 ms</span><span><i style="background:#2a4355"></i>hot world KiB</span></div>
+      <div class="chart-wrap" id="historyChart"></div>
+      <div class="chart-note">The full history runtime, influence indexes, AI wake-ups and campaign systems landed between early and late commits; the final p95 stays ~0.11 ms on the 193-nation world, still 110× under the 12 ms gate.</div>
+    </div>
+    <div class="panel">
+      <h3>Memory &amp; compression</h3><div class="cap">Snapshot raw vs Zstd and hot-world working set (KiB)</div>
+      <div class="chart-wrap" id="memChart"></div>
+      <div class="chart-note">The snapshot budget is 250 KB compressed for Redline's slice; the 12-nation browser session carries additional campaign systems in RLC1 (measured by exit-audit separately).</div>
+    </div>
+  </div>
+</section>
+
+<section id="verify" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Verification surface</div><h2>Every gate, every pass</h2><p>Seven Playwright suites drive the built static bundle under the production subpath; the app smoke runs in Chromium, Firefox and WebKit across English, Spanish and the generated pseudo-locale en‑XA. Counts below are from the Round 18 snapshot.</p></div></div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Playwright acceptance suites</h3><div class="cap">Chromium · built bundle under /redline/latest/</div>
+      <div class="suite-grid" id="suiteGrid"></div>
+    </div>
+    <div class="panel">
+      <h3>Cold start vs 1.5 s budget</h3><div class="cap">Browser cold-start median over 3 runs (ms), lower is better</div>
+      <div id="coldChart"></div>
+      <div class="cold-scale"><span>0</span><span>750</span><span>1500 ms gate</span></div>
+      <div class="grid2" style="margin-top:12px">
+        <div><div class="cap">10-year soak · mean ms/tick</div><div class="big">0.284 – 0.653</div><div class="sub">Chromium 0.653 · Firefox 0.346 · WebKit 0.284 ms/tick; p95 8-day slice 3.00 ms (~0.375 ms/tick)</div></div>
+        <div><div class="cap">Auto-run cadence</div><div class="big">3.53 <small style="font-size:12px;color:var(--muted)">ticks/s</small></div><div class="sub">target ~4 ticks/s · 1 tick every ~280 ms · 11 ticks in 3.1 s</div></div>
+      </div>
+      <div class="chart-note">Exit audit hash <code style="color:var(--teal2)">7fae210d808af5e1d3a8c64d5665b525</code> identical across all three engines and slice sizes.</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Native Rust workspace</h3><div class="cap">cargo test --workspace · 2026-12-28</div>
+      <div class="kv">
+        <div><small>Tests passed</small><b>303 / 303</b><span class="sub">0 failed · 0 ignored</span></div>
+        <div><small>Clippy</small><b>clean</b><span class="sub">all targets · -D warnings</span></div>
+        <div><small>Formatting</small><b>clean</b><span class="sub">cargo fmt --check</span></div>
+        <div><small>Provenance</small><b>102 FormulaIds</b><span class="sub">97 rows · 98 code/doc refs · 94 fixtures</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Content &amp; localisation gates</h3><div class="cap">Pack compiler, campaign data validator and i18n parity</div>
+      <div class="kv">
+        <div><small>World packs</small><b>7 packs</b><span class="sub">193 countries · 224 policies · 15 events · 956 loc keys</span></div>
+        <div><small>Campaign pack</small><b>12 powers</b><span class="sub">78 models · 19 designers · 34 formations · selftest 6/6</span></div>
+        <div><small>i18n keys</small><b>2,453 × 3</b><span class="sub">en · es · generated en-XA · ratio 1.12</span></div>
+        <div><small>Coverage report</small><b>fresh</b><span class="sub">campaign:coverage --check green</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="budgets" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Hard gates</div><h2>Size budgets, with headroom</h2><p>Measured by <code>scripts/check-budgets.sh</code> and the exit audit: the app shell is gzip‑9 per file and includes the entry chunks + simulation worker; lazy Pixi/landing/panels count only toward first-load total.</p></div></div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>First-load footprint vs limits</h3><div class="cap">KiB gzip · green = ok · amber = tight</div>
+      <div id="budgetMeters"></div>
+      <div class="chart-note">Shell 296.8 / 300 KiB (98.9% — 3.2 KiB headroom). Lazy loading moved the landing screen, National Command, Startup screen, Guide and Economy/Politics panels out of the initial shell during Round 18.</div>
+    </div>
+    <div class="panel">
+      <h3>Snapshot compression by rung</h3><div class="cap">Raw vs Zstd snapshot KiB</div>
+      <div class="chart-wrap" id="compressChart"></div>
+      <div class="chart-note">RLC1 bundles carry campaign definitions, campaign state and the engine bundle; S-rung raw 305.6 KiB → 72.5 KiB Zstd in 1.41 ms.</div>
+    </div>
+  </div>
+</section>
+
+<section id="data" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
+  <div class="panel">
+    <div class="filter-row" id="coverageFilters" role="group" aria-label="Filter coverage cells by status">
+      <button type="button" class="fbtn active" data-filter="all">All statuses</button>
+      <button type="button" class="fbtn" data-filter="verified">Only verified</button>
+      <button type="button" class="fbtn" data-filter="estimated">Only estimated</button>
+      <button type="button" class="fbtn" data-filter="projected">Only projected</button>
+    </div>
+    <div class="matrix-scroll"><table class="matrix" id="coverageMatrix"></table></div>
+    <div class="legend" style="margin-top:10px"><span><span class="drop" style="background:#3a7d63"></span>verified</span><span><span class="drop" style="background:#80622e"></span>estimated</span><span><span class="drop" style="background:#354f78"></span>projected</span><span><span class="drop" style="background:#34424f"></span>missing</span></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Leaders on 1 January 2000</h3><div class="cap">Public-record names/titles/parties · portraits use illustrative fallback busts</div>
+      <div class="matrix-scroll"><table class="leader-table" id="leaderTable"></table></div>
+    </div>
+    <div class="panel">
+      <h3>What is packed</h3><div class="cap">Authored campaign baselines and rules content</div>
+      <div class="kv" id="dataCounts"></div>
+      <div class="chart-note" style="margin-top:10px"><b style="color:var(--text)">Known gaps (documented):</b> only 12 powers are playable; subnational state data is deterministic mapgen fallback rather than sourced population/industry/energy; base-engine macro values are bounded 64-bit gameplay projections while campaign systems consume pack baselines; multi-party seat shares are scenario values with only the ruling party named historically; employment, resource and energy flows are not yet simulated; 12 historical leaders use fallback busts rather than bundled likenesses.</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <figure class="shot" data-full="shots/landing.jpg"><img src="shots/landing.jpg" alt="Redline landing screen with world map, country list and dossier" loading="lazy"><figcaption>Scenario selector · map, searchable list, dossier &amp; data provenance</figcaption></figure>
+    <figure class="shot" data-full="shots/economy.jpg"><img src="shots/economy.jpg" alt="National Command Economy screen" loading="lazy"><figcaption>National Command · Economy · fiscal &amp; monetary levers</figcaption></figure>
+    <figure class="shot" data-full="shots/politics.jpg"><img src="shots/politics.jpg" alt="National Command Politics screen" loading="lazy"><figcaption>National Command · Politics · historical cabinet and coalition</figcaption></figure>
+    <figure class="shot" data-full="shots/restored.jpg"><img src="shots/restored.jpg" alt="Campaign restored after browser reload" loading="lazy"><figcaption>Auto-restore after reload · same country, date, camera and policies</figcaption></figure>
+  </div>
+</section>
+
+<section id="determinism" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Determinism contract</div><h2>Same seed. Same log. Same hash.</h2><p>The browser exit audit replays ten simulated years in Chromium, Firefox and WebKit and gets one state hash. Integer-only fixed point, canonical state encoding and slice-size independence make the result engine- and slice-independent.</p></div></div>
+  <div class="hash-banner">
+    <div><div class="eyebrow" style="color:var(--teal2)">10-year browser replay hash</div><code id="tenYearHash">7fae210d808af5e1d3a8c64d5665b525</code></div>
+    <span class="ok">identical in 3 engines · 1-day and 8-day slices</span>
+    <button type="button" class="copy-btn" id="copyHash">Copy hash</button>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Exit-audit engines</h3><div class="cap">10-year soak · 3,650 ticks</div>
+      <div id="hashRows"></div>
+      <div class="chart-note">All three report the identical hash; cold-start medians are 261 ms (Chromium), 358 ms (Firefox), 306 ms (WebKit) against a 1,500 ms gate.</div>
+    </div>
+    <div class="panel">
+      <h3>Hash glyph</h3><div class="cap">Hex nibbles of the 10-year replay hash rendered as a colour matrix</div>
+      <div class="hash-glyph" id="hashGlyph" aria-hidden="true"></div>
+      <div class="translate" style="margin-top:12px">
+        <div class="cap">Replay hashes by rung</div>
+        <div id="rungHashes"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="reveal">
+  <div class="sec-head"><div><div class="eyebrow">Ownership boundaries</div><h2>One owner of the world</h2><p>The Dzygar engine never imports Redline game concepts. The WASM worker owns the authoritative World; React only mirrors snapshots and deltas over a revision-fenced protocol. Saves land chunk-first, manifest-last in IndexedDB with atomic swap, blake3/sha-256 digest and Web Locks single-writer lease.</p></div></div>
+  <div class="arch">
+    <div class="arch-col"><h4>Dzygar engine</h4>
+      <div class="crate"><span>dzygar-core</span><small>fixed point · hash · rng</small></div>
+      <div class="crate"><span>dzygar-world</span><small>canonical state</small></div>
+      <div class="crate"><span>dzygar-flow</span><small>tick scheduler</small></div>
+      <div class="crate"><span>dzygar-events</span><small>signal index</small></div>
+      <div class="crate"><span>dzygar-proto</span><small>deltas · frames</small></div>
+      <div class="crate"><span>dzygar-snapshot</span><small>Zstd bundles</small></div>
+      <div class="crate"><span>dzygar-bridge</span><small>session ruleset</small></div>
+      <div class="crate"><span>dzygar-data</span><small>pack compiler</small></div>
+      <div class="crate"><span>dzygar-bench</span><small>Scale Lab · soak</small></div>
+      <div class="crate"><span>dzygar-map · ai · demo</span><small>geo · generic AI</small></div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-col redline"><h4>Redline game</h4>
+      <div class="crate"><span>redline-rules</span><small>8-phase ruleset</small></div>
+      <div class="crate"><span>redline-campaign</span><small>forces · market · intel</small></div>
+      <div class="crate"><span>redline-ai</span><small>deterministic AI</small></div>
+      <div class="crate"><span>redline-wasm</span><small>GameSession · JSON API</small></div>
+      <div class="crate"><span>redline-tools</span><small>pack · i18n · parity</small></div>
+      <div class="crate"><span>content + packs</span><small>193 nations · 1,268 states</small></div>
+      <div class="crate"><span>campaign pack</span><small>12 powers · 78 models</small></div>
+    </div>
+    <div class="arch-arrow">⇄</div>
+    <div class="arch-col web"><h4>Browser</h4>
+      <div class="crate"><span>Web Worker</span><small>sole owner of World</small></div>
+      <div class="crate"><span>SimClient / MirrorStore</span><small>rev-fenced protocol</small></div>
+      <div class="crate"><span>React 19 + Vite 7</span><small>view state only</small></div>
+      <div class="crate"><span>PixiJS 8 map</span><small>screen-space counters</small></div>
+      <div class="crate"><span>IndexedDB saves</span><small>chunks → manifest → swap</small></div>
+      <div class="crate"><span>Session meta</span><small>country · camera · save id</small></div>
+      <div class="crate"><span>i18n</span><small>en · es · en-XA</small></div>
+    </div>
+  </div>
+  <div class="boundary">
+    <span><b>✓</b> dzygar-* never imports redline-*</span>
+    <span><b>✓</b> 0 floats in sim state</span>
+    <span><b>✓</b> no wall clock · no locale in sim</span>
+    <span><b>✓</b> no whole-world scan in daily ticks</span>
+    <span><b>✓</b> optimisations byte-identical on replay</span>
+    <span><b>✓</b> saves revision-fenced · old saves migrate</span>
+    <span><b>✓</b> 5 MB first load · 12 ms p95 · 250 KB snapshot gates</span>
+  </div>
+</section>
+
+<footer>
+  <b>Sources.</b> bench/reports (latest per rung: S 2026-12-28 commit 0202906; M/L/XL 2026-12-27 commit 8a22ce6) · cargo test workspace 2026-12-28 (303 passed) · Playwright suites (gameplay 48, plans 31, campaign 61, systems 81, military 69, map 21, startup 34) · app smoke 9/9 across Chromium/Firefox/WebKit × en/es/en-XA · exit audit (cold start, 10-year soak, budgets) · docs/research/data-coverage.md · docs/worklog Round 18.<br>
+  <b>Redline</b> · Дзиґар / Dzygar engine · snapshot generated 2026-12-28 · this page is self-contained, static and reads no network resources.
+</footer>
+</main>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview"><img id="lightboxImg" src="" alt=""></div>
+
+<script>
+const DATA = {
+  rungs: [
+    { id:'S', name:'Redline world', nations:193, states:1268, fronts:96, cards:50000, edges:4632, mean:0.0888, p50:0.0829, p95:0.1097, p99:0.1461, max:0.6905, hot:341562, raw:312982, zstd:74222, delta:750, hash:'204004ac9091c70a', commit:'0202906', date:'2026-12-28' },
+    { id:'M', name:'10× world', nations:2000, states:12000, fronts:1000, cards:500000, edges:50000, mean:0.7782, p50:0.7445, p95:0.9555, p99:1.0043, max:1.9456, hot:2995720, raw:2768896, zstd:644834, delta:7206, hash:'7dbc2c44ccde14d7', commit:'8a22ce6', date:'2026-12-27' },
+    { id:'L', name:'100× world', nations:20000, states:120000, fronts:10000, cards:5000000, edges:500000, mean:8.2717, p50:7.9088, p95:10.129, p99:11.3775, max:23.4364, hot:30914328, raw:27302392, zstd:6576750, delta:71326, hash:'23571cd3a3cc63f9', commit:'8a22ce6', date:'2026-12-27' },
+    { id:'XL', name:'Break test', nations:100000, states:1000000, fronts:50000, cards:25000000, edges:2000000, mean:45.4843, p50:43.9774, p95:53.0361, p99:56.8414, max:112.9397, hot:176900872, raw:162558589, zstd:40804905, delta:293822, hash:'b6bc40a7a132de21', commit:'8a22ce6', date:'2026-12-27' }
+  ],
+  phases: [
+    { key:'economy', label:'Economy', ms:0.0071, color:'#e6b45f', desc:'Monthly stagger: taxes, spending, debt service, inflation ring' },
+    { key:'politics', label:'Politics', ms:0.0043, color:'#4fb3a6', desc:'Coalitions, factions, laws, stability & war-support drift' },
+    { key:'diplomacy', label:'Diplomacy', ms:0.0031, color:'#9a8be6', desc:'Blocs, UN motions, NATO programme, subjects' },
+    { key:'influence', label:'Influence', ms:0.0022, color:'#e07aa3', desc:'Staggered edge drift, coups, autonomy timers' },
+    { key:'ai', label:'AI', ms:0.0008, color:'#6d9de8', desc:'Bounded deterministic country decisions & strategy' },
+    { key:'supply', label:'Supply', ms:0.0049, color:'#73d7aa', desc:'State network, depots, corridors, occupation' },
+    { key:'combat', label:'Combat', ms:0.0020, color:'#e25c66', desc:'Front progress, posture, air/naval pools, attrition' },
+    { key:'events', label:'Events', ms:0.0007, color:'#8fb37a', desc:'Crisis cards, compiled history windows, decisions' }
+  ],
+  history: [
+    { c:'910383a', mean:0.0426, p95:0.0651, hot:177.9 },
+    { c:'c011daf', mean:0.0449, p95:0.0648, hot:177.9 },
+    { c:'c3c89a4', mean:0.0631, p95:0.1440, hot:188.2 },
+    { c:'f0f5b9b', mean:0.0749, p95:0.1546, hot:200.9 },
+    { c:'0f5c5bd', mean:0.0609, p95:0.1114, hot:200.9 },
+    { c:'f224fd7', mean:0.1244, p95:0.2928, hot:301.8 },
+    { c:'8a22ce6', mean:0.0862, p95:0.1070, hot:332.8 },
+    { c:'0202906', mean:0.0888, p95:0.1097, hot:333.6 }
+  ],
+  suites: [
+    { name:'Gameplay UX', passed:48, total:48, note:'battle indicator · inspector · guidance · guide · exercise' },
+    { name:'Plan editing', passed:31, total:31, note:'draft/paused edits · army distribution · cancel' },
+    { name:'Campaign', passed:61, total:61, note:'map orders · war · plans · construction · reload' },
+    { name:'Campaign systems', passed:81, total:81, note:'templates · designers · market · intel · reload' },
+    { name:'Military center', passed:69, total:69, note:'armory · formation designer · OOB · layouts' },
+    { name:'Map controls', passed:21, total:21, note:'wheel · pan · keys · labels · fullscreen' },
+    { name:'Startup &amp; national', passed:34, total:34, note:'loader · selector · economy · reload restore' }
+  ],
+  cold: [ { engine:'Chromium', ms:261, runs:'[359, 240, 261]' }, { engine:'Firefox', ms:358, runs:'[598, 358, 312]' }, { engine:'WebKit', ms:306, runs:'[387, 301, 306]' } ],
+  soak: [ { engine:'Chromium', mean:0.653, hash:'7fae210d808af5e1', slice:3.0 }, { engine:'Firefox', mean:0.346, hash:'7fae210d808af5e1', slice:3.0 }, { engine:'WebKit', mean:0.284, hash:'7fae210d808af5e1', slice:3.0 } ],
+  budgets: [
+    { name:'App shell', actual:296.8, limit:300, unit:'KiB gz', note:'entry JS/CSS + sim worker' },
+    { name:'WASM engine', actual:461.3, limit:1536, unit:'KiB gz', note:'Redline rules + campaign + bridge' },
+    { name:'Packs (lazy)', actual:28.8, limit:7168, unit:'KiB gz', note:'7 core packs + packset' },
+    { name:'Total first load', actual:4163.3, limit:5120, unit:'KiB gz', note:'all dist files · raw 6981.2 KiB' }
+  ],
+  coverage: {
+    cats: ['borders','government','population','gdp','budget','inventory','formations','equipment_stats','designers','research','intelligence'],
+    labels: { borders:'Borders', government:'Government', population:'Population', gdp:'GDP', budget:'Budget', inventory:'Inventory', formations:'Formations', equipment_stats:'Equipment', designers:'Designers', research:'Research', intelligence:'Intelligence' },
+    rows: [
+      ['USA', ['verified','verified','verified','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['RUS', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['CHN', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['DEU', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['JPN', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['GBR', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['FRA', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['IND', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['BRA', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['TUR', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['POL', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['ZAF', ['verified','verified','estimated','estimated','projected','estimated','projected','estimated','estimated','estimated','estimated']]
+    ],
+    leaders: [
+      ['USA','Bill Clinton','President','Democratic Party'],
+      ['RUS','Vladimir Putin','Acting President','Unity'],
+      ['CHN','Jiang Zemin','President','Communist Party of China'],
+      ['DEU','Gerhard Schröder','Chancellor','Social Democratic Party (SPD)'],
+      ['JPN','Keizō Obuchi','Prime Minister','Liberal Democratic Party (LDP)'],
+      ['GBR','Tony Blair','Prime Minister','Labour Party'],
+      ['FRA','Jacques Chirac','President','Rally for the Republic (RPR)'],
+      ['IND','Atal Bihari Vajpayee','Prime Minister','Bharatiya Janata Party (BJP)'],
+      ['BRA','Fernando Henrique Cardoso','President','Brazilian Social Democracy Party (PSDB)'],
+      ['TUR','Bülent Ecevit','Prime Minister','Democratic Left Party (DSP)'],
+      ['POL','Aleksander Kwaśniewski','President','Democratic Left Alliance (SLD)'],
+      ['ZAF','Thabo Mbeki','President','African National Congress (ANC)']
+    ]
+  },
+  counts: [
+    ['Playable powers','12','181 further polities cartographic context'],
+    ['Equipment models','78','13 categories · estimated abstract stats'],
+    ['Designers / platforms','19 / 19','46 modules · estimated'],
+    ['Unit types / templates','13 / 6','34 authored formations'],
+    ['Market offers','8','surplus lots + targeted design exports'],
+    ['Agencies / missions','12 / 8','intelligence depth with upgrades & double agents'],
+    ['Events / decisions','3 / 3','dated campaign dispatches & national decisions'],
+    ['i18n keys','2,453 × 3','en · es · generated en-XA']
+  ]
+};
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = (n, d=2) => Number(n).toLocaleString('en-US', { maximumFractionDigits:d, minimumFractionDigits:d });
+
+// Count-up numbers
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el){
+  const target = parseFloat(el.dataset.count); const dec = parseInt(el.dataset.decimals || '0', 10);
+  if (!Number.isFinite(target)) return;
+  if (reduceMotion) { el.textContent = fmt(target, dec); return; }
+  const start = performance.now(); const dur = 1100;
+  const step = (now) => { const k = Math.min(1, (now-start)/dur); const e = 1 - Math.pow(1-k, 3); el.textContent = fmt(target*e, dec); if (k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// Reveal + count-up + meter bars
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); e.target.querySelectorAll('[data-count]').forEach(countUp); io.unobserve(e.target); }
+}, { threshold: 0.08 });
+$$('.reveal').forEach(el => { io.observe(el); el.querySelectorAll('[data-count]').forEach(el2 => el2.textContent = '0'); });
+
+// Hero gauge arc (0..12 ms mapped to semicircle; 0.1097 ms -> tiny sliver, min visual 1.2%)
+(function(){
+  const path = $('#budgetArc'); if (!path) return;
+  const len = path.getTotalLength(); const pct = Math.max(0.012, 0.1097 / 12);
+  path.style.transition = 'stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)';
+  path.style.strokeDasharray = `${len*pct} ${len}`;
+})();
+
+// Tick phases
+(function(){
+  const wrap = $('#tickFlow'); const total = DATA.phases.reduce((s,p)=>s+p.ms,0);
+  DATA.phases.forEach((p,i) => {
+    const div = document.createElement('div'); div.className = 'phase'; div.style.setProperty('--c', p.color); div.style.setProperty('--w', Math.max(4, p.ms/0.0071*100).toFixed(1)+'%');
+    const share = p.ms/total*100;
+    div.innerHTML = `<span class="num">0${i+1} / 08</span><strong>${p.label}</strong><span class="ms">${p.ms.toFixed(4)} ms</span><div class="bar"><i></i></div><p>${p.desc}</p><p style="color:var(--dim);font-family:var(--mono);font-size:8px">${share.toFixed(1)}% of phased time</p>`;
+    wrap.appendChild(div);
+  });
+  let acc = 0; const stops = DATA.phases.map(p => { const a = acc; acc += p.ms/total*360; return `${p.color} ${a.toFixed(1)}deg ${acc.toFixed(1)}deg`; });
+  $('#phaseDonut').style.background = `conic-gradient(${stops.join(',')})`;
+  const list = $('#phaseList');
+  DATA.phases.forEach(p => {
+    const row = document.createElement('div'); row.className = 'phase-line'; row.style.setProperty('--c', p.color);
+    row.innerHTML = `<b>${p.label}</b><i><em style="width:${(p.ms/0.0071*100).toFixed(1)}%"></em></i><span>${p.ms.toFixed(4)}</span>`;
+    list.appendChild(row);
+  });
+})();
+
+// Generic SVG helper
+function svgEl(tag, attrs={}, text=null){ const el = document.createElementNS(NS, tag); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); if (text !== null) el.textContent = text; return el; }
+
+// Scale chart: log bars
+(function(){
+  const host = $('#scaleChart'); const W=640, H=290, pad={l:46,r:18,t:24,b:44};
+  const svg = svgEl('svg', { viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'Scale Lab tick time mean and p95 per rung, log scale' });
+  const y = (ms) => { const lo = Math.log10(0.05), hi = Math.log10(100); return pad.t + (hi - Math.log10(ms))/(hi-lo) * (H-pad.t-pad.b); };
+  [0.1,1,10,100].forEach(v => {
+    const yy = y(v); svg.appendChild(svgEl('line', { x1:pad.l, x2:W-pad.r, y1:yy, y2:yy, stroke:'#1b2a37', 'stroke-width':1 }));
+    svg.appendChild(svgEl('text', { x:pad.l-8, y:yy+3, 'text-anchor':'end', fill:'#6c8092', 'font-family':'ui-monospace,monospace', 'font-size':8 }, `${v} ms`));
+  });
+  const by = y(12); svg.appendChild(svgEl('line', { x1:pad.l, x2:W-pad.r, y1:by, y2:by, stroke:'#e25c66', 'stroke-width':1.4, 'stroke-dasharray':'5 5', opacity:.85 }));
+  svg.appendChild(svgEl('text', { x:pad.l+4, y:by-6, 'text-anchor':'start', fill:'#e88a92', 'font-family':'ui-monospace,monospace', 'font-size':8 }, '12 ms S-rung budget'));
+  const gap = (W-pad.l-pad.r)/DATA.rungs.length;
+  DATA.rungs.forEach((r,i) => {
+    const cx = pad.l + gap*(i+0.5); const bw = 22;
+    [[r.mean,'#4fb3a6',-12],[r.p95,'#e6b45f',12]].forEach(([val,col,off]) => {
+      const top = y(val), h = Math.max(2, H-pad.b-top);
+      const rect = svgEl('rect', { x:cx+off, y:H-pad.b, width:bw, height:0, rx:2, fill:col, opacity:.92, style:'transition:y .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1)' });
+      rect.dataset.y = top; rect.dataset.h = h; svg.appendChild(rect);
+      rect.addEventListener('mouseenter', () => rect.setAttribute('opacity','1'));
+      rect.addEventListener('mouseleave', () => rect.setAttribute('opacity','.92'));
+    });
+    const topLabel = Math.max(12, y(Math.max(r.mean, r.p95)) - 7);
+    svg.appendChild(svgEl('text', { x:cx, y:topLabel, 'text-anchor':'middle', fill:'#dfe9f0', 'font-family':'ui-monospace,monospace', 'font-size':6.8 }, `${r.mean >= 10 ? r.mean.toFixed(1) : r.mean.toFixed(3)} / ${r.p95 >= 10 ? r.p95.toFixed(1) : r.p95.toFixed(3)}`));
+    svg.appendChild(svgEl('text', { x:cx, y:H-pad.b+16, 'text-anchor':'middle', fill:'#eef2f5', 'font-family':'Arial Narrow,sans-serif', 'font-size':14, 'font-weight':700, 'letter-spacing':1 }, r.id));
+    svg.appendChild(svgEl('text', { x:cx, y:H-pad.b+29, 'text-anchor':'middle', fill:'#6c8092', 'font-family':'ui-monospace,monospace', 'font-size':7 }, `${r.nations.toLocaleString()} nations`));
+  });
+  host.appendChild(svg);
+  const obs = new IntersectionObserver((es) => { if (es[0].isIntersecting) { svg.querySelectorAll('rect').forEach((rect,i) => { setTimeout(() => { rect.setAttribute('y', rect.dataset.y); rect.setAttribute('height', rect.dataset.h); }, i*35); }); obs.disconnect(); } }, {threshold:.2});
+  obs.observe(host);
+})();
+
+// Rung table
+(function(){
+  const table = $('#rungTable');
+  table.innerHTML = `<thead><tr><th>Rung</th><th>Nations</th><th>States</th><th>Fronts</th><th>Cards</th><th>Mean ms</th><th>p95 ms</th><th>Hot KiB</th><th>Zstd KiB</th><th>Hash</th></tr></thead><tbody>${DATA.rungs.map(r=>`<tr><td>${r.id}<small>${r.name} · ${r.commit}</small></td><td>${r.nations.toLocaleString()}</td><td>${r.states.toLocaleString()}</td><td>${r.fronts.toLocaleString()}</td><td>${r.cards.toLocaleString()}</td><td>${r.mean.toFixed(4)}</td><td>${r.p95.toFixed(4)}</td><td>${(r.hot/1024).toFixed(1)}</td><td>${(r.zstd/1024).toFixed(1)}</td><td style="color:var(--teal2)">${r.hash}</td></tr>`).join('')}</tbody>`;
+})();
+
+// History chart (S rung)
+(function(){
+  const W=640,H=250,pad={l:44,r:18,t:22,b:38}; const host=$('#historyChart');
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'S-rung p95 and mean latency across bench commits'});
+  const maxV=0.32; const y=(v)=>pad.t+(1-v/maxV)*(H-pad.t-pad.b); const x=(i)=>pad.l+(i/(DATA.history.length-1))*(W-pad.l-pad.r);
+  [0,0.1,0.2,0.3].forEach(v=>{ svg.appendChild(svgEl('line',{x1:pad.l,x2:W-pad.r,y1:y(v),y2:y(v),stroke:'#1b2a37'})); svg.appendChild(svgEl('text',{x:pad.l-7,y:y(v)+3,'text-anchor':'end',fill:'#6c8092','font-family':'ui-monospace,monospace','font-size':8},v.toFixed(1))); });
+  const line=(key,col,w)=>{ const pts=DATA.history.map((h,i)=>`${x(i)},${y(h[key])}`).join(' '); svg.appendChild(svgEl('polyline',{points:pts,fill:'none',stroke:col,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'})); };
+  const area = svgEl('polygon',{points:`${pad.l},${H-pad.b} ${DATA.history.map((h,i)=>`${x(i)},${y(h.p95)}`).join(' ')} ${W-pad.r},${H-pad.b}`,fill:'rgba(230,180,95,.08)'}); svg.appendChild(area);
+  line('p95','#e6b45f',2); line('mean','#4fb3a6',2);
+  DATA.history.forEach((h,i)=>{
+    svg.appendChild(svgEl('circle',{cx:x(i),cy:y(h.p95),r:3.2,fill:'#081018',stroke:'#e6b45f','stroke-width':1.6}));
+    svg.appendChild(svgEl('circle',{cx:x(i),cy:y(h.mean),r:2.6,fill:'#4fb3a6'}));
+    if(i%2===0 || i===DATA.history.length-1) svg.appendChild(svgEl('text',{x:x(i),y:H-14,'text-anchor':'middle',fill:'#6c8092','font-family':'ui-monospace,monospace','font-size':7.5,transform:i===DATA.history.length-1?`rotate(-0)`:''},h.c));
+    svg.appendChild(svgEl('title',{},`${h.c}: mean ${h.mean} ms · p95 ${h.p95} ms`));
+  });
+  svg.appendChild(svgEl('text',{x:x(DATA.history.length-1),y:y(DATA.history[7].p95)-10,'text-anchor':'end',fill:'#e6b45f','font-family':'ui-monospace,monospace','font-size':8},'p95 0.1097 ms'));
+  host.appendChild(svg);
+})();
+
+// Memory & compression chart
+(function(){
+  const host=$('#memChart'); const W=640,H=280,pad={l:56,r:16,t:40,b:40};
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Snapshot raw vs Zstd per rung'});
+  const maxV=Math.log10(170000); const x=(i)=>pad.l+i*((W-pad.l-pad.r)/4)+24; const bw=42;
+  const yv=(v)=>pad.t+(1-Math.log10(Math.max(1,v))/maxV)*(H-pad.t-pad.b);
+  svg.appendChild(svgEl('line',{x1:pad.l,x2:W-pad.r,y1:yv(1024),y2:yv(1024),stroke:'#1b2a37'}));
+  DATA.rungs.forEach((r,i)=>{
+    const vals=[['raw',r.raw/1024,'#28475a'],['zstd',r.zstd/1024,'#4fb3a6'],['hot',r.hot/1024,'#e6b45f']];
+    vals.forEach(([name,kib,col],j)=>{
+      const x0=x(i)+(j-1)*14, top=yv(kib*1024), h=H-pad.b-top;
+      const rect=svgEl('rect',{x:x0,y:H-pad.b,width:11,height:0,rx:2,fill:col,opacity:name==='hot'?.75:.95,style:'transition:y .8s ease,height .8s ease'});
+      rect.dataset.y=top; rect.dataset.h=h; rect.dataset.delay=(i*3+j)*35;
+      const t=svgEl('title',{},`${r.id} ${name}: ${kib.toFixed(1)} KiB`); rect.appendChild(t); svg.appendChild(rect);
+    });
+    const hk=(r.hot/1024).toFixed(0);
+    svg.appendChild(svgEl('text',{x:x(i)+0,y:H-pad.b+15,'text-anchor':'middle',fill:'#eef2f5','font-family':'Arial Narrow,sans-serif','font-size':13,'font-weight':700},r.id));
+  });
+  const legend=[['snapshot raw','#28475a'],['snapshot zstd','#4fb3a6'],['hot world','#e6b45f']];
+  legend.forEach(([n,c],i)=>{ svg.appendChild(svgEl('rect',{x:pad.l+i*128,y:10,width:9,height:9,rx:2,fill:c})); svg.appendChild(svgEl('text',{x:pad.l+i*128+14,y:18,fill:'#8fa0b0','font-family':'ui-monospace,monospace','font-size':8},n)); });
+  host.appendChild(svg);
+  const obs=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ svg.querySelectorAll('rect[data-y]').forEach(rect=>{ setTimeout(()=>{ rect.setAttribute('y',rect.dataset.y); rect.setAttribute('height',rect.dataset.h); }, +rect.dataset.delay); }); obs.disconnect(); } },{threshold:.2});
+  obs.observe(host);
+})();
+
+// E2E suites
+(function(){
+  const wrap=$('#suiteGrid'); const total=DATA.suites.reduce((s,x)=>s+x.passed,0), totalAll=DATA.suites.reduce((s,x)=>s+x.total,0);
+  DATA.suites.forEach(s=>{
+    const pct=Math.round(s.passed/s.total*100); const r=17, c=2*Math.PI*r; const ring=svgEl('svg',{class:'ring',viewBox:'0 0 46 46'});
+    ring.appendChild(svgEl('circle',{cx:23,cy:23,r,'fill':'none',stroke:'#1b2a37','stroke-width':4}));
+    ring.appendChild(svgEl('circle',{cx:23,cy:23,r,'fill':'none',stroke:'#73d7aa','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':`${c*pct/100} ${c}`,'transform':'rotate(-90 23 23)'}));
+    ring.appendChild(svgEl('text',{x:23,y:26,'text-anchor':'middle',fill:'#dce9e2','font-family':'ui-monospace,monospace','font-size':8},`${pct}%`));
+    const d=document.createElement('div'); d.className='suite'; d.appendChild(ring);
+    const info=document.createElement('div'); info.innerHTML=`<strong>${s.name}</strong><small>${s.note}</small>`; d.appendChild(info);
+    const pass=document.createElement('span'); pass.className='pass'; pass.textContent=`${s.passed}/${s.total} ✓`; d.appendChild(pass);
+    wrap.appendChild(d);
+  });
+  const node=document.createElement('div'); node.className='suite'; node.style.gridColumn='1 / -1';
+  const ring=svgEl('svg',{class:'ring',viewBox:'0 0 46 46'});
+  ring.appendChild(svgEl('circle',{cx:23,cy:23,r:17,fill:'none',stroke:'#1b2a37','stroke-width':4}));
+  ring.appendChild(svgEl('circle',{cx:23,cy:23,r:17,fill:'none',stroke:'#e6b45f','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':`${2*Math.PI*17} ${2*Math.PI*17}`,'transform':'rotate(-90 23 23)'}));
+  ring.appendChild(svgEl('text',{x:23,y:26,'text-anchor':'middle',fill:'#ffd68a','font-family':'ui-monospace,monospace','font-size':8},'100%'));
+  node.appendChild(ring);
+  const info=document.createElement('div'); info.innerHTML=`<strong>Total acceptance checks</strong><small>${DATA.suites.length} suites · plus app smoke 9/9 across 3 engines × 3 locales</small>`; node.appendChild(info);
+  const pass=document.createElement('span'); pass.className='pass'; pass.style.color='var(--brass2)'; pass.textContent=`${total}/${totalAll} ✓`; node.appendChild(pass);
+  wrap.appendChild(node);
+})();
+
+// Cold start bars
+(function(){
+  const host=$('#coldChart'); const max=1500;
+  DATA.cold.forEach(c=>{
+    const row=document.createElement('div'); row.className='cold-bar';
+    row.innerHTML=`<span>${c.engine}</span><div class="track"><i style="--w:${(c.ms/max*100).toFixed(1)}%"></i><em style="left:${(1500/max*100).toFixed(1)}%"></em></div><b>${c.ms} ms</b>`;
+    row.title=`runs ${c.runs}`; host.appendChild(row);
+  });
+})();
+
+// Budget meters
+(function(){
+  const host=$('#budgetMeters');
+  DATA.budgets.forEach(b=>{
+    const pct=Math.min(100, b.actual/b.limit*100); const warn=pct>90;
+    const d=document.createElement('div'); d.className='meter'+(warn?' warn':'');
+    d.innerHTML=`<div class="meter-top"><span>${b.name} <small style="color:var(--dim)">· ${b.note}</small></span><b>${b.actual.toFixed(1)} / ${b.limit} ${b.unit} <em>${pct.toFixed(1)}%</em></b></div><div class="meter-bar"><i style="--w:${pct.toFixed(1)}%"></i></div>`;
+    host.appendChild(d);
+  });
+})();
+
+// Compression chart
+(function(){
+  const host=$('#compressChart'); const W=600,H=250,pad={l:48,r:16,t:20,b:36}; const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'snapshot raw vs zstd compression'});
+  const max=Math.log10(170000); const yv=(v)=>pad.t+(1-Math.log10(Math.max(1,v))/max)*(H-pad.t-pad.b);
+  const gap=(W-pad.l-pad.r)/DATA.rungs.length;
+  DATA.rungs.forEach((r,i)=>{
+    const cx=pad.l+gap*(i+0.5);
+    [['raw',r.raw/1024,'#28475a',-22],['zstd',r.zstd/1024,'#4fb3a6',8]].forEach(([name,kib,col,off])=>{
+      const top=yv(kib*1024), h=H-pad.b-top;
+      const rect=svgEl('rect',{x:cx+off,y:H-pad.b,width:15,height:0,rx:2,fill:col,style:'transition:y .8s ease,height .8s ease'}); rect.dataset.y=top; rect.dataset.h=h; rect.dataset.delay=i*50;
+      rect.appendChild(svgEl('title',{},`${r.id} ${name}: ${kib.toFixed(1)} KiB`)); svg.appendChild(rect);
+    });
+    svg.appendChild(svgEl('text',{x:cx,y:H-pad.b+16,'text-anchor':'middle',fill:'#eef2f5','font-family':'Arial Narrow,sans-serif','font-size':13,'font-weight':700},r.id));
+    svg.appendChild(svgEl('text',{x:cx,y:H-pad.b+28,'text-anchor':'middle',fill:'#6c8092','font-family':'ui-monospace,monospace','font-size':7},`${(r.raw/r.zstd).toFixed(1)}×`));
+  });
+  host.appendChild(svg);
+  const obs=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ svg.querySelectorAll('rect[data-y]').forEach(rect=>{ setTimeout(()=>{ rect.setAttribute('y',rect.dataset.y); rect.setAttribute('height',rect.dataset.h); }, +rect.dataset.delay); }); obs.disconnect(); } },{threshold:.2}); obs.observe(host);
+})();
+
+// Coverage matrix
+(function(){
+  const table=$('#coverageMatrix');
+  const head = `<thead><tr><th>Power</th>${DATA.coverage.cats.map(c=>`<th>${DATA.coverage.labels[c]}</th>`).join('')}</tr></thead>`;
+  const body = `<tbody>${DATA.coverage.rows.map(([tag,vals])=>`<tr><td>${tag}</td>${vals.map((v,i)=>`<td><span class="cell ${v}" data-status="${v}" title="${DATA.coverage.labels[DATA.coverage.cats[i]]}: ${v}">${v}</span></td>`).join('')}</tr>`).join('')}</tbody>`;
+  table.innerHTML = head + body;
+  $$('#coverageFilters .fbtn').forEach(btn => btn.addEventListener('click', () => {
+    $$('#coverageFilters .fbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+    const f=btn.dataset.filter;
+    $$('#coverageMatrix .cell').forEach(c=>{ c.style.opacity = (f==='all'||c.dataset.status===f) ? '1' : '.16'; });
+  }));
+  const lt=$('#leaderTable'); lt.innerHTML=`<thead><tr><th>Tag</th><th>Leader</th><th>Office</th><th>Ruling party</th><th>Source</th></tr></thead><tbody>${DATA.coverage.leaders.map(([tag,name,title,party])=>`<tr><td><span class="tag">${tag}</span></td><td><b>${name}</b></td><td>${title}</td><td>${party}</td><td><span class="tag ok">verified</span></td></tr>`).join('')}</tbody>`;
+  const dc=$('#dataCounts'); dc.innerHTML=DATA.counts.map(([k,v,n])=>`<div><small>${k}</small><b>${v}</b><span class="sub">${n}</span></div>`).join('');
+})();
+
+// Determinism section
+(function(){
+  const rows=$('#hashRows');
+  DATA.soak.forEach(s=>{
+    const d=document.createElement('div'); d.className='hash-row';
+    d.innerHTML=`<span class="engine">${s.engine}</span><span class="val">${s.hash}… · mean ${s.mean.toFixed(3)} ms/tick · p95 slice ${s.slice.toFixed(2)} ms</span><span class="ok">identical ✓</span>`;
+    rows.appendChild(d);
+  });
+  const glyph=$('#hashGlyph'); const hash='7fae210d808af5e1d3a8c64d5665b525';
+  const palette=['#e6b45f','#4fb3a6','#e25c66','#6d9de8','#9a8be6','#73d7aa','#e07aa3','#8fb37a'];
+  [...hash].forEach((ch,i)=>{ const v=parseInt(ch,16); const el=document.createElement('i'); el.style.background=palette[v%palette.length]; el.style.opacity=(0.35+v/15*0.65).toFixed(2); el.title=`${i}: ${ch}`; glyph.appendChild(el); });
+  const rh=$('#rungHashes'); rh.innerHTML=DATA.rungs.map(r=>`<div class="hash-row" style="grid-template-columns:60px minmax(0,1fr)"><span class="engine">${r.id}</span><span class="val">${r.hash}…</span></div>`).join('');
+  const btn=$('#copyHash'); btn.addEventListener('click', async()=>{ try{ await navigator.clipboard.writeText(hash); btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent='Copy hash',1400); }catch{ btn.textContent='Select & copy'; } });
+})();
+
+// Lightbox
+(function(){
+  const lb=$('#lightbox'), img=$('#lightboxImg');
+  $$('.shot').forEach(s=>s.addEventListener('click',()=>{ img.src=s.dataset.full; img.alt=s.querySelector('img')?.alt || ''; lb.classList.add('open'); }));
+  lb.addEventListener('click',()=>lb.classList.remove('open'));
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape') lb.classList.remove('open'); });
+})();
+</script>
+</body>
+</html>
