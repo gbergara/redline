@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.19.0](https://github.com/gbergara/redline/compare/v1.18.0...v1.19.0) (2026-12-28)
+
+### Features
+
+* **politics:** add historical 2000 party landscapes and map them into Politics ([8e60f08](https://github.com/gbergara/redline/commit/8e60f0819cfb80bca051cd3d019db3147acd49a3))
+
 ## [1.18.0](https://github.com/gbergara/redline/compare/v1.17.0...v1.18.0) (2026-12-28)
 
 ### Features
