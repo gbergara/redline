@@ -396,6 +396,9 @@ pub fn dispatch_value_with_facts(
         "appoint_minister" => crate::appointments::appoint(state, defs, args),
         "create_plan" => crate::plans::create_plan(state, args, tick),
         "activate_plan" => crate::plans::activate_plan(state, defs, args, tick),
+        "update_plan" => crate::plans::update_plan(state, args),
+        "pause_plan" => crate::plans::pause_plan(state, args, tick),
+        "resume_plan" => crate::plans::resume_plan(state, defs, args, tick),
         "cancel_plan" => crate::plans::cancel_plan(state, args),
         "delete_plan" => crate::plans::delete_plan(state, args),
         "start_construction" => {

@@ -20,6 +20,13 @@ function statusBadgeKey(s: OperationStatus): { key: string; tone: string } {
   }
 }
 
+/** Mirrors the engine's even distribution of armies along a plan axis (0-based point slot). */
+function armyPointSlot(pointCount: number, index: number, total: number): number {
+  if (pointCount <= 0) return 0;
+  if (total <= 1 || pointCount <= 1) return pointCount - 1;
+  return Math.floor((index * (pointCount - 1)) / (total - 1));
+}
+
 export function IntelPanel() {
   const { t, date, pct } = useI18n();
   const { store, snap } = useCampaign();
@@ -29,6 +36,7 @@ export function IntelPanel() {
   const country = activeCountry(snap.state, proj);
   const activeSlot = activeSlotFor(snap.state, proj);
   const operations = Object.values(snap.state.operations).sort((a, b) => (b.createdTick - a.createdTick) || a.id.localeCompare(b.id));
+  const ownArmies = Object.values(snap.state.armies).filter((a) => a.tag === tag);
   const events = [...snap.state.events].reverse().slice(0, 18);
 
   const alerts: Array<{ id: string; severity: 'bad' | 'warn' | 'info'; key: string; vars?: Record<string, string | number>; section?: 'government' | 'economy' | 'construction' | 'diplomacy'; actionKey: string }> = [];
@@ -93,26 +101,91 @@ export function IntelPanel() {
             const armies = op.armyIds.map((id) => snap.state.armies[id]).filter(Boolean);
             const avgReady = armies.length ? Math.round(armies.reduce((s, a) => s + armyReadiness(snap.state, a), 0) / armies.length) : 0;
             const own = op.tag === tag;
+            const pausedActive = op.status === 'active' && !!op.paused;
+            const editable = own && (op.status === 'draft' || pausedActive);
+            const pointCount = Math.floor(op.points.length / 2);
+            const editing = snap.planEditId === op.id;
             return (
-              <li key={op.id} className={`operation-row status-${op.status}`} data-testid={`operation-row-${op.id}`} data-status={op.status}>
+              <li key={op.id} className={`operation-row status-${op.status}${pausedActive ? ' is-paused' : ''}${editing ? ' is-editing' : ''}`} data-testid={`operation-row-${op.id}`} data-status={op.status} data-paused={pausedActive ? 'true' : 'false'}>
                 <div className="operation-top">
                   <Flag tag={op.tag} size={15} />
                   <strong>{t(op.nameKey)}</strong>
                   <span className="muted small">{t(`operation.kind.${op.kind}`)}</span>
+                  {pausedActive && <span className="badge partial" data-testid={`operation-paused-badge-${op.id}`}>{t('operation.status.paused')}</span>}
                   <span className={`badge ${badge.tone}`}>{t(badge.key)}</span>
                 </div>
                 <div className="operation-meta">
                   <span>{t('operation.armies', { count: armies.length })} · {armies.map((a) => t(a.nameKey)).join(', ') || t('operation.noArmy')}</span>
                   <span>{t('operation.readiness')} <b>{avgReady}%</b></span>
                   <span>{t('operation.created', { tick: op.createdTick })}</span>
+                  <span>{t('plan.points', { count: pointCount })}</span>
                 </div>
                 {op.status !== 'draft' && (
                   <div className="operation-progress"><i style={{ width: `${Math.round(op.progress * 100)}%` }} /></div>
+                )}
+                {pausedActive && <p className="operation-paused-hint">{t('operation.pausedHint')}</p>}
+                {editable && (
+                  <div className="operation-armies" data-testid={`operation-armies-${op.id}`}>
+                    <div className="operation-armies-head">
+                      <span>{t('plan.assignArmies')}</span>
+                      <small>{t('plan.autoDistribute')}</small>
+                    </div>
+                    <div className="operation-army-list">
+                      {ownArmies.map((army) => {
+                        const checked = op.armyIds.includes(army.id);
+                        const slot = op.armyIds.indexOf(army.id);
+                        return (
+                          <label key={army.id} className={`operation-army-option${checked ? ' is-checked' : ''}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              data-testid={`operation-army-${op.id}-${army.id}`}
+                              onChange={() => {
+                                const next = checked ? op.armyIds.filter((id) => id !== army.id) : [...op.armyIds, army.id];
+                                store.updatePlanArmies(op.id, next);
+                              }}
+                            />
+                            <span className="operation-army-name">{t(army.nameKey)}</span>
+                            {checked && (
+                              <small className="operation-army-slot">
+                                {t('operation.armySlot', {
+                                  point: armyPointSlot(pointCount, slot, op.armyIds.length) + 1,
+                                  count: pointCount,
+                                })}
+                              </small>
+                            )}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
                 )}
                 <div className="operation-actions">
                   {own && op.status === 'draft' && (
                     <button type="button" className="btn small primary" data-testid={`operation-activate-${op.id}`} onClick={() => store.activateOperation(op.id)}>
                       <Icon name="play" size={12} /> {t('operation.activate')}
+                    </button>
+                  )}
+                  {own && op.status === 'active' && !op.paused && (
+                    <button type="button" className="btn small" data-testid={`operation-pause-${op.id}`} onClick={() => store.pauseOperation(op.id)}>
+                      <Icon name="pause" size={12} /> {t('operation.pause')}
+                    </button>
+                  )}
+                  {own && pausedActive && (
+                    <button type="button" className="btn small primary" data-testid={`operation-resume-${op.id}`} onClick={() => store.resumeOperation(op.id)}>
+                      <Icon name="play" size={12} /> {t('operation.resume')}
+                    </button>
+                  )}
+                  {editable && (
+                    <button
+                      type="button"
+                      className="btn small"
+                      data-testid={`operation-edit-${op.id}`}
+                      onClick={() => {
+                        if (store.editOperation(op.id)) uiStore.focusMap(op.objectiveX, op.objectiveY, 4.0, true);
+                      }}
+                    >
+                      <Icon name="edit" size={12} /> {t('operation.edit')}
                     </button>
                   )}
                   {own && (op.status === 'active' || op.status === 'draft') && (

@@ -243,9 +243,6 @@ export class CampaignOverlay {
       }
     }
 
-    // ---- Hide unused label pool --------------------------------------------------------
-    for (let i = labelIdx; i < this.labels.length; i += 1) this.labels[i].visible = false;
-
     // ---- Detailed units (operational / close) ------------------------------------------
     const detailedTags = new Set<string>([activeCountryTag]);
     for (const f of projectedFronts) {
@@ -528,6 +525,28 @@ export class CampaignOverlay {
       if (op.status === 'draft') {
         for (const p of pts) { this.plansG.circle(p[0], p[1], 2.4); this.plansG.fill({ color: COL.draft, alpha: 0.9 }); }
       }
+      // Assigned-army distribution preview: each army's objective along the axis, matching
+      // the engine's even distribution (first point → final objective).
+      const pointCount = op.points.length / 2;
+      if (op.tag === activeCountryTag && op.status !== 'completed' && op.armyIds.length > 0 && pointCount > 0) {
+        for (let ai = 0; ai < op.armyIds.length; ai += 1) {
+          const slot = op.armyIds.length <= 1 || pointCount <= 1
+            ? pointCount - 1
+            : Math.floor((ai * (pointCount - 1)) / (op.armyIds.length - 1));
+          const [tx, ty] = worldToScreen(view, vp, op.points[slot * 2], op.points[slot * 2 + 1]);
+          this.plansG.circle(tx, ty, 8);
+          this.plansG.fill({ color: 0x0a1117, alpha: 0.94 });
+          this.plansG.circle(tx, ty, 8);
+          this.plansG.stroke({ width: 1.5, color: isActiveOp ? col : COL.draft, alpha: 0.95 });
+          const txt = this.label(labelIdx++);
+          txt.text = String(ai + 1);
+          txt.style.fontSize = 10;
+          txt.style.fill = isActiveOp ? '#fff1cf' : '#f2d089';
+          txt.position.set(Math.round(tx), Math.round(ty) + 0.5);
+          txt.alpha = 1;
+          txt.visible = true;
+        }
+      }
     }
 
     // ---- Draft frontline / plan being drawn ---------------------------------------------
@@ -586,6 +605,7 @@ export class CampaignOverlay {
       const s = p.scale0 + (p.scale1 - p.scale0) * k;
       p.sprite.scale.set(s);
     }
+    for (let i = labelIdx; i < this.labels.length; i += 1) this.labels[i].visible = false;
     void shownSprites;
   }
 

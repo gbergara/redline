@@ -364,7 +364,7 @@ export function MapView(props: {
     const h = handleRef.current;
     if (!h) return;
     const cur = h.getCamera();
-    h.setCamera({ x: req.x, y: req.y, zoom: req.zoom ?? cur.zoom }, false);
+    h.setCamera({ x: req.x, y: req.y, zoom: req.zoom ?? cur.zoom }, req.immediate === true);
   }, [ui.focusRequest]);
 
   // Clear preview whenever interaction state or selection changes.
@@ -785,9 +785,13 @@ export function MapView(props: {
 
         {snap.mode === 'frontline' || snap.mode === 'plan' ? (
           <div className="map-draw-bar" role="group" aria-label={t('map.drawTools')}>
-            <span className="draw-info">{t(snap.mode === 'plan' ? 'map.hint.plan' : 'map.hint.frontline')}</span>
+            <span className="draw-info" data-testid="plan-draw-info">
+              {snap.planEditId
+                ? t('plan.editing', { name: t(snap.state.operations[snap.planEditId]?.nameKey ?? 'plan.title') })
+                : t(snap.mode === 'plan' ? 'map.hint.plan' : 'map.hint.frontline')}
+            </span>
             <button type="button" className="btn small" data-testid="plan-undo" disabled={snap.planDraft.length < 2} onClick={() => campaign.undoPlanPoint()}>{t('plan.undoPoint')}</button>
-            <button type="button" className="btn small primary" data-testid="plan-finish" disabled={snap.planDraft.length < 4} onClick={() => campaign.finishPlan()}>{t('plan.finish')}</button>
+            <button type="button" className="btn small primary" data-testid="plan-finish" disabled={snap.planDraft.length < 4} onClick={() => campaign.finishPlan()}>{t(snap.planEditId ? 'plan.save' : 'plan.finish')}</button>
             <button type="button" className="btn small" data-testid="plan-cancel" onClick={() => campaign.cancelPlanDraft()}>{t('plan.cancel')}</button>
           </div>
         ) : null}

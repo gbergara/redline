@@ -180,6 +180,7 @@ export class CampaignStore {
   private constructionKind: ConstructionKind | null = null;
   private planDraft: number[] = [];
   private planKind: OperationKind | null = null;
+  private planEditId: string | null = null;
   private hoverUnitId: string | null = null;
   private sentNews = new Set<string>();
   private legacyChecked = new Set<number>();
@@ -212,6 +213,7 @@ export class CampaignStore {
       constructionKind: this.constructionKind,
       planDraft: this.planDraft,
       planKind: this.planKind,
+      planEditId: this.planEditId,
       hoverUnitId: this.hoverUnitId,
     };
   }
@@ -243,6 +245,7 @@ export class CampaignStore {
     this.mode = 'default';
     this.planDraft = [];
     this.planKind = null;
+    this.planEditId = null;
     this.constructionKind = null;
     this.sentNews = new Set();
     this.publish();
@@ -313,6 +316,12 @@ export class CampaignStore {
         events: (camp.dispatches ?? []) as unknown as CampaignEvent[],
         modifiers: camp.modifiers ?? this.state.modifiers,
       };
+      if (this.planEditId && !this.state.operations[this.planEditId]) {
+        this.planEditId = null;
+        if (this.mode === 'plan') this.mode = 'default';
+        this.planDraft = [];
+        this.planKind = null;
+      }
       dirty = true;
     }
     this.projection = projection;
@@ -390,6 +399,7 @@ export class CampaignStore {
     this.constructionKind = mode === 'construct' ? (constructionKind ?? this.constructionKind ?? 'infrastructure') : null;
     this.planDraft = [];
     this.planKind = mode === 'plan' ? 'offensive' : mode === 'frontline' ? 'frontline' : null;
+    this.planEditId = null;
     this.publish();
   }
 
@@ -568,15 +578,64 @@ export class CampaignStore {
   }
 
   cancelPlanDraft(): void {
+    const wasEdit = this.planEditId !== null;
     this.planDraft = [];
     this.planKind = null;
+    this.planEditId = null;
     if (this.mode === 'plan' || this.mode === 'frontline') this.mode = 'default';
+    if (wasEdit) this.setNotice('plan.editCancelled', 'info');
     this.publish();
+  }
+
+  /** Start editing a draft or paused active plan's axis directly on the map. */
+  editOperation(id: string): boolean {
+    const op = this.state.operations[id];
+    if (!op) return false;
+    if (op.tag !== this.state.activeTag) {
+      this.setNotice('plan.notYours', 'warn');
+      this.publish();
+      return false;
+    }
+    if (op.status !== 'draft' && !(op.status === 'active' && op.paused)) {
+      this.setNotice('plan.activeEdit', 'warn');
+      this.publish();
+      return false;
+    }
+    this.planEditId = id;
+    this.planKind = op.kind;
+    this.planDraft = [...op.points];
+    this.mode = 'plan';
+    this.publish();
+    return true;
   }
 
   finishPlan(): void {
     if (this.planDraft.length < 4) {
       this.setNotice('plan.tooShort', 'warn');
+      this.publish();
+      return;
+    }
+    const points: number[] = [];
+    for (let i = 0; i + 1 < this.planDraft.length; i += 2) {
+      points.push(Math.round(this.planDraft[i] * 1000), Math.round(this.planDraft[i + 1] * 1000));
+    }
+    const editingId = this.planEditId;
+    if (editingId) {
+      const op = this.state.operations[editingId];
+      if (!op) {
+        this.planEditId = null;
+        this.planDraft = [];
+        this.planKind = null;
+        this.mode = 'default';
+        this.publish();
+        return;
+      }
+      this.sendMap('update_plan', { id: editingId, points });
+      this.planEditId = null;
+      this.planDraft = [];
+      this.planKind = null;
+      this.mode = 'default';
+      this.setNotice('plan.updated', 'good');
       this.publish();
       return;
     }
@@ -589,16 +648,41 @@ export class CampaignStore {
       const b = this.projection?.countries.find((c) => c.slot === f.b)?.tag;
       return a === tag || b === tag;
     });
-    const points: number[] = [];
-    for (let i = 0; i + 1 < this.planDraft.length; i += 2) {
-      points.push(Math.round(this.planDraft[i] * 1000), Math.round(this.planDraft[i + 1] * 1000));
-    }
     const resolvedArmies = armyIds.length ? armyIds : fallbackArmy ? [fallbackArmy.id] : [];
     this.sendMap('create_plan', { tag, kind, points, armyIds: resolvedArmies, frontSlot: front?.slot ?? null });
     this.planDraft = [];
     this.planKind = null;
     this.mode = 'default';
     this.setNotice('plan.created', 'good');
+    this.publish();
+  }
+
+  updatePlanArmies(id: string, armyIds: string[]): void {
+    const op = this.state.operations[id];
+    if (!op || op.tag !== this.state.activeTag) return;
+    if (op.status !== 'draft' && !(op.status === 'active' && op.paused)) {
+      this.setNotice('plan.activeEdit', 'warn');
+      this.publish();
+      return;
+    }
+    this.sendMap('update_plan', { id, armyIds });
+    this.setNotice('plan.updated', 'good');
+    this.publish();
+  }
+
+  pauseOperation(id: string): void {
+    const op = this.state.operations[id];
+    if (!op || op.tag !== this.state.activeTag || op.status !== 'active') return;
+    this.sendMap('pause_plan', { id });
+    this.setNotice('plan.pausedNotice', 'info');
+    this.publish();
+  }
+
+  resumeOperation(id: string): void {
+    const op = this.state.operations[id];
+    if (!op || op.tag !== this.state.activeTag || op.status !== 'active') return;
+    this.sendMap('resume_plan', { id });
+    this.setNotice('plan.resumed', 'good');
     this.publish();
   }
 
@@ -630,6 +714,12 @@ export class CampaignStore {
     const op = this.state.operations[id];
     if (!op || op.status === 'cancelled') return;
     this.sendMap('cancel_plan', { id });
+    if (this.planEditId === id) {
+      this.planEditId = null;
+      this.planDraft = [];
+      this.planKind = null;
+      if (this.mode === 'plan') this.mode = 'default';
+    }
     this.setNotice('plan.cancelled', 'info');
     this.publish();
   }
@@ -637,6 +727,12 @@ export class CampaignStore {
   deletePlan(id: string): void {
     if (!this.state.operations[id]) return;
     this.sendMap('delete_plan', { id });
+    if (this.planEditId === id) {
+      this.planEditId = null;
+      this.planDraft = [];
+      this.planKind = null;
+      if (this.mode === 'plan') this.mode = 'default';
+    }
     this.publish();
   }
 

@@ -111,6 +111,8 @@ export interface OperationPlan {
   createdTick: number;
   progress: number;
   frontSlot?: number | null;
+  paused?: boolean;
+  pausedTicks?: number;
 }
 
 export type ConstructionKind = 'infrastructure' | 'factory' | 'airbase' | 'naval_base' | 'fortification' | 'power_plant' | 'supply_hub';
@@ -191,6 +193,7 @@ export interface CampaignSnapshot {
   constructionKind: ConstructionKind | null;
   planDraft: number[];
   planKind: OperationKind | null;
+  planEditId: string | null;
   hoverUnitId: string | null;
 }
 

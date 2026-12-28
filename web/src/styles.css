@@ -2327,3 +2327,30 @@ body { overflow: hidden; overscroll-behavior: none; }
 @media (max-width: 900px) {
   .map-fs-toggle { width: 32px; height: 32px; }
 }
+
+
+/* Operational plan editing, pause/resume and army assignment preview */
+.operation-row.is-paused { border-color: rgba(230, 179, 92, .42); background: rgba(230, 179, 92, .06); }
+.operation-row.is-editing { border-color: var(--brass-bright); box-shadow: 0 0 0 1px rgba(230, 179, 92, .25); }
+.operation-paused-hint { margin: 2px 0 0; font-family: var(--font-mono); font-size: 8px; line-height: 1.4; color: #e6c98b; }
+.operation-armies { margin-top: 4px; padding: 5px 6px; border: 1px solid rgba(215, 178, 108, .24); border-radius: 2px; background: rgba(7, 12, 17, 0.55); }
+.operation-armies-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.operation-armies-head > span { font-family: var(--font-cond); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
+.operation-armies-head small { font-family: var(--font-mono); font-size: 7.5px; line-height: 1.45; color: var(--muted); }
+.operation-army-list { display: flex; flex-direction: column; gap: 2px; }
+.operation-army-option { display: flex; align-items: center; gap: 5px; padding: 2px 3px; border-radius: 2px; cursor: pointer; font-family: var(--font-cond); font-size: 10.5px; color: var(--text-2); }
+.operation-army-option:hover { background: rgba(215, 178, 108, .08); }
+.operation-army-option.is-checked { color: var(--text); }
+.operation-army-option input { accent-color: var(--brass); margin: 0; width: 12px; height: 12px; flex: none; }
+.operation-army-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.operation-army-slot { flex: none; font-family: var(--font-mono); font-size: 7.5px; color: var(--brass); white-space: nowrap; }
+
+/* While a map tool (plan/construct/order) is active, clicks through the battle indicator must plot
+   or target the selected tool instead of opening the inspector modal. */
+.map-stage.is-tooling .battle-indicator-wrap,
+.map-stage.is-tooling .battle-marker { pointer-events: none; }
+.map-stage.is-tooling .battle-tip { display: none; }
+
+/* While drawing an operational axis, keep the map clear for points and army target markers. */
+.map-stage[data-interaction-mode="plan"] .battle-indicator-wrap,
+.map-stage[data-interaction-mode="frontline"] .battle-indicator-wrap { display: none !important; }

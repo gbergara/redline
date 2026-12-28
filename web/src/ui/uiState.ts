@@ -14,7 +14,7 @@ export interface UiState {
   inspectedCountryTag: string | null;
   battleOpen: boolean;
   eventId: string | null;
-  focusRequest: { x: number; y: number; zoom?: number; token: number } | null;
+  focusRequest: { x: number; y: number; zoom?: number; immediate?: boolean; token: number } | null;
   leftOpen: boolean;
   rightOpen: boolean;
   soundMuted: boolean;
@@ -168,9 +168,9 @@ class UiStore {
   closeMilitary(): void { this.set({ militaryOpen: false }); }
   setMilitarySection(section: MilSection): void { this.set({ militarySection: section }); }
   setUiScale(scale: number): void { this.set({ uiScale: Math.max(80, Math.min(150, Math.round(scale))) }, true); }
-  focusMap(x: number, y: number, zoom?: number): void {
+  focusMap(x: number, y: number, zoom?: number, immediate = false): void {
     this.focusToken += 1;
-    this.set({ focusRequest: { x, y, zoom, token: this.focusToken } });
+    this.set({ focusRequest: { x, y, zoom, immediate, token: this.focusToken } });
   }
 }
 

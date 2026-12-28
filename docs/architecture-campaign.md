@@ -150,6 +150,24 @@ Known limits are explicit in the UI: weather, per-battle air support and separat
 are not simulated yet; the inspector shows national air mission power, reserves and an estimated
 attrition pressure instead and states what is not modelled.
 
+### Operational plan editing, pause/resume and army distribution (issue #27)
+
+The plan lifecycle adds `update_plan`, `pause_plan` and `resume_plan`. Drafts and paused active
+plans may have their axis points, kind or army list edited; an active unpaused plan rejects edits
+with `plan.active_edit` so unit orders are not rewritten mid-movement. Pausing freezes progress
+and records `paused_at`; resuming adds the paused days to `paused_ticks`, excludes them from
+elapsed progress time, re-commits orders and pushes the front posture through `SetFrontPosture`.
+When several armies are assigned, their objective centres are spread evenly along the drawn axis
+(first army at the first point, last at the final objective) and each army's units keep the normal
+small formation spread around that centre. Previously issued unit orders remain after editing or
+pausing so manual orders and plans coexist; the player can override or cancel them. New plan
+fields carry `#[serde(default)]`, so older snapshots load without migration.
+
+The map editor preloads the stored axis into the view-state draft, shows numbered target
+markers for each assigned army and suppresses the battle indicator while plotting so clicks fall
+through to the plan tool. Assignment checkboxes and per-army point previews live in the Intelligence
+panel; the editor focuses the axis immediately on entry.
+
 ## Migration plan
 
 | Step | Change | Save impact | Status |
@@ -158,6 +176,7 @@ attrition pressure instead and states what is not modelled.
 | C2 | Move campaign content to YAML + validator + worker loader; runtime edits without rebuild | None (data only) | **Done** |
 | C3a | Map forces (units, armies, move/attack/defend/hold orders, routes, ETA, progress, army commands) into `redline-campaign::mapforces`; worker commands `issue_order`, `immediate_order`, `cancel_orders`, `assign_commander`, `create_army`, `assign_units_to_army`, `rename_army`; projection `campaign.map`; attack orders enqueue real `SetFrontPosture`; snapshot carries map forces | `state.version` 1 → 2 with migration (v1 states attach the deterministic default deployment); units/armies/orders no longer written to localStorage | **Done (#1)** |
 | C3b | Operational plans (`plans`), construction queue (`constructions`, cost/duration + `AddTreasury`), illustrated dispatches with modifiers/archive (`dispatches`), appointments with trait effects (`appointments`, army readiness) into `redline-campaign`; worker commands `create_plan`, `activate_plan`, `cancel_plan`, `delete_plan`, `start_construction`, `cancel_construction`, `appoint_minister`, `ingest_news`, `mark_dispatch_read`, `resolve_dispatch`, `import_legacy`; TS `CampaignStore` reduced to a projection mirror + view state; localStorage retired | `state.version` 2 → 3 with migration (v1/v2 states attach defaults); one-time legacy `redline.campaign.v3.*` import then key removal | **Done (#2)** |
+| C3f | Operational plan editing and pause/resume: `update_plan`, `pause_plan`, `resume_plan`, paused tick accounting, even multi-army axis distribution, paused/edited plan UI and map draft editing | Additive fields default on old snapshots (no version bump); active unpaused edits rejected; paused progress frozen; existing unit orders preserved | **Done (#27)** |
 | C3c | Time-based formation training, supply and fuel dynamics with budget resupply (`resupply_formation`), engine training-ground level + `training_bonus` decision modifiers feeding readiness causes | `state.version` 3 → 4 migration clamps legacy formation values; engine `RULE_VERSION` unchanged | **Done (#4)** |
 | C3d | Per-revision design models (`design:<id>`) derived from design revisions, registered in the catalog and resolved by stockpiles, formations, market contracts/deliveries, refits and readiness; unmodified revisions still produce YAML base models | No state version bump: models are derived from existing `designs`; existing stockpiles/formations stay valid as base models | **Done (#7)** |
 | C3e | Design-export market: targeted `design_offers`, `list_design_offer`, escrow/shipment/cancellation/embargo reuse without seller stock reservation, delivery builds the revision model in the buyer's reserve; AI buyer and surplus-seller evaluation | No state version bump: additive `design_offers` map and `design_export` contract flag with serde defaults (old saves load with no exports) | **Done (#8)** |

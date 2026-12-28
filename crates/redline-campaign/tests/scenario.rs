@@ -2861,6 +2861,262 @@ fn appointments_construction_costs_traits_and_progress() {
 
 /// C3b: operational plans — creation, activation committing army orders, daily progress,
 /// defensive attack mapping and cancellation/deletion.
+/// Issue #27: plans can be edited as drafts or while paused, paused plans freeze progress
+/// without losing elapsed days, and multiple assigned armies distribute targets along the axis.
+#[test]
+fn plans_edit_pause_resume_and_army_distribution() {
+    let mut c = new_campaign(42);
+    let ai = no_ai();
+    let f = facts(&c);
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        0,
+    )
+    .unwrap();
+    let second = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_army",
+        &json!({ "tag": "RUS", "unitIds": ["RUS-4-spg", "RUS-5-sam"], "commanderId": "RUS-defence" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let created = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_plan",
+        &json!({
+            "tag": "RUS", "kind": "offensive",
+            "points": [1_100_000, 172_000, 1_104_000, 178_000, 1_108_000, 184_000],
+            "armyIds": ["army-RUS-1", second], "frontSlot": 0
+        }),
+        0,
+    )
+    .unwrap();
+    let op_id = created["id"].as_str().unwrap().to_string();
+
+    // Draft editing: points and armies can change before activation.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({
+            "id": op_id,
+            "points": [1_101_000, 171_000, 1_105_000, 177_000, 1_109_000, 183_000]
+        }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            c.state.operations[&op_id].objective_x,
+            c.state.operations[&op_id].objective_y
+        ),
+        (1_109_000, 183_000)
+    );
+    assert_eq!(c.state.operations[&op_id].army_ids.len(), 2);
+    let too_short = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({ "id": op_id, "points": [1, 2] }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(too_short.code, "plan.too_short");
+    let bad_kind = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({ "id": op_id, "kind": "siege" }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(bad_kind.code, "plan.bad_kind");
+
+    // Activating distributes the two armies along the plan axis: first point → objective.
+    let act = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "activate_plan",
+        &json!({ "id": op_id }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(act["count"], 11);
+    let avg_target = |state: &redline_campaign::state::CampaignState, army_id: &str| {
+        let orders: Vec<(i64, i64)> = state
+            .map
+            .units
+            .values()
+            .filter(|u| u.army_id == army_id)
+            .filter_map(|u| u.order.as_ref().map(|o| (o.target_x, o.target_y)))
+            .collect();
+        assert!(!orders.is_empty(), "army {army_id} has orders");
+        let n = orders.len() as i64;
+        (
+            orders.iter().map(|(x, _)| *x).sum::<i64>() / n,
+            orders.iter().map(|(_, y)| *y).sum::<i64>() / n,
+        )
+    };
+    // Each army's units spread slightly around the chosen objective centre.
+    let (fx, fy) = avg_target(&c.state, "army-RUS-1");
+    assert!((fx - 1_101_000).abs() <= 2_000 && (fy - 171_000).abs() <= 1_000);
+    let (sx, sy) = avg_target(&c.state, &second);
+    assert!((sx - 1_109_000).abs() <= 2_000 && (sy - 183_000).abs() <= 1_000);
+    assert!(
+        fx < sx,
+        "first army targets the start of the axis, second the objective"
+    );
+
+    // An active unpaused plan rejects edits until paused.
+    let locked = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({ "id": op_id, "armyIds": [second] }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(locked.code, "plan.active_edit");
+
+    // Pause freezes progress and elapsed time, and unlocks editing.
+    let paused = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "pause_plan",
+        &json!({ "id": op_id }),
+        1,
+    )
+    .unwrap();
+    assert_eq!(
+        (paused["changed"].as_bool(), paused["paused"].as_bool()),
+        (Some(true), Some(true))
+    );
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "pause_plan",
+        &json!({ "id": op_id }),
+        2,
+    )
+    .unwrap();
+    assert_eq!(again["changed"], false);
+    advance_days(&mut c.state, &c.defs, 1, 5, &f, &ai);
+    assert_eq!(c.state.operations[&op_id].progress_bps, 0);
+    assert_eq!(c.state.operations[&op_id].status, "active");
+    assert!(c.state.operations[&op_id].paused);
+
+    // Edit the paused plan to a single army and a new axis, then resume at tick 5.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({
+            "id": op_id,
+            "points": [1_102_000, 170_000, 1_106_000, 176_000, 1_110_000, 182_000],
+            "armyIds": [second]
+        }),
+        5,
+    )
+    .unwrap();
+    assert_eq!(c.state.operations[&op_id].army_ids, vec![second.clone()]);
+    let resumed = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resume_plan",
+        &json!({ "id": op_id }),
+        5,
+    )
+    .unwrap();
+    assert_eq!(resumed["changed"], true);
+    assert_eq!(resumed["count"], 2);
+    assert_eq!(resumed["posture"], 1);
+    assert!(!c.state.operations[&op_id].paused);
+    assert_eq!(c.state.operations[&op_id].paused_ticks, 4);
+    // The edited single army resumes toward the new objective; previously issued unit orders
+    // are left untouched for the player to override or cancel manually (plan/manual coexistence).
+    let (rx, ry) = avg_target(&c.state, &second);
+    assert!((rx - 1_110_000).abs() <= 2_000 && (ry - 182_000).abs() <= 1_000);
+    assert!(
+        c.state
+            .map
+            .units
+            .values()
+            .filter(|u| u.army_id == "army-RUS-1")
+            .any(|u| u.order.is_some())
+    );
+    // One active day before pause plus one day after resume; the four paused days do not count.
+    advance_days(&mut c.state, &c.defs, 5, 6, &f, &ai);
+    assert_eq!(c.state.operations[&op_id].progress_bps, 2 * 10_000 / 30);
+    // A second resume is a no-op.
+    let noop = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resume_plan",
+        &json!({ "id": op_id }),
+        6,
+    )
+    .unwrap();
+    assert_eq!(noop["changed"], false);
+
+    // Pausing/resuming a draft is rejected; non-owners cannot edit.
+    let draft_pause = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "pause_plan",
+        &json!({ "id": "op-rus-west-1" }),
+        6,
+    )
+    .unwrap_err();
+    assert_eq!(draft_pause.code, "plan.not_active");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "USA" }),
+        6,
+    )
+    .unwrap();
+    let not_mine = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "update_plan",
+        &json!({ "id": op_id, "kind": "defensive" }),
+        6,
+    )
+    .unwrap_err();
+    assert_eq!(not_mine.code, "plan.not_yours");
+    let unknown_army = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        6,
+    )
+    .and_then(|_| {
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "create_plan",
+            &json!({
+                "tag": "RUS", "kind": "defensive",
+                "points": [1_100_000, 172_000, 1_104_000, 178_000],
+                "armyIds": ["army-USA-1"]
+            }),
+            6,
+        )
+    })
+    .unwrap_err();
+    assert_eq!(unknown_army.code, "army.not_yours");
+}
+
 #[test]
 fn plans_create_activate_progress_and_cancel() {
     let mut c = new_campaign(42);

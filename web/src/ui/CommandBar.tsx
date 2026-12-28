@@ -70,13 +70,17 @@ export function CommandBar() {
           <div className="cmd-draw">
             <span className="cmd-draw-icon"><Icon name="mapPin" size={16} /></span>
             <div className="cmd-draw-body">
-              <strong>{t(snap.mode === 'plan' ? 'plan.title' : 'plan.frontlineTitle')}</strong>
-              <span>{t(snap.mode === 'plan' ? 'map.hint.plan' : 'map.hint.frontline')}</span>
+              <strong>
+                {snap.planEditId
+                  ? t('plan.editingTitle', { name: t(snap.state.operations[snap.planEditId]?.nameKey ?? 'plan.title') })
+                  : t(snap.mode === 'plan' ? 'plan.title' : 'plan.frontlineTitle')}
+              </strong>
+              <span>{t(snap.planEditId ? 'map.hint.planEdit' : snap.mode === 'plan' ? 'map.hint.plan' : 'map.hint.frontline')}</span>
             </div>
             <span className="cmd-draw-count">{t('plan.points', { count: snap.planDraft.length / 2 })}</span>
             <div className="cmd-actions">
               <button type="button" className="btn small" disabled={snap.planDraft.length < 2} onClick={() => { sound.play('click'); store.undoPlanPoint(); }} data-testid="cmd-plan-undo">{t('plan.undoPoint')}</button>
-              <button type="button" className="btn small primary" disabled={snap.planDraft.length < 4} onClick={() => { sound.play('paper'); store.finishPlan(); }} data-testid="cmd-plan-finish">{t('plan.finish')}</button>
+              <button type="button" className="btn small primary" disabled={snap.planDraft.length < 4} onClick={() => { sound.play('paper'); store.finishPlan(); }} data-testid="cmd-plan-finish">{t(snap.planEditId ? 'plan.save' : 'plan.finish')}</button>
               <button type="button" className="btn small" onClick={() => { sound.play('click'); store.cancelPlanDraft(); }} data-testid="cmd-plan-cancel">{t('plan.cancel')}</button>
             </div>
           </div>

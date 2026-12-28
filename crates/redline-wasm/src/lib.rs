@@ -525,7 +525,7 @@ impl GameSession {
                         }
                         // Activating an operation sets the real front posture (0 defensive,
                         // 1 otherwise) when the plan is attached to a front.
-                        if op == Some("activate_plan") {
+                        if op == Some("activate_plan") || op == Some("resume_plan") {
                             if let Some(front) = payload.get("frontSlot").and_then(|x| x.as_i64()) {
                                 let posture = payload
                                     .get("posture")

@@ -90,6 +90,8 @@ jobs:
         run: npm run e2e:military --workspace web
       - name: Gameplay-first UX e2e — battle indicator, inspector, guidance, field exercise
         run: npm run e2e:gameplay --workspace web
+      - name: Operational plan editing e2e — axis edits, pause/resume, army assignment
+        run: npm run e2e:plans --workspace web
       - name: Map controls e2e — pan, wheel zoom, labels and fullscreen workspace
         run: npm run e2e:map --workspace web
       - name: App smoke — built dist served under /redline/latest/ in three engines

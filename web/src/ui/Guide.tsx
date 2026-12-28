@@ -19,7 +19,7 @@ interface Chapter { id: string; titleKey: string; bodyKeys: string[]; links?: Ar
 
 export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'overview', titleKey: 'guide.ch.overview', bodyKeys: ['guide.overview.p1', 'guide.overview.p2', 'guide.overview.p3'] },
-  { id: 'map', titleKey: 'guide.ch.map', bodyKeys: ['guide.map.p1', 'guide.map.p2', 'guide.map.p3'] },
+  { id: 'map', titleKey: 'guide.ch.map', bodyKeys: ['guide.map.p1', 'guide.map.p2', 'guide.map.p3', 'guide.map.p4'] },
   { id: 'budget', titleKey: 'guide.ch.budget', bodyKeys: ['guide.budget.p1', 'guide.budget.p2'], links: [{ section: 'economy', key: 'left.economy' }] },
   { id: 'force', titleKey: 'guide.ch.force', bodyKeys: ['guide.force.p1', 'guide.force.p2', 'guide.force.p3'], links: [{ section: 'force', key: 'left.force' }] },
   { id: 'market', titleKey: 'guide.ch.market', bodyKeys: ['guide.market.p1', 'guide.market.p2', 'guide.market.p3', 'guide.market.p4'], links: [{ section: 'market', key: 'left.market' }] },

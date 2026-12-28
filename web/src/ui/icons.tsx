@@ -52,6 +52,7 @@ export type IconName =
   | 'fullscreenExit'
   | 'compassNorth'
   | 'mapPin'
+  | 'edit'
   | 'anchor'
   | 'plane'
   | 'tank'
@@ -347,6 +348,12 @@ const GLYPHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 21 C12 21 5.6 15 5.6 10 A6.4 6.4 0 0 1 18.4 10 C18.4 15 12 21 12 21 Z" />
       <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
+  edit: (
+    <>
+      <path d="M4.5 19.5 L5.4 15.2 L15.8 4.8 L19.2 8.2 L8.8 18.6 Z" />
+      <path d="M13.6 7 L17 10.4" />
     </>
   ),
   anchor: (
