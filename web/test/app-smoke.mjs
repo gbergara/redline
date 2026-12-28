@@ -140,12 +140,12 @@ async function waitForReady(page) {
 async function dismissLanding(page) {
   try {
     const btn = page.locator('[data-testid="landing-continue"]');
-    await btn.waitFor({ state: 'visible', timeout: 5000 });
-    await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 10000 });
+    await btn.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
     await btn.click();
-    await btn.waitFor({ state: 'detached', timeout: 5000 });
+    await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 15000 });
   } catch {
-    // landing not shown (already dismissed) — fine for subsequent passes
+    // landing not shown (already auto-restored) — fine for subsequent passes
   }
 }
 

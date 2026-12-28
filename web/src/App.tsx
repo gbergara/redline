@@ -499,7 +499,13 @@ function AppInner() {
     setLandingError(null);
     setLandingBusy('continue');
     try {
-      const all = await listSaves();
+      let all: SaveManifest[] = [];
+      try {
+        all = await listSaves();
+      } catch {
+        // IndexedDB unavailable or blocked (e.g. locked-down WebKit): Continue starts fresh.
+        all = [];
+      }
       const latest = all[0] ?? null;
       if (latest) {
         const loaded = await readSave(latest.saveId);
