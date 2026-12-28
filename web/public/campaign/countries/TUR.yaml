@@ -30,6 +30,19 @@ government:
   party_key: party.tur.dsp
   ideology_key: ideology.social_democracy
   term_end: "2002-11-03"
+parties:
+  - name_key: party.tur.dsp
+    ideology_key: ideology.social_democracy
+    role: ruling
+  - name_key: party.tur.mhp
+    ideology_key: ideology.national_conservatism
+    role: coalition
+  - name_key: party.tur.anap
+    ideology_key: ideology.one_nation
+    role: coalition
+  - name_key: party.tur.dyp
+    ideology_key: ideology.agrarian_conservative
+    role: opposition
 indicators:
   gdp_per_capita_usd: 4199
   inflation_annual_bps: 5492
@@ -100,7 +113,7 @@ sources:
     status: verified
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
-  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+  - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000"
     status: verified

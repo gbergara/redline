@@ -477,6 +477,16 @@ pub struct CountryFormationDef {
     pub fuel: Option<i64>,
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct PartyDef {
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub ideology_key: String,
+    #[serde(default)]
+    pub role: String,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 pub struct CountryDef {
     pub id: String,
@@ -490,6 +500,8 @@ pub struct CountryDef {
     pub data_status: BTreeMap<String, String>,
     #[serde(default)]
     pub indicators: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub parties: Vec<PartyDef>,
     #[serde(default)]
     pub start: CountryStart,
     #[serde(default)]

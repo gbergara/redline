@@ -732,6 +732,12 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
             country.indicators.len() >= 12,
             "{tag}: World Bank indicators"
         );
+        assert_eq!(country.parties.len(), 4, "{tag}: historical parties");
+        assert_eq!(
+            Some(&country.parties[0].name_key),
+            country.government.party_key.as_ref(),
+            "{tag}: first historical party is the ruling party"
+        );
         for key in required_status {
             let status = country
                 .data_status

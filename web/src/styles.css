@@ -2728,3 +2728,21 @@ body { overflow: hidden; overscroll-behavior: none; }
 .economy-panel.wide .econ-history-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .economy-panel.wide .econ-history-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .landing-history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .econ-history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Historical party identity tags in Politics */
+.party-role-tag { display: inline-block; margin-left: 5px; padding: 1px 4px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--font-mono); font-size: 6.2px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; color: var(--muted); }
+.party-role-tag.role-ruling { border-color: rgba(115, 215, 170, .45); color: #9be8c1; }
+.party-role-tag.role-coalition { border-color: rgba(215, 178, 108, .45); color: #efcb93; }
+.party-role-tag.role-aligned { border-color: rgba(109, 157, 232, .45); color: #acc5ee; }
+.politics-parties-note { margin-top: 4px; line-height: 1.45; }
+
+/* Historical party pills in the landing dossier */
+.landing-parties { display: flex; flex-wrap: wrap; gap: 3px; }
+.landing-party-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid var(--line); border-radius: 2px; background: rgba(7, 12, 17, .55); font-family: var(--font-mono); font-size: 6.8px; line-height: 1.35; color: var(--text-2); }
+.landing-party-pill b { font-weight: 600; font-size: 6px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.landing-party-pill.role-ruling { border-color: rgba(115, 215, 170, .42); }
+.landing-party-pill.role-ruling b { color: #9be8c1; }
+.landing-party-pill.role-coalition { border-color: rgba(215, 178, 108, .42); }
+.landing-party-pill.role-coalition b { color: #efcb93; }
+.landing-party-pill.role-aligned { border-color: rgba(109, 157, 232, .42); }
+.landing-party-pill.role-aligned b { color: #acc5ee; }

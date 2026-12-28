@@ -52,28 +52,47 @@ claims. The 12 playable leaders do not bundle photographic likenesses; the UI us
 illustrative fallback bust for them. Other roster characters (ministers, generals) remain
 original Redline fiction unless noted by the separate world-leader portrait set.
 
+## 2b · Historical party identities (1 January 2000 public record)
+
+Party names/roles are historical identities; seat shares, coalitions and invitations remain live scenario mechanics.
+
+| Tag | Ruling | Coalition / aligned | Opposition |
+|---|---|---|---|
+| USA | `party.usa.democratic` (ruling) | — | `party.usa.republican` (opposition), `party.usa.reform` (opposition), `party.usa.green` (opposition) |
+| RUS | `party.rus.unity` (ruling) | — | `party.rus.cprf` (opposition), `party.rus.ovr` (opposition), `party.rus.yabloko` (opposition) |
+| CHN | `party.chn.communist` (ruling) | `party.chn.cdl` (aligned), `party.chn.cndca` (aligned), `party.chn.rcck` (aligned) | — |
+| DEU | `party.deu.spd` (ruling) | `party.deu.greens` (coalition) | `party.deu.cdu` (opposition), `party.deu.fdp` (opposition) |
+| JPN | `party.jpn.ldp` (ruling) | `party.jpn.komeito` (coalition) | `party.jpn.dpj` (opposition), `party.jpn.jcp` (opposition) |
+| GBR | `party.gbr.labour` (ruling) | — | `party.gbr.conservative` (opposition), `party.gbr.libdem` (opposition), `party.gbr.snp` (opposition) |
+| FRA | `party.fra.rpr` (ruling) | — | `party.fra.ps` (opposition), `party.fra.udf` (opposition), `party.fra.greens` (opposition) |
+| IND | `party.ind.bjp` (ruling) | — | `party.ind.inc` (opposition), `party.ind.cpim` (opposition), `party.ind.sp` (opposition) |
+| BRA | `party.bra.psdb` (ruling) | — | `party.bra.pt` (opposition), `party.bra.pfl` (opposition), `party.bra.pmdb` (opposition) |
+| TUR | `party.tur.dsp` (ruling) | `party.tur.mhp` (coalition), `party.tur.anap` (coalition) | `party.tur.dyp` (opposition) |
+| POL | `party.pol.sld` (ruling) | `party.pol.psl` (coalition) | `party.pol.aws` (opposition), `party.pol.uw` (opposition) |
+| ZAF | `party.zaf.anc` (ruling) | — | `party.zaf.dp` (opposition), `party.zaf.nnp` (opposition), `party.zaf.ifp` (opposition) |
+
 ## 3 · Sources declared per country
 
 ### USA — country.USA
 
 - Start values: population 282,162,411 · GDP 10,250,952 M USD (gameplay baseline; see data status)
-- Government: USA-leader · party.usa.democratic · ideology.third_way
+- Government: USA-leader · party.usa.democratic · ideology.progressive_centre
 - Formations: 4
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/USA/indicator?date=2000
 
 ### RUS — country.RUS
 
 - Start values: population 146,596,869 · GDP 259,710 M USD (gameplay baseline; see data status)
-- Government: RUS-leader · party.rus.unity · ideology.centrism
+- Government: RUS-leader · party.rus.unity · ideology.one_nation
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/RUS/indicator?date=2000
 
 ### CHN — country.CHN
@@ -84,7 +103,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000
 
 ### DEU — country.DEU
@@ -95,40 +114,40 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/DEU/indicator?date=2000
 
 ### JPN — country.JPN
 
 - Start values: population 126,843,000 · GDP 5,042,382 M USD (gameplay baseline; see data status)
-- Government: JPN-leader · party.jpn.ldp · ideology.conservatism
+- Government: JPN-leader · party.jpn.ldp · ideology.one_nation
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/JPN/indicator?date=2000
 
 ### GBR — country.GBR
 
 - Start values: population 58,892,514 · GDP 1,664,952 M USD (gameplay baseline; see data status)
-- Government: GBR-leader · party.gbr.labour · ideology.third_way
+- Government: GBR-leader · party.gbr.labour · ideology.progressive_centre
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/GBR/indicator?date=2000
 
 ### FRA — country.FRA
 
 - Start values: population 60,918,661 · GDP 1,360,959 M USD (gameplay baseline; see data status)
-- Government: FRA-leader · party.fra.rpr · ideology.conservatism
+- Government: FRA-leader · party.fra.rpr · ideology.one_nation
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/FRA/indicator?date=2000
 
 ### IND — country.IND
@@ -139,7 +158,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000
 
 ### BRA — country.BRA
@@ -150,7 +169,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/BRA/indicator?date=2000
 
 ### TUR — country.TUR
@@ -161,7 +180,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000
 
 ### POL — country.POL
@@ -172,7 +191,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/POL/indicator?date=2000
 
 ### ZAF — country.ZAF
@@ -183,7 +202,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
-  - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
+  - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/ZAF/indicator?date=2000
 
 ## 4 · Coverage by domain

@@ -199,7 +199,11 @@ export function PoliticsPanel({ state, store, wide = false }: { state: MirrorSta
           <li key={p.slot} className="party-row" data-testid={`party-row-${p.slot}`}>
             <div className="party-info">
               <strong>
-                {p.slot === 0 && partyKey ? t(partyKey) : t('politics.party', { n: p.slot + 1 })} · {t(`politics.sub.${p.subideologyKey}`)}
+                {meta?.parties?.[p.slot] ? t(meta.parties[p.slot].nameKey) : (p.slot === 0 && partyKey ? t(partyKey) : t('politics.party', { n: p.slot + 1 }))}
+                {' '}· {t(`politics.sub.${p.subideologyKey}`)}
+                {meta?.parties?.[p.slot] && (
+                  <span className={`party-role-tag role-${meta.parties[p.slot].role}`}>{t(`politics.partyRole.${meta.parties[p.slot].role}`)}</span>
+                )}
               </strong>
               <span className="muted small">
                 {t('politics.seats')}: {pct(p.seatsBps)} · {t('politics.distance', { value: pct(p.distanceBps) })}
@@ -248,6 +252,7 @@ export function PoliticsPanel({ state, store, wide = false }: { state: MirrorSta
           </li>
         ))}
       </ul>
+      {meta?.parties && <p className="muted small politics-parties-note" data-testid="politics-parties-note">{t('politics.partiesHistorical')}</p>}
 
       <h3>{t('politics.factions')}</h3>
       <p className="muted small">

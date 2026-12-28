@@ -89,6 +89,8 @@ try {
   check(detail.includes('Gerhard Schröder') && detail.includes('Social Democratic Party (SPD)'), '2 · dossier shows the historical leader and ruling party');
   const histText = await page.locator('[data-testid="landing-history"]').innerText();
   check(histText.includes('World Bank') && /unemployment/i.test(histText) && /\d/.test(histText), '2 · dossier shows verified World Bank 2000 historical indicators');
+  const partiesText = await page.locator('[data-testid="landing-parties"]').innerText();
+  check(partiesText.includes('Alliance 90/The Greens') && partiesText.includes('Christian Democratic Union'), '2 · dossier lists the 2000 party landscape');
   check(await page.locator('[data-testid="landing-data-government"]').getAttribute('data-status') === 'verified', '2 · dossier labels verified government provenance');
   await page.click('[data-testid="landing-sources-toggle"]');
   check(await page.locator('[data-testid="landing-sources"] li').count() >= 3, '2 · dossier lists source references with confidence labels');
@@ -150,6 +152,7 @@ try {
   await page.waitForSelector('[data-testid="politics-panel"]');
   const polText = await page.locator('[data-testid="national-body"]').innerText();
   check(polText.includes('Gerhard Schröder') && polText.includes('Social Democratic Party (SPD)'), '4 · Politics screen shows the historical government');
+  check(polText.includes('Alliance 90/The Greens') && polText.includes('Christian Democratic Union') && polText.includes('scenario mechanics'), '4 · Politics screen labels historical parties and scenario seat caveat');
   check(await page.locator('[data-testid="politics-cabinet"] [data-testid^="politics-minister-"]').count() === 4, '4 · Politics screen lists the cabinet posts');
   check(polText.toLowerCase().includes('stability') && polText.toLowerCase().includes('corruption'), '4 · Politics screen surfaces stability and corruption');
   await shot(page, '04-national-politics');

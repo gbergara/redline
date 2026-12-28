@@ -66,6 +66,18 @@ lines.push('claims. The 12 playable leaders do not bundle photographic likenesse
 lines.push('illustrative fallback bust for them. Other roster characters (ministers, generals) remain');
 lines.push('original Redline fiction unless noted by the separate world-leader portrait set.');
 lines.push('');
+lines.push('## 2b · Historical party identities (1 January 2000 public record)');
+lines.push('');
+lines.push('Party names/roles are historical identities; seat shares, coalitions and invitations remain live scenario mechanics.');
+lines.push('');
+lines.push('| Tag | Ruling | Coalition / aligned | Opposition |');
+lines.push('|---|---|---|---|');
+for (const c of lists.countries) {
+  const ps = c.parties ?? [];
+  const byRole = (roles) => ps.filter((p) => roles.includes(p.role)).map((p) => `\`${p.name_key}\` (${p.role})`).join(', ') || '—';
+  lines.push(`| ${c.tag} | ${byRole(['ruling'])} | ${byRole(['coalition', 'aligned'])} | ${byRole(['opposition'])} |`);
+}
+lines.push('');
 lines.push('## 3 · Sources declared per country');
 lines.push('');
 for (const c of lists.countries) {

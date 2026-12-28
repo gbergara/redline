@@ -154,7 +154,7 @@ export interface CampaignCatalog {
   agencies: Array<{ id: string; nameKey: string; country: string }>;
   decisions: Array<{ id: string; nameKey: string; descriptionKey: string; availableFrom: string; costCents: number; cooldownDays: number }>;
   events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
-  countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; indicators?: Record<string, number>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
+  countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
 }
 
 export interface EquipmentView {

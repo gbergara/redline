@@ -285,6 +285,16 @@ export function LandingScreen(props: {
 
                 <p className="landing-desc">{t(`landing.desc.${tag}`)}</p>
 
+                {meta?.parties && meta.parties.length > 0 && (
+                  <div className="landing-parties" data-testid="landing-parties">
+                    {meta.parties.map((party) => (
+                      <span key={party.nameKey} className={`landing-party-pill role-${party.role}`} title={t(`politics.partyRole.${party.role}`)}>
+                        <b>{t(`politics.partyRole.${party.role}`)}</b> {t(party.nameKey)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 {hasHistory && (
                   <div className="landing-history" data-testid="landing-history">
                     <span className="landing-card-label">{t('ind.title')}</span>

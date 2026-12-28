@@ -390,6 +390,24 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     }
     if (c.government?.leader && !characterIds.has(c.government.leader)) report(c.entry, `${c.id}: government.leader "${c.government.leader}" is not in the character roster`);
     if (c.government?.term_end && !isValidDate(c.government.term_end)) report(c.entry, `${c.id}: government.term_end is not a valid date`);
+    if (c.parties !== undefined) {
+      if (!Array.isArray(c.parties) || c.parties.length !== 4) report(c.entry, `${c.id}: parties must list four historical parties`);
+      else {
+        const seenParties = new Set();
+        const allowedRoles = new Set(['ruling', 'coalition', 'opposition', 'aligned']);
+        c.parties.forEach((party, i) => {
+          if (typeof party.name_key !== 'string' || !party.name_key) report(c.entry, `${c.id}: parties[${i}].name_key is required`);
+          else if (seenParties.has(party.name_key)) report(c.entry, `${c.id}: duplicate party ${party.name_key}`);
+          else seenParties.add(party.name_key);
+          if (!allowedRoles.has(party.role)) report(c.entry, `${c.id}: parties[${i}].role must be ruling|coalition|opposition|aligned`);
+        });
+        if (c.parties[0] && c.government?.party_key && c.parties[0].name_key !== c.government.party_key) {
+          report(c.entry, `${c.id}: parties[0] (${c.parties[0].name_key}) must match government.party_key (${c.government.party_key})`);
+        }
+        const ruling = c.parties.filter((p) => p.role === 'ruling').length;
+        if (ruling !== 1) report(c.entry, `${c.id}: exactly one party must have role=ruling (got ${ruling})`);
+      }
+    }
     if (c.indicators !== undefined) {
       const allowed = new Set(['gdp_per_capita_usd','inflation_annual_bps','unemployment_bps','military_spend_bps_gdp','armed_forces_personnel','trade_openness_bps_gdp','electricity_access_bps','energy_use_kg_oe_pc','urban_population_bps','internet_users_bps','life_expectancy_centi_years','electricity_use_kwh_pc']);
       if (typeof c.indicators !== 'object' || Array.isArray(c.indicators)) report(c.entry, `${c.id}: indicators must be a mapping of integer values`);
