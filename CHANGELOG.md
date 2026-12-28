@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.14.0](https://github.com/gbergara/redline/compare/v1.13.0...v1.14.0) (2026-12-28)
+
+### Features
+
+* **production:** add industrial capacity, efficiency ramp and line conversion ([#10](https://github.com/gbergara/redline/issues/10)) ([17ea9e4](https://github.com/gbergara/redline/commit/17ea9e4c393405bb3601743cee0a39698fdca26a))
+
 ## [1.13.0](https://github.com/gbergara/redline/compare/v1.12.0...v1.13.0) (2026-12-28)
 
 ### Features
