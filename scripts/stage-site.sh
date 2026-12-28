@@ -13,7 +13,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
 rm -rf "$out"
-mkdir -p "$out/initial-design" "$out/worklog"
+mkdir -p "$out/initial-design" "$out/worklog" "$out/engine-report"
 
 if [ -f web/dist/index.html ]; then
   cp -R web/dist/. "$out/"
@@ -21,18 +21,24 @@ if [ -f web/dist/index.html ]; then
   if [ -d docs/worklog ]; then
     cp -R docs/worklog/. "$out/worklog/"
   fi
+  if [ -d docs/engine-report ]; then
+    cp -R docs/engine-report/. "$out/engine-report/"
+  fi
 else
   cp docs/index.html "$out/index.html"
   cp -R docs/initial-design/. "$out/initial-design/"
   if [ -d docs/worklog ]; then
     cp -R docs/worklog/. "$out/worklog/"
   fi
+  if [ -d docs/engine-report ]; then
+    cp -R docs/engine-report/. "$out/engine-report/"
+  fi
 fi
 
 # Drop editor / OS noise.
 find "$out" -name '.DS_Store' -delete
 
-touch "$out/.nojekyll" "$out/initial-design/.nojekyll"
+touch "$out/.nojekyll" "$out/initial-design/.nojekyll" "$out/engine-report/.nojekyll"
 
 # Guard: root-absolute asset URLs break under /redline/latest/ and any other subpath.
 if grep -Eq '(src|href)="/' "$out/index.html"; then
