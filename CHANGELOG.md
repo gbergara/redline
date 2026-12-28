@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.7.0](https://github.com/gbergara/redline/compare/v1.6.0...v1.7.0) (2026-12-28)
+
+### Features
+
+* **campaign:** add 2000 baselines for all twelve playable powers ([d9524b0](https://github.com/gbergara/redline/commit/d9524b0703314af0b45339e1885fb2cd22e3237b)), closes [#5](https://github.com/gbergara/redline/issues/5)
+
 ## [1.6.0](https://github.com/gbergara/redline/compare/v1.5.0...v1.6.0) (2026-12-28)
 
 ### Features
