@@ -59,3 +59,33 @@ agencies:
   - id: agency.rus.svr
     name_key: agency.rus.svr
     country: RUS
+  - id: agency.chn.mss
+    name_key: agency.chn.mss
+    country: CHN
+  - id: agency.deu.bnd
+    name_key: agency.deu.bnd
+    country: DEU
+  - id: agency.jpn.psia
+    name_key: agency.jpn.psia
+    country: JPN
+  - id: agency.gbr.mi6
+    name_key: agency.gbr.mi6
+    country: GBR
+  - id: agency.fra.dgse
+    name_key: agency.fra.dgse
+    country: FRA
+  - id: agency.ind.raw
+    name_key: agency.ind.raw
+    country: IND
+  - id: agency.bra.abin
+    name_key: agency.bra.abin
+    country: BRA
+  - id: agency.tur.mit
+    name_key: agency.tur.mit
+    country: TUR
+  - id: agency.pol.aw
+    name_key: agency.pol.aw
+    country: POL
+  - id: agency.zaf.sass
+    name_key: agency.zaf.sass
+    country: ZAF

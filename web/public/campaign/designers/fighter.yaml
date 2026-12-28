@@ -135,3 +135,81 @@ designers:
           - module.fighter.payload.bvr_heavy
           - module.fighter.fuel.conformal_tanks
           - module.fighter.fuel.drop_tanks
+  - id: designer.deu.eurofighter
+    name_key: designer.deu.eurofighter
+    country: DEU
+    category: equipment.fighter
+    requires_tech: tech.fighter_4gen
+    capacity: 2
+    platforms:
+      - id: platform.typhoon
+        name_key: platform.typhoon
+        base_model: equipment.eurofighter_typhoon
+        max_weight: 10
+        base_stats: { speed: 87, range: 64, detection: 68, payload: 66, maintenance: 68, cost_cents: 3200000000, build_days: 145, upkeep_cents_per_day: 1150000 }
+        slots: [airframe, engine, radar, avionics, payload, fuel]
+        allowed_modules:
+          - module.fighter.airframe.light_4gen
+          - module.fighter.airframe.heavy_interceptor
+          - module.fighter.engine.f100_pw229
+          - module.fighter.engine.al31f
+          - module.fighter.radar.aesa_early
+          - module.fighter.radar.mech_scan
+          - module.fighter.avionics.glass_cockpit
+          - module.fighter.avionics.helmet_cueing
+          - module.fighter.payload.amraam_pylon
+          - module.fighter.payload.bvr_heavy
+          - module.fighter.fuel.conformal_tanks
+          - module.fighter.fuel.drop_tanks
+  - id: designer.jpn.mitsubishi
+    name_key: designer.jpn.mitsubishi
+    country: JPN
+    category: equipment.fighter
+    requires_tech: tech.fighter_4gen
+    capacity: 2
+    platforms:
+      - id: platform.f2
+        name_key: platform.f2
+        base_model: equipment.f2
+        max_weight: 10
+        base_stats: { speed: 82, range: 60, detection: 66, payload: 62, maintenance: 52, cost_cents: 2600000000, build_days: 125, upkeep_cents_per_day: 1000000 }
+        slots: [airframe, engine, radar, avionics, payload, fuel]
+        allowed_modules:
+          - module.fighter.airframe.light_4gen
+          - module.fighter.airframe.heavy_interceptor
+          - module.fighter.engine.f100_pw229
+          - module.fighter.engine.al31f
+          - module.fighter.radar.aesa_early
+          - module.fighter.radar.mech_scan
+          - module.fighter.avionics.glass_cockpit
+          - module.fighter.avionics.helmet_cueing
+          - module.fighter.payload.amraam_pylon
+          - module.fighter.payload.bvr_heavy
+          - module.fighter.fuel.conformal_tanks
+          - module.fighter.fuel.drop_tanks
+  - id: designer.fra.dassault
+    name_key: designer.fra.dassault
+    country: FRA
+    category: equipment.fighter
+    requires_tech: tech.fighter_4gen
+    capacity: 2
+    platforms:
+      - id: platform.rafale
+        name_key: platform.rafale
+        base_model: equipment.rafale
+        max_weight: 10
+        base_stats: { speed: 86, range: 68, detection: 70, payload: 68, maintenance: 62, cost_cents: 3100000000, build_days: 140, upkeep_cents_per_day: 1100000 }
+        slots: [airframe, engine, radar, avionics, payload, fuel]
+        allowed_modules:
+          - module.fighter.airframe.light_4gen
+          - module.fighter.airframe.heavy_interceptor
+          - module.fighter.engine.f100_pw229
+          - module.fighter.engine.al31f
+          - module.fighter.radar.aesa_early
+          - module.fighter.radar.mech_scan
+          - module.fighter.avionics.glass_cockpit
+          - module.fighter.avionics.helmet_cueing
+          - module.fighter.payload.amraam_pylon
+          - module.fighter.payload.bvr_heavy
+          - module.fighter.fuel.conformal_tanks
+          - module.fighter.fuel.drop_tanks

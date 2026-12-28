@@ -74,9 +74,10 @@ It exists because the boundary is a design decision, not an accident.
 
 ### Deliberate, documented limits of this increment
 
-- **Country coverage is two powers (USA, RUS)** with verified/estimated baselines; 10 other
-  playable powers render the legacy map campaign layer but show *campaign systems unavailable*
-  until their YAML files exist (the pack validator/coverage report lists them as missing).
+- **Country coverage is all twelve playable powers** with complete 1 Jan 2000 baselines
+  (USA and RUS originally, plus CHN, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL and ZAF in issue #5).
+  There are no missing playable-power categories; 181 other polities remain cartographic context
+  until the full world-pack work.
 - **Designer outputs are base models.** A new revision changes derived stats, cost, build time
   and mission power, but produced units enter the reserve under the platform's base model id;
   per-revision model ids in inventories are not yet modelled.
@@ -104,7 +105,7 @@ It exists because the boundary is a design decision, not an accident.
 | C3a | Map forces (units, armies, move/attack/defend/hold orders, routes, ETA, progress, army commands) into `redline-campaign::mapforces`; worker commands `issue_order`, `immediate_order`, `cancel_orders`, `assign_commander`, `create_army`, `assign_units_to_army`, `rename_army`; projection `campaign.map`; attack orders enqueue real `SetFrontPosture`; snapshot carries map forces | `state.version` 1 → 2 with migration (v1 states attach the deterministic default deployment); units/armies/orders no longer written to localStorage | **Done (#1)** |
 | C3b | Operational plans (`plans`), construction queue (`constructions`, cost/duration + `AddTreasury`), illustrated dispatches with modifiers/archive (`dispatches`), appointments with trait effects (`appointments`, army readiness) into `redline-campaign`; worker commands `create_plan`, `activate_plan`, `cancel_plan`, `delete_plan`, `start_construction`, `cancel_construction`, `appoint_minister`, `ingest_news`, `mark_dispatch_read`, `resolve_dispatch`, `import_legacy`; TS `CampaignStore` reduced to a projection mirror + view state; localStorage retired | `state.version` 2 → 3 with migration (v1/v2 states attach defaults); one-time legacy `redline.campaign.v3.*` import then key removal | **Done (#2)** |
 | C3c | Time-based formation training, supply and fuel dynamics with budget resupply (`resupply_formation`), engine training-ground level + `training_bonus` decision modifiers feeding readiness causes | `state.version` 3 → 4 migration clamps legacy formation values; engine `RULE_VERSION` unchanged | **Done (#4)** |
-| C4 | Per-revision equipment model ids, designer export market, more country/year packs, AI evaluation of exports/embargoes | State version bump with migration | Planned |
+| C4 | Per-revision equipment model ids, designer export market, later-year packs/overlays, AI evaluation of exports/embargoes | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected

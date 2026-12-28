@@ -526,6 +526,17 @@ fn ai_only_simulation_runs_and_is_deterministic() {
         b.state_json(),
         "AI-only run must be deterministic"
     );
+    assert_eq!(
+        a.state.ledger.len(),
+        redline_campaign::mapforces::PLAYABLE_TAGS.len(),
+        "AI-only run covers all playable powers"
+    );
+    for tag in redline_campaign::mapforces::PLAYABLE_TAGS {
+        assert!(
+            a.state.ledger.contains_key(tag),
+            "{tag} missing from the AI-only simulation"
+        );
+    }
 
     // Budgets never go negative and stockpiles/assignments stay non-negative.
     for (tag, l) in &a.state.ledger {
@@ -606,6 +617,132 @@ fn ai_only_simulation_runs_and_is_deterministic() {
             .contains_key("event.2000.budget_review"),
         "AI resolves dated events"
     );
+}
+
+/// Every playable power has a complete 1 Jan 2000 campaign baseline: status metadata, start
+/// figures, designers, agency, inventory, 2–3 formations and projection coverage.
+#[test]
+fn all_twelve_playable_powers_have_full_campaign_baselines() {
+    let c = new_campaign(5);
+    let statuses = ["verified", "estimated", "disputed", "projected", "example"];
+    let required_status = [
+        "borders",
+        "population",
+        "gdp_musd",
+        "budget",
+        "inventory",
+        "formations",
+        "equipment_stats",
+        "designers",
+        "research",
+        "intelligence",
+    ];
+    assert_eq!(c.defs.countries.len(), 12);
+    let projection = redline_campaign::projection::campaign_projection(&c, None);
+    for tag in redline_campaign::mapforces::PLAYABLE_TAGS {
+        let country = c
+            .defs
+            .countries
+            .get(tag)
+            .unwrap_or_else(|| panic!("{tag}: missing country baseline"));
+        assert_eq!(country.start_date, "2000-01-01", "{tag}");
+        assert!(country.start.population > 0, "{tag}: population");
+        assert!(country.start.gdp_musd > 0, "{tag}: gdp");
+        assert!(country.start.budget_cents > 0, "{tag}: budget");
+        assert!(
+            country.start.budget_income_cents_per_day > 0,
+            "{tag}: income"
+        );
+        let max_formations = if tag == "USA" { 4 } else { 3 };
+        assert!(
+            (2..=max_formations).contains(&country.formations.len()),
+            "{tag}: expected 2–{max_formations} formations, got {}",
+            country.formations.len()
+        );
+        assert!(!country.military.techs.is_empty(), "{tag}: techs");
+        assert!(!country.designers.is_empty(), "{tag}: designers");
+        assert!(country.agency.is_some(), "{tag}: agency");
+        assert!(!country.inventory.stockpile.is_empty(), "{tag}: inventory");
+        assert!(!country.sources.is_empty(), "{tag}: sources");
+        for key in required_status {
+            let status = country
+                .data_status
+                .get(key)
+                .unwrap_or_else(|| panic!("{tag}: missing data_status.{key}"));
+            assert!(
+                statuses.contains(&status.as_str()),
+                "{tag}: bad status {status} for {key}"
+            );
+        }
+        let ledger = c
+            .state
+            .ledger
+            .get(tag)
+            .unwrap_or_else(|| panic!("{tag}: missing ledger"));
+        assert_eq!(ledger.formations.len(), country.formations.len(), "{tag}");
+        let view = &projection["countries"][tag];
+        assert_eq!(
+            view["formations"].as_array().map(Vec::len),
+            Some(country.formations.len()),
+            "{tag}: projection formations"
+        );
+        assert!(!view["agencyId"].is_null(), "{tag}: projected agency");
+        for formation in &country.formations {
+            let f = ledger
+                .formations
+                .get(&formation.id)
+                .unwrap_or_else(|| panic!("{tag}: formation {} missing", formation.id));
+            let readiness = formation_readiness(&c.state, &c.defs, tag, &formation.id, 0);
+            if tag != "USA" && tag != "RUS" {
+                // The ten new baselines start fully equipped and ready; USA/RUS keep their
+                // deliberate campaign shortfalls (e.g. USA 4th Mech and RUS 27th Motor Rifle).
+                assert_eq!(f.training, 100, "{tag}/{}", f.id);
+                assert_eq!(f.supply, 100, "{tag}/{}", f.id);
+                assert_eq!(f.fuel, 100, "{tag}/{}", f.id);
+                assert_eq!(
+                    readiness.readiness, 100,
+                    "{tag}/{}: baseline formation should be fully ready",
+                    formation.id
+                );
+            } else {
+                assert!(
+                    (0..=100).contains(&f.training)
+                        && (0..=100).contains(&f.supply)
+                        && (0..=100).contains(&f.fuel),
+                    "{tag}/{}: values out of range",
+                    f.id
+                );
+                assert!(
+                    readiness.readiness >= 60,
+                    "{tag}/{}: baseline readiness {}",
+                    formation.id,
+                    readiness.readiness
+                );
+            }
+        }
+    }
+    // Every new offer is backed by seller stock and concerns a covered seller.
+    for offer in c.defs.offers.values() {
+        assert!(
+            c.defs.countries.contains_key(&offer.seller),
+            "{}: seller {} has no baseline",
+            offer.id,
+            offer.seller
+        );
+        let on_hand = c
+            .defs
+            .countries
+            .get(&offer.seller)
+            .and_then(|x| x.inventory.stockpile.get(&offer.model))
+            .copied()
+            .unwrap_or(0);
+        assert!(
+            on_hand >= offer.quantity,
+            "{}: seller stock {on_hand} < offered {}",
+            offer.id,
+            offer.quantity
+        );
+    }
 }
 
 /// Designers: modules change derived stats, cost and mission power; production delivers models.

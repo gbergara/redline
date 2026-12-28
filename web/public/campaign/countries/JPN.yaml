@@ -1,0 +1,88 @@
+# Japan — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.jpn
+tag: JPN
+name_key: country.JPN
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 126800000
+  gdp_musd: 4970000
+  budget_cents: 420000000000
+  budget_income_cents_per_day: 2300000000
+government:
+  leader: JPN-leader
+  party_key: party.jpn.ldp
+  ideology_key: ideology.conservatism
+  term_end: "2001-04-26"
+military:
+  doctrine_key: doctrine.defensive
+  reserve_personnel: 45000
+  techs:
+    - tech.fighter_3gen
+    - tech.fighter_4gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+designers:
+  - designer.jpn.mitsubishi
+agency: agency.jpn.psia
+inventory:
+  stockpile:
+    equipment.type89_rifle: 4000
+    equipment.type90: 6
+    equipment.type99_spg: 8
+    equipment.type73_truck: 80
+    equipment.f2: 4
+    equipment.uh1j: 6
+    equipment.patriot: 4
+formations:
+  - id: formation.jpn.1st_armored
+    name_key: formation.jpn.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.type89_rifle: 480 }
+      equipment.mbt: { equipment.type90: 93 }
+      equipment.sam: { equipment.patriot: 6 }
+      equipment.truck: { equipment.type73_truck: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.jpn.2nd_motor
+    name_key: formation.jpn.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.type89_rifle: 1470 }
+      equipment.spg: { equipment.type99_spg: 18 }
+      equipment.truck: { equipment.type73_truck: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.jpn.3rd_air
+    name_key: formation.jpn.3rd_air
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.f2: 24 }
+      equipment.helicopter: { equipment.uh1j: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

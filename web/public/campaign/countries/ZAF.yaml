@@ -1,0 +1,75 @@
+# South Africa — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.zaf
+tag: ZAF
+name_key: country.ZAF
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 44900000
+  gdp_musd: 136000
+  budget_cents: 80000000000
+  budget_income_cents_per_day: 440000000
+government:
+  leader: ZAF-leader
+  party_key: party.zaf.anc
+  ideology_key: ideology.social_democracy
+  term_end: "2004-04-27"
+military:
+  doctrine_key: doctrine.maneuver
+  reserve_personnel: 80000
+  techs:
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+designers:
+  - designer.zaf.denel
+agency: agency.zaf.sass
+inventory:
+  stockpile:
+    equipment.r4: 4000
+    equipment.olifant: 8
+    equipment.g6: 6
+    equipment.cactus: 4
+    equipment.samil_50: 80
+formations:
+  - id: formation.zaf.1st_armored
+    name_key: formation.zaf.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.r4: 480 }
+      equipment.mbt: { equipment.olifant: 93 }
+      equipment.sam: { equipment.cactus: 6 }
+      equipment.truck: { equipment.samil_50: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.zaf.2nd_motor
+    name_key: formation.zaf.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.r4: 1470 }
+      equipment.spg: { equipment.g6: 18 }
+      equipment.truck: { equipment.samil_50: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

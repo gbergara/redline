@@ -14,27 +14,43 @@ or rounded figure) · `projected` (gameplay value chosen for balance) · `missin
 |---|---|---|---|---|---|---|---|---|---|---|
 | **USA** | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
 | **RUS** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| 10 other playable powers (CHN, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL, ZAF) | verified (map + sim pack) | missing in campaign pack | missing | missing | missing | missing | missing | missing | missing | missing |
+| **CHN** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
 | 181 other polities (cartographic context) | verified (Natural Earth) | cartographic only | cartographic only | — | — | — | — | — | — | — |
 
-Country files: `web/public/campaign/countries/USA.yaml`, `RUS.yaml`. Each carries a
-`data_status` map (used to render this table) and a `sources` list.
+All twelve playable powers (`world.json → playable`) now carry complete 1 Jan 2000 country
+baselines in `web/public/campaign/countries/{USA,RUS,CHN,DEU,JPN,GBR,FRA,IND,BRA,TUR,POL,ZAF}.yaml`.
+Each carries the same `data_status` map read by this table, a `sources` list, techs, at least one
+designer, an intelligence agency, an inventory stockpile and 2–4 formations. There are **no
+missing categories** for a playable power. CHN, DEU, JPN, GBR, FRA, IND, TUR, POL and ZAF use
+rounded World Bank 2000 population and GDP figures marked `estimated`; all budgets, stockpiles,
+formation organisations and equipment indices are scenario `projected` / gameplay-`estimated`
+values.
 
 ## 2 · Coverage by domain
 
 | Domain | Definition file(s) | Entries | Status | Notes |
 |---|---|---|---|---|
 | Equipment categories | `equipment/categories.yaml` | 13 | — | rifle, apc, ifv, mbt, spg, mlrs, sam, truck, fighter, helicopter, frigate, carrier, submarine |
-| Equipment models | `equipment/{infantry,ground,air,naval}.yaml` | 26 | estimated | Costs/build days/upkeep in cents and abstract 0–100 stats; each model has `source.status: estimated`; models with no country operator in pack (e.g. Nimitz) exist for designers/catalogues only |
+| Equipment models | `equipment/{infantry,ground,air,naval}.yaml` | 78 | estimated | 26 original models + 52 authored for the ten new powers, covering domestic and operated equipment (e.g. Leopard 2A5, Type 99, Challenger 2, Leclerc, Arjun, PT-91, Olifant, Eurofighter Typhoon, Rafale, F-2, J-8II, Niterói-class frigate). Costs/build days/upkeep in cents and abstract 0–100 stats; each model has `source.status: estimated`; models with no formation operator (e.g. Nimitz) exist for designers/catalogues only |
 | Technology | `research/techs.yaml` | 8 | estimated | Own clean-room 8-project queue; durations 18–40 days chosen for the POC, not copied from any mod |
-| Designers / platforms / modules | `designers/{fighter,helicopter,armor,naval}.yaml` | 8 designers · 8 platforms · 46 modules | estimated | All four categories present; capacity 1–2; module dates 1976–2000 (in-pack availability), tech gates |
+| Designers / platforms / modules | `designers/{fighter,helicopter,armor,naval}.yaml` | 19 designers · 19 platforms · 46 modules | estimated | All four categories present; 11 new designers/platforms bring a domestic design house to every new power (Norinco Type 99, Krauss-Maffei Leopard 2, Eurofighter Typhoon, Vickers Challenger 2, Mitsubishi F-2, Dassault Rafale, DRDO Arjun, Emgepron Niterói, MKE Leopard 1T, Bumar PT-91, Denel Olifant); capacity 1–2; module dates 1976–2000 (in-pack availability), tech gates |
 | Unit types | `templates/unit_types.yaml` | 13 (incl. 1 test fixture) | estimated | Per-component equipment/fuel/supply/training/combat |
 | Templates | `templates/templates.yaml` + `synthetic_test.yaml` | 6 (5 playable + 1 fixture) | example/estimated | `template.training_mechanized` matches the brief's example (source `example.synthetic`); fixture `template.synthetic.ifv_company` requires exactly 30 IFVs |
-| Market offers | `markets/offers.yaml` | 4 (RUS BMP-3 ×15, RUS AK-74M ×2000, USA Bradley ×15, USA HEMTT ×20) | estimated | Seller stock is validated against country inventory |
-| Intelligence | `intelligence/agencies.yaml` | 2 agencies · 4 missions · 4 funding levels | estimated | |
+| Market offers | `markets/offers.yaml` | 8 | estimated | 4 original (RUS BMP-3 ×15, RUS AK-74M ×2000, USA Bradley ×15, USA HEMTT ×20) + 4 new surplus lots (CHN Type 99 ×4, DEU Leopard 2A5 ×4, GBR Challenger 2 ×3, FRA Rafale ×2). Seller stock is validated against country inventory |
+| Intelligence | `intelligence/agencies.yaml` | 12 agencies · 4 missions · 4 funding levels | estimated | One agency per playable power (USA CIA, RUS SVR, CHN MSS, DEU BND, JPN PSIA, GBR MI6, FRA DGSE, IND R&AW, BRA ABIN, TUR MİT, POL AW, ZAF SASS) |
 | Events | `events/2000.yaml` | 3 | example/projected | Dated windows Feb–Apr 2000; effects are gameplay values |
 | Decisions | `decisions/2000.yaml` | 3 | example/projected | |
-| Formations | country YAML | 7 | projected | USA 4 (1st Armored, 3rd Infantry, 4th Mech, Air Expeditionary), RUS 3 (2nd Guards, 27th Motor Rifle, Air Regiment) |
+| Countries | `countries/*.yaml` | 12 | verified/estimated/projected | All playable powers; USA 4 formations (1st Armored, 3rd Infantry, 4th Mech, Air Expeditionary), RUS 3 (2nd Guards, 27th Motor Rifle, Air Regiment), the other ten powers 2–3 each |
+| Formations | country YAML | 34 | projected | USA 4, RUS 3, CHN 3, DEU 3, JPN 3, GBR 3, FRA 3, IND 3, BRA 2, TUR 3, POL 2, ZAF 2. The ten new baselines start fully equipped and at training/supply/fuel 100; USA/RUS keep their deliberate campaign shortfalls |
 | Characters (leaders, ministers, generals) | `web/src/campaign/roster.json` | 84 fictional + 24 world leaders | fictional / real (officials) | Leaders reference the roster; real-world leader portraits for Spain/Ukraine are in `art/portraits/world-leaders.json` |
 
 Run locally:

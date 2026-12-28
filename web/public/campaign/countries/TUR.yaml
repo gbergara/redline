@@ -1,0 +1,87 @@
+# Türkiye — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.tur
+tag: TUR
+name_key: country.TUR
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 64100000
+  gdp_musd: 273000
+  budget_cents: 120000000000
+  budget_income_cents_per_day: 660000000
+government:
+  leader: TUR-leader
+  party_key: party.tur.dsp
+  ideology_key: ideology.social_democracy
+  term_end: "2002-11-03"
+military:
+  doctrine_key: doctrine.defensive
+  reserve_personnel: 500000
+  techs:
+    - tech.fighter_3gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+designers:
+  - designer.tur.mke
+agency: agency.tur.mit
+inventory:
+  stockpile:
+    equipment.mkek_g3: 6000
+    equipment.leopard1a5: 10
+    equipment.t155_firtina: 6
+    equipment.bmc_235: 100
+    equipment.rapier: 4
+    equipment.f16c: 3
+    equipment.ah64d: 3
+formations:
+  - id: formation.tur.1st_armored
+    name_key: formation.tur.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.mkek_g3: 480 }
+      equipment.mbt: { equipment.leopard1a5: 93 }
+      equipment.sam: { equipment.rapier: 6 }
+      equipment.truck: { equipment.bmc_235: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.tur.2nd_motor
+    name_key: formation.tur.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.mkek_g3: 1470 }
+      equipment.spg: { equipment.t155_firtina: 18 }
+      equipment.truck: { equipment.bmc_235: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.tur.3rd_air
+    name_key: formation.tur.3rd_air
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.f16c: 24 }
+      equipment.helicopter: { equipment.ah64d: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

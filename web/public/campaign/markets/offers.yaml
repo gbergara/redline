@@ -65,3 +65,63 @@ offers:
     lot_size: 500
     lot_interval_days: 3
     source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.chn.type99_surplus
+    name_key: offer.chn.type99_surplus
+    seller: CHN
+    model: equipment.type99
+    quantity: 4
+    condition: new
+    unit_price_cents: 560000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: []
+    lead_days: 6
+    lot_size: 2
+    lot_interval_days: 3
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.deu.leopard2_surplus
+    name_key: offer.deu.leopard2_surplus
+    seller: DEU
+    model: equipment.leopard2a5
+    quantity: 4
+    condition: new
+    unit_price_cents: 610000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: [RUS]
+    lead_days: 5
+    lot_size: 2
+    lot_interval_days: 3
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.gbr.challenger2_surplus
+    name_key: offer.gbr.challenger2_surplus
+    seller: GBR
+    model: equipment.challenger2
+    quantity: 3
+    condition: new
+    unit_price_cents: 660000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: [RUS]
+    lead_days: 6
+    lot_size: 1
+    lot_interval_days: 4
+    source: { ref: "gameplay-estimated", status: estimated }
+  - id: offer.fra.rafale_surplus
+    name_key: offer.fra.rafale_surplus
+    seller: FRA
+    model: equipment.rafale
+    quantity: 2
+    condition: new
+    unit_price_cents: 3250000000
+    currency: USD
+    available_from: "2000-01-01"
+    export:
+      embargoed_to: []
+    lead_days: 8
+    lot_size: 1
+    lot_interval_days: 7
+    source: { ref: "gameplay-estimated", status: estimated }

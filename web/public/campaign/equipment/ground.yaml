@@ -159,3 +159,399 @@ models:
     crew: 2
     stats: { firepower: 6, protection: 18, mobility: 52, reliability: 64 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.type99
+    name_key: equipment.type99
+    category: equipment.mbt
+    origin: CHN
+    introduced: "1999-01-01"
+    cost_cents: 540000000
+    build_days: 60
+    upkeep_cents_per_day: 760000
+    fuel_litres_per_day: 3800
+    crew: 3
+    stats: { firepower: 82, protection: 74, mobility: 67, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.hq9
+    name_key: equipment.hq9
+    category: equipment.sam
+    origin: CHN
+    introduced: "1997-01-01"
+    cost_cents: 900000000
+    build_days: 85
+    upkeep_cents_per_day: 760000
+    fuel_litres_per_day: 1700
+    crew: 12
+    stats: { firepower: 76, protection: 32, mobility: 46, reliability: 60 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.eq2102
+    name_key: equipment.eq2102
+    category: equipment.truck
+    origin: CHN
+    introduced: "1990-01-01"
+    cost_cents: 15000000
+    build_days: 8
+    upkeep_cents_per_day: 50000
+    fuel_litres_per_day: 580
+    crew: 2
+    stats: { firepower: 6, protection: 20, mobility: 54, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.plz89
+    name_key: equipment.plz89
+    category: equipment.spg
+    origin: CHN
+    introduced: "1990-01-01"
+    cost_cents: 260000000
+    build_days: 42
+    upkeep_cents_per_day: 430000
+    fuel_litres_per_day: 2000
+    crew: 5
+    stats: { firepower: 73, protection: 40, mobility: 54, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.leopard2a5
+    name_key: equipment.leopard2a5
+    category: equipment.mbt
+    origin: DEU
+    introduced: "1995-01-01"
+    cost_cents: 580000000
+    build_days: 62
+    upkeep_cents_per_day: 800000
+    fuel_litres_per_day: 3600
+    crew: 4
+    stats: { firepower: 83, protection: 80, mobility: 67, reliability: 74 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.man_hx
+    name_key: equipment.man_hx
+    category: equipment.truck
+    origin: DEU
+    introduced: "1996-01-01"
+    cost_cents: 42000000
+    build_days: 12
+    upkeep_cents_per_day: 95000
+    fuel_litres_per_day: 720
+    crew: 2
+    stats: { firepower: 7, protection: 24, mobility: 58, reliability: 82 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.pzh2000
+    name_key: equipment.pzh2000
+    category: equipment.spg
+    origin: DEU
+    introduced: "1998-01-01"
+    cost_cents: 420000000
+    build_days: 55
+    upkeep_cents_per_day: 560000
+    fuel_litres_per_day: 2300
+    crew: 5
+    stats: { firepower: 82, protection: 46, mobility: 56, reliability: 72 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.type90
+    name_key: equipment.type90
+    category: equipment.mbt
+    origin: JPN
+    introduced: "1990-01-01"
+    cost_cents: 610000000
+    build_days: 64
+    upkeep_cents_per_day: 840000
+    fuel_litres_per_day: 3800
+    crew: 3
+    stats: { firepower: 81, protection: 76, mobility: 66, reliability: 78 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.type99_spg
+    name_key: equipment.type99_spg
+    category: equipment.spg
+    origin: JPN
+    introduced: "1999-01-01"
+    cost_cents: 390000000
+    build_days: 50
+    upkeep_cents_per_day: 520000
+    fuel_litres_per_day: 2200
+    crew: 4
+    stats: { firepower: 80, protection: 42, mobility: 56, reliability: 74 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.type73_truck
+    name_key: equipment.type73_truck
+    category: equipment.truck
+    origin: JPN
+    introduced: "1973-01-01"
+    cost_cents: 22000000
+    build_days: 9
+    upkeep_cents_per_day: 65000
+    fuel_litres_per_day: 600
+    crew: 2
+    stats: { firepower: 6, protection: 20, mobility: 54, reliability: 76 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.challenger2
+    name_key: equipment.challenger2
+    category: equipment.mbt
+    origin: GBR
+    introduced: "1994-01-01"
+    cost_cents: 630000000
+    build_days: 66
+    upkeep_cents_per_day: 880000
+    fuel_litres_per_day: 3900
+    crew: 4
+    stats: { firepower: 82, protection: 82, mobility: 62, reliability: 72 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.as90
+    name_key: equipment.as90
+    category: equipment.spg
+    origin: GBR
+    introduced: "1992-01-01"
+    cost_cents: 360000000
+    build_days: 48
+    upkeep_cents_per_day: 500000
+    fuel_litres_per_day: 2100
+    crew: 5
+    stats: { firepower: 78, protection: 42, mobility: 55, reliability: 72 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.rapier
+    name_key: equipment.rapier
+    category: equipment.sam
+    origin: GBR
+    introduced: "1971-01-01"
+    cost_cents: 380000000
+    build_days: 40
+    upkeep_cents_per_day: 360000
+    fuel_litres_per_day: 900
+    crew: 6
+    stats: { firepower: 62, protection: 26, mobility: 42, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.leclerc
+    name_key: equipment.leclerc
+    category: equipment.mbt
+    origin: FRA
+    introduced: "1992-01-01"
+    cost_cents: 640000000
+    build_days: 64
+    upkeep_cents_per_day: 860000
+    fuel_litres_per_day: 3900
+    crew: 3
+    stats: { firepower: 84, protection: 78, mobility: 68, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.amx30_auf1
+    name_key: equipment.amx30_auf1
+    category: equipment.spg
+    origin: FRA
+    introduced: "1980-01-01"
+    cost_cents: 310000000
+    build_days: 46
+    upkeep_cents_per_day: 470000
+    fuel_litres_per_day: 2000
+    crew: 4
+    stats: { firepower: 74, protection: 38, mobility: 54, reliability: 70 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.renault_trm
+    name_key: equipment.renault_trm
+    category: equipment.truck
+    origin: FRA
+    introduced: "1985-01-01"
+    cost_cents: 26000000
+    build_days: 10
+    upkeep_cents_per_day: 72000
+    fuel_litres_per_day: 620
+    crew: 3
+    stats: { firepower: 6, protection: 21, mobility: 56, reliability: 74 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.crotale
+    name_key: equipment.crotale
+    category: equipment.sam
+    origin: FRA
+    introduced: "1971-01-01"
+    cost_cents: 420000000
+    build_days: 42
+    upkeep_cents_per_day: 380000
+    fuel_litres_per_day: 1000
+    crew: 4
+    stats: { firepower: 64, protection: 26, mobility: 48, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.arjun
+    name_key: equipment.arjun
+    category: equipment.mbt
+    origin: IND
+    introduced: "1996-01-01"
+    cost_cents: 520000000
+    build_days: 58
+    upkeep_cents_per_day: 720000
+    fuel_litres_per_day: 3600
+    crew: 4
+    stats: { firepower: 78, protection: 74, mobility: 62, reliability: 62 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.bhim
+    name_key: equipment.bhim
+    category: equipment.spg
+    origin: IND
+    introduced: "1999-01-01"
+    cost_cents: 250000000
+    build_days: 42
+    upkeep_cents_per_day: 420000
+    fuel_litres_per_day: 1900
+    crew: 4
+    stats: { firepower: 76, protection: 38, mobility: 52, reliability: 60 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.tata_6x6
+    name_key: equipment.tata_6x6
+    category: equipment.truck
+    origin: IND
+    introduced: "1995-01-01"
+    cost_cents: 14000000
+    build_days: 8
+    upkeep_cents_per_day: 46000
+    fuel_litres_per_day: 550
+    crew: 2
+    stats: { firepower: 6, protection: 19, mobility: 52, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.akash
+    name_key: equipment.akash
+    category: equipment.sam
+    origin: IND
+    introduced: "1995-01-01"
+    cost_cents: 520000000
+    build_days: 55
+    upkeep_cents_per_day: 460000
+    fuel_litres_per_day: 1200
+    crew: 8
+    stats: { firepower: 68, protection: 28, mobility: 44, reliability: 58 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.engesa_ee15
+    name_key: equipment.engesa_ee15
+    category: equipment.truck
+    origin: BRA
+    introduced: "1985-01-01"
+    cost_cents: 17000000
+    build_days: 8
+    upkeep_cents_per_day: 52000
+    fuel_litres_per_day: 560
+    crew: 2
+    stats: { firepower: 6, protection: 20, mobility: 52, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.leopard1a5
+    name_key: equipment.leopard1a5
+    category: equipment.mbt
+    origin: DEU
+    introduced: "1982-01-01"
+    cost_cents: 360000000
+    build_days: 44
+    upkeep_cents_per_day: 520000
+    fuel_litres_per_day: 2600
+    crew: 4
+    stats: { firepower: 70, protection: 60, mobility: 64, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.t155_firtina
+    name_key: equipment.t155_firtina
+    category: equipment.spg
+    origin: TUR
+    introduced: "2000-01-01"
+    cost_cents: 330000000
+    build_days: 48
+    upkeep_cents_per_day: 480000
+    fuel_litres_per_day: 2100
+    crew: 5
+    stats: { firepower: 80, protection: 42, mobility: 54, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.bmc_235
+    name_key: equipment.bmc_235
+    category: equipment.truck
+    origin: TUR
+    introduced: "1985-01-01"
+    cost_cents: 19000000
+    build_days: 8
+    upkeep_cents_per_day: 56000
+    fuel_litres_per_day: 580
+    crew: 2
+    stats: { firepower: 6, protection: 20, mobility: 54, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.pt91
+    name_key: equipment.pt91
+    category: equipment.mbt
+    origin: POL
+    introduced: "1995-01-01"
+    cost_cents: 470000000
+    build_days: 56
+    upkeep_cents_per_day: 680000
+    fuel_litres_per_day: 3400
+    crew: 3
+    stats: { firepower: 78, protection: 72, mobility: 64, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.2s1_gvozdika
+    name_key: equipment.2s1_gvozdika
+    category: equipment.spg
+    origin: POL
+    introduced: "1971-01-01"
+    cost_cents: 210000000
+    build_days: 36
+    upkeep_cents_per_day: 360000
+    fuel_litres_per_day: 1600
+    crew: 4
+    stats: { firepower: 68, protection: 34, mobility: 56, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.newa
+    name_key: equipment.newa
+    category: equipment.sam
+    origin: POL
+    introduced: "1979-01-01"
+    cost_cents: 300000000
+    build_days: 34
+    upkeep_cents_per_day: 300000
+    fuel_litres_per_day: 800
+    crew: 4
+    stats: { firepower: 60, protection: 24, mobility: 40, reliability: 62 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.jelcz_442
+    name_key: equipment.jelcz_442
+    category: equipment.truck
+    origin: POL
+    introduced: "1980-01-01"
+    cost_cents: 16000000
+    build_days: 8
+    upkeep_cents_per_day: 50000
+    fuel_litres_per_day: 540
+    crew: 2
+    stats: { firepower: 6, protection: 18, mobility: 52, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.olifant
+    name_key: equipment.olifant
+    category: equipment.mbt
+    origin: ZAF
+    introduced: "1985-01-01"
+    cost_cents: 400000000
+    build_days: 48
+    upkeep_cents_per_day: 600000
+    fuel_litres_per_day: 3000
+    crew: 4
+    stats: { firepower: 74, protection: 68, mobility: 64, reliability: 68 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.g6
+    name_key: equipment.g6
+    category: equipment.spg
+    origin: ZAF
+    introduced: "1988-01-01"
+    cost_cents: 380000000
+    build_days: 50
+    upkeep_cents_per_day: 520000
+    fuel_litres_per_day: 2200
+    crew: 6
+    stats: { firepower: 82, protection: 40, mobility: 58, reliability: 64 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.cactus
+    name_key: equipment.cactus
+    category: equipment.sam
+    origin: ZAF
+    introduced: "1980-01-01"
+    cost_cents: 320000000
+    build_days: 36
+    upkeep_cents_per_day: 320000
+    fuel_litres_per_day: 850
+    crew: 4
+    stats: { firepower: 60, protection: 26, mobility: 46, reliability: 66 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.samil_50
+    name_key: equipment.samil_50
+    category: equipment.truck
+    origin: ZAF
+    introduced: "1985-01-01"
+    cost_cents: 15000000
+    build_days: 8
+    upkeep_cents_per_day: 48000
+    fuel_litres_per_day: 520
+    crew: 2
+    stats: { firepower: 6, protection: 19, mobility: 52, reliability: 62 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }

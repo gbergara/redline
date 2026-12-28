@@ -29,3 +29,13 @@ load_order:
   - decisions/2000.yaml
   - countries/USA.yaml
   - countries/RUS.yaml
+  - countries/CHN.yaml
+  - countries/DEU.yaml
+  - countries/JPN.yaml
+  - countries/GBR.yaml
+  - countries/FRA.yaml
+  - countries/IND.yaml
+  - countries/BRA.yaml
+  - countries/TUR.yaml
+  - countries/POL.yaml
+  - countries/ZAF.yaml

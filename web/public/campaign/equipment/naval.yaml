@@ -62,3 +62,15 @@ models:
     crew: 3200
     stats: { displacement: 100000, speed: 52, endurance: 88, survivability: 84, firepower: 40, aviation: 96 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.niteroi
+    name_key: equipment.niteroi
+    category: equipment.frigate
+    origin: BRA
+    introduced: "1976-01-01"
+    cost_cents: 95000000000
+    build_days: 320
+    upkeep_cents_per_day: 24000000
+    fuel_litres_per_day: 40000
+    crew: 200
+    stats: { displacement: 3800, speed: 56, endurance: 60, survivability: 54, firepower: 58, aviation: 34 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }

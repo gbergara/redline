@@ -1,0 +1,90 @@
+# France — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.fra
+tag: FRA
+name_key: country.FRA
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 60900000
+  gdp_musd: 1360000
+  budget_cents: 340000000000
+  budget_income_cents_per_day: 1900000000
+government:
+  leader: FRA-leader
+  party_key: party.fra.socialist
+  ideology_key: ideology.social_democracy
+  term_end: "2002-05-07"
+military:
+  doctrine_key: doctrine.maneuver
+  reserve_personnel: 290000
+  techs:
+    - tech.fighter_3gen
+    - tech.fighter_4gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.armor_era
+    - tech.naval_3gen
+    - tech.naval_stealth
+designers:
+  - designer.fra.dassault
+agency: agency.fra.dgse
+inventory:
+  stockpile:
+    equipment.famas: 5000
+    equipment.leclerc: 8
+    equipment.amx30_auf1: 10
+    equipment.renault_trm: 80
+    equipment.crotale: 6
+    equipment.rafale: 3
+    equipment.gazelle: 5
+formations:
+  - id: formation.fra.1st_armored
+    name_key: formation.fra.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.famas: 480 }
+      equipment.mbt: { equipment.leclerc: 93 }
+      equipment.sam: { equipment.crotale: 6 }
+      equipment.truck: { equipment.renault_trm: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.fra.2nd_motor
+    name_key: formation.fra.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.famas: 1470 }
+      equipment.spg: { equipment.amx30_auf1: 18 }
+      equipment.truck: { equipment.renault_trm: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.fra.3rd_air
+    name_key: formation.fra.3rd_air
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.rafale: 24 }
+      equipment.helicopter: { equipment.gazelle: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

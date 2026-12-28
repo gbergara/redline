@@ -133,3 +133,29 @@ designers:
           - module.naval.defenses.ew_suite
           - module.naval.aviation.helo_hangar
           - module.naval.aviation.uav_deck
+  - id: designer.bra.emgepron
+    name_key: designer.bra.emgepron
+    country: BRA
+    category: equipment.frigate
+    requires_tech: tech.naval_3gen
+    capacity: 1
+    platforms:
+      - id: platform.niteroi
+        name_key: platform.niteroi
+        base_model: equipment.niteroi
+        max_weight: 8
+        base_stats: { displacement: 3800, speed: 56, endurance: 60, survivability: 54, firepower: 58, detection: 48, aviation: 34, cost_cents: 95000000000, build_days: 320, upkeep_cents_per_day: 24000000 }
+        slots: [hull, propulsion, sensors, weapons, defenses, aviation]
+        allowed_modules:
+          - module.naval.hull.stealth_tumblehome
+          - module.naval.hull.flared_bow
+          - module.naval.propulsion.gas_turbine_codog
+          - module.naval.propulsion.diesel_efficient
+          - module.naval.sensors.spy1d
+          - module.naval.sensors.rotating_search
+          - module.naval.weapons.vls_64
+          - module.naval.weapons.supersonic_asm
+          - module.naval.defenses.ciws_dual
+          - module.naval.defenses.ew_suite
+          - module.naval.aviation.helo_hangar
+          - module.naval.aviation.uav_deck

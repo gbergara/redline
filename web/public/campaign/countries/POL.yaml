@@ -1,0 +1,77 @@
+# Poland — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.pol
+tag: POL
+name_key: country.POL
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 38600000
+  gdp_musd: 172000
+  budget_cents: 95000000000
+  budget_income_cents_per_day: 520000000
+government:
+  leader: POL-leader
+  party_key: party.pol.aws
+  ideology_key: ideology.christian_democracy
+  term_end: "2005-10-23"
+military:
+  doctrine_key: doctrine.deep_battle
+  reserve_personnel: 250000
+  techs:
+    - tech.fighter_3gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.armor_era
+    - tech.naval_3gen
+designers:
+  - designer.pol.bumar
+agency: agency.pol.aw
+inventory:
+  stockpile:
+    equipment.tantal: 6000
+    equipment.pt91: 10
+    equipment.2s1_gvozdika: 8
+    equipment.newa: 4
+    equipment.jelcz_442: 100
+formations:
+  - id: formation.pol.1st_armored
+    name_key: formation.pol.1st_armored
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.tantal: 480 }
+      equipment.mbt: { equipment.pt91: 93 }
+      equipment.sam: { equipment.newa: 6 }
+      equipment.truck: { equipment.jelcz_442: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.pol.2nd_motor
+    name_key: formation.pol.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.tantal: 1470 }
+      equipment.spg: { equipment.2s1_gvozdika: 18 }
+      equipment.truck: { equipment.jelcz_442: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

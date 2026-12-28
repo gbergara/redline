@@ -1,0 +1,90 @@
+# Germany — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.deu
+tag: DEU
+name_key: country.DEU
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 82200000
+  gdp_musd: 1950000
+  budget_cents: 350000000000
+  budget_income_cents_per_day: 1900000000
+government:
+  leader: DEU-leader
+  party_key: party.deu.spd
+  ideology_key: ideology.social_democracy
+  term_end: "2002-10-22"
+military:
+  doctrine_key: doctrine.maneuver
+  reserve_personnel: 300000
+  techs:
+    - tech.fighter_3gen
+    - tech.fighter_4gen
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.armor_era
+    - tech.naval_3gen
+designers:
+  - designer.deu.kraussmaffei
+  - designer.deu.eurofighter
+agency: agency.deu.bnd
+inventory:
+  stockpile:
+    equipment.g36: 4000
+    equipment.leopard2a5: 8
+    equipment.man_hx: 80
+    equipment.pzh2000: 10
+    equipment.eurofighter_typhoon: 3
+    equipment.tiger: 4
+    equipment.patriot: 4
+formations:
+  - id: formation.deu.1st_panzer
+    name_key: formation.deu.1st_panzer
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.g36: 480 }
+      equipment.mbt: { equipment.leopard2a5: 93 }
+      equipment.sam: { equipment.patriot: 6 }
+      equipment.truck: { equipment.man_hx: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.deu.2nd_panzergrenadier
+    name_key: formation.deu.2nd_panzergrenadier
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.g36: 1470 }
+      equipment.spg: { equipment.pzh2000: 18 }
+      equipment.truck: { equipment.man_hx: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.deu.3rd_air
+    name_key: formation.deu.3rd_air
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.eurofighter_typhoon: 24 }
+      equipment.helicopter: { equipment.tiger: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

@@ -298,6 +298,7 @@ try {
   await page.click('[data-testid="intel-recruit"]');
   await waitSnap(page, (s) => (s.intel['agency.usa.cia'].agents || []).length >= 1);
   check(true, '7 · recruiting an agent costs budget and creates a deterministic agent');
+  await page.selectOption('[data-testid="mission-target-mission.network.build"]', 'RUS');
   await page.click('[data-testid="mission-start-mission.network.build"]');
   await waitSnap(page, (s) => s.intel['agency.usa.cia'].missions.some((m) => m.missionId === 'mission.network.build' && m.status === 'active'));
   await advance(page, 18);
@@ -313,6 +314,7 @@ try {
     }
     const idle = (await snapOf(page)).intel['agency.usa.cia'].agents.some((a) => a.status === 'idle');
     if (!idle) break;
+    await page.selectOption('[data-testid="mission-target-mission.gather.economy"]', 'RUS');
     await page.click('[data-testid="mission-start-mission.gather.economy"]');
     await page.waitForTimeout(300);
     await advance(page, 14);
@@ -372,6 +374,51 @@ try {
   const editedSnap = await page2.evaluate(() => window.__redlineCampaign.snapshot());
   check(editedSnap.templates['template.armored_battalion'].derived['1'].personnel === 880, '9 · engine-derived totals reflect the edited YAML definition');
   await ctx2.close();
+
+  // ---- 10 · All twelve playable powers have campaign systems (DEU, FRA, CHN spot checks) -----
+  const ctx3 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const page3 = await ctx3.newPage();
+  const errors3 = [];
+  page3.on('pageerror', (e) => errors3.push(String(e)));
+  page3.on('console', (m) => { if (m.type() === 'error') errors3.push(m.text()); });
+  await page3.goto(`${url}${SUBPATH}`, { waitUntil: 'networkidle' });
+  await waitReady(page3);
+  await dismissLanding(page3);
+  const optionCount = await page3.locator('[data-testid="country-select"] option').count();
+  check(optionCount === 12, `10 · country selector lists all 12 playable powers (${optionCount})`);
+  for (const [tag, designer, agencyName] of [
+    ['DEU', 'designer.deu.kraussmaffei', 'Federal Intelligence Service'],
+    ['FRA', 'designer.fra.dassault', 'General Directorate for External Security'],
+    ['CHN', 'designer.chn.norinco', 'Ministry of State Security'],
+  ]) {
+    await page3.evaluate((t) => {
+      const sel = document.querySelector('[data-testid="country-select"]');
+      const opt = [...sel.options].find((o) => o.textContent.trim().startsWith(`${t} `));
+      if (!opt) throw new Error(`no country option for ${t}`);
+      sel.value = opt.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }, tag);
+    await page3.waitForFunction((t) => document.querySelector('[data-testid="hud-country"]')?.textContent?.includes(t), tag, { timeout: 5000 });
+    const snap = await snapOf(page3);
+    check(snap.countries?.[tag]?.formations?.length >= 2 && snap.countries?.[tag]?.designers?.length >= 1, `10 · ${tag} campaign baseline is projected (${snap.countries?.[tag]?.formations?.length ?? 0} formations)`);
+    await page3.click('[data-testid="left-tab-force"]');
+    await page3.waitForSelector('[data-testid="force-panel"]');
+    await page3.waitForSelector(`[data-testid^="formation-card-formation.${tag.toLowerCase()}."]`);
+    await page3.click('[data-testid="left-tab-designers"]');
+    await page3.waitForSelector('[data-testid="design-panel"]');
+    await page3.waitForSelector(`[data-testid="designer-card-${designer}"]`);
+    await page3.click('[data-testid="left-tab-market"]');
+    await page3.waitForSelector('[data-testid="market-panel"]');
+    await page3.waitForSelector('[data-testid="offer-card-offer.deu.leopard2_surplus"]');
+    await page3.click('[data-testid="left-tab-intelligence"]');
+    await page3.waitForSelector('[data-testid="intel-panel"]');
+    const intelText = await page3.locator('[data-testid="intel-systems"]').innerText();
+    check(intelText.toLowerCase().includes(agencyName.toLowerCase()), `10 · ${tag} opens Force, Design, Market and Intel without errors`);
+  }
+  check(errors3.length === 0, `10 · no page errors while touring DEU, FRA and CHN (${errors3.length})`);
+  if (errors3.length) console.log(errors3.slice(0, 5).join('\n'));
+  await shot(page3, '10-country-packs');
+  await ctx3.close();
 } catch (err) {
   console.error('✗ systems e2e aborted:', err instanceof Error ? err.message : String(err));
   failed = 1;

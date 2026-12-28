@@ -14,6 +14,9 @@ data_status:
   inventory: estimated
   formations: projected
   equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
 start:
   population: 282000000
   gdp_musd: 10280000

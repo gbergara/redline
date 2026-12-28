@@ -1,0 +1,74 @@
+# Brazil — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.bra
+tag: BRA
+name_key: country.BRA
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 175900000
+  gdp_musd: 655000
+  budget_cents: 150000000000
+  budget_income_cents_per_day: 820000000
+government:
+  leader: BRA-leader
+  party_key: party.bra.psdb
+  ideology_key: ideology.social_democracy
+  term_end: "2002-12-31"
+military:
+  doctrine_key: doctrine.defensive
+  reserve_personnel: 400000
+  techs:
+    - tech.heli_attack
+    - tech.armor_3gen
+    - tech.naval_3gen
+designers:
+  - designer.bra.emgepron
+agency: agency.bra.abin
+inventory:
+  stockpile:
+    equipment.m964: 5000
+    equipment.m109a6: 4
+    equipment.engesa_ee15: 60
+    equipment.m113a3: 30
+    equipment.niteroi: 2
+formations:
+  - id: formation.bra.1st_motor
+    name_key: formation.bra.1st_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.m964: 1470 }
+      equipment.spg: { equipment.m109a6: 18 }
+      equipment.truck: { equipment.engesa_ee15: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.bra.2nd_naval
+    name_key: formation.bra.2nd_naval
+    template: template.naval_task_group
+    equipment:
+      equipment.frigate: { equipment.niteroi: 2 }
+      equipment.rifle: { equipment.m964: 160 }
+      equipment.apc: { equipment.m113a3: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

@@ -51,3 +51,99 @@ models:
     crew: 2
     stats: { speed: 66, range: 48, detection: 44, payload: 64, maintenance: 52, lift: 8 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.j8ii
+    name_key: equipment.j8ii
+    category: equipment.fighter
+    origin: CHN
+    introduced: "1988-01-01"
+    cost_cents: 1800000000
+    build_days: 100
+    upkeep_cents_per_day: 780000
+    fuel_litres_per_day: 7800
+    crew: 1
+    stats: { speed: 76, range: 52, detection: 50, payload: 58, maintenance: 58, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.z9
+    name_key: equipment.z9
+    category: equipment.helicopter
+    origin: CHN
+    introduced: "1985-01-01"
+    cost_cents: 520000000
+    build_days: 45
+    upkeep_cents_per_day: 320000
+    fuel_litres_per_day: 1400
+    crew: 2
+    stats: { speed: 54, range: 40, detection: 40, payload: 36, maintenance: 44, lift: 14 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.eurofighter_typhoon
+    name_key: equipment.eurofighter_typhoon
+    category: equipment.fighter
+    origin: DEU
+    introduced: "1994-03-27"
+    cost_cents: 3200000000
+    build_days: 145
+    upkeep_cents_per_day: 1150000
+    fuel_litres_per_day: 9800
+    crew: 1
+    stats: { speed: 87, range: 64, detection: 68, payload: 66, maintenance: 68, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.tiger
+    name_key: equipment.tiger
+    category: equipment.helicopter
+    origin: DEU
+    introduced: "1991-04-27"
+    cost_cents: 1250000000
+    build_days: 75
+    upkeep_cents_per_day: 560000
+    fuel_litres_per_day: 2600
+    crew: 2
+    stats: { speed: 62, range: 46, detection: 64, payload: 70, maintenance: 60, lift: 8 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.f2
+    name_key: equipment.f2
+    category: equipment.fighter
+    origin: JPN
+    introduced: "2000-01-01"
+    cost_cents: 2600000000
+    build_days: 125
+    upkeep_cents_per_day: 1000000
+    fuel_litres_per_day: 6200
+    crew: 1
+    stats: { speed: 82, range: 60, detection: 66, payload: 62, maintenance: 52, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.uh1j
+    name_key: equipment.uh1j
+    category: equipment.helicopter
+    origin: JPN
+    introduced: "1980-01-01"
+    cost_cents: 320000000
+    build_days: 30
+    upkeep_cents_per_day: 220000
+    fuel_litres_per_day: 1100
+    crew: 2
+    stats: { speed: 48, range: 38, detection: 32, payload: 24, maintenance: 40, lift: 14 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.rafale
+    name_key: equipment.rafale
+    category: equipment.fighter
+    origin: FRA
+    introduced: "1986-07-04"
+    cost_cents: 3100000000
+    build_days: 140
+    upkeep_cents_per_day: 1100000
+    fuel_litres_per_day: 8800
+    crew: 1
+    stats: { speed: 86, range: 68, detection: 70, payload: 68, maintenance: 62, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.gazelle
+    name_key: equipment.gazelle
+    category: equipment.helicopter
+    origin: FRA
+    introduced: "1973-01-01"
+    cost_cents: 340000000
+    build_days: 32
+    upkeep_cents_per_day: 230000
+    fuel_litres_per_day: 1100
+    crew: 2
+    stats: { speed: 56, range: 40, detection: 40, payload: 42, maintenance: 44, lift: 6 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }

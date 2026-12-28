@@ -1,0 +1,91 @@
+# United Kingdom — 1 January 2000 campaign baseline.
+# Values marked projected/estimated are gameplay or scenario projections, not historical claims.
+schema_version: 1
+kind: country
+id: country.gbr
+tag: GBR
+name_key: country.GBR
+start_date: "2000-01-01"
+data_status:
+  borders: verified
+  population: estimated
+  gdp_musd: estimated
+  budget: projected
+  inventory: estimated
+  formations: projected
+  equipment_stats: estimated
+  designers: estimated
+  research: estimated
+  intelligence: estimated
+start:
+  population: 58900000
+  gdp_musd: 1660000
+  budget_cents: 380000000000
+  budget_income_cents_per_day: 2100000000
+government:
+  leader: GBR-leader
+  party_key: party.gbr.labour
+  ideology_key: ideology.third_way
+  term_end: "2005-05-05"
+military:
+  doctrine_key: doctrine.airland
+  reserve_personnel: 250000
+  techs:
+    - tech.fighter_3gen
+    - tech.fighter_4gen
+    - tech.heli_attack
+    - tech.heli_modern
+    - tech.armor_3gen
+    - tech.armor_era
+    - tech.naval_3gen
+    - tech.naval_stealth
+designers:
+  - designer.gbr.vickers
+agency: agency.gbr.mi6
+inventory:
+  stockpile:
+    equipment.sa80: 5000
+    equipment.challenger2: 6
+    equipment.as90: 10
+    equipment.rapier: 6
+    equipment.man_hx: 60
+    equipment.eurofighter_typhoon: 3
+    equipment.ah64d: 4
+formations:
+  - id: formation.gbr.1st_armoured
+    name_key: formation.gbr.1st_armoured
+    template: template.armored_battalion
+    equipment:
+      equipment.rifle: { equipment.sa80: 480 }
+      equipment.mbt: { equipment.challenger2: 93 }
+      equipment.sam: { equipment.rapier: 6 }
+      equipment.truck: { equipment.man_hx: 18 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.gbr.2nd_motor
+    name_key: formation.gbr.2nd_motor
+    template: template.motor_rifle_brigade
+    equipment:
+      equipment.rifle: { equipment.sa80: 1470 }
+      equipment.spg: { equipment.as90: 18 }
+      equipment.truck: { equipment.man_hx: 230 }
+    training: 100
+    supply: 100
+    fuel: 100
+  - id: formation.gbr.3rd_air
+    name_key: formation.gbr.3rd_air
+    template: template.air_wing
+    equipment:
+      equipment.fighter: { equipment.eurofighter_typhoon: 24 }
+      equipment.helicopter: { equipment.ah64d: 12 }
+    training: 100
+    supply: 100
+    fuel: 100
+sources:
+  - ref: "Natural Earth 1:50m (borders)"
+    status: verified
+  - ref: "World Bank population and GDP current USD 2000 (rounded)"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

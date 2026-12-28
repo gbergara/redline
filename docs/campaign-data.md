@@ -20,7 +20,7 @@ web/public/campaign/
   intelligence/agencies.yaml
   events/2000.yaml
   decisions/2000.yaml
-  countries/{USA,RUS}.yaml
+  countries/*.yaml          twelve playable powers (USA, RUS, CHN, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL, ZAF)
 ```
 
 ## Commands
@@ -86,7 +86,7 @@ unit types, templates and offers (`verified|estimated|disputed|projected|example
 | `type` | Fields | Meaning |
 |---|---|---|
 | `budget_cents` | `value` (signed int) | Add to the campaign ledger (clamped at 0) |
-| `modifier` | `key` in `readiness_bonus\|construction_pct\|research_pct`, `value`, `days` | Timed modifier (readiness bonus is active in formation readiness) |
+| `modifier` | `key` in `readiness_bonus\|construction_pct\|research_pct\|training_bonus`, `value`, `days` | Timed modifier (readiness bonus is active in formation readiness; training bonus accelerates daily training) |
 | `flag` | `value` (string) | Set a persistent country flag (`flags_absent` conditions test it) |
 | `intel_security` | `value` | Add agency security (0..100) |
 | `research_progress` | `value` days | Advance the active research project |
