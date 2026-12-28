@@ -583,6 +583,13 @@ async function runEngine(name, engine, url) {
       { timeout: 10000 },
     );
     await page.click('[data-testid="pause"]');
+    // Wait for any in-flight worker advance to settle before sampling the paused tick.
+    await page.waitForFunction(() => {
+      const advance = document.querySelector('[data-testid="advance-day"]');
+      return document.querySelector('[data-testid="auto-run"]')?.getAttribute('aria-pressed') === 'false'
+        && !!advance && !advance.disabled;
+    }, null, { timeout: 10000 });
+    await new Promise((r) => setTimeout(r, 250));
     const pausedAt = await tickOf(page);
     await new Promise((r) => setTimeout(r, 700));
     check((await tickOf(page)) === pausedAt, 'auto-run did not pause');
