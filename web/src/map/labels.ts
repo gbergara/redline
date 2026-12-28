@@ -228,8 +228,8 @@ export class LabelLayer {
         // Mirror a canvas click on a foreign nation: select it and open its diplomacy inspector.
         if (slot !== this.selectedSlot) opts.onInspectCountry?.(c);
       });
-      // Prevent button focus/drag from panning the map underneath.
-      btn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      // Pointer events are allowed to bubble to the map stage: a click still selects the country,
+      // while dragging or wheeling over the label pans / zooms the map like the canvas underneath.
       this.host.appendChild(btn);
       this.hitButtons.push(btn);
     }

@@ -198,6 +198,8 @@ jobs:
         run: bash scripts/check-budgets.sh
       - name: Military Command Center e2e — workspaces, flows and multi-resolution layout
         run: npm run e2e:military --workspace web
+      - name: Map controls e2e — pan, wheel zoom, labels and fullscreen workspace
+        run: npm run e2e:map --workspace web
       - name: App smoke — built dist served under /redline/latest/ in three engines
         run: npm run e2e --workspace web
       - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate

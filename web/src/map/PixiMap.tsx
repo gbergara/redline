@@ -37,6 +37,7 @@ export interface MapHandle {
   resetCamera(): void;
   zoomBy(factor: number): void;
   setCamera(cam: Partial<CameraState>, immediate?: boolean): void;
+  panBy(dx: number, dy: number): void;
   getCamera(): CameraState;
   focusCountry(slot: number): void;
   getDiagnostics(): MapDiagnostics;
@@ -148,6 +149,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
     reset: () => void;
     zoomBy: (f: number) => void;
     setCamera: (cam: Partial<CameraState>, immediate?: boolean) => void;
+    panBy: (dx: number, dy: number) => void;
     getCamera: () => CameraState;
     focus: (slot: number) => void;
     diagnostics: () => MapDiagnostics;
@@ -157,6 +159,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
     resetCamera: () => ctrlRef.current?.reset(),
     zoomBy: (factor: number) => ctrlRef.current?.zoomBy(factor),
     setCamera: (cam, immediate) => ctrlRef.current?.setCamera(cam, immediate),
+    panBy: (dx, dy) => ctrlRef.current?.panBy(dx, dy),
     getCamera: () => ctrlRef.current?.getCamera() ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 },
     focusCountry: (slot: number) => ctrlRef.current?.focus(slot),
     getDiagnostics: () => ctrlRef.current?.diagnostics() ?? {
@@ -295,6 +298,21 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
       canvasEl.setAttribute('aria-hidden', 'true');
       canvasEl.setAttribute('focusable', 'false');
       host.appendChild(canvasEl);
+      // Listen on the whole map stage (not just the canvas) so wheel zoom, drag-pan, double-click
+      // and right-click keep working over country label hit-targets and its DOM chrome. Chrome
+      // controls stop propagation; the transparent label hit targets remain clickable when the
+      // pointer does not move.
+      const eventSurface = (canvasEl.closest('.map-stage') as HTMLElement | null) ?? host;
+      const chromeSelector = '.map-tools, .map-construct-strip, .map-draw-bar, .map-minimap-wrap, .map-view-controls, .map-actions, .map-readout, .map-legend, .map-compass, .battle-marker, button:not(.map-hit-target), input, select, textarea, a';
+      const isChromeTarget = (target: EventTarget | null): boolean => target instanceof Element && !!target.closest(chromeSelector);
+      const isLabelHit = (target: EventTarget | null): boolean => target instanceof Element && !!target.closest('.map-hit-target');
+      let suppressHitClickUntil = 0;
+      const onClickCapture = (ev: MouseEvent) => {
+        if (performance.now() < suppressHitClickUntil) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      };
 
       try {
         // ---- Static data + textures ------------------------------------------------------
@@ -554,6 +572,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         let current: CameraState = { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 };
         let target: CameraState = { ...current };
         let dragging = false;
+        let dragStartedOnHit = false;
         let dragMoved = 0;
         let dragStartScreen = { x: 0, y: 0 };
         let dragStartTarget = { ...target };
@@ -637,13 +656,21 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
         };
         const onPointerDown = (ev: PointerEvent) => {
-          if (ev.button !== 0 && ev.pointerType === 'mouse') return;
-          try { canvasEl.setPointerCapture(ev.pointerId); } catch { /* synthetic events */ }
+          if (isChromeTarget(ev.target)) return;
+          const middlePan = ev.pointerType === 'mouse' && ev.button === 1;
+          if (ev.pointerType === 'mouse' && ev.button !== 0 && !middlePan) return;
+          if (middlePan) ev.preventDefault();
           const p = localPoint(ev);
           pointers.set(ev.pointerId, p);
-          if (ev.button === 0 && propsRef.current.campaign) {
+          dragStartedOnHit = isLabelHit(ev.target);
+          // Do not capture the pointer on a label hit-target yet: a normal click must still reach
+          // the button to select its country. Capture is taken on the first drag move instead.
+          if (!dragStartedOnHit) {
+            try { eventSurface.setPointerCapture(ev.pointerId); } catch { /* synthetic events */ }
+          }
+          if (ev.button === 0 && !middlePan && propsRef.current.campaign) {
             const mode = propsRef.current.campaign.mode;
-            if (mode === 'select' || (ev.shiftKey && pointers.size === 1)) {
+            if (mode === 'select' || (ev.shiftKey && pointers.size === 1 && !dragStartedOnHit)) {
               const info = makePointerInfo(p.x, p.y);
               if (mode === 'select' || (!info.unit && !info.battle)) {
                 boxSelecting = true;
@@ -670,7 +697,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           dragStartTime = performance.now();
           prevPointer = { x: p.x, y: p.y, t: dragStartTime };
           vel.x = 0; vel.y = 0;
-          canvasEl.style.cursor = 'grabbing';
+          eventSurface.style.cursor = 'grabbing';
         };
         const onPointerMove = (ev: PointerEvent) => {
           const p = localPoint(ev);
@@ -696,6 +723,9 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             const dx = p.x - dragStartScreen.x;
             const dy = p.y - dragStartScreen.y;
             dragMoved = Math.max(dragMoved, Math.hypot(dx, dy));
+            if (dragStartedOnHit && dragMoved >= 5) {
+              try { eventSurface.setPointerCapture(ev.pointerId); } catch { /* synthetic events */ }
+            }
             setTarget({ x: dragStartTarget.x - dx / view.scale, y: dragStartTarget.y - dy / view.scale, zoom: target.zoom });
             current = { ...target };
             const now = performance.now();
@@ -723,7 +753,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             forceOverlay = true;
           }
           const clickable = !!info.unit || !!info.battle || (!!propsRef.current.campaign && propsRef.current.campaign.mode !== 'default');
-          canvasEl.style.cursor = clickable ? 'pointer' : 'grab';
+          eventSurface.style.cursor = clickable ? 'pointer' : 'grab';
         };
         const onPointerUp = (ev: PointerEvent) => {
           pointers.delete(ev.pointerId);
@@ -744,8 +774,16 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           }
           if (!dragging) return;
           dragging = false;
-          canvasEl.style.cursor = 'grab';
+          eventSurface.style.cursor = '';
+          if (dragMoved >= 5 && dragStartedOnHit) {
+            // A pan started over a country label hit-target must not also select that country.
+            suppressHitClickUntil = performance.now() + 300;
+            forceOverlay = true;
+            vel.x = 0; vel.y = 0;
+            return;
+          }
           if (dragMoved < 5) {
+            if (dragStartedOnHit) { vel.x = 0; vel.y = 0; return; }
             const p = localPoint(ev);
             const info = makePointerInfo(p.x, p.y);
             propsRef.current.onMapClick(info, { shift: ev.shiftKey, alt: ev.altKey });
@@ -763,6 +801,8 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           boxSelecting = false;
           updateBoxEl();
           pinchAnchor = null;
+          dragStartedOnHit = false;
+          eventSurface.style.cursor = '';
           vel.x = 0; vel.y = 0;
         };
         const onPointerLeave = () => {
@@ -779,12 +819,13 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         };
         const onContextMenu = (ev: MouseEvent) => {
           ev.preventDefault();
-          if (!propsRef.current.campaign) return;
+          if (isChromeTarget(ev.target) || !propsRef.current.campaign) return;
           const p = localPoint(ev);
           const info = makePointerInfo(p.x, p.y);
           propsRef.current.onMapRightClick(info, { shift: ev.shiftKey });
         };
         const onWheel = (ev: WheelEvent) => {
+          if (isChromeTarget(ev.target)) return;
           ev.preventDefault();
           const p = localPoint(ev);
           let dy = ev.deltaY;
@@ -796,50 +837,38 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           vel.x = 0; vel.y = 0;
         };
         const onDblClick = (ev: MouseEvent) => {
+          if (isChromeTarget(ev.target)) return;
           const p = localPoint(ev);
           const info = makePointerInfo(p.x, p.y);
           if (info.unit || info.battle) return;
           target = zoomAround(target, vp, p.x, p.y, target.zoom * (ev.shiftKey ? 0.55 : 1.9));
         };
-        const onKeyDown = (ev: KeyboardEvent) => {
-          const step = 70;
-          const view = toView(target, vp);
-          let handled = true;
-          if (ev.key === '+' || ev.key === '=') target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom * 1.3);
-          else if (ev.key === '-' || ev.key === '_') target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom / 1.3);
-          else if (ev.key === 'ArrowLeft') setTarget({ ...target, x: target.x - step / view.scale });
-          else if (ev.key === 'ArrowRight') setTarget({ ...target, x: target.x + step / view.scale });
-          else if (ev.key === 'ArrowUp') setTarget({ ...target, y: target.y - step / view.scale });
-          else if (ev.key === 'ArrowDown') setTarget({ ...target, y: target.y + step / view.scale });
-          else if (ev.key === 'Home' || ev.key === '0') setTarget({ x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 });
-          else handled = false;
-          if (handled) { ev.preventDefault(); vel.x = 0; vel.y = 0; }
-        };
         const onContextLost = (ev: Event) => {
           ev.preventDefault();
           if (alive && !failedFallback) { failedFallback = true; fail('webgl-context-lost'); }
         };
-        canvasEl.addEventListener('pointerdown', onPointerDown);
-        canvasEl.addEventListener('pointermove', onPointerMove);
-        canvasEl.addEventListener('pointerup', onPointerUp);
-        canvasEl.addEventListener('pointercancel', onPointerCancel);
-        canvasEl.addEventListener('pointerleave', onPointerLeave);
-        canvasEl.addEventListener('wheel', onWheel, { passive: false });
-        canvasEl.addEventListener('dblclick', onDblClick);
-        canvasEl.addEventListener('contextmenu', onContextMenu);
-        canvasEl.addEventListener('keydown', onKeyDown);
+        eventSurface.addEventListener('pointerdown', onPointerDown);
+        eventSurface.addEventListener('pointermove', onPointerMove);
+        eventSurface.addEventListener('pointerup', onPointerUp);
+        eventSurface.addEventListener('pointercancel', onPointerCancel);
+        eventSurface.addEventListener('pointerleave', onPointerLeave);
+        eventSurface.addEventListener('wheel', onWheel, { passive: false });
+        eventSurface.addEventListener('dblclick', onDblClick);
+        eventSurface.addEventListener('contextmenu', onContextMenu);
+        eventSurface.addEventListener('click', onClickCapture, true);
         canvasEl.addEventListener('webglcontextlost', onContextLost);
         disposers.push(() => {
-          canvasEl.removeEventListener('pointerdown', onPointerDown);
-          canvasEl.removeEventListener('pointermove', onPointerMove);
-          canvasEl.removeEventListener('pointerup', onPointerUp);
-          canvasEl.removeEventListener('pointercancel', onPointerCancel);
-          canvasEl.removeEventListener('pointerleave', onPointerLeave);
-          canvasEl.removeEventListener('wheel', onWheel);
-          canvasEl.removeEventListener('dblclick', onDblClick);
-          canvasEl.removeEventListener('contextmenu', onContextMenu);
-          canvasEl.removeEventListener('keydown', onKeyDown);
+          eventSurface.removeEventListener('pointerdown', onPointerDown);
+          eventSurface.removeEventListener('pointermove', onPointerMove);
+          eventSurface.removeEventListener('pointerup', onPointerUp);
+          eventSurface.removeEventListener('pointercancel', onPointerCancel);
+          eventSurface.removeEventListener('pointerleave', onPointerLeave);
+          eventSurface.removeEventListener('wheel', onWheel);
+          eventSurface.removeEventListener('dblclick', onDblClick);
+          eventSurface.removeEventListener('contextmenu', onContextMenu);
+          eventSurface.removeEventListener('click', onClickCapture, true);
           canvasEl.removeEventListener('webglcontextlost', onContextLost);
+          eventSurface.style.cursor = '';
         });
 
         // ---- Resize ------------------------------------------------------------------------
@@ -1143,6 +1172,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           reset: () => { touch(); setCamera({ x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 }, false); },
           zoomBy: (factor: number) => { touch(); target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom * factor); },
           setCamera: (cam, immediate) => { touch(); setCamera(cam, immediate); },
+          panBy: (dx, dy) => { touch(); const view = toView(target, vp); setTarget({ x: target.x + dx / view.scale, y: target.y + dy / view.scale, zoom: target.zoom }); },
           getCamera: () => ({ ...target }),
           focus: (slot: number) => {
             const c = world.countries.find((x) => x.s === slot);

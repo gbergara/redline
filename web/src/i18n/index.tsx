@@ -1,14 +1,31 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import en from './loc/en.json';
 import es from './loc/es.json';
-import enXA from './loc/en-XA.json';
 
 export type Locale = 'en' | 'es' | 'en-XA';
 
+/** Deterministic pseudo-locale (same rule as redline-tools i18n build): double vowels outside
+ * `{placeholders}`. Generated at runtime from the English catalogue so the shell never bundles
+ * the 126 KB en-XA.json file; the checked-in file remains for parity tests and Rust tooling. */
+function pseudoLocalize(msg: string): string {
+  let out = '';
+  let depth = 0;
+  for (const ch of msg) {
+    if (ch === '{') { depth += 1; out += ch; }
+    else if (ch === '}') { depth = Math.max(0, depth - 1); out += ch; }
+    else if (depth === 0 && 'aeiouAEIOU'.includes(ch)) out += ch + ch;
+    else out += ch;
+  }
+  return out;
+}
+const enCatalog = en as Record<string, string>;
+const enXACatalog: Record<string, string> = {};
+for (const [k, v] of Object.entries(enCatalog)) enXACatalog[k] = pseudoLocalize(v);
+
 const CATALOGS: Record<Locale, Record<string, string>> = {
-  en: en as Record<string, string>,
+  en: enCatalog,
   es: es as Record<string, string>,
-  'en-XA': enXA as Record<string, string>,
+  'en-XA': enXACatalog,
 };
 
 const INTL_LOCALE: Record<Locale, string> = {

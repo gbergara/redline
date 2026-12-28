@@ -157,7 +157,11 @@ export function MapView(props: {
   const reducedMotion = usePrefersReducedMotion();
 
   const handleRef = useRef<MapHandle | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const headRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const [nativeFullscreen, setNativeFullscreen] = useState(false);
+  const [fallbackFullscreen, setFallbackFullscreen] = useState(false);
   const labelHostRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
   const battleMarkerRef = useRef<HTMLButtonElement | null>(null);
@@ -416,12 +420,79 @@ export function MapView(props: {
     handleRef.current?.setCamera({ x, y }, true);
   };
 
-  const toggleFullscreen = () => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void stage.requestFullscreen?.().catch(() => undefined);
-  };
+  const isFullscreen = nativeFullscreen || fallbackFullscreen;
+  const toggleFullscreen = useCallback(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    if (fallbackFullscreen) { setFallbackFullscreen(false); return; }
+    if (typeof panel.requestFullscreen === 'function') {
+      void panel.requestFullscreen().then(() => setNativeFullscreen(true)).catch(() => setFallbackFullscreen(true));
+    } else {
+      setFallbackFullscreen(true);
+    }
+  }, [fallbackFullscreen]);
+  useEffect(() => {
+    const sync = () => setNativeFullscreen(document.fullscreenElement === panelRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  // Keep floating docks below the map header even when its mode/view controls wrap at small
+  // widths or elevated interface scale.
+  useEffect(() => {
+    const head = headRef.current;
+    const workspace = panelRef.current?.closest('.map-workspace') as HTMLElement | null;
+    if (!head || !workspace) return undefined;
+    const apply = () => workspace.style.setProperty('--map-head-h', `${Math.ceil(head.getBoundingClientRect().height)}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(head);
+    return () => { ro.disconnect(); workspace.style.removeProperty('--map-head-h'); };
+  }, []);
+  useEffect(() => {
+    if (!fallbackFullscreen) return undefined;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); setFallbackFullscreen(false); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fallbackFullscreen]);
+  // Map-first keyboard navigation (HOI4-style): WASD/arrows pan, +/- zoom, Home resets, F toggles
+  // the map panel fullscreen. Ignored while typing, over dialogs, or during the walkthrough.
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const target = ev.target as HTMLElement | null;
+      if (target && target.closest('input, select, textarea, [contenteditable="true"]')) return;
+      if (ev.key === 'Escape' && document.fullscreenElement === panelRef.current) {
+        ev.preventDefault();
+        void document.exitFullscreen().catch(() => undefined);
+        return;
+      }
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-testid="walkthrough"], .event-modal, .guide-modal, [data-testid="landing"]')) return;
+      const h = handleRef.current;
+      if (!h) return;
+      const step = ev.shiftKey ? 160 : 80;
+      let handled = true;
+      switch (ev.key) {
+        case 'w': case 'W': case 'ArrowUp': h.panBy(0, -step); break;
+        case 's': case 'S': case 'ArrowDown': h.panBy(0, step); break;
+        case 'a': case 'A': case 'ArrowLeft': h.panBy(-step, 0); break;
+        case 'd': case 'D': case 'ArrowRight': h.panBy(step, 0); break;
+        case '+': case '=': h.zoomBy(1.25); break;
+        case '-': case '_': h.zoomBy(1 / 1.25); break;
+        case 'Home': case '0': h.resetCamera(); break;
+        case 'f': case 'F': toggleFullscreen(); break;
+        default: handled = false;
+      }
+      if (handled) ev.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleFullscreen]);
 
   const onMapClick = useCallback((info: MapPointerInfo, mods: { shift: boolean; alt: boolean }) => {
     const s = snapRef.current;
@@ -539,8 +610,8 @@ export function MapView(props: {
   }, [mapMode, t]);
 
   return (
-    <section className="panel map-panel" data-testid="map">
-      <div className="panel-head map-head">
+    <section ref={panelRef} className={`panel map-panel ${isFullscreen ? 'is-fullscreen' : ''}`} data-testid="map">
+      <div ref={headRef} className="panel-head map-head">
         <div className="map-head-title">
           <h2>{t('map.title')}</h2>
           <span className="map-subtitle muted small">{t('map.subtitle')}</span>
@@ -567,6 +638,15 @@ export function MapView(props: {
               {QUALITIES.map((q) => (<option key={q} value={q}>{t(`map.quality.${q}`)}</option>))}
             </select>
           </label>
+          <div className="map-view-controls" role="toolbar" aria-label={t('map.controls')}>
+            <button type="button" className="map-btn" data-testid="map-zoom-out" aria-label={t('map.zoom.out')} title={t('map.zoom.out')} onClick={() => handleRef.current?.zoomBy(1 / 1.45)}><Icon name="zoomOut" size={16} /></button>
+            <button type="button" className="map-btn" data-testid="map-zoom-in" aria-label={t('map.zoom.in')} title={t('map.zoom.in')} onClick={() => handleRef.current?.zoomBy(1.45)}><Icon name="zoomIn" size={16} /></button>
+            <button type="button" className="map-btn" data-testid="map-reset" aria-label={t('map.zoom.reset')} title={t('map.zoom.reset')} onClick={() => handleRef.current?.resetCamera()}><Icon name="reset" size={15} /></button>
+            <button type="button" className="map-btn" data-testid="map-focus-selected" aria-label={t('map.zoom.focus')} title={t('map.zoom.focus')} onClick={() => handleRef.current?.focusCountry(selected)}><Icon name="mapPin" size={15} /></button>
+            <button type="button" className={`map-btn ${showLabels ? 'active' : ''}`} data-testid="map-labels-toggle" aria-label={t('map.labels')} aria-pressed={showLabels} title={t('map.labels')} onClick={() => setShowLabels((v) => !v)}><Icon name={showLabels ? 'eye' : 'eyeOff'} size={15} /></button>
+            <button type="button" className={`map-btn ${diagOpen ? 'active' : ''}`} data-testid="map-diag-toggle" aria-label={t('map.diagnostics')} aria-pressed={diagOpen} title={t('map.diagnostics')} onClick={() => setDiagOpen((v) => !v)}><Icon name="gauge" size={15} /></button>
+            <button type="button" className={`map-btn map-btn-wide ${isFullscreen ? 'active' : ''}`} data-testid="map-fullscreen" aria-label={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')} aria-pressed={isFullscreen} title={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')} onClick={toggleFullscreen}><Icon name="fullscreen" size={15} /><span>{t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')}</span></button>
+          </div>
         </div>
       </div>
 
@@ -698,16 +778,6 @@ export function MapView(props: {
           <span className="readout-zoom" data-testid="map-zoom-label"><span ref={zoomRef}>100%</span></span>
           <span className="readout-sep" aria-hidden="true" />
           <span className="readout-coords" data-testid="map-coords"><span ref={coordsRef}>—</span></span>
-        </div>
-
-        <div className="map-actions" role="toolbar" aria-label={t('map.controls')}>
-          <button type="button" className="map-btn" data-testid="map-zoom-in" aria-label={t('map.zoom.in')} title={t('map.zoom.in')} onClick={() => handleRef.current?.zoomBy(1.45)}><Icon name="zoomIn" size={16} /></button>
-          <button type="button" className="map-btn" data-testid="map-zoom-out" aria-label={t('map.zoom.out')} title={t('map.zoom.out')} onClick={() => handleRef.current?.zoomBy(1 / 1.45)}><Icon name="zoomOut" size={16} /></button>
-          <button type="button" className="map-btn" data-testid="map-reset" aria-label={t('map.zoom.reset')} title={t('map.zoom.reset')} onClick={() => handleRef.current?.resetCamera()}><Icon name="reset" size={15} /></button>
-          <button type="button" className="map-btn" data-testid="map-focus-selected" aria-label={t('map.zoom.focus')} title={t('map.zoom.focus')} onClick={() => handleRef.current?.focusCountry(selected)}><Icon name="mapPin" size={15} /></button>
-          <button type="button" className={`map-btn ${showLabels ? 'active' : ''}`} data-testid="map-labels-toggle" aria-label={t('map.labels')} aria-pressed={showLabels} title={t('map.labels')} onClick={() => setShowLabels((v) => !v)}><Icon name={showLabels ? 'eye' : 'eyeOff'} size={15} /></button>
-          <button type="button" className={`map-btn ${diagOpen ? 'active' : ''}`} data-testid="map-diag-toggle" aria-label={t('map.diagnostics')} aria-pressed={diagOpen} title={t('map.diagnostics')} onClick={() => setDiagOpen((v) => !v)}><Icon name="gauge" size={15} /></button>
-          <button type="button" className="map-btn" data-testid="map-fullscreen" aria-label={t('map.fullscreen')} title={t('map.fullscreen')} onClick={toggleFullscreen}><Icon name="fullscreen" size={15} /></button>
         </div>
 
         <div className="map-compass" aria-hidden="true">
