@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.10.0](https://github.com/gbergara/redline/compare/v1.9.0...v1.10.0) (2026-12-28)
+
+### Features
+
+* **military:** add Military Command Center, equipment and formation designers ([#26](https://github.com/gbergara/redline/issues/26)) ([b092cd0](https://github.com/gbergara/redline/commit/b092cd0e2a76231fe4d32952a6b0be615355fe19))
+
 ## [1.9.0](https://github.com/gbergara/redline/compare/v1.8.0...v1.9.0) (2026-12-28)
 
 ### Features
