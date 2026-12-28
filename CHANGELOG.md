@@ -2,6 +2,18 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.5.0](https://github.com/gbergara/redline/compare/v1.4.0...v1.5.0) (2026-12-28)
+
+### Features
+
+* **rules:** couple campaign formation readiness to front combat ([3edb206](https://github.com/gbergara/redline/commit/3edb2066380c0717cf2b17af57c6c5dfa375a55e)), closes [#3](https://github.com/gbergara/redline/issues/3)
+
+### Fixes
+
+* **ci:** pin wasm-pack 0.15.2 in workflows ([341362d](https://github.com/gbergara/redline/commit/341362d2cdef636395e72a1cfc053bf9efeac942))
+* **test:** pin protocol smoke to rule version 10 ([a37a698](https://github.com/gbergara/redline/commit/a37a698a122242320a4e1668b7d8ebbead298196))
+* **test:** pin worker smoke to rule version 10 ([5ad4606](https://github.com/gbergara/redline/commit/5ad46068a4a6a462f5e39c4a7f13d63bc2cb425e))
+
 ## [1.4.0](https://github.com/gbergara/redline/compare/v1.3.0...v1.4.0) (2026-12-28)
 
 ### Features
