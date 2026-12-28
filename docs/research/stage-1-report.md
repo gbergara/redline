@@ -46,7 +46,7 @@ bash scripts/build-wasm.sh && npm run build --workspace web && bash scripts/chec
 npm test --workspace web                                                            # i18n 1,655 × 3
 npm run e2e --workspace web                                                         # chromium/firefox/webkit × en/es/en-XA
 npm run e2e:smoke --workspace web ; npm run e2e:protocol --workspace web
-npm run e2e:campaign --workspace web                                                # 44/44
+npm run e2e:campaign --workspace web                                                # 58/58
 npm run e2e:systems --workspace web                                                 # 48/48
 npm run e2e:audit --workspace web
 cargo run -p redline-tools -- i18n check ; provenance check ; parity report
@@ -55,6 +55,6 @@ cargo run -p redline-tools -- i18n check ; provenance check ; parity report
 ## Known gaps / next dependencies
 
 See `docs/architecture-campaign.md` §limits and `docs/research/millennium-dawn.md` §deferred.
-Highest priority: C3 parity e2e and readiness→front coupling (C3 migration is complete: the campaign layer is in Rust so there is one
-persistence surface), campaign data packs for the remaining 10 playable powers, per-revision
+Highest priority: readiness→front coupling (C3 migration and parity e2e are complete: the campaign layer is in Rust with one
+persistence surface and browser e2e coverage through projection.campaign), campaign data packs for the remaining 10 playable powers, per-revision
 equipment ids and designer exports.

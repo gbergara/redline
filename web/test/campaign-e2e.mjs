@@ -8,7 +8,7 @@
 // Usage: npm run e2e:campaign --workspace web   (after npm run build --workspace web)
 
 import { createServer } from 'node:http';
-import { readFile, stat, mkdir } from 'node:fs/promises';
+import { readFile, readdir, stat, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -84,6 +84,15 @@ async function countrySelect(page, tag) {
   await page.waitForTimeout(300);
 }
 const low = (s) => String(s).toLowerCase();
+const campSnap = (page) => page.evaluate(() => window.__redlineCampaign?.snapshot?.());
+async function waitCamp(page, predicate, arg, timeout = 8000) {
+  await page.waitForFunction(({ src, value }) => {
+    const s = window.__redlineCampaign?.snapshot?.();
+    if (!s) return false;
+    // eslint-disable-next-line no-new-func
+    return !!new Function('s', 'v', `return (${src})(s, v);`)(s, value);
+  }, { src: predicate.toString(), value: arg }, { timeout });
+}
 
 const { server, url } = await startServer();
 const browser = await chromium.launch({ headless: true });
@@ -123,6 +132,8 @@ try {
   await page.waitForTimeout(400);
   check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Margaret Calder'), '2 · finance minister appointed from candidates');
   check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Economy 6/10'), '2 · appointment card reflects new minister stats');
+  await waitCamp(page, (s) => s.appointments?.USA?.finance === 'USA-leader');
+  check((await campSnap(page))?.appointments?.USA?.finance === 'USA-leader', '2 · appointment comes from Rust projection.campaign');
 
   // 3 + 4 · Select foreign countries on the map and inspect real-world leaders --------------
   await setCamera(page, 1001, 264, 3.2);
@@ -164,6 +175,11 @@ try {
   const rows = await page.locator('[data-testid^="construct-row-"]').allInnerTexts();
   check(rows.length === 1 && rows[0].includes('Infrastructure') && rows[0].includes('BUILDING'), '12 · construction queue shows building project');
   check(treasuryBefore > 0, `12 · treasury available before placement (${treasuryBefore})`);
+  await waitCamp(page, (s) => Object.values(s.constructions ?? {}).some((c) => c.kind === 'infrastructure' && c.tag === 'USA'));
+  const constructionSnap = await campSnap(page);
+  const constructionId = Object.keys(constructionSnap?.constructions ?? {}).find((id) => constructionSnap.constructions[id].kind === 'infrastructure');
+  check(!!constructionId && constructionSnap.constructions[constructionId].status === 'building', '12 · construction project comes from projection.campaign');
+  check((constructionSnap?.constructionCatalog?.USA ?? []).length === 7, '12 · construction catalog with computed costs comes from projection.campaign');
   await shot(page, '05-construction-placed');
   await page.click('[data-testid="cmd-construct-exit"]');
   await page.click('[data-testid="left-tab-government"]');
@@ -210,6 +226,9 @@ try {
   check(moveNotice.includes('Move ordered for 11 formation(s)'), '7 · right-click friendly territory issues move order');
   const statusText = await page.locator('[data-testid="command-status"]').innerText();
   check(statusText.includes('MOVING') || statusText.includes('Moving'), '7 · selected formations switch to moving');
+  await waitCamp(page, (s) => s.map?.units?.['RUS-1-mbt']?.order?.kind === 'move');
+  const moveSnap = await campSnap(page);
+  check(moveSnap?.map?.units?.['RUS-1-mbt']?.status === 'moving' && Array.isArray(moveSnap.map.units['RUS-1-mbt'].order.path), '7 · move order and route come from projection.campaign.map');
   await shot(page, '06-move-ordered');
 
   // 8 · Issue a valid attack order during the existing war ---------------------------------
@@ -218,6 +237,9 @@ try {
   await page.waitForTimeout(500);
   const atkNotice = await page.locator('[data-testid="campaign-notice"]').innerText().catch(() => '');
   check(atkNotice.includes('Attack ordered on POL'), '8 · right-click enemy issues attack order');
+  await waitCamp(page, (s) => s.map?.units?.['RUS-2-ifv']?.order?.kind === 'attack');
+  const atkSnap = await campSnap(page);
+  check(atkSnap?.map?.units?.['RUS-2-ifv']?.order?.frontSlot === 0, '8 · attack order with front slot comes from projection.campaign.map');
   await advanceDay(page);
   await advanceDay(page);
   // 9 · Observe movement & combat state ---------------------------------------------------
@@ -254,6 +276,10 @@ try {
   await activate.click();
   await page.waitForTimeout(500);
   check((await page.getAttribute(`[data-testid="operation-row-${opId}"]`, 'data-status')) === 'active', '11 · operation activates and commits assigned army');
+  await waitCamp(page, (s, id) => s.operations?.[id]?.status === 'active', opId);
+  const planSnap = await campSnap(page);
+  check(!!opId && planSnap?.operations?.[opId]?.status === 'active' && planSnap.operations[opId].tag === 'RUS', '11 · operation plan comes from projection.campaign');
+  check(planSnap?.map?.units?.['RUS-1-mbt']?.order?.kind === 'attack' && planSnap.map.units['RUS-1-mbt'].order.frontSlot === 0, '11 · activation committed attack orders to projection.campaign.map');
   await shot(page, '08-plan-active');
   await advanceDay(page);
 
@@ -277,11 +303,18 @@ try {
   await page.click('.gov-section-head .btn.ghost'); // show more modifiers
   await page.waitForTimeout(300);
   check((await page.locator('.modifier-list').innerText()).includes('+6'), '13 · decision modifies national readiness modifier');
+  await waitCamp(page, (s) => (s.dispatches ?? []).some((e) => e.id === 'evt-campaign-RUS-1' && e.resolvedChoice === 'expand'));
+  const dispatchSnap = await campSnap(page);
+  const dispatch = (dispatchSnap?.dispatches ?? []).find((e) => e.id === 'evt-campaign-RUS-1');
+  check(dispatch?.resolvedChoice === 'expand' && dispatch?.read === true, '13 · dispatch resolution comes from projection.campaign.dispatches');
+  check(dispatchSnap?.modifiers?.readinessBonus === 6 && dispatchSnap?.modifiers?.constructionSpeedBonus === -4, '13 · choice modifiers come from projection.campaign.modifiers');
 
   // 14 · Save and reload -------------------------------------------------------------------
   await page.click('[data-testid="save-now"]');
   await page.waitForSelector('[data-testid="save-row"][data-kind="manual"]', { timeout: 10000 });
   const savedTick = await tickOf(page);
+  const savedSnap = await campSnap(page);
+  check(!!constructionId && !!savedSnap?.constructions?.[constructionId] && savedSnap?.operations?.[opId]?.status === 'active', '14 · manual save captures Rust-owned construction and plan');
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
   await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
@@ -295,6 +328,8 @@ try {
   await page.click('[data-testid="left-tab-intelligence"]');
   await page.waitForTimeout(400);
   check((await page.getAttribute(`[data-testid="operation-row-${opId}"]`, 'data-status')) === 'active', '14/15 · active operational plan survives reload');
+  const reloadSnap = await campSnap(page);
+  check(reloadSnap?.appointments?.USA?.finance === 'USA-leader' && reloadSnap?.operations?.[opId]?.status === 'active' && reloadSnap?.constructions?.[constructionId]?.tag === 'USA', '14 · reloaded snapshot carries appointments, plan and construction in projection.campaign');
   // Load the saved game snapshot and confirm the campaign layer stays consistent.
   await page.click('[data-testid="save-row"][data-kind="manual"] [data-testid="save-load"]');
   await waitTick(page, savedTick);
@@ -304,6 +339,10 @@ try {
   await page.waitForSelector('[data-testid="unit-row-RUS-1-mbt"]');
   const unitOrder = await page.locator('[data-testid="unit-row-RUS-1-mbt"]').innerText();
   check(unitOrder.length > 0 && (fetchOrder(unitOrder)), '15 · military order persists on formations after reload');
+  await waitCamp(page, (s) => s.map?.units?.['RUS-1-mbt']?.order?.kind === 'attack' && s.map?.armies?.['army-RUS-1']?.commanderId === 'RUS-defence');
+  const loadedSnap = await campSnap(page);
+  check(loadedSnap?.map?.units?.['RUS-1-mbt']?.order?.kind === 'attack' && (loadedSnap?.map?.units?.['RUS-1-mbt']?.order?.path ?? []).length > 4, '15 · unit order and route persist in projection.campaign.map after snapshot load');
+  check(loadedSnap?.operations?.[opId]?.status === 'active' && !!loadedSnap?.constructions?.[constructionId] && loadedSnap?.dispatches?.some((e) => e.id === 'evt-campaign-RUS-1' && e.resolvedChoice === 'expand') && loadedSnap?.modifiers?.readinessBonus === 6, '15 · plan, construction, dispatch and modifiers persist after snapshot load');
   await shot(page, '10-after-reload');
 
   check(pageErrors.length === 0, `no page errors (${pageErrors.length})`);
@@ -312,6 +351,22 @@ try {
   // 16 · No campaign data in localStorage; legacy localStorage is imported into Rust once -----
   const leftover = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
   check(leftover.length === 0, `16 · campaign state is not written to localStorage (found ${leftover.length} keys)`);
+  // Static grep: no source file may write campaign keys to localStorage.
+  const campaignWrites = [];
+  const walk = async (dir) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) {
+        const text = await readFile(full, 'utf8');
+        for (const line of text.split('\n')) {
+          if (line.includes('redline.campaign') && line.includes('setItem')) campaignWrites.push(`${full}: ${line.trim()}`);
+        }
+      }
+    }
+  };
+  await walk(join(webRoot, 'src'));
+  check(campaignWrites.length === 0, `16 · no redline.campaign localStorage writes remain in web/src (${campaignWrites.length})`);
 
   const legacyCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   const legacyPage = await legacyCtx.newPage();
