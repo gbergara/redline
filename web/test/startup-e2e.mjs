@@ -145,6 +145,10 @@ try {
   check((await page.locator('[data-testid="compare-active-label"]').innerText()).toLowerCase().includes('internet') && (await page.locator('[data-testid^="compare-row-"]').count()) === 12, '4 · regional workspace ranks all 12 powers across World Bank indicators');
   const topCompare = await page.locator('[data-testid^="compare-row-"]').first().getAttribute('data-testid');
   check(topCompare === 'compare-row-USA', '4 · peer comparison sorts powers by the selected indicator');
+  await page.waitForSelector('[data-testid="compare-active-trend"] svg');
+  await page.waitForSelector('[data-testid="compare-spark-USA"] svg');
+  check((await page.locator('[data-testid="regions-compare"] svg').count()) >= 13, '4 · peer comparison renders 1990–2000 World Bank sparklines for every power');
+  check((await page.locator('[data-testid="compare-active-trend"]').innerText()).includes('1990') && (await page.locator('[data-testid="compare-active-trend"]').innerText()).includes('2000'), '4 · active indicator trend panel shows 1990 and 2000 endpoints');
   await page.click('[data-testid="compare-row-DEU"]');
   await page.waitForTimeout(200);
   check((await page.locator('[data-testid="hud-country"]').innerText()).includes('DEU'), '4 · clicking a comparison row keeps or switches the active country');

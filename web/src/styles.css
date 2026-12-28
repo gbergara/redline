@@ -2788,7 +2788,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .regions-compare-tab:hover { color: var(--ink); border-color: var(--line2); }
 .regions-compare-tab.active { color: #1a1408; background: var(--brass); border-color: var(--brass-bright); font-weight: 600; }
 .regions-compare-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
-.regions-compare-row { display: grid; grid-template-columns: 16px 22px minmax(90px, 1.15fr) minmax(70px, 1fr) 62px; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; background: rgba(7, 12, 17, .55); color: var(--text-2); text-align: left; cursor: pointer; min-width: 0; }
+.regions-compare-row { display: grid; grid-template-columns: 16px 22px minmax(90px, 1.15fr) minmax(70px, 1fr) 62px 64px; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; background: rgba(7, 12, 17, .55); color: var(--text-2); text-align: left; cursor: pointer; min-width: 0; }
 .regions-compare-row:hover { border-color: rgba(215, 178, 108, .5); background: rgba(22, 31, 40, .8); }
 .regions-compare-row.active { border-color: var(--brass); background: rgba(230, 180, 95, .09); }
 .compare-rank { font-family: var(--font-mono); font-size: 8px; color: var(--dim); text-align: right; }
@@ -2800,3 +2800,16 @@ body { overflow: hidden; overscroll-behavior: none; }
 .compare-bar i.negative { background: linear-gradient(90deg, #357a71, var(--teal2)); }
 .compare-value { font-family: var(--font-mono); font-size: 9.5px; color: #f1e8d5; text-align: right; white-space: nowrap; }
 @media (max-width: 1050px) { .regions-compare-list { grid-template-columns: minmax(0, 1fr); } }
+
+
+/* World Bank 1990-2000 trend sparklines */
+.regions-trend-main { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 3px; background: rgba(7, 12, 17, .55); }
+.regions-trend-main svg { display: block; flex: none; }
+.regions-trend-label { display: flex; flex-direction: column; gap: 1px; min-width: 68px; }
+.regions-trend-label.right { text-align: right; }
+.regions-trend-label small { font-family: var(--font-mono); font-size: 7px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.regions-trend-label b { font-family: var(--font-cond); font-size: 17px; color: #f3ead8; line-height: 1.1; }
+.compare-spark { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+.compare-spark svg { display: block; }
+.compare-spark-empty { font-family: var(--font-mono); font-size: 8px; color: var(--dim); }
+@media (max-width: 1050px) { .regions-compare-row { grid-template-columns: 16px 22px minmax(86px, 1.1fr) minmax(54px, 1fr) 58px 58px; } }

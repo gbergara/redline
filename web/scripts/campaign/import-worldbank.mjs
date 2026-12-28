@@ -8,7 +8,7 @@
 // Source: World Bank Open Data API v2 (CC BY 4.0), year 2000. Raw values are retained in the
 // vendored snapshot; conversion to fixed-point integer fields happens deterministically here.
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +16,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, '..', '..');
 const countriesDir = join(webRoot, 'public', 'campaign', 'countries');
 const snapshotPath = join(here, 'sources', 'worldbank-2000.json');
+const trendsPath = join(webRoot, 'public', 'campaign', 'trends', 'worldbank-1990-2000.json');
+const TREND_START = 1990;
 const YEAR = 2000;
 
 const CORE_INDICATORS = {
@@ -139,6 +141,61 @@ function insertBeforeTopBlock(text, nextHeader, block) {
   return text.slice(0, idx + 1) + block + text.slice(idx + 1);
 }
 
+async function fetchTrendIndicator(indicator) {
+  const tags = await loadTags();
+  const codes = tags.join(';');
+  const url = `https://api.worldbank.org/v2/country/${codes}/indicator/${indicator.id}?date=${TREND_START}:${YEAR}&format=json&per_page=1000`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`World Bank trends HTTP ${res.status} for ${indicator.id}`);
+  const json = await res.json();
+  if (!Array.isArray(json) || !Array.isArray(json[1])) throw new Error(`World Bank malformed trends response for ${indicator.id}`);
+  const out = Object.fromEntries(tags.map((t) => [t, []]));
+  for (const row of json[1]) {
+    const tag = row.countryiso3code;
+    if (!(tag in out) || row.value === null) continue;
+    const year = Number(row.date);
+    if (year < TREND_START || year > YEAR) continue;
+    out[tag].push([year, indicator.pack(Number(row.value))]);
+  }
+  for (const tag of tags) out[tag].sort((a, b) => a[0] - b[0]);
+  return out;
+}
+
+async function refreshTrends() {
+  const tags = await loadTags();
+  const results = await Promise.all(INDICATORS.map((i) => fetchTrendIndicator(i)));
+  const byKey = Object.fromEntries(INDICATORS.map((i, idx) => [i.key, results[idx]]));
+  const countries = {};
+  for (const tag of tags) {
+    countries[tag] = Object.fromEntries(INDICATORS.map((i) => [i.key, byKey[i.key][tag]]));
+  }
+  const doc = {
+    schema: 1,
+    source: 'World Bank Open Data API v2 (https://api.worldbank.org/v2/)',
+    license: 'CC BY 4.0',
+    years: Array.from({ length: YEAR - TREND_START + 1 }, (_, i) => TREND_START + i),
+    indicators: Object.fromEntries(INDICATORS.map((i) => [i.key, i.id])),
+    retrieved: '2026-12-28',
+    note: 'Historical annual time series 1990–2000 in the same packed units as the 2000 indicators. Used for trend context charts only.',
+    countries,
+  };
+  await mkdir(dirname(trendsPath), { recursive: true });
+  await writeFile(trendsPath, `${JSON.stringify(doc)}\n`);
+  return doc;
+}
+
+function verifyTrends(doc) {
+  if (doc?.schema !== 1 || !doc.countries) throw new Error('trends snapshot missing schema/countries');
+  const tags = Object.keys(doc.countries);
+  if (tags.length !== 12) throw new Error(`trends snapshot has ${tags.length} countries`);
+  for (const tag of tags) {
+    for (const i of INDICATORS) {
+      const series = doc.countries[tag]?.[i.key];
+      if (!Array.isArray(series) || !series.some(([y]) => y === YEAR)) throw new Error(`trends snapshot missing ${tag}/${i.key}/${YEAR}`);
+    }
+  }
+}
+
 function parseSources(text) {
   const idx = text.indexOf('\nsources:\n');
   if (idx < 0) return null;
@@ -198,6 +255,9 @@ async function main() {
   if (refresh) {
     snapshot = await refreshSnapshot();
     console.log(`✓ refreshed World Bank snapshot (${Object.keys(snapshot.countries).length} countries × ${INDICATORS.length + 2} indicators)`);
+    const trends = await refreshTrends();
+    const points = Object.values(trends.countries).reduce((s, c) => s + Object.values(c).reduce((a, series) => a + series.length, 0), 0);
+    console.log(`✓ refreshed World Bank trends 1990–${YEAR} (${points} annual observations)`);
   } else {
     snapshot = JSON.parse(await readFile(snapshotPath, 'utf8'));
   }
@@ -216,12 +276,14 @@ async function main() {
       await writeFile(path, after);
     }
   }
+  verifyTrends(JSON.parse(await readFile(trendsPath, 'utf8')));
   if (check) {
     if (drift.length > 0) {
       console.error(`✗ World Bank baseline drift for: ${drift.join(', ')} (run node web/scripts/campaign/import-worldbank.mjs)`);
       process.exit(1);
     }
     console.log(`✓ World Bank baseline matches snapshot for ${tags.length} countries`);
+    console.log(`✓ World Bank trends 1990–${YEAR} snapshot verified`);
   } else {
     console.log(`✓ updated World Bank baseline values/sources/indicators for ${tags.length} countries`);
   }
