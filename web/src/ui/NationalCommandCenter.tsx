@@ -7,13 +7,15 @@ import type { MirrorState, MirrorStore } from '../sim/mirror';
 import { sound } from '../audio/sound';
 import { EconomyPanel } from './EconomyPanel';
 import { PoliticsPanel } from './PoliticsPanel';
+import { RegionsPanel } from './RegionsPanel';
 import { BrandMark } from './brandMark';
 import { Icon, type IconName } from './icons';
 import { uiStore, useUi } from './uiState';
 
-const SECTIONS: Array<{ id: 'economy' | 'politics'; key: string; icon: IconName; testId: string }> = [
+const SECTIONS: Array<{ id: 'economy' | 'politics' | 'regions'; key: string; icon: IconName; testId: string }> = [
   { id: 'economy', key: 'national.section.economy', icon: 'treasury', testId: 'national-nav-economy' },
   { id: 'politics', key: 'national.section.politics', icon: 'politics', testId: 'national-nav-politics' },
+  { id: 'regions', key: 'national.section.regions', icon: 'globe', testId: 'national-nav-regions' },
 ];
 
 export function NationalCommandCenter(props: { state: MirrorState; store: MirrorStore }) {
@@ -74,7 +76,9 @@ export function NationalCommandCenter(props: { state: MirrorState; store: Mirror
         <div className="national-body" data-testid="national-body">
           {ui.nationalSection === 'economy'
             ? <EconomyPanel wide />
-            : <PoliticsPanel state={state} store={store} wide />}
+            : ui.nationalSection === 'regions'
+              ? <RegionsPanel />
+              : <PoliticsPanel state={state} store={store} wide />}
         </div>
       </div>
     </div>

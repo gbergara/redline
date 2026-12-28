@@ -390,6 +390,26 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     }
     if (c.government?.leader && !characterIds.has(c.government.leader)) report(c.entry, `${c.id}: government.leader "${c.government.leader}" is not in the character roster`);
     if (c.government?.term_end && !isValidDate(c.government.term_end)) report(c.entry, `${c.id}: government.term_end is not a valid date`);
+    if (c.regions !== undefined) {
+      if (!Array.isArray(c.regions) || c.regions.length !== 5) report(c.entry, `${c.id}: regions must list five major regions`);
+      else {
+        const allowedTypes = new Set(['region.type.state','region.type.province','region.type.oblast','region.type.land','region.type.prefecture','region.type.region','region.type.voivodeship']);
+        const seenRegions = new Set();
+        c.regions.forEach((rg, i) => {
+          if (typeof rg.name_key !== 'string' || !rg.name_key) report(c.entry, `${c.id}: regions[${i}].name_key is required`);
+          else if (seenRegions.has(rg.name_key)) report(c.entry, `${c.id}: duplicate region ${rg.name_key}`);
+          else seenRegions.add(rg.name_key);
+          if (!allowedTypes.has(rg.type_key)) report(c.entry, `${c.id}: regions[${i}].type_key is invalid`);
+          for (const k of ['population', 'gdp_share_bps', 'ports', 'airports', 'rail_km', 'supply_hubs']) {
+            if (!isInt(rg[k]) || rg[k] < 0) report(c.entry, `${c.id}: regions[${i}].${k} must be a non-negative integer`);
+          }
+          if (isInt(rg.gdp_share_bps) && rg.gdp_share_bps > 10000) report(c.entry, `${c.id}: regions[${i}].gdp_share_bps must be 0..10000`);
+          for (const listKey of ['industry', 'energy', 'resources']) {
+            if (!Array.isArray(rg[listKey]) || rg[listKey].some((t) => typeof t !== 'string' || !t)) report(c.entry, `${c.id}: regions[${i}].${listKey} must be a list of tag strings`);
+          }
+        });
+      }
+    }
     if (c.parties !== undefined) {
       if (!Array.isArray(c.parties) || c.parties.length !== 4) report(c.entry, `${c.id}: parties must list four historical parties`);
       else {
@@ -471,7 +491,7 @@ export function buildCoverage({ lists }) {
   // Coverage matrix: latest support per country & category, statuses counted from explicit data_status
   // and per-definition source.status values. Missing items are reported where a category has no
   // covered model for that country.
-  const cats = ['borders', 'government', 'population', 'gdp', 'indicators', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+  const cats = ['borders', 'government', 'population', 'gdp', 'indicators', 'regions', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
   const rows = lists.countries.map((c) => {
     const ds = c.data_status ?? {};
     const models = lists.models.filter((m) => m.origin === c.tag).length;
@@ -483,6 +503,7 @@ export function buildCoverage({ lists }) {
         population: ds.population ?? 'missing',
         gdp: ds.gdp_musd ?? 'missing',
         indicators: ds.indicators ?? 'missing',
+        regions: ds.regions ?? 'missing',
         budget: ds.budget ?? 'missing',
         inventory: ds.inventory ?? 'missing',
         formations: ds.formations ?? 'missing',

@@ -11,6 +11,15 @@ export function WarPanel({ state }: { state: MirrorState }) {
   if (!country) return null;
   const tagOf = (slot: number) => projection.countries.find((c) => c.slot === slot)?.tag ?? `#${slot}`;
   const stateBySlot = new Map(projection.states.map((s) => [s.slot, s]));
+  const regionName = (slot: number): string | null => {
+    const st = stateBySlot.get(slot);
+    if (!st) return null;
+    const ownerTag = tagOf(st.owner);
+    const meta = projection.campaign?.catalog?.countries?.find((c) => c.tag === ownerTag);
+    const idx = ((slot % 5) + 5) % 5;
+    const rg = meta?.regions?.[idx];
+    return rg ? t(rg.nameKey) : null;
+  };
   const ownStates = projection.states.filter(
     (s) => s.owner === selected || s.controller === selected,
   );
@@ -61,6 +70,7 @@ export function WarPanel({ state }: { state: MirrorState }) {
                 >
                   <td>
                     {st.slot}
+                    {regionName(st.slot) && <small className="state-region-name">{regionName(st.slot)}</small>}
                     {st.occupied && <span className="badge broken">{t('war.occupied')}</span>}
                   </td>
                   <td>{tagOf(st.owner)}</td>
@@ -86,7 +96,7 @@ export function WarPanel({ state }: { state: MirrorState }) {
           {occupied.map((st) => (
             <li key={st.slot} data-testid={`occupied-state-${st.slot}`}>
               {t('war.occupiedStates.item', {
-                state: t('war.state', { slot: st.slot }),
+                state: `${t('war.state', { slot: st.slot })}${regionName(st.slot) ? ` (${regionName(st.slot)})` : ''}`,
                 controller: tagOf(st.controller),
                 owner: tagOf(st.owner),
               })}

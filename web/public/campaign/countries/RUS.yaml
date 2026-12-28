@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 146596869
@@ -43,6 +44,62 @@ parties:
   - name_key: party.rus.yabloko
     ideology_key: ideology.progressive_centre
     role: opposition
+regions:
+  - name_key: region.rus.moscow
+    type_key: region.type.region
+    population: 10038254
+    gdp_share_bps: 2100
+    industry: [finance, services, tech, machinery]
+    energy: [gas, nuclear, oil]
+    resources: [agriculture]
+    ports: 0
+    airports: 4
+    rail_km: 1200
+    supply_hubs: 5
+  - name_key: region.rus.saint_petersburg
+    type_key: region.type.region
+    population: 4661219
+    gdp_share_bps: 550
+    industry: [machinery, shipping, defense, services]
+    energy: [gas, nuclear]
+    resources: [timber, fisheries]
+    ports: 2
+    airports: 2
+    rail_km: 650
+    supply_hubs: 3
+  - name_key: region.rus.moscow_oblast
+    type_key: region.type.oblast
+    population: 6618538
+    gdp_share_bps: 650
+    industry: [aerospace, machinery, chemicals, food, defense]
+    energy: [gas, nuclear]
+    resources: [agriculture, timber]
+    ports: 0
+    airports: 3
+    rail_km: 2300
+    supply_hubs: 3
+  - name_key: region.rus.sverdlovsk_oblast
+    type_key: region.type.oblast
+    population: 4486214
+    gdp_share_bps: 520
+    industry: [steel, machinery, mining, defense, chemicals]
+    energy: [gas, nuclear]
+    resources: [iron, copper, gold, timber]
+    ports: 0
+    airports: 2
+    rail_km: 3500
+    supply_hubs: 3
+  - name_key: region.rus.krasnodar_krai
+    type_key: region.type.region
+    population: 5125000
+    gdp_share_bps: 460
+    industry: [agriculture, food, tourism, shipping, energy]
+    energy: [gas, oil, hydro]
+    resources: [oil, gas, agriculture, timber]
+    ports: 3
+    airports: 3
+    rail_km: 2200
+    supply_hubs: 2
 indicators:
   gdp_per_capita_usd: 1772
   inflation_annual_bps: 2080
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 198
   life_expectancy_centi_years: 6548
   electricity_use_kwh_pc: 5198
-
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 2000000
@@ -109,9 +165,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/RUS/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

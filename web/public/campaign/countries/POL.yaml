@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 38258629
@@ -43,6 +44,62 @@ parties:
   - name_key: party.pol.uw
     ideology_key: ideology.classical_liberal
     role: opposition
+regions:
+  - name_key: region.pol.mazovia
+    type_key: region.type.voivodeship
+    population: 5070000
+    gdp_share_bps: 2200
+    industry: [finance, services, food, electronics, automotive, logistics]
+    energy: [gas, coal, wind]
+    resources: [agriculture]
+    ports: 0
+    airports: 2
+    rail_km: 3000
+    supply_hubs: 5
+  - name_key: region.pol.silesia
+    type_key: region.type.voivodeship
+    population: 4700000
+    gdp_share_bps: 1300
+    industry: [coal, steel, automotive, machinery, chemicals, energy]
+    energy: [coal, gas]
+    resources: [coal, silver]
+    ports: 0
+    airports: 2
+    rail_km: 3000
+    supply_hubs: 4
+  - name_key: region.pol.greater_poland
+    type_key: region.type.voivodeship
+    population: 3360000
+    gdp_share_bps: 950
+    industry: [automotive, machinery, food, timber, agriculture]
+    energy: [coal, gas, wind]
+    resources: [agriculture, coal, timber]
+    ports: 1
+    airports: 2
+    rail_km: 2700
+    supply_hubs: 3
+  - name_key: region.pol.lesser_poland
+    type_key: region.type.voivodeship
+    population: 3250000
+    gdp_share_bps: 850
+    industry: [machinery, services, tourism, food, chemicals]
+    energy: [coal, hydro, gas]
+    resources: [coal, agriculture, timber]
+    ports: 0
+    airports: 2
+    rail_km: 2000
+    supply_hubs: 3
+  - name_key: region.pol.lower_silesia
+    type_key: region.type.voivodeship
+    population: 2980000
+    gdp_share_bps: 800
+    industry: [automotive, electronics, machinery, mining, energy]
+    energy: [coal, gas, hydro]
+    resources: [copper, coal, timber, agriculture]
+    ports: 0
+    airports: 2
+    rail_km: 2200
+    supply_hubs: 3
 indicators:
   gdp_per_capita_usd: 4521
   inflation_annual_bps: 990
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 729
   life_expectancy_centi_years: 7375
   electricity_use_kwh_pc: 3256
-
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 250000
@@ -101,9 +157,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/POL/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

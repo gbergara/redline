@@ -24,7 +24,9 @@
     "e2e:startup": "node test/startup-e2e.mjs",
     "campaign:worldbank": "node scripts/campaign/import-worldbank.mjs",
     "campaign:worldbank:refresh": "node scripts/campaign/import-worldbank.mjs --refresh",
-    "campaign:worldbank:check": "node scripts/campaign/import-worldbank.mjs --check"
+    "campaign:worldbank:check": "node scripts/campaign/import-worldbank.mjs --check",
+    "campaign:regions": "node scripts/campaign/import-regions.mjs",
+    "campaign:regions:check": "node scripts/campaign/import-regions.mjs --check"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

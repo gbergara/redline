@@ -14,20 +14,20 @@ or roster and regenerate. Narrative coverage notes live in `docs/research/covera
 Statuses: `verified` (checked against a cited public source) · `estimated` (rounded public-data
 estimate) · `projected` (gameplay value chosen for balance) · `missing` (not modelled).
 
-| Country | borders | government | population | gdp | indicators | budget | inventory | formations | equipment_stats | designers | research | intelligence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **USA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **RUS** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **CHN** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **DEU** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **JPN** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **GBR** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **FRA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **IND** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **BRA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **TUR** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **POL** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **ZAF** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| Country | borders | government | population | gdp | indicators | regions | budget | inventory | formations | equipment_stats | designers | research | intelligence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **USA** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **RUS** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **CHN** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | verified | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
 
 ## 2 · Historical leaders on the scenario start date
 
@@ -80,9 +80,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 4
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/USA/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### RUS — country.RUS
 
@@ -91,9 +92,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/RUS/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### CHN — country.CHN
 
@@ -102,9 +104,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### DEU — country.DEU
 
@@ -113,9 +116,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/DEU/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### JPN — country.JPN
 
@@ -124,9 +128,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/JPN/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### GBR — country.GBR
 
@@ -135,9 +140,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/GBR/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### FRA — country.FRA
 
@@ -146,9 +152,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/FRA/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### IND — country.IND
 
@@ -157,9 +164,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### BRA — country.BRA
 
@@ -168,9 +176,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/BRA/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### TUR — country.TUR
 
@@ -179,9 +188,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 3
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### POL — country.POL
 
@@ -190,9 +200,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/POL/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ### ZAF — country.ZAF
 
@@ -201,9 +212,10 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - Formations: 2
 - Sources:
   - [verified] Natural Earth 1:50m (borders)
-  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/ZAF/indicator?date=2000
+  - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
+  - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
 
 ## 4 · Coverage by domain
 
@@ -222,10 +234,11 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 
 - **Playable scope:** 12 powers have authored campaign baselines. The other 181 polities in the
   Natural Earth world map are cartographic context only until they receive country packs.
-- **Subnational geography:** `content/world/core.world.toml` contains 1,268 authored map states,
-  currently generated by the deterministic `dzygar_data::mapgen` fallback rather than a
-  sourced population/industry/energy/infrastructure dataset. State-level historical import is
-  an explicit follow-up; the UI does not present those state rows as verified statistics.
+- **Subnational geography:** each playable power now carries five selected major regions with
+  populated/industrial/energy/resource estimates (`regions-2000.json`, `import-regions.mjs`),
+  explicitly status `estimated` and not verified. They are not exhaustive; `content/world/core.world.toml`
+  still contains 1,268 map states from the deterministic `dzygar_data::mapgen` fallback rather than
+  a sourced state-by-state dataset.
 - **Macro-to-base-engine bridge:** the campaign systems ledger consumes country pack start values
   (budget, procurement, formations, research, industry capacity). The base world simulation keeps
   its calibrated 64-bit fixed-point country arena (`World::scenario_s12`), so HUD macro figures

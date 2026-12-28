@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 1057922733
@@ -43,6 +44,62 @@ parties:
   - name_key: party.ind.sp
     ideology_key: ideology.social_democracy
     role: opposition
+regions:
+  - name_key: region.ind.uttar_pradesh
+    type_key: region.type.state
+    population: 166200000
+    gdp_share_bps: 800
+    industry: [agriculture, food, textiles, machinery, chemicals]
+    energy: [coal, hydro, nuclear, solar]
+    resources: [agriculture, coal]
+    ports: 0
+    airports: 6
+    rail_km: 9000
+    supply_hubs: 4
+  - name_key: region.ind.maharashtra
+    type_key: region.type.state
+    population: 96880000
+    gdp_share_bps: 1300
+    industry: [finance, services, automotive, chemicals, textiles, machinery]
+    energy: [coal, gas, hydro, nuclear, wind]
+    resources: [coal, agriculture, oil, gas]
+    ports: 4
+    airports: 6
+    rail_km: 5500
+    supply_hubs: 5
+  - name_key: region.ind.west_bengal
+    type_key: region.type.state
+    population: 80180000
+    gdp_share_bps: 650
+    industry: [steel, textiles, agriculture, shipping, chemicals]
+    energy: [coal, hydro, gas]
+    resources: [coal, agriculture, fisheries]
+    ports: 3
+    airports: 3
+    rail_km: 4000
+    supply_hubs: 3
+  - name_key: region.ind.tamil_nadu
+    type_key: region.type.state
+    population: 62410000
+    gdp_share_bps: 750
+    industry: [automotive, electronics, textiles, machinery, services]
+    energy: [coal, nuclear, wind, hydro]
+    resources: [agriculture, fisheries, timber]
+    ports: 4
+    airports: 4
+    rail_km: 4000
+    supply_hubs: 4
+  - name_key: region.ind.gujarat
+    type_key: region.type.state
+    population: 50670000
+    gdp_share_bps: 700
+    industry: [chemicals, pharma, textiles, shipping, machinery]
+    energy: [coal, gas, nuclear, solar, wind]
+    resources: [oil, gas, agriculture]
+    ports: 6
+    airports: 4
+    rail_km: 4000
+    supply_hubs: 4
 indicators:
   gdp_per_capita_usd: 443
   inflation_annual_bps: 401
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 53
   life_expectancy_centi_years: 6275
   electricity_use_kwh_pc: 385
-
 military:
   doctrine_key: doctrine.continental
   reserve_personnel: 500000
@@ -112,9 +168,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

@@ -115,6 +115,30 @@ async function refreshSnapshot() {
   return snapshot;
 }
 
+
+function removeTopBlock(text, header) {
+  const marker = `\n${header}:\n`;
+  const start = text.indexOf(marker);
+  if (start < 0) return text;
+  let pos = start + marker.length;
+  while (pos < text.length) {
+    const nl = text.indexOf('\n', pos);
+    if (nl < 0) return text.slice(0, start);
+    const line = text.slice(pos, nl);
+    if (line.length > 0 && !line.startsWith(' ')) {
+      return text.slice(0, start) + '\n' + text.slice(pos);
+    }
+    pos = nl + 1;
+  }
+  return text.slice(0, start);
+}
+function insertBeforeTopBlock(text, nextHeader, block) {
+  const marker = `\n${nextHeader}:\n`;
+  const idx = text.indexOf(marker);
+  if (idx < 0) throw new Error(`missing ${nextHeader} block`);
+  return text.slice(0, idx + 1) + block + text.slice(idx + 1);
+}
+
 function parseSources(text) {
   const idx = text.indexOf('\nsources:\n');
   if (idx < 0) return null;
@@ -122,6 +146,20 @@ function parseSources(text) {
   const block = text.slice(idx + '\nsources:\n'.length);
   const entries = [...block.matchAll(/^  - ref: "(.*)"\n    status: (\w+)\s*$/gm)].map((m) => ({ ref: m[1], status: m[2] }));
   return { head, entries };
+}
+
+
+function sourceRank(ref) {
+  if (/Natural Earth/.test(ref)) return 0;
+  if (/Heads of state/.test(ref)) return 1;
+  if (/World Bank API/.test(ref)) return 2;
+  if (/Regional baselines/.test(ref)) return 3;
+  if (/Gameplay ledger/.test(ref)) return 4;
+  return 5;
+}
+function renderSources(entries) {
+  const sorted = [...entries].sort((a, b) => sourceRank(a.ref) - sourceRank(b.ref) || a.ref.localeCompare(b.ref));
+  return sorted.map((e) => `  - ref: ${JSON.stringify(e.ref)}\n    status: ${e.status}`).join('\n');
 }
 
 function applyToYaml(text, tag, row) {
@@ -143,18 +181,16 @@ function applyToYaml(text, tag, row) {
   if (/^  indicators: \w+$/m.test(block)) block = block.replace(/^  indicators: \w+$/m, '  indicators: verified');
   else block = `${block.trimEnd()}\n  indicators: verified\n`;
   out = out.slice(0, statusIdx) + block + out.slice(startIdx);
-  // indicators block before military
-  out = out.replace(/\n*indicators:\n(?:  [^\n]+\n)*\n*/g, '\n');
-  const indBlock = `\nindicators:\n${INDICATORS.map((i) => `  ${i.key}: ${packed[i.key]}`).join('\n')}\n`;
-  const milIdx = out.indexOf('\nmilitary:\n');
-  if (milIdx < 0) throw new Error(`${tag}: missing military block`);
-  out = out.slice(0, milIdx) + indBlock + out.slice(milIdx);
+  // indicators block before military (canonical: no blank line between party/region/indicator/military blocks)
+  out = removeTopBlock(out, 'indicators');
+  const indBlock = `indicators:\n${INDICATORS.map((i) => `  ${i.key}: ${packed[i.key]}`).join('\n')}\n`;
+  out = insertBeforeTopBlock(out, 'military', indBlock);
   // sources: keep non-World-Bank/Census provenance, append verified World Bank API reference
   const parsed = parseSources(out);
   if (!parsed) throw new Error(`${tag}: missing sources block`);
   const kept = parsed.entries.filter((e) => !/World Bank|Rosstat|US Census Bureau/i.test(e.ref));
   kept.push({ ref: SOURCE_REF_INDICATORS(tag), status: 'verified' });
-  return `${parsed.head}\nsources:\n${kept.map((e) => `  - ref: ${JSON.stringify(e.ref)}\n    status: ${e.status}`).join('\n')}\n`;
+  return `${parsed.head}\nsources:\n${renderSources(kept)}\n`;
 }
 
 async function main() {

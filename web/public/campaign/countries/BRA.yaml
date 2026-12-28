@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 174018282
@@ -43,6 +44,62 @@ parties:
   - name_key: party.bra.pmdb
     ideology_key: ideology.one_nation
     role: opposition
+regions:
+  - name_key: region.bra.sao_paulo
+    type_key: region.type.state
+    population: 37030000
+    gdp_share_bps: 3200
+    industry: [finance, automotive, aerospace, machinery, agriculture, chemicals]
+    energy: [hydro, nuclear, gas, biomass]
+    resources: [agriculture, hydro]
+    ports: 2
+    airports: 7
+    rail_km: 5000
+    supply_hubs: 5
+  - name_key: region.bra.rio_de_janeiro
+    type_key: region.type.state
+    population: 14390000
+    gdp_share_bps: 1100
+    industry: [oil, gas, finance, tourism, services, steel]
+    energy: [hydro, gas, nuclear]
+    resources: [oil, gas, fisheries]
+    ports: 3
+    airports: 3
+    rail_km: 1500
+    supply_hubs: 4
+  - name_key: region.bra.minas_gerais
+    type_key: region.type.state
+    population: 17890000
+    gdp_share_bps: 900
+    industry: [mining, steel, automotive, agriculture, machinery]
+    energy: [hydro, biomass, solar]
+    resources: [iron, gold, bauxite, agriculture]
+    ports: 0
+    airports: 5
+    rail_km: 4000
+    supply_hubs: 3
+  - name_key: region.bra.bahia
+    type_key: region.type.state
+    population: 13070000
+    gdp_share_bps: 450
+    industry: [chemicals, agriculture, textiles, tourism, services]
+    energy: [hydro, gas, wind]
+    resources: [oil, gas, agriculture, copper]
+    ports: 5
+    airports: 4
+    rail_km: 2000
+    supply_hubs: 3
+  - name_key: region.bra.rio_grande_do_sul
+    type_key: region.type.state
+    population: 10180000
+    gdp_share_bps: 650
+    industry: [agriculture, food, machinery, automotive, textiles]
+    energy: [hydro, wind, biomass, coal]
+    resources: [agriculture, coal, hydro]
+    ports: 3
+    airports: 4
+    rail_km: 2500
+    supply_hubs: 3
 indicators:
   gdp_per_capita_usd: 3767
   inflation_annual_bps: 704
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 287
   life_expectancy_centi_years: 6958
   electricity_use_kwh_pc: 1906
-
 military:
   doctrine_key: doctrine.defensive
   reserve_personnel: 400000
@@ -98,9 +154,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/BRA/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

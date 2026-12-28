@@ -478,6 +478,32 @@ pub struct CountryFormationDef {
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct RegionDef {
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub type_key: String,
+    #[serde(default)]
+    pub population: i64,
+    #[serde(default)]
+    pub gdp_share_bps: i64,
+    #[serde(default)]
+    pub industry: Vec<String>,
+    #[serde(default)]
+    pub energy: Vec<String>,
+    #[serde(default)]
+    pub resources: Vec<String>,
+    #[serde(default)]
+    pub ports: i64,
+    #[serde(default)]
+    pub airports: i64,
+    #[serde(default)]
+    pub rail_km: i64,
+    #[serde(default)]
+    pub supply_hubs: i64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct PartyDef {
     #[serde(default)]
     pub name_key: String,
@@ -502,6 +528,8 @@ pub struct CountryDef {
     pub indicators: BTreeMap<String, i64>,
     #[serde(default)]
     pub parties: Vec<PartyDef>,
+    #[serde(default)]
+    pub regions: Vec<RegionDef>,
     #[serde(default)]
     pub start: CountryStart,
     #[serde(default)]

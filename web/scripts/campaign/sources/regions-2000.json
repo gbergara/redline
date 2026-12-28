@@ -1,0 +1,1631 @@
+{
+  "schema": 1,
+  "source": "Public census and statistical yearbook estimates (2000) plus rounded scenario allocations",
+  "note": "All regional values are estimates for gameplay baselines, not verified statistics. gdp_share_bps is the estimated share of national GDP (10000 = 100%); selected major regions are not exhaustive.",
+  "year": 2000,
+  "countries": {
+    "USA": [
+      {
+        "name_key": "region.usa.california",
+        "type_key": "region.type.state",
+        "population": 33871648,
+        "gdp_share_bps": 1320,
+        "industry": [
+          "tech",
+          "finance",
+          "agriculture",
+          "aerospace",
+          "tourism"
+        ],
+        "energy": [
+          "oil",
+          "gas",
+          "hydro",
+          "solar",
+          "nuclear"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture",
+          "timber"
+        ],
+        "ports": 11,
+        "airports": 27,
+        "rail_km": 10000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.usa.texas",
+        "type_key": "region.type.state",
+        "population": 20851820,
+        "gdp_share_bps": 780,
+        "industry": [
+          "energy",
+          "aerospace",
+          "electronics",
+          "chemicals",
+          "agriculture"
+        ],
+        "energy": [
+          "oil",
+          "gas",
+          "wind",
+          "nuclear"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture"
+        ],
+        "ports": 10,
+        "airports": 24,
+        "rail_km": 16000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.usa.new_york",
+        "type_key": "region.type.state",
+        "population": 18976457,
+        "gdp_share_bps": 870,
+        "industry": [
+          "finance",
+          "services",
+          "pharma",
+          "tech"
+        ],
+        "energy": [
+          "gas",
+          "hydro",
+          "nuclear",
+          "wind"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 3,
+        "airports": 16,
+        "rail_km": 6400,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.usa.florida",
+        "type_key": "region.type.state",
+        "population": 15982378,
+        "gdp_share_bps": 480,
+        "industry": [
+          "tourism",
+          "aerospace",
+          "agriculture",
+          "services",
+          "shipping"
+        ],
+        "energy": [
+          "gas",
+          "solar",
+          "nuclear"
+        ],
+        "resources": [
+          "agriculture",
+          "phosphate"
+        ],
+        "ports": 15,
+        "airports": 22,
+        "rail_km": 4000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.usa.illinois",
+        "type_key": "region.type.state",
+        "population": 12419293,
+        "gdp_share_bps": 520,
+        "industry": [
+          "machinery",
+          "finance",
+          "food",
+          "chemicals",
+          "steel"
+        ],
+        "energy": [
+          "coal",
+          "nuclear",
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "coal",
+          "agriculture"
+        ],
+        "ports": 2,
+        "airports": 12,
+        "rail_km": 13000,
+        "supply_hubs": 3
+      }
+    ],
+    "RUS": [
+      {
+        "name_key": "region.rus.moscow",
+        "type_key": "region.type.region",
+        "population": 10038254,
+        "gdp_share_bps": 2100,
+        "industry": [
+          "finance",
+          "services",
+          "tech",
+          "machinery"
+        ],
+        "energy": [
+          "gas",
+          "nuclear",
+          "oil"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 4,
+        "rail_km": 1200,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.rus.saint_petersburg",
+        "type_key": "region.type.region",
+        "population": 4661219,
+        "gdp_share_bps": 550,
+        "industry": [
+          "machinery",
+          "shipping",
+          "defense",
+          "services"
+        ],
+        "energy": [
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "timber",
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 650,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.rus.moscow_oblast",
+        "type_key": "region.type.oblast",
+        "population": 6618538,
+        "gdp_share_bps": 650,
+        "industry": [
+          "aerospace",
+          "machinery",
+          "chemicals",
+          "food",
+          "defense"
+        ],
+        "energy": [
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 3,
+        "rail_km": 2300,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.rus.sverdlovsk_oblast",
+        "type_key": "region.type.oblast",
+        "population": 4486214,
+        "gdp_share_bps": 520,
+        "industry": [
+          "steel",
+          "machinery",
+          "mining",
+          "defense",
+          "chemicals"
+        ],
+        "energy": [
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "iron",
+          "copper",
+          "gold",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 3500,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.rus.krasnodar_krai",
+        "type_key": "region.type.region",
+        "population": 5125000,
+        "gdp_share_bps": 460,
+        "industry": [
+          "agriculture",
+          "food",
+          "tourism",
+          "shipping",
+          "energy"
+        ],
+        "energy": [
+          "gas",
+          "oil",
+          "hydro"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture",
+          "timber"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 2200,
+        "supply_hubs": 2
+      }
+    ],
+    "CHN": [
+      {
+        "name_key": "region.chn.guangdong",
+        "type_key": "region.type.province",
+        "population": 86420000,
+        "gdp_share_bps": 1100,
+        "industry": [
+          "electronics",
+          "textiles",
+          "machinery",
+          "chemicals",
+          "shipping"
+        ],
+        "energy": [
+          "coal",
+          "nuclear",
+          "hydro"
+        ],
+        "resources": [
+          "timber",
+          "fisheries",
+          "agriculture"
+        ],
+        "ports": 8,
+        "airports": 10,
+        "rail_km": 3500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.chn.jiangsu",
+        "type_key": "region.type.province",
+        "population": 74380000,
+        "gdp_share_bps": 950,
+        "industry": [
+          "electronics",
+          "machinery",
+          "textiles",
+          "chemicals",
+          "steel"
+        ],
+        "energy": [
+          "coal",
+          "nuclear",
+          "wind"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 6,
+        "airports": 9,
+        "rail_km": 2500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.chn.shandong",
+        "type_key": "region.type.province",
+        "population": 90790000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "agriculture",
+          "food",
+          "machinery",
+          "chemicals",
+          "energy"
+        ],
+        "energy": [
+          "coal",
+          "oil",
+          "wind"
+        ],
+        "resources": [
+          "coal",
+          "oil",
+          "gold",
+          "agriculture"
+        ],
+        "ports": 7,
+        "airports": 10,
+        "rail_km": 3500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.chn.henan",
+        "type_key": "region.type.province",
+        "population": 92560000,
+        "gdp_share_bps": 550,
+        "industry": [
+          "agriculture",
+          "food",
+          "machinery",
+          "textiles",
+          "energy"
+        ],
+        "energy": [
+          "coal",
+          "hydro"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "bauxite"
+        ],
+        "ports": 0,
+        "airports": 5,
+        "rail_km": 4000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.chn.sichuan",
+        "type_key": "region.type.province",
+        "population": 83290000,
+        "gdp_share_bps": 480,
+        "industry": [
+          "machinery",
+          "electronics",
+          "aerospace",
+          "agriculture",
+          "food"
+        ],
+        "energy": [
+          "hydro",
+          "gas",
+          "coal"
+        ],
+        "resources": [
+          "gas",
+          "agriculture",
+          "timber",
+          "rare_earths"
+        ],
+        "ports": 1,
+        "airports": 8,
+        "rail_km": 3000,
+        "supply_hubs": 3
+      }
+    ],
+    "DEU": [
+      {
+        "name_key": "region.deu.north_rhine_westphalia",
+        "type_key": "region.type.land",
+        "population": 18010000,
+        "gdp_share_bps": 2200,
+        "industry": [
+          "steel",
+          "chemicals",
+          "machinery",
+          "energy",
+          "logistics"
+        ],
+        "energy": [
+          "coal",
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "coal",
+          "agriculture"
+        ],
+        "ports": 4,
+        "airports": 6,
+        "rail_km": 5000,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.deu.bavaria",
+        "type_key": "region.type.land",
+        "population": 12230000,
+        "gdp_share_bps": 1800,
+        "industry": [
+          "automotive",
+          "electronics",
+          "machinery",
+          "aerospace",
+          "finance"
+        ],
+        "energy": [
+          "nuclear",
+          "hydro",
+          "gas",
+          "solar"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 5,
+        "rail_km": 6500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.deu.baden_wurttemberg",
+        "type_key": "region.type.land",
+        "population": 10600000,
+        "gdp_share_bps": 1500,
+        "industry": [
+          "automotive",
+          "machinery",
+          "electronics",
+          "tech"
+        ],
+        "energy": [
+          "nuclear",
+          "hydro",
+          "wind"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 4,
+        "rail_km": 4000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.deu.lower_saxony",
+        "type_key": "region.type.land",
+        "population": 7960000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "automotive",
+          "agriculture",
+          "energy",
+          "chemicals",
+          "aerospace"
+        ],
+        "energy": [
+          "wind",
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture"
+        ],
+        "ports": 5,
+        "airports": 4,
+        "rail_km": 4500,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.deu.hesse",
+        "type_key": "region.type.land",
+        "population": 6070000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "finance",
+          "chemicals",
+          "pharma",
+          "automotive",
+          "services"
+        ],
+        "energy": [
+          "gas",
+          "nuclear",
+          "wind"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 3,
+        "rail_km": 3000,
+        "supply_hubs": 3
+      }
+    ],
+    "JPN": [
+      {
+        "name_key": "region.jpn.tokyo",
+        "type_key": "region.type.prefecture",
+        "population": 12060000,
+        "gdp_share_bps": 1800,
+        "industry": [
+          "finance",
+          "services",
+          "tech",
+          "electronics"
+        ],
+        "energy": [
+          "gas",
+          "nuclear",
+          "oil"
+        ],
+        "resources": [
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 1000,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.jpn.osaka",
+        "type_key": "region.type.prefecture",
+        "population": 8800000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "machinery",
+          "electronics",
+          "chemicals",
+          "services",
+          "shipping"
+        ],
+        "energy": [
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 1200,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.jpn.aichi",
+        "type_key": "region.type.prefecture",
+        "population": 7040000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "automotive",
+          "aerospace",
+          "machinery",
+          "electronics"
+        ],
+        "energy": [
+          "gas",
+          "solar",
+          "nuclear"
+        ],
+        "resources": [
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 1800,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.jpn.kanagawa",
+        "type_key": "region.type.prefecture",
+        "population": 8490000,
+        "gdp_share_bps": 800,
+        "industry": [
+          "machinery",
+          "electronics",
+          "chemicals",
+          "shipping",
+          "defense"
+        ],
+        "energy": [
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 1,
+        "rail_km": 1200,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.jpn.hokkaido",
+        "type_key": "region.type.prefecture",
+        "population": 5680000,
+        "gdp_share_bps": 400,
+        "industry": [
+          "agriculture",
+          "food",
+          "tourism",
+          "machinery",
+          "timber"
+        ],
+        "energy": [
+          "hydro",
+          "wind",
+          "coal"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "timber",
+          "fisheries"
+        ],
+        "ports": 5,
+        "airports": 4,
+        "rail_km": 2500,
+        "supply_hubs": 2
+      }
+    ],
+    "GBR": [
+      {
+        "name_key": "region.gbr.greater_london",
+        "type_key": "region.type.region",
+        "population": 7170000,
+        "gdp_share_bps": 1900,
+        "industry": [
+          "finance",
+          "services",
+          "tech",
+          "pharma"
+        ],
+        "energy": [
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 1,
+        "airports": 3,
+        "rail_km": 1500,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.gbr.south_east_england",
+        "type_key": "region.type.region",
+        "population": 8000000,
+        "gdp_share_bps": 1600,
+        "industry": [
+          "services",
+          "tech",
+          "aerospace",
+          "automotive",
+          "pharma"
+        ],
+        "energy": [
+          "wind",
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 3500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.gbr.north_west_england",
+        "type_key": "region.type.region",
+        "population": 6730000,
+        "gdp_share_bps": 1000,
+        "industry": [
+          "machinery",
+          "chemicals",
+          "services",
+          "aerospace",
+          "energy"
+        ],
+        "energy": [
+          "wind",
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 3000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.gbr.scotland",
+        "type_key": "region.type.region",
+        "population": 5060000,
+        "gdp_share_bps": 850,
+        "industry": [
+          "energy",
+          "finance",
+          "services",
+          "shipping",
+          "tech"
+        ],
+        "energy": [
+          "oil",
+          "gas",
+          "wind",
+          "nuclear",
+          "hydro"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "fisheries",
+          "hydro"
+        ],
+        "ports": 8,
+        "airports": 5,
+        "rail_km": 2600,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.gbr.west_midlands",
+        "type_key": "region.type.region",
+        "population": 5270000,
+        "gdp_share_bps": 750,
+        "industry": [
+          "automotive",
+          "aerospace",
+          "machinery",
+          "services",
+          "food"
+        ],
+        "energy": [
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 2400,
+        "supply_hubs": 3
+      }
+    ],
+    "FRA": [
+      {
+        "name_key": "region.fra.ile_de_france",
+        "type_key": "region.type.region",
+        "population": 10950000,
+        "gdp_share_bps": 2800,
+        "industry": [
+          "finance",
+          "services",
+          "tech",
+          "aerospace",
+          "pharma"
+        ],
+        "energy": [
+          "gas",
+          "nuclear",
+          "wind"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 1,
+        "airports": 3,
+        "rail_km": 2500,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.fra.rhone_alpes",
+        "type_key": "region.type.region",
+        "population": 5650000,
+        "gdp_share_bps": 1000,
+        "industry": [
+          "machinery",
+          "chemicals",
+          "automotive",
+          "services",
+          "food"
+        ],
+        "energy": [
+          "nuclear",
+          "hydro",
+          "gas"
+        ],
+        "resources": [
+          "hydro",
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 3,
+        "rail_km": 3200,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.fra.provence_alpes_cote_azur",
+        "type_key": "region.type.region",
+        "population": 4510000,
+        "gdp_share_bps": 750,
+        "industry": [
+          "tourism",
+          "aerospace",
+          "services",
+          "chemicals",
+          "shipping"
+        ],
+        "energy": [
+          "nuclear",
+          "hydro",
+          "solar"
+        ],
+        "resources": [
+          "agriculture",
+          "fisheries"
+        ],
+        "ports": 3,
+        "airports": 4,
+        "rail_km": 2000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.fra.nord_pas_de_calais",
+        "type_key": "region.type.region",
+        "population": 3990000,
+        "gdp_share_bps": 500,
+        "industry": [
+          "steel",
+          "machinery",
+          "chemicals",
+          "logistics",
+          "food"
+        ],
+        "energy": [
+          "wind",
+          "nuclear",
+          "gas"
+        ],
+        "resources": [
+          "coal",
+          "agriculture"
+        ],
+        "ports": 4,
+        "airports": 1,
+        "rail_km": 1800,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.fra.aquitaine",
+        "type_key": "region.type.region",
+        "population": 2910000,
+        "gdp_share_bps": 450,
+        "industry": [
+          "aerospace",
+          "agriculture",
+          "food",
+          "tourism",
+          "machinery"
+        ],
+        "energy": [
+          "hydro",
+          "gas",
+          "solar"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "timber",
+          "agriculture"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 1800,
+        "supply_hubs": 2
+      }
+    ],
+    "IND": [
+      {
+        "name_key": "region.ind.uttar_pradesh",
+        "type_key": "region.type.state",
+        "population": 166200000,
+        "gdp_share_bps": 800,
+        "industry": [
+          "agriculture",
+          "food",
+          "textiles",
+          "machinery",
+          "chemicals"
+        ],
+        "energy": [
+          "coal",
+          "hydro",
+          "nuclear",
+          "solar"
+        ],
+        "resources": [
+          "agriculture",
+          "coal"
+        ],
+        "ports": 0,
+        "airports": 6,
+        "rail_km": 9000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.ind.maharashtra",
+        "type_key": "region.type.state",
+        "population": 96880000,
+        "gdp_share_bps": 1300,
+        "industry": [
+          "finance",
+          "services",
+          "automotive",
+          "chemicals",
+          "textiles",
+          "machinery"
+        ],
+        "energy": [
+          "coal",
+          "gas",
+          "hydro",
+          "nuclear",
+          "wind"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "oil",
+          "gas"
+        ],
+        "ports": 4,
+        "airports": 6,
+        "rail_km": 5500,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.ind.west_bengal",
+        "type_key": "region.type.state",
+        "population": 80180000,
+        "gdp_share_bps": 650,
+        "industry": [
+          "steel",
+          "textiles",
+          "agriculture",
+          "shipping",
+          "chemicals"
+        ],
+        "energy": [
+          "coal",
+          "hydro",
+          "gas"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "fisheries"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 4000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.ind.tamil_nadu",
+        "type_key": "region.type.state",
+        "population": 62410000,
+        "gdp_share_bps": 750,
+        "industry": [
+          "automotive",
+          "electronics",
+          "textiles",
+          "machinery",
+          "services"
+        ],
+        "energy": [
+          "coal",
+          "nuclear",
+          "wind",
+          "hydro"
+        ],
+        "resources": [
+          "agriculture",
+          "fisheries",
+          "timber"
+        ],
+        "ports": 4,
+        "airports": 4,
+        "rail_km": 4000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.ind.gujarat",
+        "type_key": "region.type.state",
+        "population": 50670000,
+        "gdp_share_bps": 700,
+        "industry": [
+          "chemicals",
+          "pharma",
+          "textiles",
+          "shipping",
+          "machinery"
+        ],
+        "energy": [
+          "coal",
+          "gas",
+          "nuclear",
+          "solar",
+          "wind"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture"
+        ],
+        "ports": 6,
+        "airports": 4,
+        "rail_km": 4000,
+        "supply_hubs": 4
+      }
+    ],
+    "BRA": [
+      {
+        "name_key": "region.bra.sao_paulo",
+        "type_key": "region.type.state",
+        "population": 37030000,
+        "gdp_share_bps": 3200,
+        "industry": [
+          "finance",
+          "automotive",
+          "aerospace",
+          "machinery",
+          "agriculture",
+          "chemicals"
+        ],
+        "energy": [
+          "hydro",
+          "nuclear",
+          "gas",
+          "biomass"
+        ],
+        "resources": [
+          "agriculture",
+          "hydro"
+        ],
+        "ports": 2,
+        "airports": 7,
+        "rail_km": 5000,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.bra.rio_de_janeiro",
+        "type_key": "region.type.state",
+        "population": 14390000,
+        "gdp_share_bps": 1100,
+        "industry": [
+          "oil",
+          "gas",
+          "finance",
+          "tourism",
+          "services",
+          "steel"
+        ],
+        "energy": [
+          "hydro",
+          "gas",
+          "nuclear"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "fisheries"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 1500,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.bra.minas_gerais",
+        "type_key": "region.type.state",
+        "population": 17890000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "mining",
+          "steel",
+          "automotive",
+          "agriculture",
+          "machinery"
+        ],
+        "energy": [
+          "hydro",
+          "biomass",
+          "solar"
+        ],
+        "resources": [
+          "iron",
+          "gold",
+          "bauxite",
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 5,
+        "rail_km": 4000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.bra.bahia",
+        "type_key": "region.type.state",
+        "population": 13070000,
+        "gdp_share_bps": 450,
+        "industry": [
+          "chemicals",
+          "agriculture",
+          "textiles",
+          "tourism",
+          "services"
+        ],
+        "energy": [
+          "hydro",
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "oil",
+          "gas",
+          "agriculture",
+          "copper"
+        ],
+        "ports": 5,
+        "airports": 4,
+        "rail_km": 2000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.bra.rio_grande_do_sul",
+        "type_key": "region.type.state",
+        "population": 10180000,
+        "gdp_share_bps": 650,
+        "industry": [
+          "agriculture",
+          "food",
+          "machinery",
+          "automotive",
+          "textiles"
+        ],
+        "energy": [
+          "hydro",
+          "wind",
+          "biomass",
+          "coal"
+        ],
+        "resources": [
+          "agriculture",
+          "coal",
+          "hydro"
+        ],
+        "ports": 3,
+        "airports": 4,
+        "rail_km": 2500,
+        "supply_hubs": 3
+      }
+    ],
+    "TUR": [
+      {
+        "name_key": "region.tur.istanbul",
+        "type_key": "region.type.province",
+        "population": 10020000,
+        "gdp_share_bps": 2300,
+        "industry": [
+          "finance",
+          "services",
+          "textiles",
+          "automotive",
+          "shipping",
+          "food"
+        ],
+        "energy": [
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "fisheries"
+        ],
+        "ports": 4,
+        "airports": 3,
+        "rail_km": 500,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.tur.ankara",
+        "type_key": "region.type.province",
+        "population": 4010000,
+        "gdp_share_bps": 900,
+        "industry": [
+          "services",
+          "defense",
+          "aerospace",
+          "machinery",
+          "electronics"
+        ],
+        "energy": [
+          "gas",
+          "solar"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 1200,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.tur.izmir",
+        "type_key": "region.type.province",
+        "population": 3370000,
+        "gdp_share_bps": 750,
+        "industry": [
+          "textiles",
+          "agriculture",
+          "food",
+          "tourism",
+          "shipping",
+          "machinery"
+        ],
+        "energy": [
+          "gas",
+          "wind",
+          "solar",
+          "geothermal"
+        ],
+        "resources": [
+          "agriculture",
+          "fisheries"
+        ],
+        "ports": 4,
+        "airports": 2,
+        "rail_km": 900,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.tur.bursa",
+        "type_key": "region.type.province",
+        "population": 2130000,
+        "gdp_share_bps": 550,
+        "industry": [
+          "automotive",
+          "textiles",
+          "machinery",
+          "food",
+          "aerospace"
+        ],
+        "energy": [
+          "gas",
+          "hydro",
+          "wind"
+        ],
+        "resources": [
+          "agriculture",
+          "timber"
+        ],
+        "ports": 2,
+        "airports": 1,
+        "rail_km": 600,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.tur.kocaeli",
+        "type_key": "region.type.province",
+        "population": 1210000,
+        "gdp_share_bps": 500,
+        "industry": [
+          "chemicals",
+          "automotive",
+          "steel",
+          "shipping",
+          "energy"
+        ],
+        "energy": [
+          "gas",
+          "oil",
+          "hydro"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 4,
+        "airports": 1,
+        "rail_km": 500,
+        "supply_hubs": 3
+      }
+    ],
+    "POL": [
+      {
+        "name_key": "region.pol.mazovia",
+        "type_key": "region.type.voivodeship",
+        "population": 5070000,
+        "gdp_share_bps": 2200,
+        "industry": [
+          "finance",
+          "services",
+          "food",
+          "electronics",
+          "automotive",
+          "logistics"
+        ],
+        "energy": [
+          "gas",
+          "coal",
+          "wind"
+        ],
+        "resources": [
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 3000,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.pol.silesia",
+        "type_key": "region.type.voivodeship",
+        "population": 4700000,
+        "gdp_share_bps": 1300,
+        "industry": [
+          "coal",
+          "steel",
+          "automotive",
+          "machinery",
+          "chemicals",
+          "energy"
+        ],
+        "energy": [
+          "coal",
+          "gas"
+        ],
+        "resources": [
+          "coal",
+          "silver"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 3000,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.pol.greater_poland",
+        "type_key": "region.type.voivodeship",
+        "population": 3360000,
+        "gdp_share_bps": 950,
+        "industry": [
+          "automotive",
+          "machinery",
+          "food",
+          "timber",
+          "agriculture"
+        ],
+        "energy": [
+          "coal",
+          "gas",
+          "wind"
+        ],
+        "resources": [
+          "agriculture",
+          "coal",
+          "timber"
+        ],
+        "ports": 1,
+        "airports": 2,
+        "rail_km": 2700,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.pol.lesser_poland",
+        "type_key": "region.type.voivodeship",
+        "population": 3250000,
+        "gdp_share_bps": 850,
+        "industry": [
+          "machinery",
+          "services",
+          "tourism",
+          "food",
+          "chemicals"
+        ],
+        "energy": [
+          "coal",
+          "hydro",
+          "gas"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "timber"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 2000,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.pol.lower_silesia",
+        "type_key": "region.type.voivodeship",
+        "population": 2980000,
+        "gdp_share_bps": 800,
+        "industry": [
+          "automotive",
+          "electronics",
+          "machinery",
+          "mining",
+          "energy"
+        ],
+        "energy": [
+          "coal",
+          "gas",
+          "hydro"
+        ],
+        "resources": [
+          "copper",
+          "coal",
+          "timber",
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 2200,
+        "supply_hubs": 3
+      }
+    ],
+    "ZAF": [
+      {
+        "name_key": "region.zaf.gauteng",
+        "type_key": "region.type.province",
+        "population": 8840000,
+        "gdp_share_bps": 3400,
+        "industry": [
+          "finance",
+          "services",
+          "mining",
+          "automotive",
+          "electronics",
+          "defense"
+        ],
+        "energy": [
+          "coal",
+          "nuclear",
+          "gas"
+        ],
+        "resources": [
+          "gold",
+          "diamonds",
+          "coal"
+        ],
+        "ports": 0,
+        "airports": 3,
+        "rail_km": 2500,
+        "supply_hubs": 5
+      },
+      {
+        "name_key": "region.zaf.kwazulu_natal",
+        "type_key": "region.type.province",
+        "population": 9430000,
+        "gdp_share_bps": 1500,
+        "industry": [
+          "agriculture",
+          "manufacturing",
+          "shipping",
+          "tourism",
+          "mining",
+          "textiles"
+        ],
+        "energy": [
+          "coal",
+          "hydro",
+          "gas"
+        ],
+        "resources": [
+          "coal",
+          "agriculture",
+          "timber",
+          "fisheries"
+        ],
+        "ports": 3,
+        "airports": 3,
+        "rail_km": 2800,
+        "supply_hubs": 4
+      },
+      {
+        "name_key": "region.zaf.western_cape",
+        "type_key": "region.type.province",
+        "population": 4520000,
+        "gdp_share_bps": 1400,
+        "industry": [
+          "finance",
+          "tourism",
+          "agriculture",
+          "services",
+          "shipping",
+          "manufacturing"
+        ],
+        "energy": [
+          "gas",
+          "wind",
+          "solar",
+          "hydro"
+        ],
+        "resources": [
+          "agriculture",
+          "fisheries",
+          "hydro"
+        ],
+        "ports": 3,
+        "airports": 2,
+        "rail_km": 1500,
+        "supply_hubs": 3
+      },
+      {
+        "name_key": "region.zaf.eastern_cape",
+        "type_key": "region.type.province",
+        "population": 6300000,
+        "gdp_share_bps": 700,
+        "industry": [
+          "automotive",
+          "agriculture",
+          "textiles",
+          "manufacturing",
+          "services",
+          "logistics"
+        ],
+        "energy": [
+          "coal",
+          "wind",
+          "hydro"
+        ],
+        "resources": [
+          "agriculture",
+          "timber",
+          "fisheries"
+        ],
+        "ports": 2,
+        "airports": 2,
+        "rail_km": 2000,
+        "supply_hubs": 2
+      },
+      {
+        "name_key": "region.zaf.limpopo",
+        "type_key": "region.type.province",
+        "population": 5270000,
+        "gdp_share_bps": 450,
+        "industry": [
+          "mining",
+          "agriculture",
+          "tourism",
+          "energy",
+          "food"
+        ],
+        "energy": [
+          "coal",
+          "solar",
+          "hydro"
+        ],
+        "resources": [
+          "coal",
+          "diamonds",
+          "platinum",
+          "agriculture"
+        ],
+        "ports": 0,
+        "airports": 2,
+        "rail_km": 1200,
+        "supply_hubs": 2
+      }
+    ]
+  }
+}

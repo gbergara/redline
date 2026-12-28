@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 65425961
@@ -43,6 +44,62 @@ parties:
   - name_key: party.tur.dyp
     ideology_key: ideology.agrarian_conservative
     role: opposition
+regions:
+  - name_key: region.tur.istanbul
+    type_key: region.type.province
+    population: 10020000
+    gdp_share_bps: 2300
+    industry: [finance, services, textiles, automotive, shipping, food]
+    energy: [gas, wind]
+    resources: [fisheries]
+    ports: 4
+    airports: 3
+    rail_km: 500
+    supply_hubs: 5
+  - name_key: region.tur.ankara
+    type_key: region.type.province
+    population: 4010000
+    gdp_share_bps: 900
+    industry: [services, defense, aerospace, machinery, electronics]
+    energy: [gas, solar]
+    resources: [agriculture]
+    ports: 0
+    airports: 2
+    rail_km: 1200
+    supply_hubs: 4
+  - name_key: region.tur.izmir
+    type_key: region.type.province
+    population: 3370000
+    gdp_share_bps: 750
+    industry: [textiles, agriculture, food, tourism, shipping, machinery]
+    energy: [gas, wind, solar, geothermal]
+    resources: [agriculture, fisheries]
+    ports: 4
+    airports: 2
+    rail_km: 900
+    supply_hubs: 3
+  - name_key: region.tur.bursa
+    type_key: region.type.province
+    population: 2130000
+    gdp_share_bps: 550
+    industry: [automotive, textiles, machinery, food, aerospace]
+    energy: [gas, hydro, wind]
+    resources: [agriculture, timber]
+    ports: 2
+    airports: 1
+    rail_km: 600
+    supply_hubs: 3
+  - name_key: region.tur.kocaeli
+    type_key: region.type.province
+    population: 1210000
+    gdp_share_bps: 500
+    industry: [chemicals, automotive, steel, shipping, energy]
+    energy: [gas, oil, hydro]
+    resources: [agriculture]
+    ports: 4
+    airports: 1
+    rail_km: 500
+    supply_hubs: 3
 indicators:
   gdp_per_capita_usd: 4199
   inflation_annual_bps: 5492
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 376
   life_expectancy_centi_years: 7193
   electricity_use_kwh_pc: 1598
-
 military:
   doctrine_key: doctrine.defensive
   reserve_personnel: 500000
@@ -111,9 +167,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

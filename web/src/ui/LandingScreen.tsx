@@ -18,7 +18,7 @@ import { Icon } from './icons';
 import { WorldPicker } from './WorldPicker';
 
 const GROUND = new Set(['mbt', 'ifv', 'spg', 'mlrs', 'sam', 'truck']);
-const DATA_FIELDS = ['borders', 'government', 'population', 'gdp', 'indicators', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+const DATA_FIELDS = ['borders', 'government', 'population', 'gdp', 'indicators', 'regions', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
 
 function difficultyKey(rank: number): string {
   if (rank <= 0) return 'easy';

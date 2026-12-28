@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 1262645000
@@ -43,6 +44,62 @@ parties:
   - name_key: party.chn.rcck
     ideology_key: ideology.social_democracy
     role: aligned
+regions:
+  - name_key: region.chn.guangdong
+    type_key: region.type.province
+    population: 86420000
+    gdp_share_bps: 1100
+    industry: [electronics, textiles, machinery, chemicals, shipping]
+    energy: [coal, nuclear, hydro]
+    resources: [timber, fisheries, agriculture]
+    ports: 8
+    airports: 10
+    rail_km: 3500
+    supply_hubs: 4
+  - name_key: region.chn.jiangsu
+    type_key: region.type.province
+    population: 74380000
+    gdp_share_bps: 950
+    industry: [electronics, machinery, textiles, chemicals, steel]
+    energy: [coal, nuclear, wind]
+    resources: [agriculture]
+    ports: 6
+    airports: 9
+    rail_km: 2500
+    supply_hubs: 4
+  - name_key: region.chn.shandong
+    type_key: region.type.province
+    population: 90790000
+    gdp_share_bps: 900
+    industry: [agriculture, food, machinery, chemicals, energy]
+    energy: [coal, oil, wind]
+    resources: [coal, oil, gold, agriculture]
+    ports: 7
+    airports: 10
+    rail_km: 3500
+    supply_hubs: 4
+  - name_key: region.chn.henan
+    type_key: region.type.province
+    population: 92560000
+    gdp_share_bps: 550
+    industry: [agriculture, food, machinery, textiles, energy]
+    energy: [coal, hydro]
+    resources: [coal, agriculture, bauxite]
+    ports: 0
+    airports: 5
+    rail_km: 4000
+    supply_hubs: 3
+  - name_key: region.chn.sichuan
+    type_key: region.type.province
+    population: 83290000
+    gdp_share_bps: 480
+    industry: [machinery, electronics, aerospace, agriculture, food]
+    energy: [hydro, gas, coal]
+    resources: [gas, agriculture, timber, rare_earths]
+    ports: 1
+    airports: 8
+    rail_km: 3000
+    supply_hubs: 3
 indicators:
   gdp_per_capita_usd: 969
   inflation_annual_bps: 35
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 178
   life_expectancy_centi_years: 7229
   electricity_use_kwh_pc: 993
-
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 800000
@@ -111,9 +167,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

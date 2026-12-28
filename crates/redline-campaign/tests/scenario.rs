@@ -733,6 +733,13 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
             "{tag}: World Bank indicators"
         );
         assert_eq!(country.parties.len(), 4, "{tag}: historical parties");
+        assert_eq!(country.regions.len(), 5, "{tag}: regional baselines");
+        assert!(
+            country
+                .regions
+                .iter()
+                .all(|r| r.population > 0 && r.gdp_share_bps > 0)
+        );
         assert_eq!(
             Some(&country.parties[0].name_key),
             country.government.party_key.as_ref(),

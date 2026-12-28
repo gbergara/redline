@@ -33,8 +33,10 @@ node web/scripts/campaign/validate.mjs --coverage
 node web/scripts/campaign/validate.mjs --selftest
 npm run campaign:coverage --workspace web        # writes docs/research/data-coverage.md
 node web/scripts/campaign/coverage.mjs --check    # CI freshness check
-node web/scripts/campaign/import-worldbank.mjs --refresh  # fetch World Bank 2000 population/GDP, refresh snapshot+YAML
+node web/scripts/campaign/import-worldbank.mjs --refresh  # fetch World Bank 2000 indicators, refresh snapshot+YAML
 node web/scripts/campaign/import-worldbank.mjs --check    # verify YAML matches vendored World Bank snapshot
+node web/scripts/campaign/import-regions.mjs              # write estimated regional baselines from snapshot
+node web/scripts/campaign/import-regions.mjs --check      # verify regional baselines match snapshot
 
 # convert the YAML pack to the JSON payload consumed by the engine (used by tests/tooling)
 node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json
@@ -83,7 +85,7 @@ unit types, templates and offers (`verified|estimated|disputed|projected|example
 | `intelligence` | `funding_levels[]: { level, name_key, daily_cost_cents, success_bonus_bps }`, `missions[]: { id, name_key, description_key, domain, duration_days, cost_cents, exposure_bps, skill }`, `agencies[]: { id, name_key, country }` |
 | `events` | `events[]: { id, name_key, body_key, kind, once, trigger{date_from,date_to,countries[],flags_absent[],conditions[]}, choices[]: { id, label_key, effects[] } }` |
 | `decisions` | `decisions[]: { id, name_key, description_key, available_from, cost_cents, cooldown_days, effects[] }` |
-| `country` | `id`, `tag`, `name_key`, `start_date`, `data_status{borders,government,population,gdp_musd,budget,inventory,formations,equipment_stats,designers,research,intelligence}` (population/gdp verified from World Bank API 2000 snapshot), `start{population,gdp_musd,budget_cents,budget_income_cents_per_day}`, `government{leader,party_key,ideology_key,term_end}`, `indicators{...12 World Bank 2000 fields...}`, `parties[4]{name_key,ideology_key,role: ruling|coalition|opposition|aligned}`, `military{doctrine_key,reserve_personnel,techs[]}`, `designers[]`, `agency`, `inventory.stockpile{}`, `formations[]: { id, name_key, template, equipment{category:{model:qty}}, training?, supply?, fuel? }`, `sources[{ref,status}]` |
+| `country` | `id`, `tag`, `name_key`, `start_date`, `data_status{borders,government,population,gdp_musd,budget,inventory,formations,equipment_stats,designers,research,intelligence}` (population/gdp verified from World Bank API 2000 snapshot), `start{population,gdp_musd,budget_cents,budget_income_cents_per_day}`, `government{leader,party_key,ideology_key,term_end}`, `indicators{...12 World Bank 2000 fields...}`, `parties[4]{name_key,ideology_key,role: ruling|coalition|opposition|aligned}`, `regions[5]{name_key,type_key,population,gdp_share_bps,industry[],energy[],resources[],ports,airports,rail_km,supply_hubs}`, `military{doctrine_key,reserve_personnel,techs[]}`, `designers[]`, `agency`, `inventory.stockpile{}`, `formations[]: { id, name_key, template, equipment{category:{model:qty}}, training?, supply?, fuel? }`, `sources[{ref,status}]` |
 
 ### Effect grammar (events/decisions)
 

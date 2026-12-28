@@ -19,6 +19,7 @@ data_status:
   intelligence: estimated
   government: verified
   indicators: verified
+  regions: estimated
 
 start:
   population: 82211508
@@ -43,6 +44,62 @@ parties:
   - name_key: party.deu.fdp
     ideology_key: ideology.classical_liberal
     role: opposition
+regions:
+  - name_key: region.deu.north_rhine_westphalia
+    type_key: region.type.land
+    population: 18010000
+    gdp_share_bps: 2200
+    industry: [steel, chemicals, machinery, energy, logistics]
+    energy: [coal, gas, wind]
+    resources: [coal, agriculture]
+    ports: 4
+    airports: 6
+    rail_km: 5000
+    supply_hubs: 5
+  - name_key: region.deu.bavaria
+    type_key: region.type.land
+    population: 12230000
+    gdp_share_bps: 1800
+    industry: [automotive, electronics, machinery, aerospace, finance]
+    energy: [nuclear, hydro, gas, solar]
+    resources: [agriculture, timber]
+    ports: 0
+    airports: 5
+    rail_km: 6500
+    supply_hubs: 4
+  - name_key: region.deu.baden_wurttemberg
+    type_key: region.type.land
+    population: 10600000
+    gdp_share_bps: 1500
+    industry: [automotive, machinery, electronics, tech]
+    energy: [nuclear, hydro, wind]
+    resources: [agriculture, timber]
+    ports: 0
+    airports: 4
+    rail_km: 4000
+    supply_hubs: 4
+  - name_key: region.deu.lower_saxony
+    type_key: region.type.land
+    population: 7960000
+    gdp_share_bps: 900
+    industry: [automotive, agriculture, energy, chemicals, aerospace]
+    energy: [wind, gas, nuclear]
+    resources: [oil, gas, agriculture]
+    ports: 5
+    airports: 4
+    rail_km: 4500
+    supply_hubs: 3
+  - name_key: region.deu.hesse
+    type_key: region.type.land
+    population: 6070000
+    gdp_share_bps: 900
+    industry: [finance, chemicals, pharma, automotive, services]
+    energy: [gas, nuclear, wind]
+    resources: [agriculture, timber]
+    ports: 0
+    airports: 3
+    rail_km: 3000
+    supply_hubs: 3
 indicators:
   gdp_per_capita_usd: 23926
   inflation_annual_bps: 144
@@ -56,7 +113,6 @@ indicators:
   internet_users_bps: 3022
   life_expectancy_centi_years: 7793
   electricity_use_kwh_pc: 6635
-
 military:
   doctrine_key: doctrine.maneuver
   reserve_personnel: 300000
@@ -114,9 +170,11 @@ formations:
 sources:
   - ref: "Natural Earth 1:50m (borders)"
     status: verified
-  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
-    status: projected
   - ref: "Heads of state/government, ruling party and major parties as of 1 January 2000 (public record)"
     status: verified
   - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/DEU/indicator?date=2000"
     status: verified
+  - ref: "Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified"
+    status: estimated
+  - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
+    status: projected

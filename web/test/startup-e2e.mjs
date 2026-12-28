@@ -137,6 +137,10 @@ try {
   await page.click('[data-testid="econ-apply-spend"]');
   await page.waitForTimeout(250);
   await shot(page, '03-national-economy');
+  await page.click('[data-testid="national-nav-regions"]');
+  await page.waitForSelector('[data-testid="regions-panel"]');
+  const regText = await page.locator('[data-testid="regions-panel"]').innerText();
+  check((await page.locator('[data-testid^="region-card-"]').count()) === 5 && regText.includes('Bavaria') && regText.includes('not verified'), '4 · Regions tab shows five estimated regional baselines with honest coverage note');
   await page.click('[data-testid="national-close"]');
   await page.waitForSelector('[data-testid="national-center"]', { state: 'detached' });
   await page.click('[data-testid="advance-day"]');
