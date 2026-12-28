@@ -90,14 +90,14 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "dzygar-ai"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
 ]
 
 [[package]]
 name = "dzygar-bench"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-flow",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "dzygar-bridge"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-flow",
@@ -118,14 +118,14 @@ dependencies = [
 
 [[package]]
 name = "dzygar-core"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "xxhash-rust",
 ]
 
 [[package]]
 name = "dzygar-data"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "blake3",
  "dzygar-core",
@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "dzygar-demo"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-flow",
@@ -145,14 +145,14 @@ dependencies = [
 
 [[package]]
 name = "dzygar-events"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
 ]
 
 [[package]]
 name = "dzygar-flow"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-world",
@@ -161,7 +161,7 @@ dependencies = [
 
 [[package]]
 name = "dzygar-proto"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-world",
@@ -169,7 +169,7 @@ dependencies = [
 
 [[package]]
 name = "dzygar-snapshot"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "blake3",
  "zstd",
@@ -177,7 +177,7 @@ dependencies = [
 
 [[package]]
 name = "dzygar-world"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
 ]
@@ -307,7 +307,7 @@ dependencies = [
 
 [[package]]
 name = "redline-ai"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-ai",
  "dzygar-core",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "redline-campaign"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "redline-rules"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-core",
  "dzygar-data",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "redline-tools"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-data",
  "serde_json",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "redline-wasm"
-version = "1.22.0"
+version = "1.23.0"
 dependencies = [
  "dzygar-bridge",
  "dzygar-core",

@@ -2,6 +2,16 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.23.0](https://github.com/gbergara/redline/compare/v1.22.0...v1.23.0) (2026-12-28)
+
+### Features
+
+* **data:** add regional agriculture and military installation baselines ([83bdf1b](https://github.com/gbergara/redline/commit/83bdf1b0eaefc7c707e95200d2bd4bb1f7da3897))
+
+### Performance
+
+* **web:** lazy-load secondary overlays to restore shell headroom ([f38d1c0](https://github.com/gbergara/redline/commit/f38d1c0b63fe0b9e68072318b98d4b4a1e7f9d58))
+
 ## [1.22.0](https://github.com/gbergara/redline/compare/v1.21.0...v1.22.0) (2026-12-28)
 
 ### Features
