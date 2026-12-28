@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.12.0](https://github.com/gbergara/redline/compare/v1.11.0...v1.12.0) (2026-12-28)
+
+### Features
+
+* **gameplay:** add readable battle indicators, guidance and field exercise ([#27](https://github.com/gbergara/redline/issues/27)) ([9b3e67c](https://github.com/gbergara/redline/commit/9b3e67cc7c947765d22645f1e2a056ce20bf2010))
+
 ## [1.11.0](https://github.com/gbergara/redline/compare/v1.10.0...v1.11.0) (2026-12-28)
 
 ### Features
