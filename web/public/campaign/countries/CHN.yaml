@@ -17,6 +17,7 @@ data_status:
   designers: estimated
   research: estimated
   intelligence: estimated
+  government: verified
 start:
   population: 1262000000
   gdp_musd: 1211000
@@ -85,3 +86,5 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified

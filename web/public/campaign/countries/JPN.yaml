@@ -17,6 +17,7 @@ data_status:
   designers: estimated
   research: estimated
   intelligence: estimated
+  government: verified
 start:
   population: 126800000
   gdp_musd: 4970000
@@ -26,7 +27,7 @@ government:
   leader: JPN-leader
   party_key: party.jpn.ldp
   ideology_key: ideology.conservatism
-  term_end: "2001-04-26"
+  term_end: "2000-04-05"
 military:
   doctrine_key: doctrine.defensive
   reserve_personnel: 45000
@@ -86,3 +87,5 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified

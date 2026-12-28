@@ -80,7 +80,7 @@ Fonts: **Barlow**, **Barlow Condensed** and **IBM Plex Mono** under the SIL Open
 
 - **Roster:** 84 original fictional characters across the 12 playable powers (leader, deputy,
   finance, foreign, defence, general, opposition) — `web/scripts/assets/portrait-specs.mjs` →
-  `web/src/campaign/roster.json`. All names, biographies, traits and stats are original Redline fiction.
+  `web/src/campaign/roster.json`. The 12 playable power leaders use public-record names/titles for 1 January 2000 with illustrative fallback busts (no historical likeness is bundled); their traits, stats and biographies remain gameplay fiction. The remaining roster ministers/generals use original Redline fiction. Real portrait assets currently bundled are limited to the separate world-leader set (e.g. Spain/Ukraine).
 - **Art:** each character has a deterministic prompt and seed; masters are generated through
   Pollinations.ai (FLUX), cached under `art/portraits/raw/` and normalised to 768×960 WebP masters
   in `art/portraits/master/` (bottom watermark strip cropped, mild grade). Provenance/seed/sha256

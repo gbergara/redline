@@ -88,3 +88,32 @@ Focus trees, missiles/raids/special projects, satellites/space, resource/energy 
 simulation, weather fronts, convoy/transport capacity in the market, later-year country packs/starts.
 Each deferred item is tracked above with priority and the dependency that
 must land first.
+
+## 5 · Local Millennium Dawn repository audit (2026-12-28)
+
+The user clarified that the authoritative reference checkout is local at
+`/Users/gari/Workspaces/Millennium-Dawn` (GitHub remote
+`MillenniumDawn/Millennium-Dawn`; audit HEAD `63c4372`, 2026-12-26), not GitLab. The checkout is a
+full HOI4 mod source tree (~6.7 GB with art/audio) with its own docs and validation tooling.
+
+| Area | Observed structure / scale | What Redline adopts (clean-room) |
+|---|---|---|
+| Country identity | `common/country_tags/`, `common/countries/`, `history/countries/` (387 files), localisation name lists | Pack schema keeps ISO-like tag, name key, start date and explicit source/status per field |
+| Characters & leaders | `common/characters/`, `common/country_leader/`, `history/countries/*.txt` leader slots | Roster carries id, tag, role, title, traits and portrait key; 12 playable leaders use 1 Jan 2000 public-record names/titles; gameplay stats remain labelled scenario values |
+| Politics | `common/ideas/`, `common/ideologies/`, `common/parties/`, `common/factions/`, `common/laws/` (via `common/`), scripted GUI | Redline keeps its own 24 subideologies, 4 party slots, 23 faction archetypes and 12 laws; pack names the historical ruling party rather than copying MD localisation |
+| Economy & industry | `common/buildings/`, `common/ideas/`, `common/decisions/`, MD economy docs/tooltips | Redline's own fixed-point ledger: taxes, policy rate, spending envelope, debt service, inflation ring, industrial capacity and construction |
+| Military | `history/units/`, `common/unit_types/`, `common/equipment/`, `common/military_industrial_organization/` | Redline pack: 13 equipment categories, 78 models, 13 unit types, templates/revisions, designers/platforms/modules, formations and readiness |
+| Geography | `history/states/` (1,268 state files), `map/`, `common/state_category/` | Natural Earth country polygons now; state-level population/industry/energy import remains an identified gap (see `docs/research/data-coverage.md` §5) |
+| Events & focus | `events/`, `common/decisions/`, `common/national_focus/`, `common/scripted_effects/`, `common/on_actions/` | Redline's dated dispatch/decision/crisis runtime and document event schema, not HOI4 script syntax |
+| Loading & UI | `interface/frontendmainviewbg.gfx`, `gfx/loadingscreens/`, `tools/analysis/loading-screen-system.md` | Own staged boot overlay: engine compile, campaign pack fetch/parse, world build/restore, projection, real progress percentage and error/retry |
+| Local tooling & docs | `.claude/docs/hoi4-data-structures.md`, `loading-screen-system.md`, `oob-design-reference.md`, `tools/validation/`, `tools/generators/` | Used to verify engine concepts (state ownership/controller, order-of-battle hierarchy, loading screens, validation gates); no scripts, prose, localisation or assets were copied |
+
+**Clean-room note.** Redline parses no HOI4/MD script and copies no MD prose, names, localisation
+or assets. Public factual data (office-holders at 1 January 2000, party names, borders,
+rounded population/GDP estimates) is recorded with source/status; gameplay constants remain
+Redline's own FormulaIds in `docs/provenance.md`.
+
+**Reference URLs checked:** local checkout above; public project docs/index at
+`https://millenniumdawn.github.io/Millennium-Dawn/`; GitHub repository
+`https://github.com/MillenniumDawn/Millennium-Dawn`; HOI4 wiki
+`https://hoi4.paradoxwikis.com/` (data structures/console docs also mirrored in the local checkout).

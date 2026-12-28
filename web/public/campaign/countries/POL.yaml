@@ -17,6 +17,7 @@ data_status:
   designers: estimated
   research: estimated
   intelligence: estimated
+  government: verified
 start:
   population: 38600000
   gdp_musd: 172000
@@ -24,9 +25,9 @@ start:
   budget_income_cents_per_day: 520000000
 government:
   leader: POL-leader
-  party_key: party.pol.aws
-  ideology_key: ideology.christian_democracy
-  term_end: "2005-10-23"
+  party_key: party.pol.sld
+  ideology_key: ideology.social_democracy
+  term_end: "2005-12-23"
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 250000
@@ -75,3 +76,5 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified

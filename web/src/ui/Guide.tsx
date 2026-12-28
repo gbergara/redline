@@ -9,11 +9,7 @@ import type { MirrorState, MirrorStore } from '../sim/mirror';
 import type { CampaignProjection, CountrySystemsView, OfferView } from '../campaign/systems/types';
 import { sound } from '../audio/sound';
 import { uiStore, useUi, type LeftSection } from './uiState';
-import { listSaves, readSave } from '../saves/db';
 import { Icon } from './icons';
-import { BrandMark } from './brandMark';
-import { SoundSettings } from './SoundSettings';
-import { Flag } from './Flag';
 
 interface Chapter { id: string; titleKey: string; bodyKeys: string[]; links?: Array<{ section: LeftSection; key: string }> }
 
@@ -134,106 +130,6 @@ function GuideModal() {
           </section>
         </div>
         <footer className="guide-foot muted small">{t('guide.foot', { chapter: t(active.titleKey) })}</footer>
-      </div>
-    </div>
-  );
-}
-
-/** Landing screen shown on every fresh page load: Continue, New Game, Game Guide, sound settings. */
-export function LandingScreen(props: { state: MirrorState; store: MirrorStore }) {
-  const { t, date, money } = useI18n();
-  const ui = useUi();
-  const [seed, setSeed] = useState('42');
-  const [busy, setBusy] = useState(false);
-  const [continuing, setContinuing] = useState(false);
-  if (!ui.landingOpen) return null;
-  const { state, store } = props;
-  const ready = state.status === 'ready';
-  const camp = state.projection?.campaign;
-  const tag = state.projection?.countries.find((c) => c.slot === state.selected)?.tag ?? 'USA';
-  const view = camp?.loaded ? camp.countries?.[tag] : undefined;
-  const pack = state.projection ? { packId: camp?.packId ?? '', latest: camp?.latestHistoricalDate ?? '', today: camp?.today ?? '' } : null;
-  // Continue resumes the latest save (campaign state lives in the sealed snapshot; nothing
-  // campaign-related is stored in localStorage). Without saves it starts a fresh session.
-  const continueGame = async () => {
-    if (busy || continuing) return;
-    setContinuing(true);
-    try {
-      try {
-        const [latest] = await listSaves();
-        if (latest) {
-          const loaded = await readSave(latest.saveId);
-          await store.loadSnapshot(loaded.bytes);
-        }
-      } catch {
-        // no IndexedDB / no saves: continue with the fresh session
-      }
-      sound.play('click');
-      uiStore.dismissLanding();
-    } finally {
-      setContinuing(false);
-    }
-  };
-  const newGame = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const n = Number.parseInt(seed, 10);
-      await store.init(Number.isFinite(n) && n >= 0 ? n : 42);
-      sound.play('click');
-      uiStore.dismissLanding();
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="landing-backdrop" role="dialog" aria-modal="true" aria-label={t('landing.title')} data-testid="landing">
-      <div className="landing-panel">
-        <div className="landing-brand">
-          <BrandMark size={64} />
-          <div>
-            <span className="landing-eyebrow">{t('landing.eyebrow')}</span>
-            <h1>{t('landing.title')}</h1>
-            <p className="landing-tagline">{t('brand.tagline')}</p>
-          </div>
-        </div>
-        <p className="landing-lead">{t('landing.lead')}</p>
-        {pack && ready && (
-          <div className="landing-status">
-            <span><Flag tag={tag} size={18} /> {t(`country.${tag}`)}</span>
-            <span>{t('landing.dateLine', { date: date(state.tick) })}</span>
-            {view && <span>{t('landing.budgetLine', { value: money(view.budgetCents, true) })}</span>}
-          </div>
-        )}
-        <div className="landing-actions">
-          <button type="button" className="btn primary landing-btn" data-testid="landing-continue" disabled={!ready || continuing} onClick={() => void continueGame()}>
-            <Icon name="play" size={16} /> {t('landing.continue')}
-          </button>
-          <div className="landing-new">
-            <label className="field landing-seed">
-              <span>{t('controls.seed')}</span>
-              <input type="number" inputMode="numeric" value={seed} data-testid="landing-seed" onChange={(e) => setSeed(e.target.value)} />
-            </label>
-            <button type="button" className="btn landing-btn" data-testid="landing-new-game" disabled={busy || !ready} onClick={() => void newGame()}>
-              <Icon name="refresh" size={15} /> {t('landing.newGame')}
-            </button>
-          </div>
-          <button type="button" className="btn landing-btn" data-testid="landing-guide" onClick={() => { sound.play('click'); uiStore.openGuide('overview'); }}>
-            <Icon name="info" size={15} /> {t('landing.guide')}
-          </button>
-          <button type="button" className="btn landing-btn" data-testid="landing-walkthrough" onClick={() => { sound.play('click'); uiStore.openWalkthrough(); }}>
-            <Icon name="compassNorth" size={15} /> {t('landing.walkthrough')}
-          </button>
-        </div>
-        <div className="landing-sound">
-          <span className="landing-section-label">{t('audio.settings')}</span>
-          <SoundSettings testPrefix="landing-audio" />
-        </div>
-        {pack && (
-          <p className="landing-foot muted small">
-            {t('landing.packFoot', { pack: pack.packId || '—', latest: pack.latest || '—' })}
-          </p>
-        )}
       </div>
     </div>
   );

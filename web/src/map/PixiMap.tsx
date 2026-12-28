@@ -51,6 +51,7 @@ export interface PixiMapProps {
   quality: Quality;
   showLabels: boolean;
   reducedMotion: boolean;
+  initialCamera?: { x: number; y: number; zoom: number } | null;
   labelHostRef: { current: HTMLDivElement | null };
   campaign: CampaignSnapshot | null;
   preview: { path: number[]; kind: 'move' | 'attack'; valid: boolean } | null;
@@ -569,7 +570,10 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         };
 
         // ---- Camera + input state ---------------------------------------------------------
-        let current: CameraState = { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 };
+        const initialCam = propsRef.current.initialCamera;
+        let current: CameraState = initialCam
+          ? clampCamera({ x: initialCam.x, y: initialCam.y, zoom: initialCam.zoom }, vp)
+          : { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 };
         let target: CameraState = { ...current };
         let dragging = false;
         let dragStartedOnHit = false;

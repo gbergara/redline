@@ -41,6 +41,8 @@ export interface CountryProjection {
   powerRank: number;
   powerRankKey: string;
   policyRateBps: number;
+  interestRateBps: number;
+  corruptionBps: number;
   threatBps: number;
   tensionBps: number;
   fxBps: number;

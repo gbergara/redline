@@ -3,6 +3,11 @@ import { useI18n } from '../i18n';
 import type { MirrorStore, MirrorState } from '../sim/mirror';
 import type { LawDef, LawStateProjection } from '../sim/types';
 import { RejectionBanner } from './RejectionBanner';
+import { getCharacter, roleCharacter } from '../campaign/roster';
+import { Flag } from './Flag';
+import { Portrait } from './Portrait';
+import { Icon } from './icons';
+import { uiStore } from './uiState';
 
 function signedPct(pct: (bps: number, digits?: number) => string, bps: number): string {
   const formatted = pct(Math.abs(bps), 2);
@@ -89,7 +94,7 @@ function LawRow(props: {
   );
 }
 
-export function PoliticsPanel({ state, store }: { state: MirrorState; store: MirrorStore }) {
+export function PoliticsPanel({ state, store, wide = false }: { state: MirrorState; store: MirrorStore; wide?: boolean }) {
   const { t, num, pct } = useI18n();
   const projection = state.projection;
   const [archetype, setArchetype] = useState('1');
@@ -99,28 +104,49 @@ export function PoliticsPanel({ state, store }: { state: MirrorState; store: Mir
   const ready = state.status === 'ready';
   const constants = projection.constants;
   const factionDefs = projection.catalogs.factions;
+  const meta = projection.campaign?.catalog?.countries?.find((c) => c.tag === country.tag);
+  const leader = roleCharacter(country.tag, 'leader');
+  const partyKey = meta?.government?.partyKey;
+  const rulingPartyLabel = partyKey ? t(partyKey) : t(`politics.sub.${country.subideologyKey}`);
+  const appointments = projection.campaign?.appointments?.[country.tag] ?? {};
+  const cabinetRoles = ['finance', 'foreign', 'defence', 'general'] as const;
 
   return (
-    <section className="panel politics-panel" data-testid="politics-panel">
+    <section className={`panel politics-panel ${wide ? 'wide' : ''}`} data-testid="politics-panel">
       <div className="panel-head">
         <h2>{t('politics.title')}</h2>
         <span className="muted small" data-testid="politics-country">
           {country.tag} — {t(`country.${country.tag}`)}
         </span>
+        {!wide && (
+          <button type="button" className="btn small ghost econ-expand" data-testid="politics-expand" onClick={() => uiStore.openNational('politics')}>
+            <Icon name="layers" size={12} /> {t('national.openShort')}
+          </button>
+        )}
       </div>
       <RejectionBanner state={state} panel="politics" />
       <p className="muted small">{t('politics.note')}</p>
 
+      <div className="politics-leader-card" data-testid="politics-leader">
+        {leader && (
+          <Portrait character={leader} size={66} eager onClick={() => uiStore.openCharacter(leader.id)} title={leader.name} />
+        )}
+        <div className="politics-leader-meta">
+          <span className="hud-label">{t('landing.leaderLabel')}</span>
+          <strong>{leader?.name ?? '—'}</strong>
+          <small>{leader?.title ?? ''}{meta?.government.termEnd ? ` · ${t('politics.termEnd', { date: meta.government.termEnd })}` : ''}</small>
+          <span className="politics-party-line"><Flag tag={country.tag} size={14} /> {rulingPartyLabel}</span>
+        </div>
+      </div>
+
       <div className="politics-summary" data-testid="ruling-party">
         <div className="stat">
           <span className="hud-label">{t('politics.ruling')}</span>
-          <span className="stat-value">
-            {t(`politics.sub.${country.subideologyKey}`)}
-          </span>
+          <span className="stat-value" data-testid="politics-ruling-name">{rulingPartyLabel}</span>
         </div>
         <div className="stat">
           <span className="hud-label">{t('politics.ideology')}</span>
-          <span className="stat-value">{t(`politics.group.${country.ideologyGroupKey}`)}</span>
+          <span className="stat-value">{t(`politics.sub.${country.subideologyKey}`)}</span>
         </div>
         <div className="stat">
           <span className="hud-label">{t('politics.powerRank', { rank: t(`powerRank.${country.powerRankKey}`) })}</span>
@@ -128,6 +154,31 @@ export function PoliticsPanel({ state, store }: { state: MirrorState; store: Mir
             {t('politics.funding', { value: num(country.campaignFunding) })}
           </span>
         </div>
+      </div>
+
+      <div className="politics-stat-grid">
+        <div><small>{t('hud.stability')}</small><b>{pct(country.stabilityBps)}</b><i><em style={{ width: `${country.stabilityBps / 100}%` }} /></i></div>
+        <div><small>{t('hud.warSupport')}</small><b>{pct(country.warSupportBps)}</b><i><em className="war" style={{ width: `${country.warSupportBps / 100}%` }} /></i></div>
+        <div><small>{t('hud.pp')}</small><b>{num(country.pp)}</b></div>
+        <div><small>{t('politics.corruption')}</small><b>{pct(country.corruptionBps)}</b><i><em className="corrupt" style={{ width: `${Math.min(100, country.corruptionBps / 100)}%` }} /></i></div>
+        <div><small>{t('politics.coalitionSeats')}</small><b>{pct(country.coalitionSeatsBps)}</b></div>
+        <div><small>{t('politics.approvalProxy')}</small><b>{pct(country.stabilityBps)}</b></div>
+      </div>
+
+      <h3>{t('politics.cabinet')}</h3>
+      <div className="politics-cabinet-grid" data-testid="politics-cabinet">
+        {cabinetRoles.map((role) => {
+          const ch = getCharacter(appointments[role]);
+          return (
+            <button key={role} type="button" className="politics-minister-card" data-testid={`politics-minister-${role}`} disabled={!ch} onClick={() => ch && uiStore.openCharacter(ch.id)}>
+              {ch ? <Portrait character={ch} size={40} /> : <span className="portrait portrait-empty" style={{ width: 40, height: 50 }}>◈</span>}
+              <span>
+                <small>{t(`role.${role}`)}</small>
+                <strong>{ch?.name ?? t('politics.vacant')}</strong>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <h3>{t('politics.coalition')}</h3>
@@ -148,12 +199,13 @@ export function PoliticsPanel({ state, store }: { state: MirrorState; store: Mir
           <li key={p.slot} className="party-row" data-testid={`party-row-${p.slot}`}>
             <div className="party-info">
               <strong>
-                {t('politics.party', { n: p.slot + 1 })} · {t(`politics.sub.${p.subideologyKey}`)}
+                {p.slot === 0 && partyKey ? t(partyKey) : t('politics.party', { n: p.slot + 1 })} · {t(`politics.sub.${p.subideologyKey}`)}
               </strong>
               <span className="muted small">
                 {t('politics.seats')}: {pct(p.seatsBps)} · {t('politics.distance', { value: pct(p.distanceBps) })}
                 {p.inCoalition && p.slot !== 0 ? ` · ${t('politics.refund')}` : ''}
               </span>
+              <span className="party-seat-bar"><i style={{ width: `${p.seatsBps / 100}%` }} /></span>
             </div>
             {p.inCoalition ? (
               <div className="party-actions">

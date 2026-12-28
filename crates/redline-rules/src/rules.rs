@@ -37,6 +37,22 @@ pub enum Cmd {
         country: CountryId,
         delta: Cents,
     },
+    /// Fiscal policy: set combined corporate and personal tax rates (each 0..=6000 bps).
+    SetTaxRates {
+        country: CountryId,
+        corp_bps: Bps,
+        pop_bps: Bps,
+    },
+    /// Monetary policy: set the central-bank policy rate (0..=2000 bps).
+    SetPolicyRate {
+        country: CountryId,
+        rate_bps: Bps,
+    },
+    /// Budget policy: set the baseline spending envelope as bps of monthly revenue (1000..=15000).
+    SetSpendingEnvelope {
+        country: CountryId,
+        spend_bps: Bps,
+    },
     /// Manual influence spread (Appendix B card 4): 50 PP, 30-day cooldown, +150 bps × rank
     /// modifier, slot and pool limits enforced at the tick boundary.
     SpreadInfluence {
@@ -360,6 +376,47 @@ impl RuleSet for RedlineRules {
                 let slot = country.slot();
                 world.countries.treasury[slot] =
                     world.countries.treasury[slot].saturating_add(*delta);
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+            Cmd::SetTaxRates {
+                country,
+                corp_bps,
+                pop_bps,
+            } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if !(0..=6_000).contains(&corp_bps.0) || !(0..=6_000).contains(&pop_bps.0) {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                world.countries.tax_corp[slot] = *corp_bps;
+                world.countries.tax_pop[slot] = *pop_bps;
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+            Cmd::SetPolicyRate { country, rate_bps } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if !(0..=2_000).contains(&rate_bps.0) {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                world.countries.policy_rate[slot] = *rate_bps;
+                world.countries.dirty.set(slot as u32);
+                Ok(())
+            }
+            Cmd::SetSpendingEnvelope { country, spend_bps } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if !(1_000..=15_000).contains(&spend_bps.0) {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                world.countries.baseline_spend[slot] = *spend_bps;
                 world.countries.dirty.set(slot as u32);
                 Ok(())
             }

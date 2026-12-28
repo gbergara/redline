@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { I18nProvider, useI18n, type Locale } from './i18n';
 import { MapView } from './map/MapView';
-import { AUTOSAVE_SLOTS, getMeta, putSave, setMeta, type SaveKind } from './saves/db';
+import { AUTOSAVE_SLOTS, getMeta, listSaves, putSave, readSave, setMeta, type SaveKind, type SaveManifest } from './saves/db';
+import { readSession, writeSession, type SessionCamera } from './saves/session';
 import { requestSaveLease, type SaveLease } from './saves/lease';
 import { currentPersistState, requestPersistentStorage, type PersistState } from './saves/persistence';
 import { MirrorStore } from './sim/mirror';
@@ -14,7 +15,6 @@ import { Hud } from './ui/Hud';
 import { InfluencePanel } from './ui/InfluencePanel';
 import { NewsTicker } from './ui/NewsTicker';
 import { PolicyPanel } from './ui/PolicyPanel';
-import { PoliticsPanel } from './ui/PoliticsPanel';
 import { SavesPanel, type SaveRunner } from './ui/SavesPanel';
 import { WarPanel } from './ui/WarPanel';
 import { WeeklyBrief } from './ui/WeeklyBrief';
@@ -25,7 +25,6 @@ import { CampaignStore } from './campaign/store';
 import { CampaignProvider } from './campaign/CampaignContext';
 import { GovernmentPanel } from './ui/GovernmentPanel';
 import { DiplomacyInspector } from './ui/DiplomacyInspector';
-import { ConstructionPanel, EconomyPanel } from './ui/EconomyPanel';
 import { MilitaryPanel } from './ui/MilitaryPanel';
 import { CommandBar } from './ui/CommandBar';
 import { BattleInspector } from './ui/BattleInspector';
@@ -34,7 +33,6 @@ import { EventCenter, EventToasts } from './ui/EventCenter';
 import { CharacterInspectorOverlay } from './ui/CharacterInspector';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
 import { EventDispatchBlock } from './ui/DispatchBlock';
-import { First30Days, GameGuide, LandingScreen } from './ui/Guide';
 import { SoundSettings } from './ui/SoundSettings';
 import { sound } from './audio/sound';
 
@@ -68,6 +66,14 @@ const LEFT_TABS: Array<{ id: LeftSection; key: string; icon: IconName }> = [
 // Code-split panels that are not needed for the first paint (landing / map-first shell): the
 // Token Lab and the campaign-systems panels load on demand, keeping the app shell inside budget.
 const TokenLab = lazy(() => import('./tokens/TokenLab').then((m) => ({ default: m.TokenLab })));
+const LandingScreen = lazy(() => import('./ui/LandingScreen').then((m) => ({ default: m.LandingScreen })));
+const NationalCommandCenter = lazy(() => import('./ui/NationalCommandCenter').then((m) => ({ default: m.NationalCommandCenter })));
+const EconomyPanel = lazy(() => import('./ui/EconomyPanel').then((m) => ({ default: m.EconomyPanel })));
+const ConstructionPanel = lazy(() => import('./ui/EconomyPanel').then((m) => ({ default: m.ConstructionPanel })));
+const PoliticsPanel = lazy(() => import('./ui/PoliticsPanel').then((m) => ({ default: m.PoliticsPanel })));
+const StartupScreen = lazy(() => import('./ui/StartupScreen').then((m) => ({ default: m.StartupScreen })));
+const GameGuide = lazy(() => import('./ui/Guide').then((m) => ({ default: m.GameGuide })));
+const First30Days = lazy(() => import('./ui/Guide').then((m) => ({ default: m.First30Days })));
 const ForcePanel = lazy(() => import('./ui/ForcePanel').then((m) => ({ default: m.ForcePanel })));
 const DesignPanel = lazy(() => import('./ui/DesignPanel').then((m) => ({ default: m.DesignPanel })));
 const MarketPanel = lazy(() => import('./ui/MarketPanel').then((m) => ({ default: m.MarketPanel })));
@@ -86,6 +92,16 @@ function initialSeed(): number {
     }
   } catch { /* no query string */ }
   return 42;
+}
+
+type BootPhase = 'booting' | 'restoring' | 'landing' | 'active' | 'error';
+
+function validSlot(proj: { countries: Array<{ slot: number; tag: string }> } | null, slot: number, tag: string): number {
+  if (!proj) return 0;
+  const byTag = tag ? proj.countries.find((c) => c.tag === tag) : null;
+  if (byTag) return byTag.slot;
+  if (proj.countries.some((c) => c.slot === slot)) return slot;
+  return 0;
 }
 
 function AppInner() {
@@ -108,6 +124,21 @@ function AppInner() {
   const [persistState, setPersistState] = useState<PersistState>('unknown');
   const [savesVersion, setSavesVersion] = useState(0);
   const [militaryLoaded, setMilitaryLoaded] = useState(false);
+  const [bootPhase, setBootPhase] = useState<BootPhase>('booting');
+  const [bootNonce, setBootNonce] = useState(0);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [landingError, setLandingError] = useState<string | null>(null);
+  const [landingBusy, setLandingBusy] = useState<'new' | 'continue' | null>(null);
+  const [landingSaves, setLandingSaves] = useState<SaveManifest[]>([]);
+  const [initialCamera, setInitialCamera] = useState<SessionCamera | null>(null);
+  const bootPhaseRef = useRef<BootPhase>('booting');
+  bootPhaseRef.current = bootPhase;
+  const tRef = useRef(t);
+  tRef.current = t;
+  const cameraSaveTimer = useRef<number | null>(null);
+  const lastQuickSaveAt = useRef(0);
+  const quickTimer = useRef<number | null>(null);
+  const quickSavingRef = useRef(false);
   const persistAsked = useRef(false);
   const leaseRef = useRef<SaveLease | null>(null);
   const prevTickRef = useRef<number | null>(null);
@@ -117,7 +148,6 @@ function AppInner() {
 
   useEffect(() => {
     let cancelled = false;
-    void store.init(initialSeed());
     void requestSaveLease().then((lease) => {
       if (cancelled) { lease.release(); return; }
       leaseRef.current = lease;
@@ -140,7 +170,68 @@ function AppInner() {
       leaseRef.current = null;
       store.client.terminate();
     };
-  }, [store, campaign]);
+  }, [store]);
+
+  // Boot: restore the last active campaign automatically when possible, otherwise build a fresh
+  // world and present the scenario/country-selection landing screen.
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      setBootError(null);
+      setLandingError(null);
+      const session = readSession();
+      if (session?.active) {
+        setBootPhase('restoring');
+        try {
+          const all = await listSaves();
+          const target = (session.saveId ? all.find((sv) => sv.saveId === session.saveId) : undefined) ?? all[0];
+          if (target) {
+            const loaded = await readSave(target.saveId);
+            if (cancelled) return;
+            await store.restoreBoot(loaded.bytes);
+            if (cancelled) return;
+            const proj = store.getSnapshot().projection;
+            const slot = validSlot(proj, session.selectedSlot, session.selectedTag);
+            store.setSelected(slot);
+            const tag = proj?.countries.find((c) => c.slot === slot)?.tag ?? session.selectedTag;
+            writeSession({ active: true, saveId: target.saveId, selectedSlot: slot, selectedTag: tag });
+            setInitialCamera(session.camera ?? null);
+            uiStore.dismissLanding();
+            setBootPhase('active');
+            return;
+          }
+        } catch (err) {
+          console.warn('Redline: auto-restore failed; starting a fresh session', err);
+          if (cancelled) return;
+          writeSession({ active: false, saveId: null });
+          setLandingError(tRef.current('landing.restoreFailed'));
+        }
+      }
+      try {
+        await store.init(initialSeed());
+        if (cancelled) return;
+        const proj = store.getSnapshot().projection;
+        const slot = session ? validSlot(proj, session.selectedSlot, session.selectedTag) : 0;
+        if (slot !== 0) store.setSelected(slot);
+        setInitialCamera(session?.camera ?? null);
+        setBootPhase('landing');
+      } catch (err) {
+        if (cancelled) return;
+        setBootError(err instanceof Error ? err.message : String(err));
+        setBootPhase('error');
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [store, bootNonce]);
+
+  // Refresh the landing screen's save summary whenever it is visible or a save is written.
+  useEffect(() => {
+    if (bootPhase !== 'landing') return undefined;
+    let alive = true;
+    void listSaves().then((list) => { if (alive) setLandingSaves(list); }).catch(() => { if (alive) setLandingSaves([]); });
+    return () => { alive = false; };
+  }, [bootPhase, savesVersion]);
 
   useEffect(() => { if (ui.militaryOpen) setMilitaryLoaded(true); }, [ui.militaryOpen]);
   useEffect(() => {
@@ -223,12 +314,14 @@ function AppInner() {
   useEffect(() => {
     const w = window as unknown as {
       __redlineAutoRun?: boolean;
-      __redlineCampaign?: { snapshot: () => unknown; cmd: (op: string, args?: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }> };
+      __redlineCampaign?: { snapshot: () => unknown; projection?: () => unknown; state?: () => unknown; cmd: (op: string, args?: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }> };
       __redlineWalkthrough?: { reset: () => void };
     };
     w.__redlineAutoRun = autoRun;
     w.__redlineCampaign = {
       snapshot: () => store.getSnapshot().projection?.campaign,
+      projection: () => store.getSnapshot().projection,
+      state: () => store.getSnapshot(),
       cmd: (op, args) => store.campaign(op, args ?? {}),
     };
     const onPause = () => setAutoRun(false);
@@ -260,8 +353,17 @@ function AppInner() {
     async (options: { saveId: string; kind: SaveKind; name: string }) => {
       const snap = await store.snapshot();
       const result = await putSave(options, snap.header, snap.bytes);
-      setSavesVersion((v) => v + 1);
-      if (!result.discarded) void ensurePersistence();
+      if (options.saveId !== 'session-latest') setSavesVersion((v) => v + 1);
+      if (!result.discarded) {
+        void ensurePersistence();
+        const cur = store.getSnapshot();
+        const proj = cur.projection;
+        const selectedSlot = cur.selected;
+        const tag = proj?.countries.find((c) => c.slot === selectedSlot)?.tag
+          ?? proj?.campaign?.map?.activeTag
+          ?? '';
+        writeSession({ active: true, saveId: result.manifest.saveId, selectedSlot, selectedTag: tag });
+      }
       return result;
     },
     [store, ensurePersistence],
@@ -283,6 +385,159 @@ function AppInner() {
       .catch(() => { /* quiet autosave */ })
       .finally(() => { autosavingRef.current = false; });
   }, [state.status, state.projection, state.tick, state.tickSource, writerHeld, runSave]);
+
+  const quickSaveNow = useCallback(() => {
+    if (quickSavingRef.current || autosavingRef.current) return;
+    if (bootPhaseRef.current !== 'active') return;
+    if (writerHeld !== true || store.getSnapshot().status !== 'ready') return;
+    quickSavingRef.current = true;
+    lastQuickSaveAt.current = Date.now();
+    void runSave({ saveId: 'session-latest', kind: 'autosave', name: '' })
+      .catch(() => { /* quiet session autosave */ })
+      .finally(() => { quickSavingRef.current = false; });
+  }, [runSave, writerHeld]);
+
+  // Quick session autosave: keeps reload loss small without writing on every fast-forward tick.
+  useEffect(() => {
+    if (bootPhase !== 'active' || state.status !== 'ready' || state.tickSource !== 'tick') return undefined;
+    if (writerHeld !== true) return undefined;
+    const wait = 1200 - (Date.now() - lastQuickSaveAt.current);
+    if (wait <= 0) { quickSaveNow(); return undefined; }
+    if (quickTimer.current === null) {
+      quickTimer.current = window.setTimeout(() => {
+        quickTimer.current = null;
+        quickSaveNow();
+      }, wait);
+    }
+    return undefined;
+  }, [bootPhase, state.tick, state.tickSource, state.status, writerHeld, quickSaveNow]);
+
+  // After loading a save from the Saves panel, make that restored state the active session.
+  useEffect(() => {
+    if (bootPhase !== 'active' || state.status !== 'ready' || state.tickSource !== 'restore') return undefined;
+    lastQuickSaveAt.current = 0;
+    const timer = window.setTimeout(() => quickSaveNow(), 250);
+    return () => window.clearTimeout(timer);
+  }, [bootPhase, state.tickSource, quickSaveNow]);
+
+  // A one-time legacy import mutates campaign state without a tick: persist it promptly.
+  useEffect(() => {
+    const onImported = () => {
+      lastQuickSaveAt.current = 0;
+      window.setTimeout(() => quickSaveNow(), 120);
+    };
+    window.addEventListener('redline:legacy-imported', onImported);
+    return () => window.removeEventListener('redline:legacy-imported', onImported);
+  }, [quickSaveNow]);
+
+  // Persist immediately when the tab is hidden/closed; fixups always land within the throttle.
+  useEffect(() => {
+    const saveOnHide = () => { if (bootPhaseRef.current === 'active') quickSaveNow(); };
+    const onVis = () => { if (document.visibilityState === 'hidden') saveOnHide(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', saveOnHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', saveOnHide);
+      if (quickTimer.current !== null) { window.clearTimeout(quickTimer.current); quickTimer.current = null; }
+      if (cameraSaveTimer.current !== null) { window.clearTimeout(cameraSaveTimer.current); cameraSaveTimer.current = null; }
+    };
+  }, [quickSaveNow]);
+
+  const activeTagNow = state.projection?.countries.find((c) => c.slot === state.selected)?.tag ?? campaignSnap.state.activeTag;
+  useEffect(() => {
+    if (bootPhase !== 'active') return;
+    writeSession({ active: true, selectedSlot: state.selected, selectedTag: activeTagNow });
+  }, [bootPhase, state.selected, activeTagNow]);
+
+  const onMapCameraChange = useCallback((cam: SessionCamera) => {
+    if (bootPhaseRef.current !== 'active') return;
+    if (cameraSaveTimer.current !== null) window.clearTimeout(cameraSaveTimer.current);
+    cameraSaveTimer.current = window.setTimeout(() => {
+      cameraSaveTimer.current = null;
+      writeSession({ camera: cam });
+    }, 250);
+  }, []);
+
+  const handleSelectLandingSlot = useCallback((slot: number) => {
+    store.setSelected(slot);
+    sound.play('select');
+  }, [store]);
+
+  const handleStartNew = useCallback(async (slot: number, seed: number) => {
+    if (landingBusy) return;
+    setLandingError(null);
+    setLandingBusy('new');
+    setBootPhase('booting');
+    try {
+      await store.init(seed, slot);
+      if (store.getSnapshot().status !== 'ready') {
+        throw new Error(store.getSnapshot().errorCode ?? 'sim.error');
+      }
+      const proj = store.getSnapshot().projection;
+      const tag = proj?.countries.find((c) => c.slot === slot)?.tag ?? '';
+      if (tag) await store.campaign('set_player', { tag }, { refresh: true });
+      const snap = await store.snapshot();
+      await putSave({ saveId: 'session-latest', kind: 'autosave', name: '' }, snap.header, snap.bytes);
+      writeSession({ active: true, saveId: 'session-latest', selectedSlot: slot, selectedTag: tag, camera: null });
+      setInitialCamera(null);
+      setSavesVersion((v) => v + 1);
+      uiStore.dismissLanding();
+      setBootPhase('active');
+      uiStore.focusMap(1024, 512, 1, true);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : String(err);
+      setBootPhase('landing');
+      setLandingError(t('landing.startFailed', { error: code }));
+    } finally {
+      setLandingBusy(null);
+    }
+  }, [landingBusy, store, t]);
+
+  const handleContinue = useCallback(async () => {
+    if (landingBusy) return;
+    setLandingError(null);
+    setLandingBusy('continue');
+    try {
+      const all = await listSaves();
+      const latest = all[0] ?? null;
+      if (latest) {
+        const loaded = await readSave(latest.saveId);
+        await store.loadSnapshot(loaded.bytes);
+        const proj = store.getSnapshot().projection;
+        if (store.getSnapshot().status !== 'ready' || !proj) {
+          throw new Error(store.getSnapshot().errorCode ?? 'sim.error');
+        }
+        const session = readSession();
+        const activeTag = proj.campaign?.map?.activeTag;
+        const activeSlot = activeTag ? proj.countries.find((c) => c.tag === activeTag)?.slot : undefined;
+        const slot = activeSlot ?? validSlot(proj, session?.selectedSlot ?? store.getSnapshot().selected, session?.selectedTag ?? '');
+        store.setSelected(slot);
+        writeSession({
+          active: true,
+          saveId: latest.saveId,
+          selectedSlot: slot,
+          selectedTag: proj.countries.find((c) => c.slot === slot)?.tag ?? activeTag ?? '',
+        });
+      } else {
+        const cur = store.getSnapshot();
+        const proj = cur.projection;
+        const slot = cur.selected;
+        const tag = proj?.countries.find((c) => c.slot === slot)?.tag ?? '';
+        writeSession({ active: true, saveId: null, selectedSlot: slot, selectedTag: tag });
+        lastQuickSaveAt.current = 0;
+        bootPhaseRef.current = 'active';
+        void quickSaveNow();
+      }
+      uiStore.dismissLanding();
+      setBootPhase('active');
+    } catch (err) {
+      const code = err instanceof Error ? err.message : String(err);
+      setLandingError(t('landing.continueFailed', { error: code }));
+    } finally {
+      setLandingBusy(null);
+    }
+  }, [landingBusy, store, t, quickSaveNow]);
 
   const readOnly = writerHeld === false;
 
@@ -478,6 +733,9 @@ function AppInner() {
                 {ui.soundMuted ? <path d="M17 9l4 6M21 9l-4 6" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a8 8 0 0 1 0 11" /></>}
               </svg>
             </button>
+            <button type="button" className="btn small national-center-button" data-testid="open-national-center" onClick={() => { uiStore.openNational('economy'); sound.play('click'); }}>
+              <Icon name="treasury" size={14} /> {t('national.open')}
+            </button>
             <button type="button" className="btn small military-center-button" data-testid="open-military-center" onClick={() => { uiStore.openMilitary(); sound.play('click'); }}>
               <Icon name="shield" size={14} /> {t('mil.open')}
             </button>
@@ -548,6 +806,8 @@ function AppInner() {
                   onSelect={(slot) => { store.setSelected(slot); }}
                   onInspectCountry={(c) => { uiStore.openCountry(c.t); }}
                   onBattleOpen={() => uiStore.openBattle(true)}
+                  initialCamera={initialCamera}
+                  onCameraChange={onMapCameraChange}
                 />
               ) : (
                 <section className="panel loading-panel" data-testid="loading-panel">
@@ -571,10 +831,36 @@ function AppInner() {
             <MilitaryCommandCenter open={ui.militaryOpen} />
           </Suspense>
         )}
+        <Suspense fallback={null}><NationalCommandCenter state={state} store={store} /></Suspense>
         <CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} />
-        <GameGuide />
-        <First30Days state={state} store={store} />
-        <LandingScreen state={state} store={store} />
+        <Suspense fallback={null}>
+          <GameGuide />
+          <First30Days state={state} store={store} />
+        </Suspense>
+        {bootPhase === 'landing' && ui.landingOpen && (
+          <Suspense fallback={<div className="landing-backdrop" data-testid="landing-loading" />}>
+            <LandingScreen
+              state={state}
+              store={store}
+              saves={landingSaves}
+              busy={landingBusy}
+              error={landingError}
+              onSelectSlot={handleSelectLandingSlot}
+              onStartNew={handleStartNew}
+              onContinue={handleContinue}
+            />
+          </Suspense>
+        )}
+        {(bootPhase === 'booting' || bootPhase === 'restoring' || bootPhase === 'error') && (
+          <Suspense fallback={<div className="startup-backdrop" data-testid="startup-loading" />}>
+            <StartupScreen
+              state={state}
+              error={bootPhase === 'error' ? bootError : null}
+              onRetry={() => { setBootError(null); setBootNonce((v) => v + 1); }}
+              onDismissError={bootPhase === 'error' ? () => { setBootError(null); setBootNonce((v) => v + 1); } : undefined}
+            />
+          </Suspense>
+        )}
       </div>
     </CampaignProvider>
   );

@@ -62,6 +62,8 @@ async function advance(page, days) {
   }
 }
 async function dismissLanding(page) {
+  // Active sessions auto-restore on reload, so the landing screen may not be present at all.
+  if ((await page.locator('[data-testid="landing"]').count()) === 0) return;
   await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 20000 });
   await page.click('[data-testid="landing-continue"]');
@@ -133,7 +135,9 @@ try {
   await page.click('[data-testid="guide-open"]'); await page.waitForSelector('[data-testid="guide-modal"]'); await page.click('[data-testid="guide-close"]');
   // New game resets to tick 0 with a chosen seed
   await page.evaluate(() => document.querySelector('[data-testid="left-tab-government"]')?.click());
-  // open landing again via New Game? Landing is dismissed; reload to test New Game cleanly.
+  // Simulate an explicit return to the main menu: clearing the session pointer makes the reload
+  // present the landing screen instead of auto-restoring the active campaign.
+  await page.evaluate(() => { try { localStorage.removeItem('redline.session.v1'); } catch { /* ignore */ } });
   await page.reload({ waitUntil: 'networkidle' });
   await waitReady(page);
   await page.waitForSelector('[data-testid="landing"]');
@@ -141,6 +145,13 @@ try {
   await page.fill('[data-testid="landing-seed"]', '77');
   await page.click('[data-testid="landing-new-game"]');
   await page.waitForSelector('[data-testid="landing"]', { state: 'detached' });
+  await page.waitForFunction(() => {
+    const s = JSON.parse(localStorage.getItem('redline.session.v1') || '{}');
+    const hud = document.querySelector('[data-testid="hud"]');
+    return s.active === true && !!s.saveId && hud?.getAttribute('data-status') === 'ready'
+      && !document.querySelector('[data-testid="startup-screen"]')
+      && (document.querySelector('[data-testid="hud-seed"]')?.textContent ?? '').includes('77');
+  }, null, { timeout: 20000 });
   await waitTick(page, 0);
   check((await page.locator('[data-testid="hud-seed"]').innerText()).includes('77'), '2 · New Game starts a fresh campaign with the chosen seed');
   // master volume 0 → mute → unmute restores the remembered volume

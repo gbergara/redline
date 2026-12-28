@@ -140,6 +140,8 @@ export function MapView(props: {
   onSelect: (slot: number) => void;
   onInspectCountry?: (country: WorldCountry) => void;
   onBattleOpen?: () => void;
+  initialCamera?: { x: number; y: number; zoom: number } | null;
+  onCameraChange?: (cam: { x: number; y: number; zoom: number }) => void;
 }) {
   const { projection, selected, onSelect } = props;
   const { t, num, locale } = useI18n();
@@ -306,6 +308,7 @@ export function MapView(props: {
       semanticRef.current = v.semantic;
       setSemantic(v.semantic);
     }
+    props.onCameraChange?.({ x: v.x, y: v.y, zoom: v.zoom });
   };
 
   const computePreview = useCallback((info: MapPointerInfo | null) => {
@@ -676,6 +679,7 @@ export function MapView(props: {
                 quality={quality}
                 showLabels={showLabels}
                 reducedMotion={reducedMotion}
+                initialCamera={props.initialCamera ?? null}
                 labelHostRef={labelHostRef}
                 campaign={snap}
                 preview={preview ? { path: preview.path, kind: preview.kind, valid: preview.valid } : null}

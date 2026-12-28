@@ -19,7 +19,9 @@
     "e2e:military": "node test/military-e2e.mjs",
     "e2e:map": "node test/map-controls-e2e.mjs",
     "e2e:gameplay": "node test/gameplay-e2e.mjs",
-    "e2e:plans": "node test/plan-editing-e2e.mjs"
+    "e2e:plans": "node test/plan-editing-e2e.mjs",
+    "campaign:coverage": "node scripts/campaign/coverage.mjs",
+    "e2e:startup": "node test/startup-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

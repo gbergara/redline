@@ -116,7 +116,7 @@ try {
   await page.click('.gov-leader .portrait-btn');
   await page.waitForSelector('[data-testid="character-inspector"]', { timeout: 5000 });
   const dossier = await page.locator('[data-testid="character-inspector"]').innerText();
-  check(low(dossier).includes('margaret calder') && low(dossier).includes('president'), '1 · leader dossier opens from government panel');
+  check(low(dossier).includes('bill clinton') && low(dossier).includes('president'), '1 · leader dossier opens from government panel');
   const leaderImgOk = await page.evaluate(() => {
     const img = document.querySelector('[data-testid="character-inspector"] img');
     return !!img && img.complete && img.naturalWidth > 0;
@@ -130,7 +130,7 @@ try {
   await page.waitForSelector('[data-testid="appoint-list-finance"]');
   await page.click('[data-testid="appoint-finance-USA-leader"]');
   await page.waitForTimeout(400);
-  check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Margaret Calder'), '2 · finance minister appointed from candidates');
+  check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Bill Clinton'), '2 · finance minister appointed from candidates');
   check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Economy 6/10'), '2 · appointment card reflects new minister stats');
   await waitCamp(page, (s) => s.appointments?.USA?.finance === 'USA-leader');
   check((await campSnap(page))?.appointments?.USA?.finance === 'USA-leader', '2 · appointment comes from Rust projection.campaign');
@@ -317,14 +317,16 @@ try {
   check(!!constructionId && !!savedSnap?.constructions?.[constructionId] && savedSnap?.operations?.[opId]?.status === 'active', '14 · manual save captures Rust-owned construction and plan');
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
-  await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
-  await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
-  await page.click('[data-testid="landing-continue"]');
-  await page.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  // Refresh auto-restores the active campaign: no landing screen and no manual Continue click.
+  await page.waitForFunction(() => document.querySelector('[data-testid="hud"]')?.getAttribute('data-status') === 'ready' && !document.querySelector('[data-testid="landing"]'), null, { timeout: 30000 });
   await page.waitForTimeout(700);
+  check((await page.locator('[data-testid="landing"]').count()) === 0, '14 · reload auto-restores the active campaign without the landing screen');
+  check((await page.locator('[data-testid="hud-country"]').innerText()).includes('RUS'), '14 · reload restores the selected country');
+  await countrySelect(page, 'USA');
   await page.click('[data-testid="left-tab-government"]');
+  await page.waitForSelector('[data-testid="cabinet-finance"]', { timeout: 5000 });
   await page.waitForTimeout(400);
-  check((await page.locator('[data-testid="cabinet-finance"]').innerText()).includes('Margaret Calder'), '14/15 · appointed minister survives page reload');
+  const cabText = await page.locator('[data-testid="cabinet-finance"]').innerText(); check(cabText.includes('Bill Clinton'), `14/15 · appointed minister survives page reload (${cabText.slice(0,80).replace(/\n/g,' | ')})`);
   await page.click('[data-testid="left-tab-intelligence"]');
   await page.waitForTimeout(400);
   check((await page.getAttribute(`[data-testid="operation-row-${opId}"]`, 'data-status')) === 'active', '14/15 · active operational plan survives reload');
@@ -410,15 +412,15 @@ try {
   check(legacySnap.constructions['con-legacy-1']?.progress === 0.25, '16 · legacy construction queue imported into Rust');
   const legacyKeys = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
   check(legacyKeys.length === 0, '16 · legacy localStorage campaign keys are removed after one-time import');
+  await legacyPage.waitForTimeout(400);
   await legacyPage.reload({ waitUntil: 'networkidle' });
   await legacyPage.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
-  await legacyPage.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
-  await legacyPage.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
-  await legacyPage.click('[data-testid="landing-continue"]');
-  await legacyPage.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  await legacyPage.waitForFunction(() => document.querySelector('[data-testid="hud"]')?.getAttribute('data-status') === 'ready', null, { timeout: 30000 });
   await legacyPage.waitForTimeout(500);
   const afterReload = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
-  check(!afterReload?.operations?.['op-legacy-1'] && !afterReload?.constructions?.['con-legacy-1'], '16 · legacy data is imported only once (fresh session after reload, no localStorage)');
+  const legacyKeysAfter = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
+  check(!!afterReload?.operations?.['op-legacy-1'] && !!afterReload?.constructions?.['con-legacy-1'], '16 · reload auto-restores the imported campaign state');
+  check(legacyKeysAfter.length === 0, '16 · legacy localStorage campaign keys stayed removed after reload (imported once)');
   check(legacyErrors.length === 0, `16 · legacy import produced no page errors (${legacyErrors.length})`);
   await legacyCtx.close();
 } catch (err) {

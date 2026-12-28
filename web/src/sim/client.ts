@@ -34,6 +34,8 @@ export class SimError extends Error {
 
 type LooseMessage = {
   t: string;
+  stage?: string;
+  progress?: number;
   code?: string;
   lastGoodRev?: number;
   cmdId?: number;
@@ -66,6 +68,7 @@ export class SimClient {
   private advanceInFlight = false;
   private closed = false;
   onError: ((code: string) => void) | null = null;
+  onStage: ((stage: string, progress: number) => void) | null = null;
 
   constructor() {
     this.worker = new Worker(new URL('../workers/sim.worker.js', import.meta.url), {
@@ -155,6 +158,10 @@ export class SimClient {
         waiter.resolve({ bytes: new Uint8Array(raw), header: this.parseHeader(msg.header) });
         break;
       }
+      case 'stage': {
+        this.onStage?.(msg.stage ?? 'working', msg.progress ?? 0);
+        break;
+      }
       case 'failed': {
         const error = new SimError(String(msg.code ?? 'sim.error'));
         this.rejectAll(error);
@@ -166,8 +173,21 @@ export class SimClient {
     }
   }
 
+  private async loadPackWithStages(baseProgress: number): Promise<string> {
+    this.onStage?.('pack', baseProgress);
+    return loadCampaignPack((p) => {
+      if (p.phase === 'manifest') this.onStage?.('pack', baseProgress + 2);
+      else if (p.phase === 'files') {
+        const ratio = p.total > 0 ? p.loaded / p.total : 1;
+        this.onStage?.('pack', baseProgress + Math.round(ratio * 20));
+      } else {
+        this.onStage?.('pack', baseProgress + 24);
+      }
+    });
+  }
+
   async init(seed: number): Promise<ReadyPayload> {
-    const pack = await loadCampaignPack();
+    const pack = await this.loadPackWithStages(6);
     return new Promise((resolve, reject) => {
       this.readyWaiters.push({ resolve, reject });
       this.worker.postMessage({ t: 'init', seed, pack });
@@ -213,7 +233,7 @@ export class SimClient {
   async restore(bytes: Uint8Array): Promise<ReadyPayload> {
     // Copy so the caller's view is never detached by the transfer.
     const copy = bytes.slice();
-    const pack = await loadCampaignPack();
+    const pack = await this.loadPackWithStages(6);
     return new Promise((resolve, reject) => {
       this.readyWaiters.push({ resolve, reject });
       this.worker.postMessage({ t: 'restore', bytes: copy.buffer, pack }, [copy.buffer]);

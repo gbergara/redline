@@ -445,7 +445,7 @@ export function buildCoverage({ lists }) {
   // Coverage matrix: latest support per country & category, statuses counted from explicit data_status
   // and per-definition source.status values. Missing items are reported where a category has no
   // covered model for that country.
-  const cats = ['borders', 'population', 'gdp', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+  const cats = ['borders', 'government', 'population', 'gdp', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
   const rows = lists.countries.map((c) => {
     const ds = c.data_status ?? {};
     const models = lists.models.filter((m) => m.origin === c.tag).length;
@@ -453,6 +453,7 @@ export function buildCoverage({ lists }) {
       tag: c.tag,
       data: {
         borders: ds.borders ?? 'missing',
+        government: ds.government ?? 'missing',
         population: ds.population ?? 'missing',
         gdp: ds.gdp_musd ?? 'missing',
         budget: ds.budget ?? 'missing',
@@ -487,7 +488,7 @@ async function selftest() {
     ['impossible date', async (d) => {
       const p = join(d, 'countries', 'USA.yaml');
       const src = await readFile(p, 'utf8');
-      await writeFile(p, src.replace('term_end: "2005-01-20"', 'term_end: "2005-02-30"'));
+      await writeFile(p, src.replace('term_end: "2001-01-20"', 'term_end: "2001-02-30"'));
     }, 'term_end is not a valid date', 'countries/USA.yaml'],
     ['negative inventory', async (d) => {
       const p = join(d, 'countries', 'RUS.yaml');

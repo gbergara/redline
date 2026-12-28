@@ -1,5 +1,15 @@
 # Campaign data coverage — 2000 baseline pack (`redline.core.2000`)
 
+> **Updated 2026-12-28 (Round 18).** Machine-readable detail is now generated at
+> `docs/research/data-coverage.md` with `npm run campaign:coverage --workspace web`
+> (`node web/scripts/campaign/coverage.mjs --check` in CI). The pack now adds a `government`
+> status category (verified for all 12 playable powers), records the 1 January 2000 historical
+> office-holder and ruling party for each power in roster/country data, and exposes source lists
+> and data-status chips in the landing dossier. Remaining gaps are listed in
+> `docs/research/data-coverage.md` §5 (notably: only 12 playable country packs, subnational
+> state data is generated fallback rather than a sourced dataset, and base-engine macro values
+> are bounded 64-bit game projections while campaign systems consume pack baselines).
+
 Generated from the pack itself with `npm run campaign:validate --workspace web -- --coverage`;
 the same numbers are asserted by the validator. Latest supported historical date in this pack:
 **2000-06-30** (`manifest.latest_historical_date`). Values after that date — and every gameplay
@@ -10,21 +20,21 @@ value labelled `projected` or `estimated` — are **scenario projections**, not 
 Statuses: `verified` (checked against a cited public source) · `estimated` (public-data estimate
 or rounded figure) · `projected` (gameplay value chosen for balance) · `missing`.
 
-| Country | borders | population | gdp | budget ledger | inventory | formations | equipment stats | designers | research | intelligence |
-|---|---|---|---|---|---|---|---|---|---|---|
-| **USA** | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **RUS** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **CHN** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **DEU** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **JPN** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **GBR** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **FRA** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **IND** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **BRA** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **TUR** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **POL** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **ZAF** | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| 181 other polities (cartographic context) | verified (Natural Earth) | cartographic only | cartographic only | — | — | — | — | — | — | — |
+| Country | borders | government | population | gdp | budget ledger | inventory | formations | equipment stats | designers | research | intelligence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **USA** | verified | verified | verified | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **RUS** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **CHN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | verified | estimated | estimated | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| 181 other polities (cartographic context) | verified | cartographic only | cartographic only | cartographic only | — | — | — | — | — | — | — |
 
 All twelve playable powers (`world.json → playable`) now carry complete 1 Jan 2000 country
 baselines in `web/public/campaign/countries/{USA,RUS,CHN,DEU,JPN,GBR,FRA,IND,BRA,TUR,POL,ZAF}.yaml`.

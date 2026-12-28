@@ -19,11 +19,22 @@ const fail = (code) => {
   post({ t: 'failed', code: String(code), lastGoodRev: rev });
 };
 
+let initError = null;
+let warmPromise = null;
 async function ensureInit() {
   if (!ready) {
-    await init();
-    ready = true;
+    try {
+      await init();
+      ready = true;
+    } catch (err) {
+      initError = err;
+      throw err;
+    }
   }
+}
+function warm() {
+  if (!warmPromise) warmPromise = ensureInit().catch(() => {});
+  return warmPromise;
 }
 
 function headerOf(s) {
@@ -45,14 +56,21 @@ function attachCampaign(session, pack) {
 self.onmessage = async (event) => {
   const msg = event.data;
   try {
-    await ensureInit();
+    if (msg.t === 'stage') return;
+    await warm();
+    if (initError) throw initError;
     switch (msg.t) {
       case 'init': {
+        post({ t: 'stage', stage: 'engine', progress: 35 });
         const seed = BigInt(msg.seed ?? 42);
         session = new GameSession(seed);
+        post({ t: 'stage', stage: 'world', progress: 58 });
         attachCampaign(session, msg.pack);
+        post({ t: 'stage', stage: 'pack', progress: 82 });
         rev = session.rev();
-        post({ t: 'ready', header: headerOf(session), projection: session.projection() });
+        const projection = session.projection();
+        post({ t: 'stage', stage: 'build', progress: 94 });
+        post({ t: 'ready', header: headerOf(session), projection });
         break;
       }
       case 'cmd': {
@@ -98,15 +116,19 @@ self.onmessage = async (event) => {
         break;
       }
       case 'restore': {
+        post({ t: 'stage', stage: 'engine', progress: 35 });
         const bytes = msg.bytes instanceof ArrayBuffer ? new Uint8Array(msg.bytes) : new Uint8Array(msg.bytes.buffer);
         try {
+          post({ t: 'stage', stage: 'restore', progress: 55 });
           session = GameSession.restore(bytes);
         } catch (err) {
           // Keep the previous session; a failed restore never replaces the live world.
           return post({ t: 'failed', code: String(err), lastGoodRev: rev });
         }
+        post({ t: 'stage', stage: 'pack', progress: 78 });
         attachCampaign(session, msg.pack);
         rev = session.rev();
+        post({ t: 'stage', stage: 'build', progress: 94 });
         post({ t: 'ready', header: headerOf(session), projection: session.projection() });
         break;
       }
@@ -118,3 +140,6 @@ self.onmessage = async (event) => {
     fail(err && err.message ? err.message : err);
   }
 };
+
+// Start compiling the wasm engine while the UI fetches/parses the editable campaign pack.
+void warm();

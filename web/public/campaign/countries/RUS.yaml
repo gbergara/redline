@@ -17,6 +17,7 @@ data_status:
   designers: estimated
   research: estimated
   intelligence: estimated
+  government: verified
 start:
   population: 146000000
   gdp_musd: 260000
@@ -26,7 +27,7 @@ government:
   leader: RUS-leader
   party_key: party.rus.unity
   ideology_key: ideology.centrism
-  term_end: "2004-03-14"
+  term_end: "2000-05-07"
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 2000000
@@ -83,3 +84,5 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified

@@ -201,6 +201,19 @@ fn parse_envelope(text: &str) -> Result<Command<Cmd>, &'static str> {
                 .ok_or("reject.badArgs")?;
             Cmd::EnactPolicy { country: c, policy }
         }
+        "setTaxRates" => Cmd::SetTaxRates {
+            country: country("country")?,
+            corp_bps: Bps(i32_field("corpBps")?),
+            pop_bps: Bps(i32_field("popBps")?),
+        },
+        "setPolicyRate" => Cmd::SetPolicyRate {
+            country: country("country")?,
+            rate_bps: Bps(i32_field("rateBps")?),
+        },
+        "setSpendingEnvelope" => Cmd::SetSpendingEnvelope {
+            country: country("country")?,
+            spend_bps: Bps(i32_field("spendBps")?),
+        },
         "spreadInfluence" => Cmd::SpreadInfluence {
             from: country("from")?,
             to: country("to")?,
@@ -1863,5 +1876,63 @@ mod game_tests {
             "pending intelligence world effects apply real engine stability changes"
         );
         let _ = before;
+    }
+    #[test]
+    fn game_session_economic_policy_commands_apply_and_reject_out_of_range() {
+        let mut g = GameSession::new(42);
+        let p0 = parse(&g.projection());
+        let usa0 = p0["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap();
+        assert!(usa0["interestRateBps"].as_i64().is_some());
+        assert!(usa0["corruptionBps"].as_i64().is_some());
+        for (seq, body) in [
+            (
+                1,
+                r#"{"seat":0,"seq":1,"tickGuard":0,"action":"setTaxRates","country":0,"corpBps":2400,"popBps":2600}"#,
+            ),
+            (
+                2,
+                r#"{"seat":0,"seq":2,"tickGuard":0,"action":"setPolicyRate","country":0,"rateBps":750}"#,
+            ),
+            (
+                3,
+                r#"{"seat":0,"seq":3,"tickGuard":0,"action":"setSpendingEnvelope","country":0,"spendBps":10500}"#,
+            ),
+        ] {
+            let ack = parse(&g.submit(body));
+            assert_eq!(ack["ok"], true, "seq {seq}: {ack}");
+        }
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p1 = parse(&g.projection());
+        let usa1 = p1["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap();
+        assert_eq!(usa1["taxCorpBps"], 2400);
+        assert_eq!(usa1["taxPopBps"], 2600);
+        assert_eq!(usa1["policyRateBps"], 750);
+        assert_eq!(usa1["spendEnvelopeBps"], 10500);
+        // Out-of-range policy is rejected at the next tick boundary without corrupting state.
+        let bad = parse(&g.submit(
+            r#"{"seat":0,"seq":4,"tickGuard":1,"action":"setTaxRates","country":0,"corpBps":7000,"popBps":2600}"#,
+        ));
+        assert_eq!(bad["ok"], true);
+        let summary2 = parse(&g.advance(1).unwrap());
+        assert_eq!(summary2["rejected"].as_array().unwrap().len(), 1);
+        let p2 = parse(&g.projection());
+        let usa2 = p2["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap();
+        assert_eq!(usa2["taxCorpBps"], 2400);
     }
 }

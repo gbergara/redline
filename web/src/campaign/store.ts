@@ -364,6 +364,8 @@ export class CampaignStore {
     void this.sim.campaign('import_legacy', payload).then((ack) => {
       if (!ack.ok) {
         console.warn('legacy campaign import rejected', ack.code);
+      } else {
+        try { window.dispatchEvent(new Event('redline:legacy-imported')); } catch { /* ignore */ }
       }
     });
   }

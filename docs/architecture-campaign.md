@@ -226,3 +226,65 @@ panel; the editor focuses the axis immediately on entry.
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected
 with a typed error (`SnapshotError::BadLength`), never silently reinterpreted.
+
+
+## Round 18 — startup/session persistence, scenario selector and national command center (issue #28)
+
+### Boot, autosave and reload restore
+- `web/src/saves/session.ts` stores only view/session pointers (`active`, `saveId`, `selectedSlot`,
+  `selectedTag`, `camera`) in `localStorage` (`redline.session.v1`); authoritative state remains
+  in IndexedDB `.redline` snapshots.
+- On mount `App` reads the session: when active it loads the pointed save (or latest save) and
+  calls `MirrorStore.restoreBoot(bytes)` → `SimClient.restore`, which builds the worker session
+  directly from the sealed snapshot without synthesising a fresh world first. The selected
+  country and camera are restored and the landing screen is skipped.
+- `loadCampaignPack` now loads manifest → all YAML files in parallel with real file counts and
+  rejects with file-qualified errors; `SimClient` reports stage/progress through the worker
+  `stage` messages. A branded Startup screen shows four stages, percentage, elapsed time, and
+  retry/error handling.
+- Autosaves: the 30-day ring remains (`autosave-0..2`); additionally a rolling `session-latest`
+  save is written at most every 1.2 s after real day ticks, on pagehide/visibility hidden, after
+  legacy import and after restoring a manual save. Starting a new campaign writes an initial
+  save so an immediate reload restores the chosen power.
+- Selection, camera (debounced 250 ms) and save ids are persisted with the session. Loading a
+  save from the Saves panel becomes the active session via a follow-up quick save.
+
+### Scenario / country selection landing
+- `LandingScreen.tsx` + `WorldPicker.tsx` replace the old modal: interactive canvas world map
+  with collision-relaxed playable-power markers, searchable country list, selected-power dossier
+  with historical leader/party, difficulty, economy/military/industry stats, data-status chips
+  and expandable source references, plus Continue / New Game seed / Guide / audio settings.
+- The selected country is started via `MirrorStore.init(seed, slot)` then `set_player`; a fresh
+  save is written and the map returns to the world view.
+
+### Economy and politics management
+- New full-screen `NationalCommandCenter.tsx` (topbar “Economy & Politics”, lazy loaded) with
+  dedicated Economy and Politics tabs; the dock tabs remain as compact views and expose an
+  Expand button.
+- `EconomyPanel` gains derived macro KPIs (debt service ratio, effective interest rate, inflation
+  quarter ring, monthly balance/spend estimates), three interactive fiscal/monetary levers and
+  economic-law controls. New engine commands in `redline-rules`/`redline-wasm`:
+  `setTaxRates {country, corpBps, popBps}` (0..=6000 each), `setPolicyRate {country, rateBps}`
+  (0..=2000) and `setSpendingEnvelope {country, spendBps}` (1000..=15000). Commands apply at the
+  next day tick like every engine command; the UI labels them as queued and confirms after the
+  tick. Projection adds `interestRateBps`, `corruptionBps` and country catalog
+  `government.{partyKey,ideologyKey,sources}`.
+- `PoliticsPanel` gains leader/term card, real ruling party name, stability/war-support/
+  corruption/approval/seat metrics, cabinet minister cards, party seat bars and the existing
+  coalition/faction/law controls.
+
+### Data & verification
+- All 12 playable country YAMLs add `government: verified` status and a public-record source;
+  turn-end dates corrected for the 1 Jan 2000 government; ruling parties corrected
+  (FRA RPR, POL SLD, TUR DSP with PM Bülent Ecevit; roster leaders replaced with historical
+  2000 office-holders and illustrative fallback busts).
+- `web/scripts/campaign/coverage.mjs` + `npm run campaign:coverage` generate
+  `docs/research/data-coverage.md` (status matrix, leaders, per-country sources, domain table,
+  explicit gaps); `--check` fails if stale. Validator coverage adds the `government` category.
+
+### Known limits
+- Only the 12 authored powers are playable; the other 181 polities are cartographic context.
+- Subnational state data remains generated fallback rather than a sourced state-level dataset;
+  base-world macro values remain bounded 64-bit gameplay projections while campaign systems
+  consume pack baselines. Full multi-party seats, employment/energy/resource flows and exact
+  historical orders of battle remain future data/system work.

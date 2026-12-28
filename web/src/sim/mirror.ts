@@ -40,6 +40,9 @@ export interface MirrorState {
   lastDelta: (DeltaFrame & { fenced: boolean }) | null;
   /** What last changed the tick: drives autosave only on real advances. */
   tickSource: 'init' | 'tick' | 'restore';
+  /** Startup progress for the loading screen (stage key + 0..100). */
+  bootStage: string;
+  bootProgress: number;
 }
 
 const CRISIS_KEYS = [
@@ -204,6 +207,8 @@ export class MirrorStore {
     lastRejection: null,
     lastDelta: null,
     tickSource: 'init',
+    bootStage: 'starting',
+    bootProgress: 0,
   };
   private listeners = new Set<() => void>();
   private nextNewsId = 1;
@@ -214,6 +219,12 @@ export class MirrorStore {
     this.client = new SimClient();
     this.client.onError = (code) => {
       this.transportError = code;
+    };
+    this.client.onStage = (stage, progress) => {
+      const next = Math.max(this.state.bootProgress, Math.max(0, Math.min(100, Math.round(progress))));
+      if (stage !== this.state.bootStage || next !== this.state.bootProgress) {
+        this.set({ bootStage: stage, bootProgress: next });
+      }
     };
   }
 
@@ -251,7 +262,7 @@ export class MirrorStore {
     if (this.state.selected !== slot) this.set({ selected: slot });
   }
 
-  async init(seed: number): Promise<void> {
+  async init(seed: number, selectedSlot = 0): Promise<void> {
     this.transportError = null;
     this.set({
       status: 'loading',
@@ -260,6 +271,8 @@ export class MirrorStore {
       lastRejection: null,
       lastHash: null,
       lastDeltaBytes: 0,
+      bootStage: 'starting',
+      bootProgress: 0,
     });
     try {
       const ready = await this.client.init(seed);
@@ -282,18 +295,21 @@ export class MirrorStore {
         lastHash: null,
         lastDeltaBytes: 0,
         advancing: false,
-        selected: 0,
+        selected: selectedSlot,
         news,
         timeline: [],
         lastRejection: null,
         lastDelta: null,
         tickSource: 'init',
+        bootStage: 'ready',
+        bootProgress: 100,
       });
     } catch (error) {
       this.set({
         status: 'error',
         errorCode: errorCodeOf(error),
         advancing: false,
+        bootStage: 'error',
       });
     }
   }
@@ -463,6 +479,56 @@ export class MirrorStore {
     return this.client.save();
   }
 
+  /**
+   * Cold-start restore: build the worker session directly from a sealed snapshot without first
+   * synthesising a fresh world, so a browser reload resumes at the saved tick quickly.
+   */
+  async restoreBoot(bytes: Uint8Array): Promise<Header> {
+    this.transportError = null;
+    this.set({
+      status: 'loading',
+      errorCode: null,
+      advancing: false,
+      lastRejection: null,
+      lastHash: null,
+      lastDeltaBytes: 0,
+      bootStage: 'starting',
+      bootProgress: 0,
+    });
+    try {
+      const ready = await this.client.restore(bytes);
+      this.seq = 0;
+      this.set({
+        status: 'ready',
+        errorCode: null,
+        header: ready.header,
+        projection: ready.projection,
+        tick: ready.projection.tick,
+        rev: ready.projection.rev,
+        lastHash: null,
+        lastDeltaBytes: 0,
+        advancing: false,
+        selected: this.state.selected,
+        news: [],
+        timeline: [],
+        lastRejection: null,
+        lastDelta: null,
+        tickSource: 'restore',
+        bootStage: 'ready',
+        bootProgress: 100,
+      });
+      return ready.header;
+    } catch (error) {
+      this.set({
+        status: 'error',
+        errorCode: errorCodeOf(error),
+        advancing: false,
+        bootStage: 'error',
+      });
+      throw error;
+    }
+  }
+
   async loadSnapshot(bytes: Uint8Array): Promise<Header> {
     const ready = await this.client.restore(bytes);
     const entry: NewsEntry = {
@@ -488,6 +554,8 @@ export class MirrorStore {
       lastRejection: null,
       lastDelta: null,
       tickSource: 'restore',
+      bootStage: 'ready',
+      bootProgress: 100,
     });
     return ready.header;
   }

@@ -17,6 +17,7 @@ data_status:
   designers: estimated
   research: estimated
   intelligence: estimated
+  government: verified
 start:
   population: 60900000
   gdp_musd: 1360000
@@ -24,8 +25,8 @@ start:
   budget_income_cents_per_day: 1900000000
 government:
   leader: FRA-leader
-  party_key: party.fra.socialist
-  ideology_key: ideology.social_democracy
+  party_key: party.fra.rpr
+  ideology_key: ideology.conservatism
   term_end: "2002-05-07"
 military:
   doctrine_key: doctrine.maneuver
@@ -88,3 +89,5 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
+    status: verified

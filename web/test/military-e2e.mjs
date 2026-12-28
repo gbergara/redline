@@ -59,6 +59,8 @@ async function waitReady(page) {
   }, null, { timeout: 40000 });
 }
 async function dismissLanding(page) {
+  // Active sessions auto-restore on reload, so the landing screen may not be present at all.
+  if ((await page.locator('[data-testid="landing"]').count()) === 0) return;
   await page.waitForSelector('[data-testid="landing-continue"]', { timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 20000 });
   await page.click('[data-testid="landing-continue"]');
@@ -356,7 +358,7 @@ try {
   await page.waitForTimeout(600);
   const postLoad = await snapOf(page);
   check(postLoad.countries.DEU.designs.length === preSave.countries.DEU.designs.length && postLoad.countries.DEU.lines.length === preSave.countries.DEU.lines.length, '8 · designs and production lines survive save/reload');
-  check(postLoad.templates['template.motor_rifle_brigade'].activeRev === 2 && postLoad.countries.DEU.formations.length === preSave.countries.DEU.formations.length, '8 · template revisions and raised formations survive save/reload');
+  check(postLoad.templates['template.motor_rifle_brigade'].activeRev === 2 && postLoad.countries.DEU.formations.length === preSave.countries.DEU.formations.length, `8 · template revisions and raised formations survive save/reload (rev ${postLoad.templates['template.motor_rifle_brigade'].activeRev}, forms ${postLoad.countries.DEU.formations.length}/${preSave.countries.DEU.formations.length})`);
   check(postLoad.countries.DEU.formations.some((f) => Object.keys(f.equipment).length > 0 && f.training >= 40), '8 · equipment relationships remain internally consistent after reload');
 
   // ---- 9 · Visual/layout acceptance at 1366×768, 1920×1080, 2560×1440 and ultrawide ------------

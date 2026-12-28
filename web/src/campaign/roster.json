@@ -7,10 +7,10 @@
       "tag": "USA",
       "slot": 0,
       "role": "leader",
-      "name": "Margaret Calder",
+      "name": "Bill Clinton",
       "title": "President",
-      "age": 58,
-      "sex": "f",
+      "age": 53,
+      "sex": "m",
       "country": "United States",
       "demonym": "American",
       "traits": [
@@ -26,10 +26,10 @@
         "admin": 7
       },
       "key": true,
-      "portrait": "USA-leader",
-      "appearance": "Shoulder-length silver-streaked auburn hair, sharp grey eyes, strong jaw, faint laugh lines, natural light skin with subtle freckles, composed and resolute expression.",
+      "portrait": "hist-USA-leader",
+      "appearance": "Short grey-white hair, light skin, blue eyes, confident smile, often in a dark navy suit with a striped tie.",
       "personality": "Decisive, pragmatic, a seasoned coalition-builder who trusts preparation over improvisation.",
-      "clothing": "Tailored dark navy presidential suit, cream silk blouse, small brass flag lapel pin, no hat."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "USA-deputy",
@@ -205,9 +205,9 @@
       "tag": "CHN",
       "slot": 1,
       "role": "leader",
-      "name": "Chen Weiguo",
+      "name": "Jiang Zemin",
       "title": "President",
-      "age": 62,
+      "age": 73,
       "sex": "m",
       "country": "China",
       "demonym": "Chinese",
@@ -224,10 +224,10 @@
         "admin": 9
       },
       "key": true,
-      "portrait": "CHN-leader",
-      "appearance": "Short neatly combed black hair with grey at the temples, dark brown eyes, broad face, light warm skin, composed, unreadable expression.",
+      "portrait": "hist-CHN-leader",
+      "appearance": "Swept-back grey hair, glasses, dark suit, composed expression.",
       "personality": "Patient and methodical, a consensus builder who prefers long planning horizons to dramatic gestures.",
-      "clothing": "Dark navy high-collared suit, white shirt, dark red silk tie, small gold lapel pin."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "CHN-deputy",
@@ -402,9 +402,9 @@
       "tag": "RUS",
       "slot": 2,
       "role": "leader",
-      "name": "Viktor Sokolov",
-      "title": "President",
-      "age": 57,
+      "name": "Vladimir Putin",
+      "title": "Acting President",
+      "age": 47,
       "sex": "m",
       "country": "Russia",
       "demonym": "Russian",
@@ -421,10 +421,10 @@
         "admin": 7
       },
       "key": true,
-      "portrait": "RUS-leader",
-      "appearance": "Short greying brown hair, pale grey eyes, heavy brow, strong nose, weathered fair skin, unsmiling.",
+      "portrait": "hist-RUS-leader",
+      "appearance": "Short light-brown hair, pale skin, blue-grey eyes, reserved expression, dark suit and tie.",
       "personality": "Stern and calculating, a former security official who guards his intentions behind a flat, patient stare.",
-      "clothing": "Dark charcoal suit, white shirt, deep burgundy tie, small gold double-headed-eagle-like lapel pin (generic geometric)."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "RUS-deputy",
@@ -600,10 +600,10 @@
       "tag": "DEU",
       "slot": 3,
       "role": "leader",
-      "name": "Ingrid Hartmann",
+      "name": "Gerhard Schröder",
       "title": "Chancellor",
-      "age": 54,
-      "sex": "f",
+      "age": 55,
+      "sex": "m",
       "country": "Germany",
       "demonym": "German",
       "traits": [
@@ -619,10 +619,10 @@
         "admin": 9
       },
       "key": true,
-      "portrait": "DEU-leader",
-      "appearance": "Ash-blonde hair in a sleek chin-length bob, clear grey-blue eyes, high forehead, fair skin, composed, thoughtful expression.",
+      "portrait": "hist-DEU-leader",
+      "appearance": "Grey hair, dark suit, pragmatic expression.",
       "personality": "Pragmatic and consensual, a former trade lawyer who favours patient diplomacy backed by solid institutions.",
-      "clothing": "Dark slate tailored suit, white silk blouse, tiny gold lapel pin."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "DEU-deputy",
@@ -798,9 +798,9 @@
       "tag": "JPN",
       "slot": 4,
       "role": "leader",
-      "name": "Haruto Mori",
+      "name": "Keizō Obuchi",
       "title": "Prime Minister",
-      "age": 60,
+      "age": 62,
       "sex": "m",
       "country": "Japan",
       "demonym": "Japanese",
@@ -817,10 +817,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "JPN-leader",
-      "appearance": "Short black hair with grey at the temples, calm dark eyes, oval face, light warm skin, thin rectangular glasses, a faint crease of weariness.",
+      "portrait": "hist-JPN-leader",
+      "appearance": "Grey hair, glasses, dark suit, calm expression.",
       "personality": "Patient and understated, a former foreign ministry official who favours quiet preparation and careful wording.",
-      "clothing": "Dark navy suit, white shirt, pearl-grey tie."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "JPN-deputy",
@@ -996,10 +996,10 @@
       "tag": "GBR",
       "slot": 5,
       "role": "leader",
-      "name": "Eleanor Whitfield",
+      "name": "Tony Blair",
       "title": "Prime Minister",
-      "age": 49,
-      "sex": "f",
+      "age": 46,
+      "sex": "m",
       "country": "United Kingdom",
       "demonym": "British",
       "traits": [
@@ -1015,10 +1015,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "GBR-leader",
-      "appearance": "Dark brown chin-length bob, sharp green-hazel eyes, high cheekbones, fair skin, confident, direct expression.",
+      "portrait": "hist-GBR-leader",
+      "appearance": "Short dark-brown hair, dark suit, modern centrist bearing.",
       "personality": "Pragmatic and quick-footed, a former prosecutor who prefers decisive action to endless cabinet committees.",
-      "clothing": "Dark navy tailored suit, pale cream blouse, small silver compass-shaped lapel pin."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "GBR-deputy",
@@ -1194,10 +1194,10 @@
       "tag": "FRA",
       "slot": 6,
       "role": "leader",
-      "name": "Camille Laurent",
+      "name": "Jacques Chirac",
       "title": "President",
-      "age": 52,
-      "sex": "f",
+      "age": 66,
+      "sex": "m",
       "country": "France",
       "demonym": "French",
       "traits": [
@@ -1213,10 +1213,10 @@
         "admin": 7
       },
       "key": true,
-      "portrait": "FRA-leader",
-      "appearance": "Dark chestnut hair swept back in a soft chignon, deep brown eyes, elegant oval face, fair skin, composed, thoughtful expression.",
+      "portrait": "hist-FRA-leader",
+      "appearance": "Grey hair, dark suit, Gaullist bearing.",
       "personality": "Strategic and assured, a former diplomat who believes Europe must speak with a clear and united voice.",
-      "clothing": "Dark navy tailored suit, silk cream blouse, small gold tricolor-inspired lapel pin (abstract)."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "FRA-deputy",
@@ -1392,10 +1392,10 @@
       "tag": "IND",
       "slot": 7,
       "role": "leader",
-      "name": "Ananya Rao",
+      "name": "Atal Bihari Vajpayee",
       "title": "Prime Minister",
-      "age": 55,
-      "sex": "f",
+      "age": 75,
+      "sex": "m",
       "country": "India",
       "demonym": "Indian",
       "traits": [
@@ -1411,10 +1411,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "IND-leader",
-      "appearance": "Dark hair worn in a smooth low bun, warm brown eyes, oval face, medium-brown South Asian skin, small bindi, calm confident expression.",
+      "portrait": "hist-IND-leader",
+      "appearance": "White hair, dark jacket, poet-orator bearing.",
       "personality": "Pragmatic and inclusive, an economist turned politician who campaigns on competence and social mobility.",
-      "clothing": "Elegant deep teal silk saree with subtle gold border and a white blouse."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "IND-deputy",
@@ -1590,9 +1590,9 @@
       "tag": "BRA",
       "slot": 8,
       "role": "leader",
-      "name": "Rafael Monteiro",
+      "name": "Fernando Henrique Cardoso",
       "title": "President",
-      "age": 58,
+      "age": 68,
       "sex": "m",
       "country": "Brazil",
       "demonym": "Brazilian",
@@ -1609,10 +1609,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "BRA-leader",
-      "appearance": "Thick grey-streaked dark hair brushed back, warm brown eyes, tanned olive skin, broad face, easy professional smile.",
+      "portrait": "hist-BRA-leader",
+      "appearance": "Grey hair, glasses, dark suit, academic bearing.",
       "personality": "Pragmatic and gregarious, a former state governor who builds coalitions over long dinners and quiet deals.",
-      "clothing": "Tailored navy suit, crisp white shirt, light blue tie, no waistcoat."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "BRA-deputy",
@@ -1787,9 +1787,9 @@
       "tag": "TUR",
       "slot": 9,
       "role": "leader",
-      "name": "Selim Karahan",
-      "title": "President",
-      "age": 56,
+      "name": "Bülent Ecevit",
+      "title": "Prime Minister",
+      "age": 74,
       "sex": "m",
       "country": "Turkey",
       "demonym": "Turkish",
@@ -1806,10 +1806,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "TUR-leader",
-      "appearance": "Thick dark hair with grey at the temples, intense dark brown eyes, strong nose, olive skin, neatly trimmed beard, composed stern expression.",
+      "portrait": "hist-TUR-leader",
+      "appearance": "Short grey hair, glasses, dark suit, calm parliamentary bearing.",
       "personality": "Shrewd and disciplined, a security-minded leader who treats diplomacy as an extension of strategy.",
-      "clothing": "Dark navy suit, white shirt, muted burgundy tie, small silver lapel pin."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "TUR-deputy",
@@ -1985,10 +1985,10 @@
       "tag": "POL",
       "slot": 10,
       "role": "leader",
-      "name": "Katarzyna Zielińska",
-      "title": "Prime Minister",
-      "age": 47,
-      "sex": "f",
+      "name": "Aleksander Kwaśniewski",
+      "title": "President",
+      "age": 45,
+      "sex": "m",
       "country": "Poland",
       "demonym": "Polish",
       "traits": [
@@ -2004,10 +2004,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "POL-leader",
-      "appearance": "Chestnut brown hair pulled back in a low bun, sharp grey-green eyes, high cheekbones, fair skin, resolute expression.",
+      "portrait": "hist-POL-leader",
+      "appearance": "Short dark-grey hair, dark suit, modern centre-left bearing.",
       "personality": "Resolute and pragmatic, a former European law expert who speaks plainly about security and solidarity.",
-      "clothing": "Dark navy tailored suit, ivory silk blouse, small amber-coloured lapel pin."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "POL-deputy",
@@ -2183,10 +2183,10 @@
       "tag": "ZAF",
       "slot": 11,
       "role": "leader",
-      "name": "Thandiwe Mokoena",
+      "name": "Thabo Mbeki",
       "title": "President",
-      "age": 54,
-      "sex": "f",
+      "age": 57,
+      "sex": "m",
       "country": "South Africa",
       "demonym": "South African",
       "traits": [
@@ -2202,10 +2202,10 @@
         "admin": 8
       },
       "key": true,
-      "portrait": "ZAF-leader",
-      "appearance": "Short natural black hair, warm dark brown eyes, high cheekbones, deep brown skin, composed, dignified expression.",
+      "portrait": "hist-ZAF-leader",
+      "appearance": "Short dark-grey hair, dark suit, measured diplomatic bearing.",
       "personality": "Dignified and deliberate, a former constitutional court advocate who works patiently to rebuild public trust.",
-      "clothing": "Deep teal tailored blazer over a cream silk blouse, small gold necklace."
+      "clothing": "Dark formal suit, white shirt, tie."
     },
     {
       "id": "ZAF-deputy",

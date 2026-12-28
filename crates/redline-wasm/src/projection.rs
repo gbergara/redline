@@ -346,6 +346,15 @@ pub fn projection_value(session: &Session<RedlineRules>) -> Value {
             json!(overlord_raw)
         };
         let nato_blacklisted = c.nato_blacklisted[s] != 0;
+        let gdp_cents = dzygar_core::div_round(c.gdp_micro[s].0, 10_000).max(1);
+        let debt_gdp = redline_rules::economy::debt_to_gdp_q32(c.debt[s].0.max(0), gdp_cents);
+        let interest_rate_bps = redline_rules::economy::interest_rate_bps(
+            debt_gdp,
+            c.policy_rate[s],
+            c.threat[s],
+            c.tension[s],
+        )
+        .0;
         let article5_active = diplomacy::article5_active(w, s, tick);
         // No warhead stockpile column exists in the merged Phase 3 slice yet; the deterrence
         // score is the rule module's exact value for the current (zero) stockpile.
@@ -368,6 +377,8 @@ pub fn projection_value(session: &Session<RedlineRules>) -> Value {
             "powerRank": c.power_rank[s],
             "powerRankKey": diplomacy::power_rank_key(c.power_rank[s]),
             "policyRateBps": c.policy_rate[s].0,
+            "interestRateBps": interest_rate_bps,
+            "corruptionBps": c.corruption_bps[s].0,
             "threatBps": c.threat[s].0,
             "tensionBps": c.tension[s].0,
             "fxBps": c.fx_factor[s].0,
