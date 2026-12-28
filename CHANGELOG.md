@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.22.0](https://github.com/gbergara/redline/compare/v1.21.0...v1.22.0) (2026-12-28)
+
+### Features
+
+* **regions:** add 1990-2000 World Bank trend sparklines to peer comparison ([3ff06eb](https://github.com/gbergara/redline/commit/3ff06eb99da3f40ee4f5296d3f52757debfa1b36))
+
 ## [1.21.0](https://github.com/gbergara/redline/compare/v1.20.0...v1.21.0) (2026-12-28)
 
 ### Features
