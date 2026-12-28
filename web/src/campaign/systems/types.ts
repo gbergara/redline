@@ -213,7 +213,14 @@ export interface DesignView {
 }
 
 export interface LineView {
-  id: string; designId: string; unitsPerWeek: number; active: boolean; startedTick: number; produced: number; paidCents: number;
+  id: string; designId: string; unitsPerWeek: number; allocatedUnitsPerWeek: number;
+  efficiencyBps: number; efficiency: number; forecastUnitsPerWeek: number; forecastCostCents: number;
+  active: boolean; startedTick: number; produced: number; paidCents: number;
+}
+
+export interface IndustrialView {
+  baseCapacity: number; factoryCount: number; supplyHubCount: number; buildingCapacity: number;
+  capacity: number; requestedCapacity: number; allocatedCapacity: number; capacityUseBps: number;
 }
 
 export interface ContractView {
@@ -248,6 +255,7 @@ export interface CountrySystemsView {
   formations: FormationView[];
   designs: DesignView[];
   lines: LineView[];
+  industrial: IndustrialView;
   contracts: ContractView[];
   decisions: Array<{ id: string; costCents: number; cooldownDays: number; lastUsedTick: number | null; blocked: string | null }>;
   missionPower: Record<string, number>;

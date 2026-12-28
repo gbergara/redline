@@ -35,12 +35,13 @@ function preview(platform: PlatformView, modules: Record<string, string>, mods: 
 }
 
 export function DesignPanel() {
-  const { t, money, num } = useI18n();
+  const { t, money, num, pct } = useI18n();
   const { store } = useCampaign();
   const { camp, view, tag } = useSystems();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [revDrafts, setRevDrafts] = useState<Record<string, Record<string, string>>>({});
   const [rate, setRate] = useState<Record<string, number>>({});
+  const [convertTo, setConvertTo] = useState<Record<string, string>>({});
   const cat = camp?.catalog;
   const moduleIndex = useMemo(() => {
     const map: Record<string, ModuleView> = {};
@@ -63,9 +64,25 @@ export function DesignPanel() {
   };
   const designs = view.designs.slice().sort((a, b) => b.createdTick - a.createdTick || b.id.localeCompare(a.id));
   const lines = view.lines.slice().sort((a, b) => a.id.localeCompare(b.id));
+  const ind = view.industrial;
+  const overCapacity = ind.requestedCapacity > ind.capacity;
 
   return (
     <div className="design-panel" data-testid="design-panel">
+      <section className="panel" data-testid="industrial-capacity" data-capacity={ind.capacity} data-requested={ind.requestedCapacity} data-allocated={ind.allocatedCapacity}>
+        <div className="panel-head">
+          <h2><Icon name="factory" size={15} /> {t('design.capacityTitle')}</h2>
+          <span className={`badge ${overCapacity ? 'partial' : 'ok'}`} data-testid="industrial-capacity-value">{t('design.capacityValue', { allocated: ind.allocatedCapacity, capacity: ind.capacity })}</span>
+        </div>
+        <div className="industrial-grid">
+          <span>{t('design.capacityBase', { base: ind.baseCapacity })}</span>
+          <span>{t('design.capacityBuildings', { building: ind.buildingCapacity, factories: ind.factoryCount, hubs: ind.supplyHubCount })}</span>
+          <span>{t('design.capacityRequested', { requested: ind.requestedCapacity })}</span>
+        </div>
+        <div className="industrial-bar" aria-hidden="true"><i className={overCapacity ? 'over' : ''} style={{ width: `${Math.min(100, ind.capacity > 0 ? (ind.allocatedCapacity / ind.capacity) * 100 : 0)}%` }} /></div>
+        {overCapacity && <p className="industrial-warning" data-testid="industrial-capacity-warning">{t('design.capacityOver', { requested: ind.requestedCapacity, capacity: ind.capacity })}</p>}
+        <p className="muted small">{t('design.capacityHint')}</p>
+      </section>
       <section className="panel">
         <div className="panel-head"><h2><Icon name="radar" size={15} /> {t('design.title')}</h2><span className="badge ok">{t('design.capacityNote')}</span><HelpButton chapter="designers" /></div>
         <p className="muted small">{t('design.intro')}</p>
@@ -200,13 +217,33 @@ export function DesignPanel() {
         <div className="sys-list">
           {lines.map((l) => {
             const d = designs.find((x) => x.id === l.designId);
+            const candidates = designs.filter((x) => x.id !== l.designId && x.status !== 'retired');
+            const targetId = convertTo[l.id] ?? candidates[0]?.id ?? '';
+            const targetDesign = candidates.find((x) => x.id === targetId);
+            const convertCost = targetDesign ? Math.round(targetDesign.stats.costCents * 2500 / 10000) : 0;
             return (
-              <div key={l.id} className="sys-row" data-testid={`line-row-${l.id}`}>
+              <div key={l.id} className="sys-row line-row" data-testid={`line-row-${l.id}`} data-efficiency={l.efficiencyBps} data-forecast={l.forecastUnitsPerWeek} data-allocated={l.allocatedUnitsPerWeek}>
                 <div className="sys-row-main">
-                  <strong>{d?.label ?? l.designId} <span className="mono muted small">{l.unitsPerWeek}{t('design.perWeek')}</span></strong>
+                  <strong>{d?.label ?? l.designId} <span className="mono muted small">{l.unitsPerWeek}{t('design.perWeek')}</span> <span className={`badge ${l.efficiencyBps >= 10000 ? 'ok' : 'partial'}`} data-testid={`line-efficiency-${l.id}`}>{t('design.efficiency', { pct: pct(l.efficiencyBps, 0) })}</span></strong>
+                  <span className="muted small">{t('design.allocated', { allocated: l.allocatedUnitsPerWeek, requested: l.unitsPerWeek })} · {t('design.forecast', { units: l.forecastUnitsPerWeek, cost: money(l.forecastCostCents, true) })}</span>
                   <span className="muted small">{t('design.lineStats', { produced: l.produced, paid: money(l.paidCents, true) })} · {l.active ? t('design.running') : t('design.stopped')}</span>
+                  <div className="line-efficiency-bar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, l.efficiencyBps / 100))}%` }} /></div>
                 </div>
-                {l.active && <button type="button" className="btn small" data-testid={`line-stop-${l.id}`} onClick={() => void run('stop_line', { tag, line: l.id })}>{t('design.stop')}</button>}
+                <div className="line-actions">
+                  {l.active && <button type="button" className="btn small" data-testid={`line-stop-${l.id}`} onClick={() => void run('stop_line', { tag, line: l.id })}>{t('design.stop')}</button>}
+                  {candidates.length > 0 && (
+                    <details className="line-convert">
+                      <summary className="small">{t('design.convertLine')}</summary>
+                      <div className="line-convert-body">
+                        <select data-testid={`line-convert-select-${l.id}`} value={targetId} onChange={(e) => setConvertTo({ ...convertTo, [l.id]: e.target.value })}>
+                          {candidates.map((cand) => <option key={cand.id} value={cand.id}>{cand.label} r{cand.rev}</option>)}
+                        </select>
+                        <span className="muted small">{t('design.convertCost', { cost: money(convertCost, true) })}</span>
+                        <button type="button" className="btn small" data-testid={`line-convert-${l.id}`} disabled={!targetId} onClick={() => void run('switch_line', { tag, line: l.id, design: targetId })}>{t('design.convert')}</button>
+                      </div>
+                    </details>
+                  )}
+                </div>
               </div>
             );
           })}

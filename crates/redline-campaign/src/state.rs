@@ -79,6 +79,10 @@ pub struct DesignRec {
     pub produced: i64,
 }
 
+fn default_line_efficiency_bps() -> i64 {
+    10_000
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct LineRec {
@@ -90,6 +94,10 @@ pub struct LineRec {
     pub started_tick: i64,
     pub produced: i64,
     pub paid_cents: i64,
+    /// Production efficiency in basis points (0..=10_000). New lines start low and ramp up
+    /// each weekly batch; legacy lines without the field load at full efficiency.
+    #[serde(default = "default_line_efficiency_bps")]
+    pub efficiency_bps: i64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

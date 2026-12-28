@@ -2354,3 +2354,17 @@ body { overflow: hidden; overscroll-behavior: none; }
 /* While drawing an operational axis, keep the map clear for points and army target markers. */
 .map-stage[data-interaction-mode="plan"] .battle-indicator-wrap,
 .map-stage[data-interaction-mode="frontline"] .battle-indicator-wrap { display: none !important; }
+
+
+/* Production depth: industrial capacity, efficiency ramp and line conversion */
+.industrial-grid { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: 9px; color: var(--text-2); }
+.industrial-bar, .line-efficiency-bar { height: 5px; margin: 6px 0 4px; background: rgba(5, 9, 13, 0.75); border: 1px solid var(--line); border-radius: 1px; overflow: hidden; }
+.industrial-bar i, .line-efficiency-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4a9c7f, #8fd8b6); transition: width 180ms ease; }
+.industrial-bar i.over { background: linear-gradient(90deg, #b56b2c, #e6b35c); }
+.industrial-warning { margin: 4px 0 0; font-family: var(--font-mono); font-size: 8.5px; line-height: 1.45; color: #f0bd7a; }
+.line-row { align-items: flex-start; }
+.line-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.line-convert { text-align: right; }
+.line-convert summary { cursor: pointer; color: var(--brass); font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em; }
+.line-convert-body { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 2px; background: rgba(7, 12, 17, 0.6); }
+.line-convert-body select { max-width: 170px; font-size: 10px; }

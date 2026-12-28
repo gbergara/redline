@@ -835,8 +835,10 @@ fn designers_modules_production_and_mission_power() {
         "one active line per design"
     );
     tick_day(&mut c, 7, &ai);
-    // Net income for 7 days was added; spending is 2 × unit cost and two airframes reached the stockpile.
-    let spent = 2 * c.state.designs[&improved].stats.cost_cents;
+    // Production starts at 40% efficiency: a 2/week line builds 1 airframe in its first week
+    // (rounded half up) and ramps to 60% for the next weekly batch.
+    let spent = c.state.designs[&improved].stats.cost_cents;
+    assert_eq!(c.state.lines[&line].efficiency_bps, 6_000);
     let agency_cost = c
         .defs
         .funding
@@ -846,13 +848,13 @@ fn designers_modules_production_and_mission_power() {
         .daily_cost_cents;
     let net = c.state.ledger["USA"].income_per_day - agency_cost;
     assert_eq!(budget(&c, "USA"), budget0 + net * 7 - spent);
-    assert_eq!(stock(&c, "USA", &rev2_model), 2);
+    assert_eq!(stock(&c, "USA", &rev2_model), 1);
     assert_eq!(
         stock(&c, "USA", "equipment.f16c"),
         f16_before,
         "base model reserve stays untouched when a modified revision is produced"
     );
-    assert_eq!(c.state.lines[&line].produced, 2);
+    assert_eq!(c.state.lines[&line].produced, 1);
     // Mission results depend on the design's modules: power uses produced units × module stats.
     let power = redline_campaign::design::mission_power(&c.state, "USA", "equipment.fighter");
     assert!(power > 0);
@@ -861,7 +863,7 @@ fn designers_modules_production_and_mission_power() {
     let new_power_per_unit =
         redline_campaign::design::design_mission_power(&d2.category, &d2.stats.stats);
     assert!(new_power_per_unit > old_power_per_unit);
-    assert_eq!(power, 2 * new_power_per_unit);
+    assert_eq!(power, new_power_per_unit);
 
     // Refit: move a newer model from reserve into a formation; old models return to reserve.
     c.state
@@ -951,14 +953,14 @@ fn per_revision_design_models_produce_refit_catalog_and_readiness() {
         &mut c.state,
         &c.defs,
         "start_production",
-        &json!({ "tag": "USA", "design": a_id, "rate": 3 }),
+        &json!({ "tag": "USA", "design": a_id, "rate": 1 }),
         0,
     )
     .unwrap()["id"]
         .as_str()
         .unwrap()
         .to_string();
-    tick_day(&mut c, 7, &ai);
+    tick_day(&mut c, 21, &ai);
     assert_eq!(stock(&c, "USA", &a_model), 3);
     assert_eq!(stock(&c, "USA", &b_model), 0);
     assert_eq!(stock(&c, "USA", "equipment.f16c"), 0);
@@ -967,7 +969,7 @@ fn per_revision_design_models_produce_refit_catalog_and_readiness() {
         &c.defs,
         "stop_line",
         &json!({ "tag": "USA", "line": line_a }),
-        7,
+        21,
     )
     .unwrap();
     let line_b = dispatch_value(
@@ -975,7 +977,7 @@ fn per_revision_design_models_produce_refit_catalog_and_readiness() {
         &c.defs,
         "start_production",
         &json!({ "tag": "USA", "design": b_id, "rate": 1 }),
-        7,
+        21,
     )
     .unwrap()["id"]
         .as_str()
@@ -1141,6 +1143,205 @@ fn per_revision_design_models_produce_refit_catalog_and_readiness() {
     tick_day(&mut c, 7, &ai);
     assert_eq!(stock(&c, "USA", "equipment.f16c"), 1);
     assert_eq!(stock(&c, "USA", &design_model_id(&plain)), 0);
+}
+
+/// Issue #10: production capacity, weekly efficiency ramp, capacity capping across lines,
+/// factory completion raising capacity for the next batch, and line conversion cost/reset.
+#[test]
+fn production_capacity_efficiency_ramp_and_factory_link() {
+    let mut c = new_campaign(19);
+    let ai = no_ai();
+    let a = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.gdls", "platform": "platform.m1a2",
+            "modules": { "chassis": "module.armor.chassis.tracked_heavy" }, "label": "Armor A",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let b = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.gdls", "platform": "platform.m1a2",
+            "modules": { "chassis": "module.armor.chassis.modular_tracked" }, "label": "Armor B",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let model_a = design_model_id(&a);
+    let model_b = design_model_id(&b);
+    let line_a = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": a, "rate": 10 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let line_b = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": b, "rate": 10 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // USA base capacity = 14 from GDP; two lines request 20 and are capped by proportional shares.
+    let ind0 = redline_campaign::design::industrial_status(&c.state, &c.defs, "USA");
+    assert_eq!((ind0.base_capacity, ind0.capacity), (14, 14));
+    assert_eq!((ind0.requested, ind0.allocated), (20, 14));
+    assert_eq!(ind0.allocations[&line_a], 7);
+    assert_eq!(ind0.allocations[&line_b], 7);
+    // Start a factory at tick 0 (duration 19 with the default finance minister).
+    let factory = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_construction",
+        &json!({ "tag": "USA", "kind": "factory", "x": 630_600, "y": 272_300, "territorySlot": 0 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // Week 1 at 40% efficiency: round(7 * 0.40) = 3 each; efficiency ramps to 60%.
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 6_000);
+    assert_eq!(stock(&c, "USA", &model_a), 3);
+    assert_eq!(stock(&c, "USA", &model_b), 3);
+    // Week 2 at 60%: round(7 * 0.60) = 4 each; efficiency ramps to 80%. Factory still building.
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 8_000);
+    assert_eq!(stock(&c, "USA", &model_a), 7);
+    assert_eq!(stock(&c, "USA", &model_b), 7);
+    assert_eq!(c.state.constructions[&factory].status, "building");
+    let ind_building = redline_campaign::design::industrial_status(&c.state, &c.defs, "USA");
+    assert_eq!(ind_building.capacity, 14);
+    // Week 3: factory completed on day 19, so the day-21 batch sees capacity 16 (8 each) at 80%.
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(c.state.constructions[&factory].status, "complete");
+    let ind_done = redline_campaign::design::industrial_status(&c.state, &c.defs, "USA");
+    assert_eq!(
+        (
+            ind_done.factory_count,
+            ind_done.building_capacity,
+            ind_done.capacity
+        ),
+        (1, 2, 16)
+    );
+    assert_eq!((ind_done.allocated, ind_done.requested), (16, 20));
+    assert_eq!(ind_done.allocations[&line_a], 8);
+    assert_eq!(stock(&c, "USA", &model_a), 7 + 6); // round(8 * 0.80) = 6
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 10_000);
+    // Week 4 at full efficiency: 8 + 8 = 16 = capacity (requested 20 is capped).
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(stock(&c, "USA", &model_a), 21);
+    assert_eq!(stock(&c, "USA", &model_b), 21);
+    let p = campaign_projection(&c, None);
+    let usa = &p["countries"]["USA"];
+    assert_eq!(usa["industrial"]["capacity"], 16);
+    assert_eq!(usa["industrial"]["requestedCapacity"], 20);
+    assert_eq!(usa["industrial"]["allocatedCapacity"], 16);
+    assert_eq!(usa["industrial"]["capacityUseBps"], 12_500);
+    let line_json = usa["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == line_a.as_str())
+        .unwrap();
+    assert_eq!(line_json["efficiencyBps"], 10_000);
+    assert_eq!(line_json["allocatedUnitsPerWeek"], 8);
+    assert_eq!(line_json["forecastUnitsPerWeek"], 8);
+    assert!(line_json["forecastCostCents"].as_i64().unwrap() > 0);
+
+    // Conversion: retarget line A to a third design, paying 25% of its unit cost and resetting
+    // efficiency from 100% to 60%; the old design leaves production status.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "retire_design",
+        &json!({ "tag": "USA", "design": b }),
+        28,
+    )
+    .unwrap();
+    let c_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.gdls", "platform": "platform.m1a2",
+            "modules": { "chassis": "module.armor.chassis.tracked_heavy" }, "label": "Armor C",
+        }),
+        28,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let c_model = design_model_id(&c_id);
+    let conversion = redline_campaign::state::apply_bps(
+        c.state.designs[&c_id].stats.cost_cents,
+        redline_campaign::design::LINE_CONVERSION_COST_BPS,
+    );
+    let budget_before = budget(&c, "USA");
+    let switched = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "switch_line",
+        &json!({ "tag": "USA", "line": line_a, "design": c_id }),
+        28,
+    )
+    .unwrap();
+    assert_eq!(switched["conversionCents"], conversion);
+    assert_eq!(budget(&c, "USA"), budget_before - conversion);
+    assert_eq!(c.state.lines[&line_a].design_id, c_id);
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 6_000);
+    assert_eq!(c.state.designs[&a].status, "prototype");
+    assert_eq!(c.state.designs[&c_id].status, "production");
+    // Next weekly batch at 60% efficiency for an allocated 16 units? Line B is retired/active
+    // false, so line A alone requests 10 and is allocated 10; round(10 * 0.60) = 6 C models.
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(stock(&c, "USA", &c_model), 6);
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 8_000);
+    // Same-design conversion and insufficient funds are rejected without mutating state.
+    let same = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "switch_line",
+        &json!({ "tag": "USA", "line": line_a, "design": c_id }),
+        35,
+    )
+    .unwrap_err();
+    assert_eq!(same.code, "line.same_design");
+    c.state.ledger.get_mut("USA").unwrap().budget_cents = 0;
+    let broke = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "switch_line",
+        &json!({ "tag": "USA", "line": line_a, "design": a }),
+        35,
+    )
+    .unwrap_err();
+    assert_eq!(broke.code, "line.conversion_funds");
+    assert_eq!(c.state.lines[&line_a].design_id, c_id);
+    assert_eq!(c.state.lines[&line_a].efficiency_bps, 8_000);
 }
 
 /// Research, intelligence reports: better networks narrow estimates; older reports decay.
@@ -1875,7 +2076,7 @@ fn ai_design_export_buyer_evaluation_and_seller_surplus_rule() {
     )
     .unwrap();
     tick_day(&mut c, 7, &no_ai());
-    assert_eq!(stock(&c, "CHN", &chn_model), 3);
+    assert_eq!(stock(&c, "CHN", &chn_model), 2);
     let now = c.state.last_tick;
     redline_campaign::ai::ai_sell_design_exports(&mut c.state, &c.defs, "CHN", now);
     let offer = c

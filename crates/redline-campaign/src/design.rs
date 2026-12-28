@@ -8,7 +8,8 @@ use crate::force::assigned_by_category;
 use crate::state::{
     CampaignState, CmdError, DesignRec, DesignStats, LineRec, apply_bps, clamp_i64, div_round,
 };
-use std::collections::BTreeMap;
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub fn stat_keys(category: &str) -> &'static [&'static str] {
     crate::defs::stat_keys(category)
@@ -359,6 +360,210 @@ pub fn set_exportable(
     Ok(())
 }
 
+/// Industrial capacity and production efficiency constants (issue #10).
+/// FormulaIds: `CAMPAIGN.PROD_CAPACITY`, `CAMPAIGN.PROD_RAMP`, `CAMPAIGN.PROD_CONVERSION`.
+pub const CAPACITY_BASE_MIN: i64 = 5;
+pub const CAPACITY_GDP_STEP_MUSD: i64 = 300_000;
+pub const CAPACITY_BASE_MAX: i64 = 14;
+pub const FACTORY_CAPACITY_UNITS: i64 = 2;
+pub const SUPPLY_HUB_CAPACITY_UNITS: i64 = 1;
+pub const LINE_START_EFFICIENCY_BPS: i64 = 4_000;
+pub const LINE_RAMP_STEP_BPS: i64 = 2_000;
+pub const LINE_REACTIVATE_DROP_BPS: i64 = 2_000;
+pub const LINE_SWITCH_MAX_EFFICIENCY_BPS: i64 = 6_000;
+pub const LINE_CONVERSION_COST_BPS: i64 = 2_500;
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct IndustrialStatus {
+    pub base_capacity: i64,
+    pub factory_count: i64,
+    pub supply_hub_count: i64,
+    pub building_capacity: i64,
+    pub capacity: i64,
+    pub requested: i64,
+    pub allocated: i64,
+    pub allocations: BTreeMap<String, i64>,
+}
+
+/// Base industrial capacity from the country's starting economy (GDP in million USD):
+/// `clamp(5 + gdp_musd / 300 000, 5, 14)` units/week. FormulaId: `CAMPAIGN.PROD_CAPACITY`.
+pub fn base_capacity(defs: &Definitions, tag: &str) -> i64 {
+    let gdp = defs
+        .countries
+        .values()
+        .find(|c| c.tag == tag)
+        .map(|c| c.start.gdp_musd)
+        .unwrap_or(0);
+    clamp_i64(
+        CAPACITY_BASE_MIN + gdp / CAPACITY_GDP_STEP_MUSD,
+        CAPACITY_BASE_MIN,
+        CAPACITY_BASE_MAX,
+    )
+}
+
+/// Output of a line for one weekly batch at the given efficiency (rounded half up, minimum 1
+/// when the line holds at least one allocated unit). Never exceeds the allocated capacity.
+pub fn line_output_units(allocated: i64, efficiency_bps: i64) -> i64 {
+    if allocated <= 0 {
+        return 0;
+    }
+    let eff = efficiency_bps.clamp(0, 10_000);
+    div_round(allocated.saturating_mul(eff), 10_000).max(1)
+}
+
+/// Per-country industrial capacity and the weekly allocation of capacity across active lines.
+/// Active lines request `units_per_week`; when total requests exceed capacity, capacity is split
+/// proportionally by largest remainder with line-id tie-break, so the sum of allocations never
+/// exceeds capacity. Completed factories add +2 and supply hubs +1 capacity each.
+/// FormulaId: `CAMPAIGN.PROD_CAPACITY`.
+pub fn industrial_status(state: &CampaignState, defs: &Definitions, tag: &str) -> IndustrialStatus {
+    let mut factory_count = 0i64;
+    let mut supply_hub_count = 0i64;
+    for c in state.constructions.values() {
+        if c.tag != tag || c.status != "complete" {
+            continue;
+        }
+        match c.kind.as_str() {
+            "factory" => factory_count += 1,
+            "supply_hub" => supply_hub_count += 1,
+            _ => {}
+        }
+    }
+    let building_capacity =
+        factory_count * FACTORY_CAPACITY_UNITS + supply_hub_count * SUPPLY_HUB_CAPACITY_UNITS;
+    let base = base_capacity(defs, tag);
+    let capacity = base + building_capacity;
+    let mut allocations: BTreeMap<String, i64> = BTreeMap::new();
+    let mut requested = 0i64;
+    let mut active: Vec<(String, i64)> = Vec::new();
+    for (id, l) in &state.lines {
+        if l.tag == tag && l.active && l.units_per_week > 0 {
+            requested += l.units_per_week;
+            active.push((id.clone(), l.units_per_week));
+        }
+    }
+    if requested <= capacity {
+        for (id, rate) in &active {
+            allocations.insert(id.clone(), *rate);
+        }
+    } else if requested > 0 {
+        let mut remainders: Vec<(i64, String)> = Vec::new();
+        let mut assigned = 0i64;
+        for (id, rate) in &active {
+            let num = rate.saturating_mul(capacity);
+            let share = num / requested;
+            allocations.insert(id.clone(), share);
+            assigned += share;
+            remainders.push((num % requested, id.clone()));
+        }
+        remainders.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        let mut left = (capacity - assigned).max(0);
+        for (_, id) in remainders {
+            if left <= 0 {
+                break;
+            }
+            if let Some(slot) = allocations.get_mut(&id) {
+                *slot += 1;
+                left -= 1;
+            }
+        }
+    }
+    let allocated = allocations.values().sum();
+    IndustrialStatus {
+        base_capacity: base,
+        factory_count,
+        supply_hub_count,
+        building_capacity,
+        capacity,
+        requested,
+        allocated,
+        allocations,
+    }
+}
+
+/// `switch_line` — retarget an existing line to another design of the same country, paying a
+/// conversion cost of 25% of the new design's unit cost and partially resetting efficiency to
+/// at most 60%. FormulaId: `CAMPAIGN.PROD_CONVERSION`.
+pub fn switch_line(
+    state: &mut CampaignState,
+    tag: &str,
+    line_id: &str,
+    design_id: &str,
+    tick: i64,
+) -> Result<Value, CmdError> {
+    let line = state
+        .lines
+        .get(line_id)
+        .cloned()
+        .ok_or_else(|| CmdError::new("line.unknown", line_id))?;
+    if line.tag != tag {
+        return Err(CmdError::new("line.not_owned", line_id));
+    }
+    if line.design_id == design_id {
+        return Err(CmdError::new("line.same_design", design_id));
+    }
+    let design = state
+        .designs
+        .get(design_id)
+        .cloned()
+        .ok_or_else(|| CmdError::new("design.unknown", design_id))?;
+    if design.tag != tag {
+        return Err(CmdError::new("design.not_owned", design_id));
+    }
+    if design.status == "retired" {
+        return Err(CmdError::new("design.retired", design_id));
+    }
+    let conversion = apply_bps(design.stats.cost_cents, LINE_CONVERSION_COST_BPS).max(0);
+    let old_label = state
+        .designs
+        .get(&line.design_id)
+        .map(|d| d.label.clone())
+        .unwrap_or_else(|| line.design_id.clone());
+    let Some(ledger) = state.ledger.get_mut(tag) else {
+        return Err(CmdError::new("country.unknown", tag));
+    };
+    if ledger.budget_cents < conversion {
+        return Err(CmdError::new(
+            "line.conversion_funds",
+            &format!("need {conversion} cents"),
+        ));
+    }
+    ledger.budget_cents -= conversion;
+    let efficiency = line
+        .efficiency_bps
+        .clamp(LINE_START_EFFICIENCY_BPS, 10_000)
+        .min(LINE_SWITCH_MAX_EFFICIENCY_BPS);
+    if let Some(l) = state.lines.get_mut(line_id) {
+        l.design_id = design_id.to_string();
+        l.efficiency_bps = efficiency;
+        l.active = true;
+        l.paid_cents += conversion;
+    }
+    if let Some(old) = state.designs.get_mut(&line.design_id) {
+        if old.status == "production" {
+            old.status = "prototype".into();
+        }
+    }
+    if let Some(new) = state.designs.get_mut(design_id) {
+        new.status = "production".into();
+    }
+    state.push_log(
+        tick,
+        Some(tag),
+        "line.converted",
+        &[
+            ("from", old_label),
+            ("design", design.label),
+            ("cost", conversion.to_string()),
+        ],
+    );
+    Ok(json!({
+        "ok": true,
+        "conversionCents": conversion,
+        "efficiencyBps": efficiency,
+    }))
+}
+
 pub fn start_production(
     state: &mut CampaignState,
     defs: &Definitions,
@@ -411,6 +616,7 @@ pub fn start_production(
             started_tick: tick,
             produced: 0,
             paid_cents: 0,
+            efficiency_bps: LINE_START_EFFICIENCY_BPS,
         },
     );
     state.push_log(
@@ -443,8 +649,15 @@ pub fn set_line_rate(
     if design.status == "retired" {
         return Err(CmdError::new("design.retired", &line.design_id));
     }
+    let was_active = line.active;
     line.units_per_week = clamp_i64(units_per_week, 1, 50);
     line.active = true;
+    if !was_active {
+        line.efficiency_bps = line
+            .efficiency_bps
+            .saturating_sub(LINE_REACTIVATE_DROP_BPS)
+            .max(LINE_START_EFFICIENCY_BPS);
+    }
     Ok(())
 }
 
@@ -460,11 +673,25 @@ pub fn stop_line(state: &mut CampaignState, tag: &str, line_id: &str) -> Result<
     Ok(())
 }
 
-/// Weekly production: on every 7th day after the line started, build up to unitsPerWeek units
-/// that the country can afford. Modified design revisions produce their own dynamic model id
-/// (`design:<designId>`); unmodified revisions (no fitted modules) still produce the platform's
-/// YAML base model id. Old models stay in service in the reserve and in formations.
+/// Weekly production: on every 7th day after the line started, build up to the line's
+/// capacity allocation scaled by its current efficiency (rounded half up, at least one unit
+/// when allocated capacity is positive) that the country can afford. Lines start at 40%
+/// efficiency and gain +20 percentage points after each weekly batch up to 100%. Modified design
+/// revisions produce their own dynamic model id (`design:<designId>`); unmodified revisions (no
+/// fitted modules) still produce the platform's YAML base model id. Old models stay in service
+/// in the reserve and in formations.
 pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64) {
+    let tags: BTreeSet<String> = state
+        .lines
+        .values()
+        .filter(|l| l.active)
+        .map(|l| l.tag.clone())
+        .collect();
+    let mut allocations_by_tag: BTreeMap<String, BTreeMap<String, i64>> = BTreeMap::new();
+    for tag in &tags {
+        let status = industrial_status(state, defs, tag);
+        allocations_by_tag.insert(tag.clone(), status.allocations);
+    }
     let ids: Vec<String> = state.lines.keys().cloned().collect();
     for id in ids {
         let Some(line) = state.lines.get(&id).cloned() else {
@@ -491,38 +718,52 @@ pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64)
             }
             continue;
         }
+        let efficiency = line.efficiency_bps.clamp(0, 10_000);
+        let allocated = allocations_by_tag
+            .get(&line.tag)
+            .and_then(|m| m.get(&id))
+            .copied()
+            .unwrap_or(0);
+        let desired = line_output_units(allocated, efficiency);
         let unit_cost = d.stats.cost_cents;
-        let Some(ledger) = state.ledger.get_mut(&line.tag) else {
-            continue;
-        };
-        let affordable = if unit_cost > 0 {
-            ledger.budget_cents / unit_cost
-        } else {
-            line.units_per_week
-        };
-        let n = line.units_per_week.min(affordable);
-        if n <= 0 {
-            continue;
+        let mut n = 0i64;
+        if desired > 0 {
+            if let Some(ledger) = state.ledger.get_mut(&line.tag) {
+                let affordable = if unit_cost > 0 {
+                    ledger.budget_cents / unit_cost
+                } else {
+                    desired
+                };
+                n = desired.min(affordable);
+                if n > 0 {
+                    ledger.budget_cents -= n * unit_cost;
+                    *ledger.stockpile.entry(model_id.clone()).or_insert(0) += n;
+                }
+            }
         }
-        ledger.budget_cents -= n * unit_cost;
-        *ledger.stockpile.entry(model_id.clone()).or_insert(0) += n;
+        let next_efficiency = (efficiency + LINE_RAMP_STEP_BPS).min(10_000);
         if let Some(l) = state.lines.get_mut(&id) {
-            l.produced += n;
-            l.paid_cents += n * unit_cost;
+            l.efficiency_bps = next_efficiency;
+            if n > 0 {
+                l.produced += n;
+                l.paid_cents += n * unit_cost;
+            }
         }
-        if let Some(dm) = state.designs.get_mut(&line.design_id) {
-            dm.produced += n;
+        if n > 0 {
+            if let Some(dm) = state.designs.get_mut(&line.design_id) {
+                dm.produced += n;
+            }
+            state.push_log(
+                tick,
+                Some(&line.tag),
+                "line.produced",
+                &[
+                    ("design", d.label.clone()),
+                    ("qty", n.to_string()),
+                    ("model", model_id),
+                ],
+            );
         }
-        state.push_log(
-            tick,
-            Some(&line.tag),
-            "line.produced",
-            &[
-                ("design", d.label.clone()),
-                ("qty", n.to_string()),
-                ("model", model_id),
-            ],
-        );
     }
 }
 

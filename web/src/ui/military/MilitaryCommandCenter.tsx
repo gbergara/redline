@@ -279,13 +279,14 @@ function BranchSection({ env, branch }: { env: MilEnv; branch: 'army' | 'navy' |
 // Production
 // ---------------------------------------------------------------------------------------------
 function ProductionSection({ env }: { env: MilEnv }) {
-  const { t, num, money, date } = useI18n();
+  const { t, num, money, date, pct } = useI18n();
   const view = env.view;
   const [selectedDesign, setSelectedDesign] = useState('');
   const [rate, setRate] = useState('1');
   const designs = view.designs.filter((d) => d.status !== 'retired').slice().sort((a, b) => b.createdTick - a.createdTick || a.id.localeCompare(b.id));
   const design = designs.find((d) => d.id === selectedDesign) ?? designs[0];
   const lines = view.lines.slice().sort((a, b) => b.startedTick - a.startedTick || a.id.localeCompare(b.id));
+  const industrial = view.industrial;
   const demand = useMemo(() => {
     const m = new Map<string, { short: number; formations: number; required: number; assigned: number }>();
     for (const f of view.formations) for (const c of f.readiness.categories) {
@@ -308,6 +309,7 @@ function ProductionSection({ env }: { env: MilEnv }) {
       <div className="mil-production-layout">
         <section className="mil-panel-block">
           <div className="mil-panel-head-row"><h3>{t('mil.production.lines')}</h3><span className="muted small">{t('mil.production.capacityNote')}</span></div>
+          {industrial && <p className="muted small" data-testid="mil-production-capacity" data-capacity={industrial.capacity} data-requested={industrial.requestedCapacity}>{t('design.capacityValue', { allocated: industrial.allocatedCapacity, capacity: industrial.capacity })} · {t('design.capacityRequested', { requested: industrial.requestedCapacity })}</p>}
           {lines.length === 0 && <p className="muted small" data-testid="mil-production-empty">{t('mil.production.noLines')}</p>}
           <div className="mil-production-lines">
             {lines.map((l) => {
@@ -317,7 +319,7 @@ function ProductionSection({ env }: { env: MilEnv }) {
                   <div className="mil-line-art"><EquipmentArt category={d?.category} technical={false} /></div>
                   <div className="mil-line-copy">
                     <div className="row-between"><strong>{d?.label ?? l.designId}</strong><span className={`badge ${l.active ? 'ok' : ''}`}>{l.active ? t('design.running') : t('design.stopped')}</span></div>
-                    <span className="muted small">{d ? t(`designer.category.${d.category}`) : ''} · {l.unitsPerWeek}{t('design.perWeek')} · {t('design.produced')} {num(l.produced)}</span>
+                    <span className="muted small">{d ? t(`designer.category.${d.category}`) : ''} · {l.unitsPerWeek}{t('design.perWeek')} · {pct(l.efficiencyBps, 0)} · {t('design.forecastUnits', { units: l.forecastUnitsPerWeek })} · {t('design.produced')} {num(l.produced)}</span>
                     <div className="mil-line-progress"><StatBar value={Math.min(100, l.produced * 8)} /><span className="muted small">{t('mil.production.paid')} {money(l.paidCents, true)}</span></div>
                   </div>
                   <div className="mil-line-actions">
@@ -341,7 +343,7 @@ function ProductionSection({ env }: { env: MilEnv }) {
               {demand.map(([cat, v]) => {
                 const candidate = designs.find((d) => d.category === cat);
                 const line = candidate ? view.lines.find((l) => l.designId === candidate.id && l.active) : undefined;
-                const weeks = Math.ceil(v.short / Math.max(1, line?.unitsPerWeek ?? 1));
+                const weeks = Math.ceil(v.short / Math.max(1, line?.forecastUnitsPerWeek ?? line?.unitsPerWeek ?? 1));
                 return (
                   <div key={cat} className="mil-demand-card" data-testid={`mil-production-demand-${cat}`}>
                     <EquipmentArt category={cat} technical={false} />

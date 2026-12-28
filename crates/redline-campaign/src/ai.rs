@@ -724,6 +724,10 @@ fn ai_production(state: &mut CampaignState, defs: &Definitions, tag: &str, tick:
     let Some(ledger) = state.ledger.get(tag).cloned() else {
         return;
     };
+    let industrial = crate::design::industrial_status(state, defs, tag);
+    if industrial.requested >= industrial.capacity {
+        return;
+    }
     for d in state
         .designs
         .values()

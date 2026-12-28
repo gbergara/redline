@@ -270,6 +270,13 @@ pub fn dispatch_value_with_facts(
             design::stop_line(state, arg_s(args, "tag")?, arg_s(args, "line")?)?;
             Ok(json!({ "ok": true }))
         }
+        "switch_line" => design::switch_line(
+            state,
+            arg_s(args, "tag")?,
+            arg_s(args, "line")?,
+            arg_s(args, "design")?,
+            tick,
+        ),
         "retire_design" => {
             design::retire_design(state, arg_s(args, "tag")?, arg_s(args, "design")?)?;
             Ok(json!({ "ok": true }))

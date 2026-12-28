@@ -193,10 +193,20 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
                 "producedModelId": produced_model_id(defs, d).unwrap_or_default(),
             })
         }).collect();
-        let lines: Vec<Value> = st.lines.values().filter(|l| &l.tag == tag).map(|l| json!({
-            "id": l.id, "designId": l.design_id, "unitsPerWeek": l.units_per_week, "active": l.active,
-            "startedTick": l.started_tick, "produced": l.produced, "paidCents": l.paid_cents,
-        })).collect();
+        let industrial = crate::design::industrial_status(st, defs, tag);
+        let lines: Vec<Value> = st.lines.values().filter(|l| &l.tag == tag).map(|l| {
+            let allocated = industrial.allocations.get(&l.id).copied().unwrap_or(0);
+            let efficiency_bps = l.efficiency_bps.clamp(0, 10_000);
+            let forecast = if l.active { crate::design::line_output_units(allocated, efficiency_bps) } else { 0 };
+            let unit_cost = st.designs.get(&l.design_id).map(|d| d.stats.cost_cents).unwrap_or(0);
+            json!({
+                "id": l.id, "designId": l.design_id, "unitsPerWeek": l.units_per_week,
+                "allocatedUnitsPerWeek": allocated, "efficiencyBps": efficiency_bps,
+                "efficiency": efficiency_bps as f64 / 10_000.0,
+                "forecastUnitsPerWeek": forecast, "forecastCostCents": forecast.saturating_mul(unit_cost),
+                "active": l.active, "startedTick": l.started_tick, "produced": l.produced, "paidCents": l.paid_cents,
+            })
+        }).collect();
         let contracts: Vec<Value> = st.contracts.values().filter(|k| &k.buyer_tag == tag || &k.seller_tag == tag).map(|k| json!({
             "id": k.id, "offerId": k.offer_id, "sellerTag": k.seller_tag, "buyerTag": k.buyer_tag,
             "modelId": k.model_id, "category": k.category, "qty": k.qty, "unitPriceCents": k.unit_price_cents,
@@ -233,6 +243,16 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             "modifiers": ledger.modifiers.iter().map(|m| json!({ "key": m.key, "value": m.value, "untilTick": m.until_tick })).collect::<Vec<_>>(),
             "research": { "current": ledger.research.current, "progress": ledger.research.progress },
             "formations": formations, "designs": designs, "lines": lines, "contracts": contracts,
+            "industrial": {
+                "baseCapacity": industrial.base_capacity,
+                "factoryCount": industrial.factory_count,
+                "supplyHubCount": industrial.supply_hub_count,
+                "buildingCapacity": industrial.building_capacity,
+                "capacity": industrial.capacity,
+                "requestedCapacity": industrial.requested,
+                "allocatedCapacity": industrial.allocated,
+                "capacityUseBps": if industrial.capacity > 0 { industrial.requested.saturating_mul(10_000) / industrial.capacity } else { 0 },
+            },
             "decisions": decision_states, "missionPower": mission_power_by_cat,
             "offers": market::offer_view(st, defs, tag),
             "designExports": market::design_offer_listings(st, defs, tag),

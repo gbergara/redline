@@ -64,7 +64,10 @@ It exists because the boundary is a design decision, not an accident.
   (`1` push/attack, `0` defensive plans).
 - Weekly production lines (every 7th day from line start), paying unit cost when affordable;
   output is `design:<designId>` for modified revisions or the platform base model when no module
-  is fitted.
+  is fitted. Output is capped by national industrial capacity (economy base + completed factories
+  and supply hubs) and scaled by line efficiency, which starts at 40% and ramps +20 points per
+  weekly batch to 100%. `switch_line` retargets a line to another design for 25% of the new unit
+  cost and resets efficiency to at most 60%.
 - Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile).
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
   counterintelligence sweeps, report creation as an estimate band.
@@ -99,6 +102,20 @@ It exists because the boundary is a design decision, not an accident.
   diplomatic climate, and embargoes; AI sellers only list surplus designs (produced revision
   model reserve ≥ 2 and no own shortage in that category). Designer tech/knowledge is not
   transferred by an export, and exported units do not change the buyer's designer roster.
+- **Production has capacity and a ramp (issue #10).** National industrial capacity is
+  `clamp(5 + start GDP (million USD) / 300 000, 5, 14)` units/week from the economy plus +2 per
+  completed industrial plant and +1 per completed supply hub in the map construction queue. Active
+  lines request `unitsPerWeek`; over-subscription is split proportionally by largest remainder
+  with a line-id tie-break, so total allocated capacity never exceeds capacity. Line efficiency
+  starts at 40% (`LINE_START_EFFICIENCY_BPS = 4 000`), gains +20 percentage points after each
+  weekly batch up to 100%, and a weekly batch outputs
+  `max(1, round_half_up(allocated × efficiency / 10 000))` when allocated > 0, clipped by what
+  the budget can afford. `switch_line` converts a line to another non-retired own design for 25%
+  of the new design's unit cost and caps efficiency at 60%. Projection adds
+  `countries.<tag>.industrial` and per-line `allocatedUnitsPerWeek`, `efficiencyBps`,
+  `forecastUnitsPerWeek` and `forecastCostCents`; AI production checks remaining capacity before
+  starting a line. Legacy lines without `efficiencyBps` load at 100% (serde default; no state
+  version bump).
 - **Research has no points economy beyond one day per day** (no minister/speed modifiers yet).
 - **No campaign state in localStorage.** Armies/units/orders (C3a), plans, construction,
   dispatches and appointments (C3b) all live in the sealed `RLC1` snapshot. Legacy
@@ -180,7 +197,8 @@ panel; the editor focuses the axis immediately on entry.
 | C3c | Time-based formation training, supply and fuel dynamics with budget resupply (`resupply_formation`), engine training-ground level + `training_bonus` decision modifiers feeding readiness causes | `state.version` 3 → 4 migration clamps legacy formation values; engine `RULE_VERSION` unchanged | **Done (#4)** |
 | C3d | Per-revision design models (`design:<id>`) derived from design revisions, registered in the catalog and resolved by stockpiles, formations, market contracts/deliveries, refits and readiness; unmodified revisions still produce YAML base models | No state version bump: models are derived from existing `designs`; existing stockpiles/formations stay valid as base models | **Done (#7)** |
 | C3e | Design-export market: targeted `design_offers`, `list_design_offer`, escrow/shipment/cancellation/embargo reuse without seller stock reservation, delivery builds the revision model in the buyer's reserve; AI buyer and surplus-seller evaluation | No state version bump: additive `design_offers` map and `design_export` contract flag with serde defaults (old saves load with no exports) | **Done (#8)** |
-| C4 | Later-year packs/overlays, production depth, research/intel depth | State version bump with migration | Planned |
+| C3g | Production depth (issue #10): country industrial capacity from economy + completed factories/supply hubs, proportional capacity allocation across active lines, efficiency ramp from 40% to 100% per weekly batch, line conversion cost/efficiency reset, projection `industrial` + per-line efficiency/forecast, UI capacity/efficiency/forecast/conversion, AI capacity check | No state version bump: additive `LineRec.efficiency_bps` with serde default 10 000 (old lines load at full efficiency); capacity is derived from existing pack GDP + construction records | **Done (#10)** |
+| C4 | Later-year packs/overlays, research/intel depth | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected
