@@ -3,7 +3,7 @@
 
 use crate::Campaign;
 use crate::defs::{Definitions, date_at};
-use crate::design::{design_mission_power, mission_power};
+use crate::design::{design_mission_power, design_model_id, mission_power, produced_model_id};
 use crate::force::{compute_totals, formation_readiness, pending_deliveries, template_revision};
 use crate::intel::report_reliability;
 use crate::market;
@@ -130,6 +130,40 @@ pub fn catalog_json(defs: &Definitions) -> Value {
     })
 }
 
+/// Base catalog plus runtime dynamic design-revision models (`design:<designId>`): each
+/// revision is an equipment model with category, stats and cost derived from its platform +
+/// modules, registered so stockpiles, formations, contracts and refits can resolve and display
+/// it as a distinct row.
+pub fn catalog_json_with_state(defs: &Definitions, state: &CampaignState) -> Value {
+    let mut catalog = catalog_json(defs);
+    let Some(equipment) = catalog.get_mut("equipment").and_then(Value::as_object_mut) else {
+        return catalog;
+    };
+    for d in state.designs.values() {
+        let Some(platform) = defs.platforms.get(&d.platform_id) else {
+            continue;
+        };
+        let Some(base) = defs.models.get(&platform.base_model) else {
+            continue;
+        };
+        let id = design_model_id(&d.id);
+        equipment.insert(
+            id.clone(),
+            json!({
+                "id": id, "nameKey": d.label, "category": d.category, "origin": d.tag,
+                "introduced": base.introduced, "costCents": d.stats.cost_cents,
+                "buildDays": d.stats.build_days, "upkeepCentsPerDay": d.stats.upkeep_cents_per_day,
+                "fuelLitresPerDay": base.fuel_litres_per_day, "crew": base.crew,
+                "stats": d.stats.stats,
+                "source": { "ref": "derived design revision", "status": "projected" },
+                "dynamic": true, "designId": d.id, "revision": d.rev, "ownerTag": d.tag,
+                "label": d.label,
+            }),
+        );
+    }
+    catalog
+}
+
 pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
     let defs = &c.defs;
     let st = &c.state;
@@ -155,7 +189,8 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
                 "modules": d.modules, "rev": d.rev, "label": d.label, "baseDesignId": d.base_design_id,
                 "stats": { "stats": d.stats.stats, "costCents": d.stats.cost_cents, "buildDays": d.stats.build_days, "upkeepCentsPerDay": d.stats.upkeep_cents_per_day, "totalWeight": d.stats.total_weight },
                 "status": d.status, "createdTick": d.created_tick, "exportable": d.exportable, "produced": d.produced,
-                "missionPower": power,
+                "missionPower": power, "modelId": design_model_id(&d.id),
+                "producedModelId": produced_model_id(defs, d).unwrap_or_default(),
             })
         }).collect();
         let lines: Vec<Value> = st.lines.values().filter(|l| &l.tag == tag).map(|l| json!({
@@ -248,7 +283,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
         "packId": defs.manifest.pack_id,
         "startDate": defs.manifest.start_date,
         "latestHistoricalDate": defs.manifest.latest_historical_date,
-        "catalog": catalog_json(defs),
+        "catalog": catalog_json_with_state(defs, st),
         "countries": countries,
         "templates": templates,
         "intel": intel,

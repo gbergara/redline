@@ -166,7 +166,8 @@ fn ai_procurement(state: &mut CampaignState, defs: &Definitions, tag: &str, tick
                 if offer.seller == tag || is_embargoed(state, &offer, tag) {
                     continue;
                 }
-                let Some(model) = defs.models.get(&offer.model) else {
+                let Some(model) = crate::design::resolve_equipment(state, defs, &offer.model)
+                else {
                     continue;
                 };
                 if model.category != cat.category {
@@ -442,7 +443,7 @@ fn ai_sell_surplus(state: &mut CampaignState, defs: &Definitions, tag: &str, tic
         if qty <= 0 || listed_static.contains(&model) || listed_dynamic.contains(&model) {
             continue;
         }
-        let Some(m) = defs.models.get(&model) else {
+        let Some(m) = crate::design::resolve_equipment(state, defs, &model) else {
             continue;
         };
         // Surplus is offered at a modest margin over unit cost.

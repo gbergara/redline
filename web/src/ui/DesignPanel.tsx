@@ -148,6 +148,7 @@ export function DesignPanel() {
                   <strong>{d.label} <span className="mono muted small">r{d.rev} · {t(`design.status.${d.status}`)}</span></strong>
                   <span className={`badge ${statusTone}`}>{t(`design.status.${d.status}`)}</span>
                 </div>
+                <div className="mono muted small" data-testid={`design-model-${d.id}`}>{d.modelId ?? `design:${d.id}`}</div>
                 <div className="design-preview small">
                   {Object.entries(d.stats.stats).map(([k, v]) => <span key={k} className="eq-pill">{t(`design.stat.${k}`)} <b>{num(v)}</b></span>)}
                   <span className="eq-pill">{t('design.cost')} <b>{money(d.stats.costCents, true)}</b></span>

@@ -161,6 +161,8 @@ export interface EquipmentView {
   id: string; nameKey: string; category: string; origin: string; introduced: string;
   costCents: number; buildDays: number; upkeepCentsPerDay: number; fuelLitresPerDay: number; crew: number;
   stats: Record<string, number>; source: { ref: string; status: string };
+  /** Derived design-revision equipment model (`design:<id>`); dynamic entries are registered at runtime. */
+  dynamic?: boolean; designId?: string; revision?: number; ownerTag?: string; label?: string;
 }
 
 export interface ModuleView {
@@ -204,6 +206,10 @@ export interface DesignView {
   rev: number; label: string; baseDesignId: string | null;
   stats: { stats: Record<string, number>; costCents: number; buildDays: number; upkeepCentsPerDay: number; totalWeight: number };
   status: string; createdTick: number; exportable: boolean; produced: number; missionPower: number;
+  /** Dynamic model id of this revision (`design:<designId>`). */
+  modelId?: string;
+  /** Stockpile/catalog model id produced by this revision (base model when unmodified). */
+  producedModelId?: string;
 }
 
 export interface LineView {

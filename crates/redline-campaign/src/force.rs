@@ -2,6 +2,7 @@
 //! assigned equipment, reserve stockpiles and readiness diagnostics.
 
 use crate::defs::{ComponentDef, Definitions, EquipmentPolicy};
+use crate::design::resolve_equipment;
 use crate::intel::WorldFacts;
 use crate::state::{
     CampaignState, CmdError, FormationRec, TemplateRec, TemplateRevision, apply_bps, clamp_i64,
@@ -866,9 +867,7 @@ pub fn assign_equipment(
     model_id: &str,
     qty: i64,
 ) -> Result<(), CmdError> {
-    let model = defs
-        .models
-        .get(model_id)
+    let model = resolve_equipment(state, defs, model_id)
         .ok_or_else(|| CmdError::new("equipment.unknown", model_id))?;
     if qty <= 0 {
         return Err(CmdError::new("equipment.bad_quantity", ""));
@@ -906,9 +905,7 @@ pub fn unassign_equipment(
     model_id: &str,
     qty: i64,
 ) -> Result<(), CmdError> {
-    let model = defs
-        .models
-        .get(model_id)
+    let model = resolve_equipment(state, defs, model_id)
         .ok_or_else(|| CmdError::new("equipment.unknown", model_id))?;
     if qty <= 0 {
         return Err(CmdError::new("equipment.bad_quantity", ""));
@@ -972,18 +969,19 @@ pub fn auto_fill_formation(
                 break;
             }
             let best = {
-                let ledger = state.ledger.get(tag).expect("checked");
-                let mut cands: Vec<(String, i64)> = ledger
-                    .stockpile
-                    .iter()
+                let stock = state
+                    .ledger
+                    .get(tag)
+                    .map(|l| l.stockpile.clone())
+                    .unwrap_or_default();
+                let mut cands: Vec<(String, i64)> = stock
+                    .into_iter()
                     .filter(|(m, q)| {
-                        defs.models
-                            .get(*m)
-                            .map(|d| &d.category == cat)
-                            .unwrap_or(false)
-                            && **q > 0
+                        *q > 0
+                            && resolve_equipment(state, defs, m)
+                                .map(|d| &d.category == cat)
+                                .unwrap_or(false)
                     })
-                    .map(|(m, q)| (m.clone(), *q))
                     .collect();
                 cands.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
                 cands.into_iter().next()

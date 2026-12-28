@@ -263,12 +263,15 @@ try {
   const rev2 = (await snapOf(page)).countries.USA.designs.find((d) => d.baseDesignId === design.id);
   check(!!rev2 && rev2.rev === 2 && rev2.stats.stats.payload > design.stats.stats.payload && rev2.stats.costCents > design.stats.costCents, '5 · a module change raises payload and cost in the new revision');
   const f16Before = (await snapOf(page)).countries.USA.stockpile['equipment.f16c'] ?? 0;
+  const rev2Model = `design:${rev2.id}`;
   await page.fill(`[data-testid="design-rate-${rev2.id}"]`, '2');
   await page.click(`[data-testid="design-produce-${rev2.id}"]`);
   await waitSnap(page, (s) => (s.countries.USA.lines || []).length === 1);
   await advance(page, 7);
   const snapAfterProd = await snapOf(page);
-  check((snapAfterProd.countries.USA.stockpile['equipment.f16c'] ?? 0) === f16Before + 2, '5 · weekly production delivers two fighters into the reserve stockpile');
+  check((snapAfterProd.countries.USA.stockpile[rev2Model] ?? 0) === 2 && (snapAfterProd.countries.USA.stockpile['equipment.f16c'] ?? 0) === f16Before, `5 · upgraded design production adds its own model id to the reserve stockpile (${rev2Model})`);
+  const rev2Catalog = snapAfterProd.catalog?.equipment?.[rev2Model];
+  check(!!rev2Catalog && rev2Catalog.category === rev2.category && rev2Catalog.costCents === rev2.stats.costCents && rev2Catalog.stats.payload === rev2.stats.stats.payload, '5 · per-revision design model is registered in the catalog with derived cost and stats');
   check(snapAfterProd.countries.USA.designs.find((d) => d.id === rev2.id).produced === 2, '5 · produced count and mission power are tracked on the design');
   await shot(page, '05-designers');
 

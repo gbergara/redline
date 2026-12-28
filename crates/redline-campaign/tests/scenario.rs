@@ -4,11 +4,13 @@
 
 use redline_campaign::Campaign;
 use redline_campaign::defs::Definitions;
+use redline_campaign::design::{design_model_id, produced_model_id};
 use redline_campaign::engine::{advance_days, dispatch_value, dispatch_value_with_facts, step_day};
 use redline_campaign::force::{assign_equipment, formation_readiness};
 use redline_campaign::intel::{
     WorldFacts, confidence_for, estimate_band, report_reliability, start_mission,
 };
+use redline_campaign::projection::campaign_projection;
 use redline_campaign::state::CampaignState;
 use serde_json::{Value, json};
 
@@ -796,8 +798,11 @@ fn designers_modules_production_and_mission_power() {
     assert_eq!(c.state.designs[&improved].status, "prototype");
 
     // Production: start a line at 2/week; after 7 days two aircraft are built and paid for.
+    // A modified design revision produces its own per-revision model id (`design:<id>`), not
+    // the platform's base model id.
     let budget0 = budget(&c, "USA");
     let f16_before = stock(&c, "USA", "equipment.f16c");
+    let rev2_model = design_model_id(&improved);
     let line = dispatch_value(
         &mut c.state,
         &c.defs,
@@ -833,7 +838,12 @@ fn designers_modules_production_and_mission_power() {
         .daily_cost_cents;
     let net = c.state.ledger["USA"].income_per_day - agency_cost;
     assert_eq!(budget(&c, "USA"), budget0 + net * 7 - spent);
-    assert_eq!(stock(&c, "USA", "equipment.f16c"), f16_before + 2);
+    assert_eq!(stock(&c, "USA", &rev2_model), 2);
+    assert_eq!(
+        stock(&c, "USA", "equipment.f16c"),
+        f16_before,
+        "base model reserve stays untouched when a modified revision is produced"
+    );
     assert_eq!(c.state.lines[&line].produced, 2);
     // Mission results depend on the design's modules: power uses produced units × module stats.
     let power = redline_campaign::design::mission_power(&c.state, "USA", "equipment.fighter");
@@ -867,6 +877,262 @@ fn designers_modules_production_and_mission_power() {
         "original 15 offer stock plus 3 returned"
     );
     assert_eq!(stock(&c, "USA", "equipment.bmp3"), 0);
+}
+
+/// Per-revision equipment models (issue #7): modified revisions produce distinct `design:<id>`
+/// models, old revisions stay in service, refits swap from reserve by model id, the catalog
+/// resolves dynamic models and readiness/shortfall math is unchanged. Unmodified revisions
+/// (no fitted modules) still produce the platform's YAML base model.
+#[test]
+fn per_revision_design_models_produce_refit_catalog_and_readiness() {
+    let mut c = new_campaign(17);
+    let ai = no_ai();
+    let a_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+            "modules": {
+                "airframe": "module.fighter.airframe.light_4gen",
+                "radar": "module.fighter.radar.mech_scan"
+            },
+            "label": "Falcon A",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let b_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "upgrade_design",
+        &json!({
+            "tag": "USA", "design": a_id,
+            "addModules": { "payload": "module.fighter.payload.bvr_heavy" },
+            "label": "Falcon B",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let a_model = design_model_id(&a_id);
+    let b_model = design_model_id(&b_id);
+    let a_design = c.state.designs[&a_id].clone();
+    let b_design = c.state.designs[&b_id].clone();
+    assert_eq!(
+        produced_model_id(&c.defs, &a_design).as_deref(),
+        Some(a_model.as_str())
+    );
+    assert_eq!(
+        produced_model_id(&c.defs, &b_design).as_deref(),
+        Some(b_model.as_str())
+    );
+    let a_resolved = redline_campaign::design::resolve_equipment(&c.state, &c.defs, &a_model)
+        .expect("dynamic revision A resolves");
+    assert_eq!(a_resolved.category, "equipment.fighter");
+    assert_eq!(a_resolved.cost_cents, a_design.stats.cost_cents);
+    assert_eq!(a_resolved.stats, a_design.stats.stats);
+
+    // Produce three A airframes, then stop line A, produce B and keep A in reserve.
+    let line_a = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": a_id, "rate": 3 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(stock(&c, "USA", &a_model), 3);
+    assert_eq!(stock(&c, "USA", &b_model), 0);
+    assert_eq!(stock(&c, "USA", "equipment.f16c"), 0);
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "stop_line",
+        &json!({ "tag": "USA", "line": line_a }),
+        7,
+    )
+    .unwrap();
+    let line_b = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": b_id, "rate": 1 }),
+        7,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(
+        stock(&c, "USA", &a_model),
+        3,
+        "A airframes remain in reserve while B is produced"
+    );
+    assert_eq!(stock(&c, "USA", &b_model), 1);
+    assert_eq!(stock(&c, "USA", "equipment.f16c"), 0);
+    assert_eq!(c.state.lines[&line_b].produced, 1);
+
+    // The catalog registers both revisions as distinct equipment models with derived values.
+    let p = campaign_projection(&c, None);
+    let catalog_eq = p["catalog"]["equipment"]
+        .as_object()
+        .expect("catalog equipment");
+    let cat_a = catalog_eq.get(&a_model).expect("revision A in catalog");
+    let cat_b = catalog_eq.get(&b_model).expect("revision B in catalog");
+    assert_eq!(cat_a["category"], "equipment.fighter");
+    assert_eq!(cat_a["nameKey"], "Falcon A");
+    assert_eq!(cat_a["costCents"].as_i64(), Some(a_design.stats.cost_cents));
+    assert_eq!(
+        cat_a["stats"],
+        serde_json::to_value(&a_design.stats.stats).unwrap()
+    );
+    assert_eq!(cat_b["revision"], b_design.rev);
+    assert_eq!(cat_b["nameKey"], "Falcon B");
+    assert!(cat_b["costCents"].as_i64().unwrap() > cat_a["costCents"].as_i64().unwrap());
+    assert!(
+        cat_b["stats"]["payload"].as_i64().unwrap() > cat_a["stats"]["payload"].as_i64().unwrap()
+    );
+
+    // A formation takes two A airframes, then refits one of them to B from the reserve.
+    let fid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.air_wing", "name": "Revision Test Wing" }),
+        14,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "assign_equipment",
+        &json!({ "tag": "USA", "formation": fid, "model": a_model, "qty": 2 }),
+        14,
+    )
+    .unwrap();
+    assert_eq!(stock(&c, "USA", &a_model), 1);
+    assert_eq!(stock(&c, "USA", &b_model), 1);
+    let before = formation_readiness(&c.state, &c.defs, "USA", &fid, 14);
+    let replaced = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "refit",
+        &json!({
+            "tag": "USA", "formation": fid, "category": "equipment.fighter",
+            "toModel": b_model, "qty": 1,
+        }),
+        14,
+    )
+    .unwrap();
+    assert_eq!(replaced["replaced"], 1);
+    let formation = &c.state.ledger["USA"].formations[&fid];
+    let fighters = &formation.equipment["equipment.fighter"];
+    assert_eq!(fighters[&a_model], 1, "old revision stays in service");
+    assert_eq!(fighters[&b_model], 1, "refitted revision joins it");
+    assert_eq!(
+        stock(&c, "USA", &a_model),
+        2,
+        "the displaced A airframe returns to reserve"
+    );
+    assert_eq!(stock(&c, "USA", &b_model), 0);
+    let after = formation_readiness(&c.state, &c.defs, "USA", &fid, 14);
+    assert_eq!(
+        after.readiness, before.readiness,
+        "readiness math unchanged"
+    );
+    assert_eq!(after.equipment_penalty, before.equipment_penalty);
+    let cat_before = before
+        .categories
+        .iter()
+        .find(|x| x.category == "equipment.fighter")
+        .unwrap();
+    let cat_after = after
+        .categories
+        .iter()
+        .find(|x| x.category == "equipment.fighter")
+        .unwrap();
+    assert_eq!(
+        (cat_before.required, cat_before.assigned, cat_before.short),
+        (24, 2, 22)
+    );
+    assert_eq!(
+        (cat_after.required, cat_after.assigned, cat_after.short),
+        (24, 2, 22)
+    );
+
+    // Both model ids show up as distinct rows in the formation, stockpile and catalog projections.
+    let p = campaign_projection(&c, None);
+    let usa = &p["countries"]["USA"];
+    assert_eq!(usa["stockpile"][&a_model], 2);
+    assert_eq!(usa["stockpile"].get(&b_model), None);
+    let proj_f = usa["formations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["id"] == fid.as_str())
+        .unwrap();
+    assert_eq!(proj_f["equipment"]["equipment.fighter"][&a_model], 1);
+    assert_eq!(proj_f["equipment"]["equipment.fighter"][&b_model], 1);
+    let design_b = usa["designs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] == b_id.as_str())
+        .unwrap();
+    assert_eq!(design_b["modelId"], b_model.as_str());
+
+    // An unmodified revision (empty module map) still produces the YAML base model.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "retire_design",
+        &json!({ "tag": "USA", "design": a_id }),
+        14,
+    )
+    .unwrap();
+    let plain = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+            "modules": {}, "label": "Falcon Base",
+        }),
+        14,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(
+        produced_model_id(&c.defs, &c.state.designs[&plain]).as_deref(),
+        Some("equipment.f16c")
+    );
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "USA", "design": plain, "rate": 1 }),
+        14,
+    )
+    .unwrap();
+    tick_day(&mut c, 7, &ai);
+    assert_eq!(stock(&c, "USA", "equipment.f16c"), 1);
+    assert_eq!(stock(&c, "USA", &design_model_id(&plain)), 0);
 }
 
 /// Research, intelligence reports: better networks narrow estimates; older reports decay.
@@ -1222,8 +1488,11 @@ fn ai_designers_produce_and_sell_surplus_offers() {
         .cloned()
         .expect("RUS lists a surplus offer");
     assert_eq!(offer.name_key, "market.ai_offer");
+    let offered_model =
+        redline_campaign::design::resolve_equipment(&c.state, &c.defs, &offer.model)
+            .expect("dynamic or base offered model resolves");
     assert!(
-        offer.unit_price_cents > c.defs.models[&offer.model].cost_cents,
+        offer.unit_price_cents > offered_model.cost_cents,
         "surplus priced at a margin"
     );
     let view = redline_campaign::market::offer_view(&c.state, &c.defs, "USA");

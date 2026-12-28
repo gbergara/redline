@@ -205,10 +205,8 @@ pub fn create_contract(
             &format!("shipment quantities sum to {sum}, contract quantity is {qty}"),
         ));
     }
-    let category = defs
-        .models
-        .get(&offer.model)
-        .map(|m| m.category.clone())
+    let category = crate::design::resolve_equipment(state, defs, &offer.model)
+        .map(|m| m.category)
         .unwrap_or_default();
     // Reserve seller stock and escrow buyer money atomically.
     let seller = state.ledger.get_mut(&offer.seller).expect("checked");
@@ -511,7 +509,7 @@ pub fn offer_view(
             "nameKey": offer.name_key,
             "seller": offer.seller,
             "model": offer.model,
-            "category": defs.models.get(&offer.model).map(|m| m.category.clone()).unwrap_or_default(),
+            "category": crate::design::resolve_equipment(state, defs, &offer.model).map(|m| m.category).unwrap_or_default(),
             "quantity": offer.quantity,
             "remaining": remaining,
             "stockOnHand": stock,

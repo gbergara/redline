@@ -1,7 +1,9 @@
 //! Designers (fighters, helicopters, armor, naval): compatible modules, derived trade-offs,
 //! named revisions, prototypes, weekly production lines, refits, exports and retirement.
 
-use crate::defs::{Definitions, DesignerDef, ModuleDef, PlatformDef, date_at, is_date};
+use crate::defs::{
+    Definitions, DesignerDef, EquipmentDef, ModuleDef, PlatformDef, SourceRef, date_at, is_date,
+};
 use crate::force::assigned_by_category;
 use crate::state::{
     CampaignState, CmdError, DesignRec, DesignStats, LineRec, apply_bps, clamp_i64, div_round,
@@ -451,7 +453,9 @@ pub fn stop_line(state: &mut CampaignState, tag: &str, line_id: &str) -> Result<
 }
 
 /// Weekly production: on every 7th day after the line started, build up to unitsPerWeek units
-/// that the country can afford. Output is the platform's base model; old models stay in service.
+/// that the country can afford. Modified design revisions produce their own dynamic model id
+/// (`design:<designId>`); unmodified revisions (no fitted modules) still produce the platform's
+/// YAML base model id. Old models stay in service in the reserve and in formations.
 pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64) {
     let ids: Vec<String> = state.lines.keys().cloned().collect();
     for id in ids {
@@ -467,7 +471,7 @@ pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64)
             }
             continue;
         };
-        let Some(platform) = defs.platforms.get(&d.platform_id) else {
+        let Some(model_id) = produced_model_id(defs, &d) else {
             if let Some(l) = state.lines.get_mut(&id) {
                 l.active = false;
             }
@@ -493,10 +497,7 @@ pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64)
             continue;
         }
         ledger.budget_cents -= n * unit_cost;
-        *ledger
-            .stockpile
-            .entry(platform.base_model.clone())
-            .or_insert(0) += n;
+        *ledger.stockpile.entry(model_id.clone()).or_insert(0) += n;
         if let Some(l) = state.lines.get_mut(&id) {
             l.produced += n;
             l.paid_cents += n * unit_cost;
@@ -511,7 +512,7 @@ pub fn step_production(state: &mut CampaignState, defs: &Definitions, tick: i64)
             &[
                 ("design", d.label.clone()),
                 ("qty", n.to_string()),
-                ("model", platform.base_model.clone()),
+                ("model", model_id),
             ],
         );
     }
@@ -538,9 +539,7 @@ pub fn refit_formation(
     to_model: &str,
     qty: Option<i64>,
 ) -> Result<i64, CmdError> {
-    let target = defs
-        .models
-        .get(to_model)
+    let target = resolve_equipment(state, defs, to_model)
         .ok_or_else(|| CmdError::new("equipment.unknown", to_model))?;
     if target.category != category {
         return Err(CmdError::new(
@@ -616,11 +615,67 @@ pub fn refit_formation(
     Ok(take)
 }
 
-/// Base model produced by a design (stockpile id).
+/// Prefix of dynamic design-revision equipment model ids (`design:<designId>`).
+pub const DESIGN_MODEL_PREFIX: &str = "design:";
+
+/// Dynamic model id of a design revision (`design:<design id>`).
+pub fn design_model_id(design_id: &str) -> String {
+    format!("{DESIGN_MODEL_PREFIX}{design_id}")
+}
+
+/// Stockpile/catalog model id produced by a design revision.
+/// Unmodified revisions (no fitted modules) produce the platform base model; any fitted module
+/// yields the revision's own `design:<id>` model. FormulaId: `CAMPAIGN.DESIGN_MODEL`.
+pub fn produced_model_id(defs: &Definitions, d: &DesignRec) -> Option<String> {
+    let platform = defs.platforms.get(&d.platform_id)?;
+    if d.modules.is_empty() {
+        Some(platform.base_model.clone())
+    } else {
+        Some(design_model_id(&d.id))
+    }
+}
+
+/// Base YAML model id of the platform behind a design (kept for callers that need the
+/// unmodified platform model; production uses [`produced_model_id`]).
 pub fn produced_model<'a>(defs: &'a Definitions, d: &DesignRec) -> Option<&'a str> {
     defs.platforms
         .get(&d.platform_id)
         .map(|p| p.base_model.as_str())
+}
+
+/// Resolve either a YAML base equipment model or a dynamic design-revision model (`design:<id>`)
+/// into an `EquipmentDef`-shaped view. Dynamic models derive category, stats, cost, build time
+/// and upkeep from the revision; base fields (fuel, crew, introduced) come from the platform's
+/// base model. Retired revisions still resolve so old equipment stays in service.
+pub fn resolve_equipment(
+    state: &CampaignState,
+    defs: &Definitions,
+    model_id: &str,
+) -> Option<EquipmentDef> {
+    if let Some(m) = defs.models.get(model_id) {
+        return Some(m.clone());
+    }
+    let design_id = model_id.strip_prefix(DESIGN_MODEL_PREFIX)?;
+    let d = state.designs.get(design_id)?;
+    let platform = defs.platforms.get(&d.platform_id)?;
+    let base = defs.models.get(&platform.base_model)?;
+    Some(EquipmentDef {
+        id: model_id.to_string(),
+        name_key: d.label.clone(),
+        category: d.category.clone(),
+        origin: d.tag.clone(),
+        introduced: base.introduced.clone(),
+        cost_cents: d.stats.cost_cents,
+        build_days: d.stats.build_days,
+        upkeep_cents_per_day: d.stats.upkeep_cents_per_day,
+        fuel_litres_per_day: base.fuel_litres_per_day,
+        crew: base.crew,
+        stats: d.stats.stats.clone(),
+        source: SourceRef {
+            r#ref: "derived design revision".into(),
+            status: "projected".into(),
+        },
+    })
 }
 
 /// Total equipment categories required by a unit-type composition (helper for projections).

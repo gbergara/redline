@@ -62,7 +62,9 @@ It exists because the boundary is a design decision, not an accident.
 - Dispatches: dated campaign dispatches are generated for the active player country on their due
   days; accepted attack orders / activated plans push the real `SetFrontPosture` posture
   (`1` push/attack, `0` defensive plans).
-- Weekly production lines (every 7th day from line start), paying unit cost when affordable.
+- Weekly production lines (every 7th day from line start), paying unit cost when affordable;
+  output is `design:<designId>` for modified revisions or the platform base model when no module
+  is fitted.
 - Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile).
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
   counterintelligence sweeps, report creation as an estimate band.
@@ -78,9 +80,14 @@ It exists because the boundary is a design decision, not an accident.
   (USA and RUS originally, plus CHN, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL and ZAF in issue #5).
   There are no missing playable-power categories; 181 other polities remain cartographic context
   until the full world-pack work.
-- **Designer outputs are base models.** A new revision changes derived stats, cost, build time
-  and mission power, but produced units enter the reserve under the platform's base model id;
-  per-revision model ids in inventories are not yet modelled.
+- **Designer outputs are per-revision models (issue #7).** A modified design revision (one or
+  more fitted modules) produces its own dynamic equipment model `design:<designId>` with
+  category, stats, cost, build time and upkeep derived from platform + modules; the catalog
+  projection registers every revision and stockpiles, formations, contracts/deliveries, refits
+  and readiness resolve dynamic ids. Unmodified revisions (empty module map) still produce the
+  platform's YAML base model; old models stay in service and refits swap model ids from reserve
+  without changing assigned counts or readiness math. Static market offers remain YAML base
+  models for now (dynamic AI surplus offers may carry design models).
 - **No designer exports market.** `exportable` is recorded and shown; listing a design on the
   market and AI buyers evaluating it is deferred (offers remain data-driven). AI sellers do list
   **surplus equipment** (including AI-produced units) as dynamic offers (issue #9, `dynamic_offers`
@@ -105,7 +112,8 @@ It exists because the boundary is a design decision, not an accident.
 | C3a | Map forces (units, armies, move/attack/defend/hold orders, routes, ETA, progress, army commands) into `redline-campaign::mapforces`; worker commands `issue_order`, `immediate_order`, `cancel_orders`, `assign_commander`, `create_army`, `assign_units_to_army`, `rename_army`; projection `campaign.map`; attack orders enqueue real `SetFrontPosture`; snapshot carries map forces | `state.version` 1 → 2 with migration (v1 states attach the deterministic default deployment); units/armies/orders no longer written to localStorage | **Done (#1)** |
 | C3b | Operational plans (`plans`), construction queue (`constructions`, cost/duration + `AddTreasury`), illustrated dispatches with modifiers/archive (`dispatches`), appointments with trait effects (`appointments`, army readiness) into `redline-campaign`; worker commands `create_plan`, `activate_plan`, `cancel_plan`, `delete_plan`, `start_construction`, `cancel_construction`, `appoint_minister`, `ingest_news`, `mark_dispatch_read`, `resolve_dispatch`, `import_legacy`; TS `CampaignStore` reduced to a projection mirror + view state; localStorage retired | `state.version` 2 → 3 with migration (v1/v2 states attach defaults); one-time legacy `redline.campaign.v3.*` import then key removal | **Done (#2)** |
 | C3c | Time-based formation training, supply and fuel dynamics with budget resupply (`resupply_formation`), engine training-ground level + `training_bonus` decision modifiers feeding readiness causes | `state.version` 3 → 4 migration clamps legacy formation values; engine `RULE_VERSION` unchanged | **Done (#4)** |
-| C4 | Per-revision equipment model ids, designer export market, later-year packs/overlays, AI evaluation of exports/embargoes | State version bump with migration | Planned |
+| C3d | Per-revision design models (`design:<id>`) derived from design revisions, registered in the catalog and resolved by stockpiles, formations, market contracts/deliveries, refits and readiness; unmodified revisions still produce YAML base models | No state version bump: models are derived from existing `designs`; existing stockpiles/formations stay valid as base models | **Done (#7)** |
+| C4 | Designer export market, later-year packs/overlays, AI evaluation of exports/embargoes, production depth | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected
