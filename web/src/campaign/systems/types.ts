@@ -17,6 +17,59 @@ export interface CampaignProjection {
   intel?: Record<string, AgencyView>;
   events?: { eligible: Record<string, string[]>; resolved: Record<string, string> };
   log?: Array<{ tick: number; tag: string | null; key: string; vars: Record<string, string> }>;
+  /** Simulation-owned map forces: armies, unit counters and map orders (C3a). */
+  map?: MapForcesView;
+}
+
+export interface MapOrderView {
+  id: string;
+  kind: 'move' | 'attack' | 'defend' | 'hold';
+  targetX: number;
+  targetY: number;
+  targetTag: string | null;
+  targetCountryId: number | null;
+  path: number[];
+  distance: number;
+  etaTicks: number;
+  startedTick: number;
+  frontSlot: number | null;
+  progress: number;
+}
+
+export interface MapUnitView {
+  id: string;
+  armyId: string;
+  tag: string;
+  slot: number;
+  kind: string;
+  nameKey: string;
+  strength: number;
+  organization: number;
+  supply: number;
+  experience: number;
+  x: number;
+  y: number;
+  status: string;
+  order: MapOrderView | null;
+  orderQueue: MapOrderView[];
+  homeX: number;
+  homeY: number;
+}
+
+export interface MapArmyView {
+  id: string;
+  tag: string;
+  slot: number;
+  nameKey: string;
+  commanderId: string;
+  unitIds: string[];
+  parentGroupKey?: string | null;
+}
+
+export interface MapForcesView {
+  activeTag: string;
+  armies: Record<string, MapArmyView>;
+  units: Record<string, MapUnitView>;
 }
 
 export interface CampaignCatalog {

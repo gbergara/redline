@@ -7,7 +7,7 @@ use crate::defs::{ComponentDef, Definitions, EquipmentPolicy};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const STATE_VERSION: u32 = 1;
+pub const STATE_VERSION: u32 = 2;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -238,6 +238,9 @@ pub struct CampaignState {
     pub intel: BTreeMap<String, AgencyState>,
     pub events_resolved: BTreeMap<String, String>,
     pub log: Vec<LogEntry>,
+    /// Map forces: playable powers' armies, unit counters and map orders (migration C3a).
+    #[serde(default)]
+    pub map: crate::mapforces::MapForcesState,
 }
 
 impl CampaignState {
@@ -246,6 +249,7 @@ impl CampaignState {
         let mut st = CampaignState {
             version: STATE_VERSION,
             seed,
+            map: crate::mapforces::default_map_forces(defs),
             ..Default::default()
         };
         for t in defs.templates.values() {

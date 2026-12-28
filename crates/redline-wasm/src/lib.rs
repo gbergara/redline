@@ -309,9 +309,13 @@ pub struct GameSession {
     inner: Session<RedlineRules>,
     last_delta: Vec<u8>,
     last_delta_bytes: u32,
-    /// Authoritative campaign systems (force, market, designers, intel, research, events).
+    /// Authoritative campaign systems (force, market, designers, intel, research, events,
+    /// and map forces / orders).
     campaign: Option<CampaignSystems>,
     player_tag: Option<String>,
+    /// Sequence counter for engine commands enqueued by campaign operations (attack orders
+    /// push the real front posture). Kept in a high range so UI envelopes keep their order.
+    queued_seq: u32,
 }
 
 /// Snapshot wrapper magic: [magic 4][defs_len u32][state_len u32][defs JSON][state JSON][engine bundle].
@@ -329,6 +333,24 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
             facts.economy.insert(tag, gdp_musd);
         }
     }
+    // Live front supply per belligerent tag (0..=100) for map unit supply refresh.
+    for slot in w.front_slots.iter_alive() {
+        let s = slot as usize;
+        let a = w.fronts.a[s] as usize;
+        let b = w.fronts.b[s] as usize;
+        if a < w.countries.tag.len() && b < w.countries.tag.len() {
+            let ta = projection::tag_string(&w.countries.tag[a]);
+            let tb = projection::tag_string(&w.countries.tag[b]);
+            facts.front_supply.insert(
+                ta,
+                dzygar_core::div_round(w.fronts.supply_a[s].0 as i64, 100),
+            );
+            facts.front_supply.insert(
+                tb,
+                dzygar_core::div_round(w.fronts.supply_b[s].0 as i64, 100),
+            );
+        }
+    }
     facts
 }
 
@@ -344,6 +366,7 @@ impl GameSession {
             last_delta_bytes: 0,
             campaign: None,
             player_tag: Some("USA".to_string()),
+            queued_seq: 0,
         }
     }
 
@@ -355,7 +378,9 @@ impl GameSession {
         let tick = self.inner.tick() as i64;
         let seed = self.inner.config().seed;
         match CampaignSystems::from_pack_json(pack_json, seed, tick) {
-            Ok(c) => {
+            Ok(mut c) => {
+                let facts = world_facts(&self.inner, &c);
+                redline_campaign::mapforces::refresh_supply(&mut c.state, &facts);
                 self.campaign = Some(c);
                 serde_json::json!({ "ok": true }).to_string()
             }
@@ -395,11 +420,15 @@ impl GameSession {
         // same worker; they never touch engine world state and are not queued to the next tick.
         if let Ok(v) = serde_json::from_str::<serde_json::Value>(envelope_json) {
             if v.get("action").and_then(serde_json::Value::as_str) == Some("campaign") {
-                if v.get("op").and_then(serde_json::Value::as_str) == Some("set_player") {
+                let op = v.get("op").and_then(serde_json::Value::as_str);
+                if op == Some("set_player") {
                     self.player_tag = v
                         .get("tag")
                         .and_then(serde_json::Value::as_str)
                         .map(|s| s.to_string());
+                    if let Some(camp) = self.campaign.as_mut() {
+                        let _ = camp.apply_json(&v);
+                    }
                     return serde_json::json!({ "ok": true, "queued": false }).to_string();
                 }
                 let Some(camp) = self.campaign.as_mut() else {
@@ -408,6 +437,28 @@ impl GameSession {
                 };
                 return match camp.apply_json(&v) {
                     Ok(payload) => {
+                        // An accepted attack order pushes the real front posture through the
+                        // engine command queue (applied at the next tick boundary).
+                        if op == Some("issue_order")
+                            && v.get("kind").and_then(serde_json::Value::as_str) == Some("attack")
+                        {
+                            if let Some(front) = v.get("frontSlot").and_then(|f| f.as_u64()) {
+                                if let Ok(front) = u32::try_from(front) {
+                                    self.queued_seq = self.queued_seq.saturating_add(1);
+                                    let seq = 1_000_000u32.saturating_add(self.queued_seq);
+                                    let tick_guard = self.inner.tick();
+                                    self.inner.enqueue(Command::new(
+                                        0,
+                                        seq,
+                                        tick_guard,
+                                        Cmd::SetFrontPosture {
+                                            front: FrontId::new(front, 0),
+                                            posture: 1,
+                                        },
+                                    ));
+                                }
+                            }
+                        }
                         serde_json::json!({ "ok": true, "queued": false, "result": payload })
                             .to_string()
                     }
@@ -544,12 +595,14 @@ impl GameSession {
             let inner = Session::<RedlineRules>::restore_bundle(bundle, cfg, SOLO_WASM_HASH)?;
             // Campaign state restore errors surface as corrupt snapshots (typed error path).
             let campaign = CampaignSystems::from_snapshot(&defs, &state).map_err(|_| corrupt())?;
+            let player_tag = Some(campaign.state.map.active_tag.clone());
             return Ok(GameSession {
                 inner,
                 last_delta: Vec::new(),
                 last_delta_bytes: 0,
                 campaign: Some(campaign),
-                player_tag: Some("USA".to_string()),
+                player_tag,
+                queued_seq: 0,
             });
         }
         let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
@@ -561,6 +614,7 @@ impl GameSession {
             last_delta_bytes: 0,
             campaign: None,
             player_tag: Some("USA".to_string()),
+            queued_seq: 0,
         })
     }
 }
@@ -849,6 +903,92 @@ mod game_tests {
             .unwrap();
         assert_eq!(state_a["supplyBps"], front["stateSupplyA"]);
         assert!(state_a["supplyBps"].as_i64().unwrap() > 0);
+    }
+
+    #[test]
+    fn game_session_map_attack_order_pushes_front_posture_and_survives_snapshot() {
+        let mut g = GameSession::new(42);
+        assert!(g.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        let p0 = parse(&g.projection());
+        assert_eq!(p0["campaign"]["map"]["armies"]["army-RUS-1"]["tag"], "RUS");
+        assert_eq!(
+            p0["campaign"]["map"]["units"].as_object().unwrap().len(),
+            117
+        );
+        // Attack order for the RUS 1st Army on the RUS–POL front (slot 0).
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "issue_order",
+                    "tag": "RUS", "unitIds": ["RUS-1-mbt", "RUS-2-ifv"],
+                    "kind": "attack", "x": 1110000, "y": 180000,
+                    "targetTag": "POL", "targetCountryId": 10, "frontSlot": 0
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        assert_eq!(ack["result"]["count"], 2);
+        assert!(ack["result"]["eta"].as_i64().unwrap() >= 1);
+        let p1 = parse(&g.projection());
+        assert_eq!(
+            p1["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["kind"],
+            "attack"
+        );
+        assert_eq!(
+            p1["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["frontSlot"],
+            0
+        );
+        assert_eq!(
+            p1["campaign"]["map"]["units"]["RUS-1-mbt"]["status"],
+            "moving"
+        );
+        // A rejected order never enqueues a front-posture command.
+        let bad = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "issue_order",
+                    "tag": "USA", "unitIds": ["RUS-1-mbt"],
+                    "kind": "attack", "x": 1110000, "y": 180000, "frontSlot": 0
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(bad["ok"], false);
+        assert_eq!(bad["code"], "order.not_your_unit");
+        // Advancing one day applies the real setFrontPosture command through the engine.
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p2 = parse(&g.projection());
+        assert_eq!(
+            p2["fronts"][0]["posture"], 1,
+            "attack order must push the real front posture in the engine world"
+        );
+        let prog = p2["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["progress"]
+            .as_f64()
+            .unwrap();
+        assert!(prog > 0.0 && prog < 1.0, "order advances on the daily step");
+        // Snapshot wrapper carries map forces + orders; a restored session continues identically.
+        let bytes = g.snapshot().unwrap();
+        let mut g2 = GameSession::restore(&bytes).unwrap();
+        let p2b = parse(&g2.projection());
+        assert_eq!(
+            p2b["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["progress"],
+            p2["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["progress"]
+        );
+        let h1 = parse(&g.advance(1).unwrap());
+        let h2 = parse(&g2.advance(1).unwrap());
+        assert_eq!(h1["hash"], h2["hash"]);
+        let n1 = parse(&g.projection());
+        let n2 = parse(&g2.projection());
+        assert_eq!(
+            n1["campaign"]["map"]["units"]["RUS-1-mbt"]["x"],
+            n2["campaign"]["map"]["units"]["RUS-1-mbt"]["x"]
+        );
+        assert_eq!(
+            n1["campaign"]["map"]["units"]["RUS-2-ifv"]["order"]["progress"],
+            n2["campaign"]["map"]["units"]["RUS-2-ifv"]["order"]["progress"]
+        );
     }
 
     const PACK_JSON: &str = include_str!("../../redline-campaign/tests/fixtures/pack.json");

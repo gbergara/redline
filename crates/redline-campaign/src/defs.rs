@@ -499,6 +499,21 @@ pub struct CountryDef {
     pub sources: Vec<SourceRef>,
 }
 
+/// Lightweight character record supplied alongside the campaign pack by the roster
+/// (`roster.json` + world leaders): id, country, cabinet role and traits. The campaign engine
+/// uses traits for deterministic commander effects (movement speed; appointments in C3b). It is
+/// optional data — packs without it fall back to untraited defaults.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct CharacterDef {
+    pub id: String,
+    #[serde(default)]
+    pub tag: String,
+    #[serde(default)]
+    pub role: String,
+    #[serde(default)]
+    pub traits: Vec<String>,
+}
+
 /// Complete, validated campaign pack.
 #[derive(Clone, Debug, Default)]
 pub struct Definitions {
@@ -518,6 +533,8 @@ pub struct Definitions {
     pub events: BTreeMap<String, EventDef>,
     pub decisions: BTreeMap<String, DecisionDef>,
     pub countries: BTreeMap<String, CountryDef>,
+    /// Roster characters (not part of the YAML pack files; carried in the pack JSON envelope).
+    pub characters: BTreeMap<String, CharacterDef>,
 }
 
 impl Definitions {
@@ -538,6 +555,15 @@ impl Definitions {
             manifest,
             ..Default::default()
         };
+        if let Some(arr) = root.get("characters").and_then(Value::as_array) {
+            for item in arr {
+                if let Ok(c) = serde_json::from_value::<CharacterDef>(item.clone()) {
+                    if !c.id.is_empty() {
+                        defs.characters.insert(c.id.clone(), c);
+                    }
+                }
+            }
+        }
         let mut errors = Vec::new();
         if defs.manifest.schema_version != PACK_SCHEMA_VERSION {
             errors.push(format!(

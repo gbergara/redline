@@ -1444,3 +1444,359 @@ fn long_run_invariants_and_dates() {
     assert_eq!(c.projection_value(None), restored.projection_value(None));
     let _ = CampaignState::from_defs(&c.defs, 123);
 }
+
+/// Migration C3a: map forces (armies, units, orders) live in the Rust campaign state. Issue a
+/// move, advance, queue an attack, save/restore the snapshot and continue identically; also
+/// verify projection output, the v1→v2 state migration and determinism across two runs.
+#[test]
+fn map_forces_orders_advance_save_restore_and_migrate() {
+    fn run() -> (String, serde_json::Value) {
+        let mut c = new_campaign(42);
+        let ai = no_ai();
+        let f = facts(&c);
+        // Deterministic deployment for all twelve playable powers (Rust-owned defaults).
+        assert_eq!(c.state.map.armies.len(), 12);
+        assert_eq!(c.state.map.units.len(), 117);
+        assert_eq!(c.state.map.armies["army-RUS-1"].unit_ids.len(), 11);
+        assert_eq!(c.state.map.armies["army-USA-1"].unit_ids.len(), 12);
+        assert_eq!(c.state.map.armies["army-RUS-1"].commander_id, "RUS-general");
+        let mbt = &c.state.map.units["RUS-1-mbt"];
+        assert_eq!(
+            (mbt.strength, mbt.organization, mbt.supply, mbt.experience),
+            (83, 79, 87, 54)
+        );
+        assert_eq!(
+            (mbt.x, mbt.y),
+            (1_098_600, 169_600),
+            "RUS-1-mbt starts at front anchor + grid offset"
+        );
+        // A short move arrives after one day at the exact target.
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "issue_order",
+            &json!({
+                "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "move",
+                "x": 1_100_000, "y": 170_000
+            }),
+            0,
+        )
+        .unwrap();
+        let o = c.state.map.units["RUS-1-mbt"].order.clone().unwrap();
+        assert_eq!(o.kind, "move");
+        assert_eq!(o.started_tick, 0);
+        assert!(
+            (1..=2).contains(&o.eta_ticks),
+            "short move ETA: {}",
+            o.eta_ticks
+        );
+        let eta_short = o.eta_ticks;
+        assert_eq!(c.state.map.units["RUS-1-mbt"].status, "moving");
+        advance_days(&mut c.state, &c.defs, 0, 1, &f, &ai);
+        let midway = &c.state.map.units["RUS-1-mbt"];
+        assert_eq!(midway.status, "moving");
+        assert!(midway.order.as_ref().unwrap().progress_bps > 0);
+        advance_days(&mut c.state, &c.defs, 1, eta_short, &f, &ai);
+        let arrived = &c.state.map.units["RUS-1-mbt"];
+        // Single-unit formation spread: idx 0 is centred in x and nudged -2.2 px in y.
+        assert_eq!((arrived.x, arrived.y), (1_100_000, 167_800));
+        assert!(arrived.order.is_none() && arrived.status == "idle");
+        // Longer move for two units with a queued follow-up order (shift-queue semantics).
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "issue_order",
+            &json!({
+                "tag": "RUS", "unitIds": ["RUS-2-ifv", "RUS-3-ifv"], "kind": "move",
+                "x": 1_150_000, "y": 170_000, "targetTag": "RUS", "targetCountryId": 2
+            }),
+            eta_short,
+        )
+        .unwrap();
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "issue_order",
+            &json!({
+                "tag": "RUS", "unitIds": ["RUS-2-ifv", "RUS-3-ifv"], "kind": "attack",
+                "x": 1_160_000, "y": 172_000, "targetTag": "POL", "frontSlot": 0,
+                "queue": true
+            }),
+            eta_short,
+        )
+        .unwrap();
+        let ifv2 = &c.state.map.units["RUS-2-ifv"];
+        assert_eq!(ifv2.order.as_ref().unwrap().kind, "move");
+        assert_eq!(ifv2.order_queue.len(), 1);
+        assert_eq!(ifv2.order_queue[0].kind, "attack");
+        assert_eq!(ifv2.order_queue[0].front_slot, Some(0));
+        assert_eq!(c.state.map.units["RUS-3-ifv"].order_queue.len(), 1);
+        let eta_move = ifv2.order.as_ref().unwrap().eta_ticks;
+        assert!(eta_move > 5, "move takes multiple days: {eta_move}");
+        // Advance 10 days: the selected units are still en route with their queued attack pending.
+        advance_days(&mut c.state, &c.defs, eta_short, eta_short + 10, &f, &ai);
+        let moving = &c.state.map.units["RUS-2-ifv"];
+        let ord = moving.order.as_ref().unwrap();
+        assert_eq!(moving.status, "moving");
+        assert!(ord.progress_bps > 0 && ord.progress_bps < 10_000);
+        assert_eq!(ord.progress_bps, (10 * 10_000) / eta_move);
+        assert_eq!(moving.order_queue.len(), 1, "queued order not started yet");
+        let t0 = eta_short + 10;
+        assert!(
+            t0 < eta_short + eta_move,
+            "move must outlast 10 days: {eta_move}"
+        );
+        // Attack order with a front slot; the wasm session turns this into setFrontPosture.
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "issue_order",
+            &json!({
+                "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "attack",
+                "x": 1_110_000, "y": 180_000, "targetTag": "POL", "frontSlot": 0
+            }),
+            t0,
+        )
+        .unwrap();
+        let atk = c.state.map.units["RUS-1-mbt"].order.clone().unwrap();
+        assert_eq!((atk.kind.as_str(), atk.front_slot), ("attack", Some(0)));
+        let projection = c.projection_value(None);
+        assert_eq!(projection["map"]["armies"]["army-RUS-1"]["tag"], "RUS");
+        assert_eq!(
+            projection["map"]["units"]["RUS-1-mbt"]["order"]["kind"],
+            "attack"
+        );
+        assert_eq!(
+            projection["map"]["units"]["RUS-1-mbt"]["order"]["frontSlot"],
+            0
+        );
+        assert!(projection["map"]["units"]["RUS-1-mbt"]["x"].is_number());
+        // Save/restore the sealed state and advance both copies 10 more days identically.
+        let saved = c.state_json();
+        let mut restored = Campaign::from_snapshot(PACK, &saved).expect("v2 snapshot restores");
+        assert_eq!(restored.state, c.state);
+        let t_arrive = eta_short + eta_move; // first move completes on this tick
+        advance_days(&mut c.state, &c.defs, t0, t_arrive + 1, &f, &ai);
+        advance_days(
+            &mut restored.state,
+            &restored.defs,
+            t0,
+            t_arrive + 1,
+            &f,
+            &ai,
+        );
+        assert_eq!(restored.state_json(), c.state_json());
+        assert_eq!(restored.projection_value(None), c.projection_value(None));
+        let after = &c.state.map.units["RUS-2-ifv"];
+        assert_eq!(
+            after.order.as_ref().map(|o| o.kind.as_str()),
+            Some("attack"),
+            "queued attack starts once the move finishes: {:?}",
+            after.order
+        );
+        assert_eq!(after.order.as_ref().unwrap().started_tick, t_arrive);
+        assert_eq!(after.order_queue.len(), 0);
+        assert_eq!(c.state.map.units["RUS-1-mbt"].status, "attacking");
+        // Both copies finish the queued attack identically (arrival at the spread target).
+        advance_days(&mut c.state, &c.defs, t_arrive + 1, t_arrive + 12, &f, &ai);
+        advance_days(
+            &mut restored.state,
+            &restored.defs,
+            t_arrive + 1,
+            t_arrive + 12,
+            &f,
+            &ai,
+        );
+        assert_eq!(restored.state_json(), c.state_json());
+        let done = &c.state.map.units["RUS-2-ifv"];
+        assert!(done.order.is_none());
+        assert_eq!(done.status, "attacking");
+        assert_eq!((done.x, done.y), (1_158_400, 169_600));
+        // Version 1 states (without `map`) migrate to version 2 with default deployment.
+        let mut v1: Value = serde_json::from_str(&saved).unwrap();
+        v1.as_object_mut().unwrap().remove("map");
+        v1["version"] = json!(1);
+        let migrated = Campaign::from_snapshot(PACK, &v1.to_string()).expect("v1 state migrates");
+        assert_eq!(migrated.state.version, 2);
+        assert_eq!(migrated.state.map.armies.len(), 12);
+        assert_eq!(migrated.state.map.units["USA-11-carrier"].kind, "carrier");
+        (c.state_json(), c.projection_value(None))
+    }
+    let a = run();
+    let b = run();
+    assert_eq!(a.0, b.0, "identical runs produce identical campaign state");
+    assert_eq!(a.1, b.1, "identical runs produce identical projections");
+}
+
+/// Armies and commanders: assign a commander (changes movement speed through traits),
+/// create a new army from units, reassign units, immediate defend/hold and cancel orders.
+#[test]
+fn map_armies_commanders_and_order_validation() {
+    let mut c = new_campaign(7);
+    let ai = no_ai();
+    let f = facts(&c);
+    // Reassigning the RUS 1st Army commander from the aggressive/logistician general to the
+    // organizer/defensive minister slows its units (trait multiplier 1.31 → 0.94).
+    let before = c.state.map.units["RUS-1-mbt"].clone();
+    let eta_general = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "issue_order",
+        &json!({
+            "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "move",
+            "x": 1_200_000, "y": 170_000
+        }),
+        0,
+    )
+    .unwrap()["eta"]
+        .as_i64()
+        .unwrap();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "assign_commander",
+        &json!({ "tag": "RUS", "armyId": "army-RUS-1", "characterId": "RUS-defence" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.map.armies["army-RUS-1"].commander_id, "RUS-defence");
+    let eta_defence = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "issue_order",
+        &json!({
+            "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "move",
+            "x": 1_200_000, "y": 170_000
+        }),
+        0,
+    )
+    .unwrap()["eta"]
+        .as_i64()
+        .unwrap();
+    assert!(
+        eta_defence > eta_general,
+        "defensive commander moves slower: {eta_defence} vs {eta_general}"
+    );
+    assert_eq!(before.x, 1_098_600, "unit has not moved before advance");
+    // Foreign character / unknown unit / bad kind are rejected with language-neutral codes.
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "assign_commander",
+        &json!({ "tag": "RUS", "armyId": "army-RUS-1", "characterId": "USA-defence" }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "army.foreign_character");
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "issue_order",
+        &json!({ "tag": "USA", "unitIds": ["RUS-1-mbt"], "kind": "move", "x": 0, "y": 0 }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "order.not_your_unit");
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "issue_order",
+        &json!({ "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "fly", "x": 0, "y": 0 }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "order.bad_kind");
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "issue_order",
+        &json!({ "tag": "RUS", "unitIds": [], "kind": "move", "x": 0, "y": 0 }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "order.no_selection");
+    // Immediate defend / hold orders stay in place; cancel clears them.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "immediate_order",
+        &json!({ "tag": "RUS", "unitIds": ["RUS-1-mbt", "RUS-2-ifv"], "kind": "defend" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.map.units["RUS-1-mbt"].status, "defending");
+    let o = c.state.map.units["RUS-1-mbt"].order.as_ref().unwrap();
+    assert_eq!((o.kind.as_str(), o.eta_ticks), ("defend", 0));
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "cancel_orders",
+        &json!({ "tag": "RUS", "unitIds": ["RUS-1-mbt", "RUS-2-ifv"] }),
+        0,
+    )
+    .unwrap();
+    assert!(c.state.map.units["RUS-1-mbt"].order.is_none());
+    assert_eq!(c.state.map.units["RUS-1-mbt"].status, "idle");
+    // Create a new army from two units, reassign one back into the original army, rename it.
+    let created = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_army",
+        &json!({ "tag": "RUS", "unitIds": ["RUS-4-spg", "RUS-5-sam"], "commanderId": "RUS-defence" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let new_army = &c.state.map.armies[&created];
+    assert_eq!(new_army.unit_ids, vec!["RUS-4-spg", "RUS-5-sam"]);
+    assert_eq!(new_army.commander_id, "RUS-defence");
+    assert_eq!(c.state.map.units["RUS-4-spg"].army_id, created);
+    assert!(
+        !c.state.map.armies["army-RUS-1"]
+            .unit_ids
+            .contains(&"RUS-4-spg".to_string())
+    );
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "assign_units_to_army",
+        &json!({ "tag": "RUS", "armyId": "army-RUS-1", "unitIds": ["RUS-5-sam"] }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.map.units["RUS-5-sam"].army_id, "army-RUS-1");
+    assert!(
+        !c.state.map.armies[&created]
+            .unit_ids
+            .contains(&"RUS-5-sam".to_string())
+    );
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "rename_army",
+        &json!({ "tag": "RUS", "armyId": created, "nameKey": "army.name.second" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.map.armies[&created].name_key, "army.name.second");
+    // Front supply facts blend into unit supply on the daily step.
+    let mut f2 = f;
+    f2.front_supply.insert("RUS".to_string(), 20);
+    let before_supply = c.state.map.units["RUS-1-mbt"].supply;
+    advance_days(&mut c.state, &c.defs, 0, 1, &f2, &ai);
+    let expected = redline_campaign::state::div_round(before_supply * 55 + 20 * 45, 100);
+    assert_eq!(c.state.map.units["RUS-1-mbt"].supply, expected);
+    assert_eq!(c.state.map.armies.len(), 13);
+    // `set_player` records the player's selected country in the simulation state.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(c.state.map.active_tag, "RUS");
+}

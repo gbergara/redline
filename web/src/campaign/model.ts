@@ -1,8 +1,10 @@
-// Deterministic default campaign state, persistence and catalogues.
+// Deterministic campaign layer catalogues, legacy persistence helpers and TypeScript-owned
+// campaign state defaults (plans, construction, dispatches, appointments until C3b).
+// Armies, units and map orders are owned by the Rust campaign engine (`redline-campaign` →
+// `mapforces`); the store mirrors them from `projection.campaign.map`.
 
-import type { Character, CampaignState, ConstructionKind, Portfolio, Unit, UnitKind } from './types';
-import { CAPITALS, NAVAL_ANCHORS, PLAYABLE_TAGS, ARMY_HOME, hash01 } from './geo';
-import { charactersOf, roleCharacter } from './roster';
+import type { CampaignState, ConstructionKind, Portfolio, UnitKind } from './types';
+import { roleCharacter } from './roster';
 
 export const CAMPAIGN_VERSION = 3;
 export const STORAGE_PREFIX = 'redline.campaign.v3.';
@@ -64,10 +66,6 @@ export function isFriendlyTag(tag: string | null | undefined, activeTag: string)
   return !!tag && tag === activeTag;
 }
 
-function unitSeed(tag: string, idx: number, kind: string): number {
-  return hash01(`unit:${tag}:${idx}:${kind}`);
-}
-
 export function defaultAppointments(tag: string): CampaignState['appointments'][string] {
   const pick = (role: Portfolio) => roleCharacter(tag, role)?.id;
   return {
@@ -76,75 +74,6 @@ export function defaultAppointments(tag: string): CampaignState['appointments'][
     defence: pick('defence'),
     general: pick('general'),
   };
-}
-
-function makeUnit(unit: Unit, tag: string, idx: number, kind: UnitKind, x: number, y: number): Unit {
-  const r = unitSeed(tag, idx, kind);
-  const r2 = unitSeed(tag, idx + 7, kind);
-  return {
-    ...unit,
-    id: `${tag}-${idx}-${kind}`,
-    kind,
-    nameKey: UNIT_LABEL_KEYS[kind],
-    strength: Math.round(78 + r * 16),
-    organization: Math.round(74 + r2 * 18),
-    supply: Math.round(82 + r * 14),
-    experience: Math.round(42 + r2 * 48),
-    x, y, homeX: x, homeY: y,
-  };
-}
-
-function buildCountryUnits(tag: string, slot: number): { units: Unit[]; armyId: string; commanderId: string } {
-  const armyId = `army-${tag}-1`;
-  const general = roleCharacter(tag, 'general');
-  const commanderId = general?.id ?? `${tag}-general`;
-  const anchor = ARMY_HOME[tag] ?? CAPITALS[tag] ?? [1024, 512];
-  const isFront = tag === 'RUS' || tag === 'POL';
-  const units: Unit[] = [];
-  const groundKinds: UnitKind[] = ['mbt', 'ifv', 'ifv', 'spg', 'sam', 'truck'];
-  if (tag === 'RUS' || tag === 'POL' || tag === 'USA' || tag === 'CHN') groundKinds.push('mbt', 'ifv');
-  const offsetGrid: Array<[number, number]> = [
-    [-6, -4], [0, -5.5], [6, -4], [-8, 2], [-2, 2.5], [4, 2.5], [9, 2.5], [-11, 6.5],
-  ];
-  const frontShift = tag === 'RUS' ? [-3.0, -3.2] : tag === 'POL' ? [4.0, 4.2] : [0, 0];
-  let idx = 1;
-  groundKinds.forEach((kind, i) => {
-    const off = offsetGrid[i % offsetGrid.length];
-    const spread = isFront ? 0.9 : 0.72;
-    const x = anchor[0] + frontShift[0] + off[0] * spread;
-    const y = anchor[1] + frontShift[1] + off[1] * spread;
-    units.push(makeUnit({} as Unit, tag, idx, kind, x, y));
-    unitArmy(units[units.length - 1], armyId, tag, slot);
-    idx += 1;
-  });
-  // Air wing
-  (['fighter', 'heli'] as UnitKind[]).forEach((kind, i) => {
-    const x = anchor[0] + frontShift[0] + (i === 0 ? 7 : -8) * (isFront ? 0.9 : 0.7);
-    const y = anchor[1] + frontShift[1] + (i === 0 ? -9 : -7) * (isFront ? 0.9 : 0.7);
-    units.push(makeUnit({} as Unit, tag, idx, kind, x, y));
-    unitArmy(units[units.length - 1], armyId, tag, slot);
-    idx += 1;
-  });
-  // Naval picket
-  const naval = NAVAL_ANCHORS[tag];
-  if (naval) {
-    const kinds: UnitKind[] = tag === 'USA' ? ['carrier', 'frigate'] : ['frigate'];
-    kinds.forEach((kind) => {
-      units.push(makeUnit({} as Unit, tag, idx, kind, naval[0] + (kind === 'carrier' ? 5 : 0), naval[1] + (kind === 'carrier' ? 3 : 0)));
-      unitArmy(units[units.length - 1], armyId, tag, slot);
-      idx += 1;
-    });
-  }
-  return { units, armyId, commanderId };
-}
-
-function unitArmy(unit: Unit, armyId: string, tag: string, slot: number): void {
-  unit.armyId = armyId;
-  unit.tag = tag;
-  unit.slot = slot;
-  unit.status = 'idle';
-  unit.order = null;
-  unit.orderQueue = [];
 }
 
 export function createDefaultCampaign(seed: number): CampaignState {
@@ -164,20 +93,9 @@ export function createDefaultCampaign(seed: number): CampaignState {
     seq: 1,
     notice: null,
   };
-  PLAYABLE_TAGS.forEach((tag, slot) => {
-    const { units, armyId, commanderId } = buildCountryUnits(tag, slot);
-    state.armies[armyId] = {
-      id: armyId,
-      tag,
-      slot,
-      nameKey: 'army.name.first',
-      commanderId,
-      unitIds: units.map((u) => u.id),
-      parentGroupKey: `armyGroup.${tag}`,
-    };
-    for (const u of units) state.units[u.id] = u;
+  for (const tag of ['USA', 'CHN', 'RUS', 'DEU', 'JPN', 'GBR', 'FRA', 'IND', 'BRA', 'TUR', 'POL', 'ZAF']) {
     state.appointments[tag] = defaultAppointments(tag);
-  });
+  }
   // A pre-drafted defensive plan for the Baltic theatre (editable/activatable by the player).
   const plan: CampaignState['operations'][string] = {
     id: 'op-rus-west-1',
@@ -213,17 +131,33 @@ export function loadPersisted(seed: number): Partial<CampaignState> | null {
   }
 }
 
+/**
+ * Persist the TypeScript-owned campaign slice only (plans, construction, dispatches,
+ * appointments, modifiers). Map forces, armies and orders live in the sealed Rust snapshot
+ * and are never written to localStorage.
+ */
 export function savePersisted(state: CampaignState): void {
   try {
-    const { notice: _notice, ...rest } = state;
-    void _notice;
-    window.localStorage.setItem(storageKey(state.seed), JSON.stringify(rest));
+    const payload: Partial<CampaignState> = {
+      version: state.version,
+      seed: state.seed,
+      ready: state.ready,
+      lastTick: state.lastTick,
+      activeTag: state.activeTag,
+      appointments: state.appointments,
+      operations: state.operations,
+      constructions: state.constructions,
+      events: state.events,
+      modifiers: state.modifiers,
+      seq: state.seq,
+    };
+    window.localStorage.setItem(storageKey(state.seed), JSON.stringify(payload));
   } catch {
     // storage may be unavailable; campaign still runs in memory
   }
 }
 
-/** Merge a persisted delta onto fresh defaults without losing newly added characters/units. */
+/** Merge a persisted delta onto fresh defaults without restoring Rust-owned map forces. */
 export function hydrateCampaign(seed: number): CampaignState {
   const base = createDefaultCampaign(seed);
   const saved = loadPersisted(seed);
@@ -233,34 +167,20 @@ export function hydrateCampaign(seed: number): CampaignState {
     ...saved,
     version: CAMPAIGN_VERSION,
     ready: true,
+    // Armies/units are mirrored from the simulation projection; ignore any legacy copies.
+    armies: {},
+    units: {},
     modifiers: { ...base.modifiers, ...(saved.modifiers ?? {}) },
-    armies: { ...base.armies, ...(saved.armies ?? {}) },
-    units: { ...base.units },
     appointments: { ...base.appointments },
     operations: { ...base.operations, ...(saved.operations ?? {}) },
     constructions: { ...base.constructions, ...(saved.constructions ?? {}) },
     events: saved.events ?? [],
     notice: null,
   };
-  if (saved.units) {
-    for (const [id, u] of Object.entries(saved.units)) {
-      if (merged.units[id]) merged.units[id] = { ...merged.units[id], ...u };
-    }
-  }
   if (saved.appointments) {
     for (const [tag, appt] of Object.entries(saved.appointments)) {
       merged.appointments[tag] = { ...(merged.appointments[tag] ?? {}), ...appt };
     }
   }
-  // Make sure army rosters still reference existing units.
-  for (const army of Object.values(merged.armies)) {
-    army.unitIds = army.unitIds.filter((id) => merged.units[id]);
-  }
   return merged;
 }
-
-export function rosterFor(stage: 'all' | Portfolio, tag: string): Character[] {
-  const list = charactersOf(tag);
-  return stage === 'all' ? list : list.filter((c) => c.role === stage);
-}
-

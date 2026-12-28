@@ -2,6 +2,8 @@
 // and hands the JSON payload to the simulation worker, which passes it to the Rust engine. Editing
 // any YAML file changes the game on the next load — no rebuild.
 
+import { CHARACTERS } from '../campaign/roster';
+
 let cache: Promise<string | null> | null = null;
 
 export function loadCampaignPack(): Promise<string | null> {
@@ -20,7 +22,10 @@ export function loadCampaignPack(): Promise<string | null> {
           if (!resp.ok) throw new Error(`${entry} HTTP ${resp.status}`);
           files.push({ entry, data: parse(await resp.text()) });
         }
-        return JSON.stringify({ manifest, files });
+        // Roster characters ride with the pack envelope (not YAML files): the campaign engine
+        // uses their traits for deterministic commander effects.
+        const characters = CHARACTERS.map((c) => ({ id: c.id, tag: c.tag, role: c.role, traits: c.traits }));
+        return JSON.stringify({ manifest, files, characters });
       } catch (err) {
         console.error('campaign pack load failed', err);
         return null;

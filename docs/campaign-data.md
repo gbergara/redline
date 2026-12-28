@@ -2,9 +2,12 @@
 
 The 2000 campaign baseline lives in **versioned YAML files** under `web/public/campaign/`.
 The simulation worker fetches and parses them at startup and hands the Rust engine a JSON pack
-(`{ manifest, files: [{ entry, data }] }`). Editing YAML changes the game on the next page load —
-no rebuild and no Rust change. Invalid packs are rejected by the engine before they can enter
-authoritative state.
+(`{ manifest, files: [{ entry, data }], characters: [{ id, tag, role, traits }] }`). The
+`characters` array is not a YAML file: the loader derives it from the portrait roster
+(`web/src/campaign/roster.json` + `world-leaders.json`) so the engine can apply roster traits
+deterministically (commander movement speed in C3a; appointments in C3b). Editing YAML changes
+the game on the next page load — no rebuild and no Rust change. Invalid packs are rejected by the
+engine before they can enter authoritative state.
 
 ```
 web/public/campaign/

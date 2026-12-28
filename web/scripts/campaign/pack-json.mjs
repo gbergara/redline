@@ -21,7 +21,14 @@ export async function packJson(root = DEFAULT_ROOT) {
     const text = await readFile(join(root, entry), 'utf8');
     files.push({ entry, data: parse(text) });
   }
-  return { manifest, files };
+  // Roster characters ride with the pack envelope (not YAML files): the campaign engine uses
+  // their traits for deterministic commander effects (movement speed; appointments in C3b).
+  const roster = JSON.parse(await readFile(join(webRoot, 'src', 'campaign', 'roster.json'), 'utf8'));
+  const leaders = JSON.parse(await readFile(join(webRoot, 'src', 'campaign', 'world-leaders.json'), 'utf8'));
+  const characters = [...(roster.characters ?? []), ...(leaders.characters ?? [])].map((c) => ({
+    id: c.id, tag: c.tag, role: c.role, traits: c.traits ?? [],
+  }));
+  return { manifest, files, characters };
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);

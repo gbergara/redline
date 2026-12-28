@@ -7,28 +7,29 @@ use crate::design::{self, CreateDesignInput};
 use crate::events::{prune_modifiers, resolve_event, use_decision};
 use crate::force;
 use crate::intel::{self, WorldFacts};
+use crate::mapforces;
 use crate::market::{self, ScheduleEntry};
 use crate::state::{CampaignState, CmdError};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-fn arg_s<'a>(args: &'a Value, key: &str) -> Result<&'a str, CmdError> {
+pub(crate) fn arg_s<'a>(args: &'a Value, key: &str) -> Result<&'a str, CmdError> {
     args.get(key)
         .and_then(Value::as_str)
         .ok_or_else(|| CmdError::new("reject.bad_args", key))
 }
-fn opt_s(args: &Value, key: &str) -> Option<String> {
+pub(crate) fn opt_s(args: &Value, key: &str) -> Option<String> {
     args.get(key).and_then(Value::as_str).map(|s| s.to_string())
 }
-fn arg_i(args: &Value, key: &str) -> Result<i64, CmdError> {
+pub(crate) fn arg_i(args: &Value, key: &str) -> Result<i64, CmdError> {
     args.get(key)
         .and_then(Value::as_i64)
         .ok_or_else(|| CmdError::new("reject.bad_args", key))
 }
-fn opt_i(args: &Value, key: &str) -> Option<i64> {
+pub(crate) fn opt_i(args: &Value, key: &str) -> Option<i64> {
     args.get(key).and_then(Value::as_i64)
 }
-fn arg_bool(args: &Value, key: &str, default: bool) -> bool {
+pub(crate) fn arg_bool(args: &Value, key: &str, default: bool) -> bool {
     args.get(key).and_then(Value::as_bool).unwrap_or(default)
 }
 
@@ -350,6 +351,21 @@ pub fn dispatch_value(
             )?;
             Ok(json!({ "ok": true }))
         }
+        // Map forces (migration C3a): armies, unit counters and orders.
+        "set_player" => {
+            let tag = arg_s(args, "tag")?;
+            if !tag.is_empty() {
+                state.map.active_tag = tag.to_string();
+            }
+            Ok(json!({ "ok": true, "activeTag": state.map.active_tag }))
+        }
+        "issue_order" => mapforces::issue_order(state, defs, args, tick),
+        "immediate_order" => mapforces::immediate_order(state, args, tick),
+        "cancel_orders" => mapforces::cancel_orders(state, args),
+        "assign_commander" => mapforces::assign_commander(state, defs, args),
+        "rename_army" => mapforces::rename_army(state, args),
+        "create_army" => mapforces::create_army(state, defs, args),
+        "assign_units_to_army" => mapforces::assign_units_to_army(state, args),
         other => Err(CmdError::new("reject.unknown_action", other)),
     }
 }
@@ -372,6 +388,7 @@ pub fn step_day(
     design::step_production(state, defs, tick);
     market::step_market(state, tick);
     intel::step_intel(state, defs, tick, facts);
+    mapforces::step_day(state, defs, tick, facts);
     ai_step(state, defs, tick, facts, ai_tags);
 }
 

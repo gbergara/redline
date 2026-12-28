@@ -251,6 +251,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
         "countries": countries,
         "templates": templates,
         "intel": intel,
+        "map": crate::mapforces::projection(st),
         "events": { "eligible": eligible, "resolved": st.events_resolved },
         "log": st.log.iter().rev().take(30).map(|l| json!({ "tick": l.tick, "tag": l.tag, "key": l.key, "vars": l.vars })).collect::<Vec<_>>(),
     })

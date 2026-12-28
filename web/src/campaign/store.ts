@@ -1,7 +1,8 @@
 // CampaignStore — the player-facing campaign layer above the authoritative simulation.
-// It owns characters' appointments, armies, map orders, plans, construction queue and events,
-// persists them alongside saves, derives operational effects from real simulation projections,
-// and submits real simulation commands for front posture and treasury spending.
+// Map forces (armies, units, map orders) are owned by the Rust campaign engine and mirrored
+// from `projection.campaign.map`; this store only holds view state (selection, mode, hover, plan
+// draft) plus the remaining TypeScript POC slices (plans, construction, dispatches,
+// appointments) until C3b moves them into the simulation.
 
 import type { Projection } from '../sim/types';
 import type { NewsEntry, MirrorStore } from '../sim/mirror';
@@ -13,8 +14,7 @@ import {
   hostileFront, unitSpeed,
 } from './logic';
 import type {
-  Army, CampaignEvent, CampaignSnapshot, CampaignState, ConstructionKind, InteractionMode, OperationKind, OrderKind,
-  Unit, UnitOrder,
+  Army, CampaignEvent, CampaignSnapshot, CampaignState, ConstructionKind, InteractionMode, OperationKind, Unit,
 } from './types';
 import { getCharacter } from './roster';
 
@@ -139,6 +139,7 @@ export class CampaignStore {
       if (this.projection !== null) { this.projection = null; this.publish(false); }
       return;
     }
+    const projectionChanged = this.projection !== projection;
     let dirty = false;
     if (seed !== this.state.seed) {
       this.state = hydrateCampaign(seed);
@@ -177,10 +178,19 @@ export class CampaignStore {
       }
       dirty = true;
     }
-    const projectionChanged = this.projection !== projection;
+    // Map forces (armies, units, orders) are Rust-owned and projected by the simulation; the
+    // UI store only mirrors them. Selection, hover, mode and plan drafts remain view state.
+    const map = projection.campaign?.map;
+    if (map && (projectionChanged || this.state.units !== map.units || this.state.armies !== map.armies)) {
+      this.state = {
+        ...this.state,
+        units: map.units as unknown as Record<string, Unit>,
+        armies: map.armies as unknown as Record<string, Army>,
+      };
+      dirty = true;
+    }
     this.projection = projection;
     this.tick = tick;
-    this.refreshFromProjection(projection);
     if (this.ingestNews(news)) dirty = true;
     if (this.maybeGenerateEvents(tick, projection)) dirty = true;
     if (dirty) this.publish();
@@ -194,38 +204,10 @@ export class CampaignStore {
 
   private advance(deltaTicks: number, tick: number): void {
     const state = this.state;
-    const units = { ...state.units };
-    let changed = false;
-    for (const [id, u] of Object.entries(units)) {
-      if (!u.order) continue;
-      changed = true;
-      const started = u.order.startedTick;
-      const elapsed = tick - started;
-      const eta = Math.max(1, u.order.etaTicks);
-      if (u.order.kind === 'move' || u.order.kind === 'attack') {
-        const progress = Math.min(1, elapsed / eta);
-        if (progress >= 1) {
-          const arrived: Unit = { ...u, x: u.order.targetX, y: u.order.targetY, order: null, status: u.order.kind === 'attack' ? 'attacking' : 'idle' };
-          if (u.orderQueue.length > 0) {
-            const [next, ...rest] = u.orderQueue;
-            const startedOrder = this.startOrder(arrived, next.kind, next.targetX, next.targetY, tick + deltaTicks, next.targetTag, next.targetCountryId, next.frontSlot);
-            units[id] = { ...arrived, order: startedOrder, orderQueue: rest, status: 'moving' };
-          } else {
-            units[id] = arrived;
-          }
-          // Update any active operations expecting this unit.
-          if (u.order.kind === 'attack') {
-            const opId = Object.keys(state.operations).find((oid) => state.operations[oid].status === 'active' && state.operations[oid].armyIds.includes(u.armyId));
-            if (opId) state.operations = { ...state.operations, [opId]: { ...state.operations[opId], progress: 1, status: 'completed' } };
-          }
-        } else {
-          const pos = pointAlongPath(u.order.path, progress);
-          units[id] = { ...u, x: pos.x, y: pos.y, status: u.order.kind === 'attack' && progress > 0.78 ? 'attacking' : 'moving', order: { ...u.order, progress } };
-        }
-      }
-    }
-    // Advance operations and construction.
+    // Map orders step inside redline-campaign (mapforces::step_day). Until C3b moves them, the
+    // TypeScript-owned operational plans and construction queue advance here.
     const operations = { ...state.operations };
+    let changed = false;
     for (const [id, op] of Object.entries(operations)) {
       if (op.status !== 'active') continue;
       const goal = op.kind === 'offensive' ? 30 : 24;
@@ -241,41 +223,10 @@ export class CampaignStore {
       changed = true;
     }
     if (changed) {
-      this.state = { ...state, lastTick: tick, units, operations, constructions };
+      this.state = { ...state, lastTick: tick, operations, constructions };
     } else {
       this.state = { ...state, lastTick: tick };
     }
-  }
-
-  private startOrder(unit: Unit, kind: OrderKind, tx: number, ty: number, startedTick: number, targetTag?: string | null, targetCountryId?: number | null, frontSlot?: number | null): UnitOrder {
-    const speed = Math.max(0.4, unitSpeed(this.state, unit));
-    const path = makeRoute(unit.x, unit.y, tx, ty, 0.10, 16);
-    const distance = routeLength(path);
-    const eta = Math.max(1, Math.ceil(distance / speed));
-    return {
-      id: `ord-${this.seq()}-${Math.round(tx)}-${Math.round(ty)}`,
-      kind, targetX: tx, targetY: ty, targetTag: targetTag ?? null, targetCountryId: targetCountryId ?? null,
-      path, distance, etaTicks: eta, startedTick, frontSlot: frontSlot ?? null, progress: 0,
-    };
-  }
-
-  private refreshFromProjection(projection: Projection): void {
-    const state = this.state;
-    const units = { ...state.units };
-    let changed = false;
-    for (const front of projection.fronts) {
-      const tagA = projection.countries.find((c) => c.slot === front.a)?.tag;
-      const tagB = projection.countries.find((c) => c.slot === front.b)?.tag;
-      for (const unit of Object.values(units)) {
-        let frontSupply: number | null = null;
-        if (tagA && unit.tag === tagA) frontSupply = Math.round((front.supplyA / 10000) * 100);
-        else if (tagB && unit.tag === tagB) frontSupply = Math.round((front.supplyB / 10000) * 100);
-        if (frontSupply === null) continue;
-        const nextSupply = Math.max(5, Math.min(100, Math.round(unit.supply * 0.55 + frontSupply * 0.45)));
-        if (nextSupply !== unit.supply) { units[unit.id] = { ...unit, supply: nextSupply }; changed = true; }
-      }
-    }
-    if (changed) this.state = { ...state, units };
   }
 
   private ingestNews(news: NewsEntry[]): boolean {
@@ -453,6 +404,23 @@ export class CampaignStore {
     return this.selectedUnitIds.map((id) => this.state.units[id]).filter((u): u is Unit => !!u && u.tag === this.state.activeTag);
   }
 
+  /** Send a map-forces command to the authoritative Rust campaign engine. */
+  private sendMap(op: string, args: Record<string, unknown>): void {
+    void this.sim.campaign(op, args).then((ack) => {
+      if (!ack.ok) {
+        this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });
+        this.publish(false);
+      }
+    });
+  }
+
+  /** Display-only ETA estimate for the immediate notice (the order itself carries Rust ETA). */
+  private estimateOrderEta(unit: Unit, x: number, y: number): number {
+    const speed = Math.max(0.4, unitSpeed(this.state, unit));
+    const path = makeRoute(unit.x, unit.y, x, y, 0.10, 16);
+    return Math.max(1, Math.ceil(routeLength(path) / speed));
+  }
+
   issueOrderAt(kind: 'move' | 'attack', x: number, y: number, targetCountry: WorldCountry | null, opts: { queue?: boolean; count?: number } = {}): OrderResult {
     const projection = this.projection;
     if (!projection) return { ok: false, code: 'sim.error' };
@@ -465,6 +433,10 @@ export class CampaignStore {
     }
     const targetTag = targetCountry?.t ?? null;
     const targetSlot = targetCountry && targetCountry.s >= 0 ? targetCountry.s : null;
+    const tx = Math.round(x * 1000);
+    const ty = Math.round(y * 1000);
+    const unitIds = units.map((u) => u.id);
+    const eta = this.estimateOrderEta(units[0], x, y);
     if (kind === 'move') {
       const friendly = targetCountry === null || areFriendly(projection, active.slot, targetSlot);
       if (!friendly) {
@@ -472,61 +444,28 @@ export class CampaignStore {
         this.publish(false);
         return { ok: false, code: 'notFriendly', targetTag };
       }
-      const anchor = targetCountry ? [targetCountry.l[0] / 10, targetCountry.l[1] / 10] : [x, y];
-      // Move to the clicked point if it lies inside the target country; otherwise its label anchor.
-      const targetX = x, targetY = y;
-      void anchor;
-      const nextUnits = { ...this.state.units };
-      let eta = 1;
-      units.forEach((u, idx) => {
-        const spread = (idx - (units.length - 1) / 2) * 3.2;
-        const tx = Math.max(8, Math.min(2040, targetX + spread));
-        const ty = Math.max(8, Math.min(1016, targetY + (idx % 2 ? 2.6 : -2.2)));
-        const startedTick = this.tick;
-        const order = this.startOrder(u, 'move', tx, ty, startedTick, targetTag, targetCountry?.i ?? null, null);
-        eta = order.etaTicks;
-        if (opts.queue) {
-          const queued = [order];
-          if (u.order) {
-            nextUnits[u.id] = { ...u, orderQueue: [...u.orderQueue, ...queued] };
-          } else {
-            nextUnits[u.id] = { ...u, order, status: 'moving' };
-          }
-        } else {
-          nextUnits[u.id] = { ...u, order, orderQueue: [], status: 'moving' };
-        }
+      this.sendMap('issue_order', {
+        tag: active.tag, unitIds, kind: 'move', x: tx, y: ty,
+        targetTag, targetCountryId: targetCountry?.i ?? null, queue: !!opts.queue,
       });
-      this.state = { ...this.state, units: nextUnits };
       this.setNotice('order.moveIssued', 'good', { count: units.length, eta });
-      this.publish();
+      this.publish(false);
       return { ok: true };
     }
-    // Attack
+    // Attack: the simulation validates the order and, on acceptance, pushes the real front
+    // posture through the engine command queue (GameSession::submit → SetFrontPosture).
     const front = hostileFront(projection, active.slot, targetSlot);
     if (!front) {
       this.setNotice('order.notAtWar', 'warn', { country: targetTag ?? '' });
       this.publish(false);
       return { ok: false, code: 'notAtWar', targetTag };
     }
-    const nextUnits = { ...this.state.units };
-    let eta = 1;
-    units.forEach((u, idx) => {
-      const spread = (idx - (units.length - 1) / 2) * 3.2;
-      const tx = Math.max(8, Math.min(2040, x + spread));
-      const ty = Math.max(8, Math.min(1016, y + (idx % 2 ? 2.4 : -2.4)));
-      const order = this.startOrder(u, 'attack', tx, ty, this.tick, targetTag, targetCountry?.i ?? null, front.slot);
-      eta = order.etaTicks;
-      if (opts.queue && u.order) {
-        nextUnits[u.id] = { ...u, orderQueue: [...u.orderQueue, order] };
-      } else {
-        nextUnits[u.id] = { ...u, order, orderQueue: [], status: 'moving' };
-      }
+    this.sendMap('issue_order', {
+      tag: active.tag, unitIds, kind: 'attack', x: tx, y: ty,
+      targetTag, targetCountryId: targetCountry?.i ?? null, frontSlot: front.slot, queue: !!opts.queue,
     });
-    this.state = { ...this.state, units: nextUnits };
-    // Real simulation consequence: push the front's posture through the command channel.
-    void this.sim.submit({ action: 'setFrontPosture', front: front.slot, posture: 1 });
     this.setNotice('order.attackIssued', 'good', { count: units.length, eta, country: targetTag ?? '' });
-    this.publish();
+    this.publish(false);
     return { ok: true };
   }
 
@@ -537,27 +476,17 @@ export class CampaignStore {
       this.publish(false);
       return;
     }
-    const nextUnits = { ...this.state.units };
-    for (const u of units) {
-      const order: UnitOrder = {
-        id: `ord-hold-${this.seq()}-${u.id}`, kind, targetX: u.x, targetY: u.y, path: [u.x, u.y, u.x, u.y],
-        distance: 0, etaTicks: 0, startedTick: this.tick, progress: 1, targetTag: null,
-      };
-      nextUnits[u.id] = { ...u, order, orderQueue: [], status: kind === 'defend' ? 'defending' : 'idle' };
-    }
-    this.state = { ...this.state, units: nextUnits };
+    this.sendMap('immediate_order', { tag: this.state.activeTag, unitIds: units.map((u) => u.id), kind });
     this.setNotice(kind === 'defend' ? 'order.defendIssued' : 'order.holdIssued', 'info', { count: units.length });
-    this.publish();
+    this.publish(false);
   }
 
   cancelOrders(): void {
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    const nextUnits = { ...this.state.units };
-    for (const u of units) nextUnits[u.id] = { ...u, order: null, orderQueue: [], status: 'idle' };
-    this.state = { ...this.state, units: nextUnits };
+    this.sendMap('cancel_orders', { tag: this.state.activeTag, unitIds: units.map((u) => u.id) });
     this.setNotice('order.cancelled', 'info', { count: units.length });
-    this.publish();
+    this.publish(false);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -629,30 +558,26 @@ export class CampaignStore {
       this.publish(false);
       return;
     }
-    const nextUnits = { ...this.state.units };
+    const kind = op.kind === 'defensive' ? 'defend' : 'attack';
+    const tx = Math.round(op.objectiveX * 1000);
+    const ty = Math.round(op.objectiveY * 1000);
     let moved = 0;
     for (const armyId of op.armyIds) {
       const army = this.state.armies[armyId];
       if (!army) continue;
-      for (const uid of army.unitIds) {
-        const u = nextUnits[uid];
-        if (!u) continue;
-        const idx = moved;
-        const tx = Math.max(8, Math.min(2040, op.objectiveX + (idx - 2) * 2.4));
-        const ty = Math.max(8, Math.min(1016, op.objectiveY + (idx % 2 ? 2 : -2)));
-        const order = this.startOrder(u, op.kind === 'defensive' ? 'defend' : 'attack', tx, ty, this.tick, null, null, op.frontSlot ?? null);
-        if (op.kind === 'defensive') {
-          nextUnits[uid] = { ...u, order, orderQueue: [], status: 'defending' };
-        } else {
-          nextUnits[uid] = { ...u, order, orderQueue: [], status: 'moving' };
-        }
-        moved += 1;
-      }
+      const unitIds = army.unitIds.filter((uid) => this.state.units[uid]);
+      if (unitIds.length === 0) continue;
+      moved += unitIds.length;
+      this.sendMap('issue_order', {
+        tag: op.tag, unitIds, kind, x: tx, y: ty,
+        targetTag: null, targetCountryId: null, frontSlot: op.frontSlot ?? null, queue: false,
+      });
     }
     const operations = { ...this.state.operations, [id]: { ...op, status: 'active' as const, progress: 0, createdTick: this.tick } };
-    this.state = { ...this.state, units: nextUnits, operations };
-    if (op.frontSlot !== null && op.frontSlot !== undefined) {
-      void this.sim.submit({ action: 'setFrontPosture', front: op.frontSlot, posture: op.kind === 'defensive' ? 0 : 1 });
+    this.state = { ...this.state, operations };
+    // Attack orders push posture 1 from the simulation session; defensive plans set posture 0.
+    if (op.frontSlot !== null && op.frontSlot !== undefined && op.kind === 'defensive') {
+      void this.sim.submit({ action: 'setFrontPosture', front: op.frontSlot, posture: 0 });
     }
     this.setNotice('plan.activated', 'good', { count: moved });
     this.publish();
@@ -681,17 +606,15 @@ export class CampaignStore {
     const army = this.state.armies[armyId];
     const char = getCharacter(characterId);
     if (!army || !char || char.tag !== army.tag) return;
-    const armies = { ...this.state.armies, [armyId]: { ...army, commanderId: characterId } };
-    this.state = { ...this.state, armies };
+    this.sendMap('assign_commander', { tag: army.tag, armyId, characterId });
     this.setNotice('army.commanderAssigned', 'good', { name: char.name });
-    this.publish();
+    this.publish(false);
   }
 
   renameArmy(armyId: string, nameKey: string): void {
     const army = this.state.armies[armyId];
     if (!army) return;
-    this.state = { ...this.state, armies: { ...this.state.armies, [armyId]: { ...army, nameKey } } };
-    this.publish();
+    this.sendMap('rename_army', { tag: army.tag, armyId, nameKey });
   }
 
   createArmyFromSelection(): string | null {
@@ -702,8 +625,7 @@ export class CampaignStore {
       return null;
     }
     const tag = this.state.activeTag;
-    const slot = units[0].slot;
-    const id = `army-${tag}-${this.seq()}`;
+    const unitIds = units.map((u) => u.id);
     const appt = activeAppointments(this.state, tag);
     // Pick a commander: the current general unless already commanding another army of this tag.
     let commander = appt.general;
@@ -711,44 +633,31 @@ export class CampaignStore {
     if (commander && busy.has(commander.id)) {
       commander = appt.defence ?? appt.foreign ?? commander;
     }
-    const armies = { ...this.state.armies };
-    const nextUnits = { ...this.state.units };
-    // Remove from existing rosters.
-    for (const a of Object.values(armies)) {
-      if (a.tag !== tag) continue;
-      const remaining = a.unitIds.filter((uid) => !units.some((u) => u.id === uid));
-      if (remaining.length !== a.unitIds.length) armies[a.id] = { ...a, unitIds: remaining };
-    }
-    for (const u of units) nextUnits[u.id] = { ...u, armyId: id };
-    armies[id] = {
-      id, tag, slot, nameKey: 'army.name.new', commanderId: commander?.id ?? `${tag}-general`,
-      unitIds: units.map((u) => u.id), parentGroupKey: `armyGroup.${tag}`,
-    };
-    this.state = { ...this.state, seq: this.seq(), armies, units: nextUnits };
-    this.selectedArmyId = id;
-    this.selectedUnitIds = units.map((u) => u.id);
-    this.setNotice('army.created', 'good', { name: units.length });
-    this.publish();
-    return id;
+    void this.sim.campaign('create_army', { tag, unitIds, commanderId: commander?.id ?? null }).then((ack) => {
+      if (!ack.ok) {
+        this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });
+        this.publish(false);
+        return;
+      }
+      const id = (ack.result as { id?: string } | undefined)?.id ?? null;
+      if (id) {
+        this.selectedArmyId = id;
+        this.selectedUnitIds = unitIds;
+      }
+      this.setNotice('army.created', 'good', { name: unitIds.length });
+      this.publish(false);
+    });
+    return null;
   }
 
   assignSelectionToArmy(armyId: string): void {
     const army = this.state.armies[armyId];
     const units = this.selectedUnits();
     if (!army || units.length === 0 || army.tag !== this.state.activeTag) return;
-    const armies = { ...this.state.armies };
-    const nextUnits = { ...this.state.units };
-    for (const a of Object.values(armies)) {
-      if (a.tag !== army.tag) continue;
-      const remaining = a.unitIds.filter((uid) => !units.some((u) => u.id === uid));
-      if (remaining.length !== a.unitIds.length) armies[a.id] = { ...a, unitIds: remaining };
-    }
-    for (const u of units) nextUnits[u.id] = { ...u, armyId: armyId };
-    armies[armyId] = { ...armies[armyId], unitIds: [...new Set([...armies[armyId].unitIds, ...units.map((u) => u.id)])] };
-    this.state = { ...this.state, armies, units: nextUnits };
+    this.sendMap('assign_units_to_army', { tag: army.tag, armyId, unitIds: units.map((u) => u.id) });
     this.selectedArmyId = armyId;
     this.setNotice('army.unitsAssigned', 'good', { name: units.length });
-    this.publish();
+    this.publish(false);
   }
 
   appointMinister(tag: string, role: 'finance' | 'foreign' | 'defence' | 'general', characterId: string): void {
@@ -756,17 +665,14 @@ export class CampaignStore {
     if (!char || char.tag !== tag) return;
     const appt = { ...(this.state.appointments[tag] ?? {}), [role]: characterId };
     const appointments = { ...this.state.appointments, [tag]: appt };
-    let armies = this.state.armies;
+    this.state = { ...this.state, appointments };
     if (role === 'general') {
-      armies = { ...armies };
-      for (const army of Object.values(armies)) {
-        if (army.tag === tag && army.commanderId !== characterId) {
-          // Reassign only the first army to the new chief; keep others' commanders if any.
-          if (army.id === `army-${tag}-1`) armies[army.id] = { ...army, commanderId: characterId };
-        }
+      const armyId = `army-${tag}-1`;
+      const army = this.state.armies[armyId];
+      if (army && army.tag === tag && army.commanderId !== characterId) {
+        this.sendMap('assign_commander', { tag, armyId, characterId });
       }
     }
-    this.state = { ...this.state, appointments, armies };
     this.setNotice('government.appointed', 'good', { name: char.name });
     this.publish();
   }
@@ -882,17 +788,6 @@ export class CampaignStore {
   armyCommanderName(army: Army): string {
     return armyCommander(this.state, army)?.name ?? '—';
   }
-}
-
-function pointAlongPath(path: number[], fraction: number): { x: number; y: number } {
-  const total = path.length;
-  if (total < 4) return { x: path[0] ?? 0, y: path[1] ?? 0 };
-  const segs = total / 2 - 1;
-  const pos = Math.max(0, Math.min(1, fraction)) * segs;
-  const i = Math.min(segs - 1, Math.floor(pos));
-  const t = pos - i;
-  const x0 = path[i * 2], y0 = path[i * 2 + 1], x1 = path[(i + 1) * 2], y1 = path[(i + 1) * 2 + 1];
-  return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t };
 }
 
 export { UNIT_AIR, UNIT_NAVAL, RUS_POL_FRONT_ANCHOR };

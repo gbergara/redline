@@ -19,6 +19,7 @@ pub mod engine;
 pub mod events;
 pub mod force;
 pub mod intel;
+pub mod mapforces;
 pub mod market;
 pub mod projection;
 pub mod state;
@@ -78,8 +79,14 @@ impl Campaign {
     /// Restore from the two snapshot sections (pack JSON + state JSON).
     pub fn from_snapshot(pack_json: &str, state_json: &str) -> Result<Campaign, String> {
         let defs = Definitions::from_pack_json(pack_json).map_err(|e| e.join("; "))?;
-        let state: CampaignState =
+        let mut state: CampaignState =
             serde_json::from_str(state_json).map_err(|e| format!("campaign state: {e}"))?;
+        // Migration C3a: version 1 states predate the Rust-owned map forces; attach the
+        // deterministic default deployment and bump to version 2.
+        if state.version == 1 {
+            state.map = mapforces::default_map_forces(&defs);
+            state.version = state::STATE_VERSION;
+        }
         if state.version != state::STATE_VERSION {
             return Err(format!(
                 "campaign state version {} is not supported (expected {})",
