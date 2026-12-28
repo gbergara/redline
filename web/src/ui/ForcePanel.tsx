@@ -11,6 +11,7 @@ import { uiStore, useUi } from './uiState';
 import { Icon } from './icons';
 import { Flag } from './Flag';
 import { useSystems } from './useSystems';
+import { HelpButton } from './HelpButton';
 
 export function ForcePanel() {
   const { t, money, num } = useI18n();
@@ -66,6 +67,7 @@ export function ForcePanel() {
         <div className="panel-head">
           <h2><Icon name="shield" size={15} /> {t('force.title')}</h2>
           <span className="badge ok"><Flag tag={tag} size={13} /> {tag}</span>
+          <HelpButton chapter="force" />
         </div>
         <div className="sys-budget" data-testid="force-budget">
           <div><span className="hud-label">{t('force.budget')}</span><b data-value={view.budgetCents}>{money(view.budgetCents, true)}</b></div>

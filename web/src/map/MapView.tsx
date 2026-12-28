@@ -7,9 +7,11 @@ import { buildLut, MODE_HEX } from './palette';
 import { useCampaign } from '../campaign/CampaignContext';
 import { useUi } from '../ui/uiState';
 import { activeSlotFor, hostileFront, unitSpeed } from '../campaign/logic';
+import { battleAssessment } from '../campaign/battle';
 import { RUS_POL_FRONT_ANCHOR, makeRoute, routeLength } from '../campaign/geo';
 import { Icon } from '../ui/icons';
 import { sound } from '../audio/sound';
+import { HelpButton } from '../ui/HelpButton';
 import type {
   Atmosphere,
   CameraView,
@@ -164,7 +166,7 @@ export function MapView(props: {
   const [fallbackFullscreen, setFallbackFullscreen] = useState(false);
   const labelHostRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
-  const battleMarkerRef = useRef<HTMLButtonElement | null>(null);
+  const battleMarkerRef = useRef<HTMLDivElement | null>(null);
   const zoomRef = useRef<HTMLSpanElement | null>(null);
   const coordsRef = useRef<HTMLSpanElement | null>(null);
   const scaleBarRef = useRef<HTMLSpanElement | null>(null);
@@ -609,12 +611,17 @@ export function MapView(props: {
     ];
   }, [mapMode, t]);
 
+  const battleFront = projection.fronts[0];
+  const activeSlot = activeSlotFor(snap.state, projection);
+  const battle = battleFront ? battleAssessment(projection, battleFront, activeSlot) : null;
+  const postureNames = ['hold', 'push', 'encircle', 'withdraw', 'reinforce'];
   return (
     <section ref={panelRef} className={`panel map-panel ${isFullscreen ? 'is-fullscreen' : ''}`} data-testid="map">
       <div ref={headRef} className="panel-head map-head">
         <div className="map-head-title">
           <h2>{t('map.title')}</h2>
           <span className="map-subtitle muted small">{t('map.subtitle')}</span>
+          <HelpButton chapter="map" />
         </div>
         <div className="map-mode-row">
           <div className="segmented map-modes" role="group" aria-label={t('map.fill')}>
@@ -645,7 +652,6 @@ export function MapView(props: {
             <button type="button" className="map-btn" data-testid="map-focus-selected" aria-label={t('map.zoom.focus')} title={t('map.zoom.focus')} onClick={() => handleRef.current?.focusCountry(selected)}><Icon name="mapPin" size={15} /></button>
             <button type="button" className={`map-btn ${showLabels ? 'active' : ''}`} data-testid="map-labels-toggle" aria-label={t('map.labels')} aria-pressed={showLabels} title={t('map.labels')} onClick={() => setShowLabels((v) => !v)}><Icon name={showLabels ? 'eye' : 'eyeOff'} size={15} /></button>
             <button type="button" className={`map-btn ${diagOpen ? 'active' : ''}`} data-testid="map-diag-toggle" aria-label={t('map.diagnostics')} aria-pressed={diagOpen} title={t('map.diagnostics')} onClick={() => setDiagOpen((v) => !v)}><Icon name="gauge" size={15} /></button>
-            <button type="button" className={`map-btn map-btn-wide ${isFullscreen ? 'active' : ''}`} data-testid="map-fullscreen" aria-label={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')} aria-pressed={isFullscreen} title={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')} onClick={toggleFullscreen}><Icon name="fullscreen" size={15} /><span>{t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')}</span></button>
           </div>
         </div>
       </div>
@@ -697,18 +703,45 @@ export function MapView(props: {
         )}
         {engine === 'loading' && !wantPixi && <div className="map-loading-veil">{t('map.loading')}</div>}
 
-        {/* Battle marker button positioned over the front anchor */}
-        <button
-          ref={battleMarkerRef}
-          type="button"
-          className="battle-marker"
-          data-testid="battle-marker"
-          aria-label={t('battle.marker')}
-          title={t('battle.marker')}
-          onClick={() => props.onBattleOpen?.()}
-        >
-          <Icon name="war" size={16} />
-        </button>
+        {/* Interactive battle indicator positioned over the active front anchor */}
+        {battle && battleFront && (
+          <div
+            ref={battleMarkerRef}
+            className={`battle-indicator-wrap tone-${battle.rating}`}
+            data-testid="battle-indicator-wrap"
+            data-rating={battle.rating}
+            data-trend={String(battle.trend)}
+            data-advantage={String(battle.advantage)}
+          >
+            <button
+              type="button"
+              className="battle-marker"
+              data-testid="battle-marker"
+              aria-label={t('battle.markerSummary', { value: battle.advantage, rating: t(`battle.rating.${battle.rating}`) })}
+              onClick={() => props.onBattleOpen?.()}
+            >
+              <span className="battle-marker-role">{t(battle.perspective === 'defender' ? 'battle.role.def' : battle.perspective === 'attacker' ? 'battle.role.atk' : 'battle.role.obs')}</span>
+              <span className="battle-marker-value">{battle.advantage}</span>
+              <span className={`battle-marker-trend trend-${battle.trend}`} aria-hidden="true">{battle.trend > 0 ? '▲' : battle.trend < 0 ? '▼' : '–'}</span>
+            </button>
+            <div className="battle-tip" role="tooltip" data-testid="battle-tip">
+              <div className="battle-tip-head">
+                <strong>{t('battle.title', { a: t(`country.${battle.tagA}`), b: t(`country.${battle.tagB}`) })}</strong>
+                <span className={`battle-tip-rating tone-${battle.rating}`}>{t(`battle.rating.${battle.rating}`)}</span>
+              </div>
+              <div className="battle-tip-meter"><i style={{ width: `${battle.advantage}%` }} /></div>
+              <div className="battle-tip-row"><span>{t('battle.advantage')}</span><b>{battle.advantage} / 100</b></div>
+              <div className="battle-tip-row"><span>{t('battle.posture')}</span><b>{t(`posture.${postureNames[battleFront.posture] ?? 'hold'}`)}</b></div>
+              <div className="battle-tip-row"><span>{t('battle.attacker')} · {t('battle.strength')}</span><b>{Math.round(battleFront.strengthA / 100)}%</b></div>
+              <div className="battle-tip-row"><span>{t('battle.defender')} · {t('battle.strength')}</span><b>{Math.round(battleFront.strengthB / 100)}%</b></div>
+              <div className="battle-tip-reason">
+                <span>{t(`battle.factor.${battle.leadFactor.id}`)}</span>
+                <b>{t(battle.leadFactor.favours === 'attacker' ? 'battle.attacker' : battle.leadFactor.favours === 'defender' ? 'battle.defender' : 'battle.even')}</b>
+              </div>
+              <div className="battle-tip-cta">{t('battle.clickInspect')}</div>
+            </div>
+          </div>
+        )}
 
         {/* Interaction toolbar */}
         <div className="map-tools" role="toolbar" aria-label={t('map.tools')}>
@@ -817,6 +850,19 @@ export function MapView(props: {
           </div>
           <div className="map-attribution">{t('map.attribution')}</div>
         </div>
+
+        <button
+          type="button"
+          className={`map-fs-toggle ${isFullscreen ? 'is-on' : ''}`}
+          data-testid="map-fullscreen"
+          data-state={isFullscreen ? 'fullscreen' : 'normal'}
+          aria-label={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')}
+          aria-pressed={isFullscreen}
+          title={t(isFullscreen ? 'map.exitFullscreen' : 'map.fullscreen')}
+          onClick={toggleFullscreen}
+        >
+          <Icon name={isFullscreen ? 'fullscreenExit' : 'fullscreen'} size={18} />
+        </button>
 
         {hoverCountry && (
           <div ref={tooltipRef} className="map-tooltip" role="tooltip" data-testid="map-tooltip">

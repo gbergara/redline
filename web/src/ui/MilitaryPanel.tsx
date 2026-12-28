@@ -7,7 +7,8 @@ import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
 import { useUi, uiStore } from './uiState';
 import { activeAppointments, activeCountry, armyCommander, armyReadiness, armyStrength, unitSupply, unitStatusKey } from '../campaign/logic';
-import { charactersOf, roleCharacter } from '../campaign/roster';
+import { charactersOf } from '../campaign/roster';
+import { battleAssessment } from '../campaign/battle';
 import { UNIT_SHORT_KEYS } from '../campaign/model';
 import { Portrait } from './Portrait';
 import { Flag } from './Flag';
@@ -142,88 +143,6 @@ function ArmyCard(props: { army: Army }) {
   );
 }
 
-export function BattleInspector() {
-  const { t, pct, num } = useI18n();
-  const { store, snap } = useCampaign();
-  const proj = snap.projection;
-  if (!proj || proj.fronts.length === 0) return null;
-  const front = proj.fronts[0];
-  const tagA = proj.countries.find((c) => c.slot === front.a)?.tag ?? `#${front.a}`;
-  const tagB = proj.countries.find((c) => c.slot === front.b)?.tag ?? `#${front.b}`;
-  const cmdA = roleCharacter(tagA, 'general');
-  const cmdB = roleCharacter(tagB, 'general');
-  const poster = (slot: number) => ({ a: front.a, b: front.b, slot });
-  void poster;
-  const stateA = proj.states.find((s) => s.slot === front.stateA);
-  const stateB = proj.states.find((s) => s.slot === front.stateB);
-  const setPosture = (p: number) => store.submitSim({ action: 'setFrontPosture', front: front.slot, posture: p });
-  return (
-    <section className="battle-inspector" data-testid="battle-inspector" data-front={front.slot}>
-      <header className="battle-head">
-        <div>
-          <span className="battle-eyebrow">{t('battle.eyebrow')}</span>
-          <h3>{t('battle.title', { a: t(`country.${tagA}`), b: t(`country.${tagB}`) })}</h3>
-        </div>
-        <button type="button" className="btn small" data-testid="battle-close" aria-label={t('common.close')} onClick={() => uiStore.openBattle(false)}>
-          <Icon name="close" size={14} />
-        </button>
-      </header>
-      <div className="battle-sides">
-        {[0, 1].map((side) => {
-          const tag = side === 0 ? tagA : tagB;
-          const cmd = side === 0 ? cmdA : cmdB;
-          const strength = side === 0 ? front.strengthA : front.strengthB;
-          const supply = side === 0 ? front.supplyA : front.supplyB;
-          const reserves = side === 0 ? front.reservesA : front.reservesB;
-          const net = side === 0 ? front.networkSupplyA : front.networkSupplyB;
-          const stSupply = side === 0 ? front.stateSupplyA : front.stateSupplyB;
-          const st = side === 0 ? stateA : stateB;
-          return (
-            <div key={side} className={`battle-side side-${side === 0 ? 'attacker' : 'defender'}`}>
-              <div className="battle-side-head">
-                <Flag tag={tag} size={18} />
-                <strong>{t(`country.${tag}`)}</strong>
-                <span className={`badge ${side === 0 ? 'broken' : 'ok'}`}>{t(side === 0 ? 'battle.attacker' : 'battle.defender')}</span>
-              </div>
-              <div className="battle-commander">
-                <Portrait character={cmd} size={48} onClick={() => cmd && uiStore.openCharacter(cmd.id)} />
-                <span><small>{t('battle.commander')}</small><b>{cmd?.name ?? '—'}</b></span>
-              </div>
-              <dl className="battle-stats">
-                <div><dt>{t('battle.strength')}</dt><dd>{pct(strength)}</dd></div>
-                <div><dt>{t('battle.organization')}</dt><dd>{t('battle.orgEstimate', { pct: Math.round(supply / 100) })}</dd></div>
-                <div><dt>{t('front.supply')}</dt><dd>{pct(supply)}</dd></div>
-                <div><dt>{t('battle.reserves')}</dt><dd>{num(reserves)}</dd></div>
-                <div><dt>{t('battle.network')}</dt><dd>{pct(net)}</dd></div>
-                <div><dt>{t('battle.stateSupply')}</dt><dd>{pct(stSupply)}</dd></div>
-                <div><dt>{t('battle.terrain')}</dt><dd>{t(`battle.terrain.${st?.terrain ?? 0}`)}</dd></div>
-                <div><dt>{t('battle.entrenchment')}</dt><dd>{t(front.posture === 0 ? 'battle.entrenchment.fortified' : 'battle.entrenchment.moving')}</dd></div>
-              </dl>
-            </div>
-          );
-        })}
-      </div>
-      <div className="battle-bar">
-        <span className="battle-bar-a" style={{ width: `${Math.round(front.strengthA / 100)}%` }} />
-        <span className="battle-bar-b" style={{ width: `${Math.round(front.strengthB / 100)}%` }} />
-      </div>
-      <div className="battle-status-line">
-        <span className={`badge ${front.status === 0 ? 'ok' : 'broken'}`}>{t(front.status === 0 ? 'front.intact' : 'front.broken')}</span>
-        <span>{t('battle.posture')} · <b>{t(`posture.${['hold', 'push', 'encircle', 'withdraw', 'reinforce'][front.posture] ?? 'hold'}`)}</b></span>
-        <span>{t('battle.progress')} · <b>{pct(front.strengthA)} / {pct(front.strengthB)}</b></span>
-      </div>
-      <div className="battle-postures" role="group" aria-label={t('battle.postureOrders')}>
-        {[0, 1, 2, 3, 4].map((p) => (
-          <button key={p} type="button" className={`chip ${front.posture === p ? 'active' : ''}`} data-testid={`battle-posture-${p}`} onClick={() => setPosture(p)}>
-            {t(`posture.${['hold', 'push', 'encircle', 'withdraw', 'reinforce'][p]}`)}
-          </button>
-        ))}
-      </div>
-      <p className="battle-note"><Icon name="info" size={12} /> {t('battle.note')}</p>
-    </section>
-  );
-}
-
 export function MilitaryPanel() {
   const { t, pct } = useI18n();
   const { store, snap } = useCampaign();
@@ -244,6 +163,7 @@ export function MilitaryPanel() {
   const frontTitle = front ? t('battle.title', { a: frontATag ? t(`country.${frontATag}`) : '', b: frontBTag ? t(`country.${frontBTag}`) : '' }) : '';
   const postureNames = ['hold', 'push', 'encircle', 'withdraw', 'reinforce'];
   const frontPostureKey = front ? postureNames[front.posture] ?? 'hold' : 'hold';
+  const battle = front ? battleAssessment(proj, front, country.slot) : null;
   return (
     <div className="military-panel" data-testid="military-panel">
       <div className="mil-head">
@@ -267,19 +187,17 @@ export function MilitaryPanel() {
         )}
       </div>
 
-      {front && (
-        <button type="button" className={`mil-front-card ${ui.battleOpen ? 'active' : ''}`} data-testid="battle-open" onClick={() => uiStore.openBattle(!ui.battleOpen)}>
-          <span className="mil-front-icon"><Icon name="war" size={16} /></span>
+      {front && battle && (
+        <button type="button" className={`mil-front-card battle-card tone-${battle.rating} ${ui.battleOpen ? 'active' : ''}`} data-testid="battle-open" data-rating={battle.rating} data-advantage={battle.advantage} onClick={() => uiStore.openBattle(!ui.battleOpen)}>
+          <span className="mil-front-adv"><b>{battle.advantage}</b><small>/100</small></span>
           <span className="mil-front-body">
-            <small>{t('battle.eyebrow')}</small>
+            <small>{t('battle.eyebrow')} · {t(`battle.rating.${battle.rating}`)} {battle.trend > 0 ? '▲' : battle.trend < 0 ? '▼' : '–'}</small>
             <strong>{frontTitle}</strong>
             <span>{t('battle.strength')} {pct(front.strengthA)} vs {pct(front.strengthB)} · {t(`posture.${frontPostureKey}`)}</span>
           </span>
           <Icon name="chevronRight" size={15} />
         </button>
       )}
-
-      {ui.battleOpen && <BattleInspector />}
 
       <div className="mil-section-head">
         <h3>{t('military.orderOfBattle')}</h3>

@@ -49,6 +49,7 @@ export type IconName =
   | 'gauge'
   | 'sliders'
   | 'fullscreen'
+  | 'fullscreenExit'
   | 'compassNorth'
   | 'mapPin'
   | 'anchor'
@@ -335,6 +336,7 @@ const GLYPHS: Record<IconName, ReactNode> = {
     </>
   ),
   fullscreen: <path d="M4 9.2 V4 H9.2 M14.8 4 H20 V9.2 M20 14.8 V20 H14.8 M9.2 20 H4 V14.8" />,
+  fullscreenExit: <path d="M9 4 V9 H4 M20 9 H15 V4 M15 20 V15 H20 M4 15 H9 V20" />,
   compassNorth: (
     <>
       <path d="M12 3.4 L18.2 20.2 L12 16.4 L5.8 20.2 Z" />

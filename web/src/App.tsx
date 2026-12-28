@@ -28,6 +28,8 @@ import { DiplomacyInspector } from './ui/DiplomacyInspector';
 import { ConstructionPanel, EconomyPanel } from './ui/EconomyPanel';
 import { MilitaryPanel } from './ui/MilitaryPanel';
 import { CommandBar } from './ui/CommandBar';
+import { BattleInspector } from './ui/BattleInspector';
+import { GuidancePanel } from './ui/GuidancePanel';
 import { EventCenter, EventToasts } from './ui/EventCenter';
 import { CharacterInspectorOverlay } from './ui/CharacterInspector';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
@@ -144,6 +146,24 @@ function AppInner() {
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-scale', String(ui.uiScale / 100));
   }, [ui.uiScale]);
+  // Map-first keyboard shortcuts: Space toggles pause/auto-run, ? opens the Field Manual.
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const target = ev.target as HTMLElement | null;
+      if (target && target.closest('input, select, textarea, [contenteditable="true"]')) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"], [data-testid="landing"]')) return;
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        if (state.status === 'ready') setAutoRun((v) => !v);
+      } else if (ev.key === '?') {
+        ev.preventDefault();
+        uiStore.openGuide();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state.status]);
 
   // Keep the campaign layer synchronised with the authoritative simulation mirror.
   useEffect(() => {
@@ -293,6 +313,7 @@ function AppInner() {
       {ui.rightOpen && (
         <div className="dock-scroll">
           <EventToasts />
+          <GuidancePanel />
           <MilitaryPanel />
           <Controls state={state} store={store} autoRun={autoRun} onAutoRun={setAutoRun} />
           <NewsTicker state={state} />
@@ -541,6 +562,7 @@ function AppInner() {
             </main>
             <EventCenter />
             <CharacterInspectorOverlay ui={ui} />
+            <BattleInspector />
           </>
         )}
 

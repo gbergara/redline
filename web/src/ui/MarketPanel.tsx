@@ -8,6 +8,7 @@ import type { ContractView, OfferView } from '../campaign/systems/types';
 import { Icon } from './icons';
 import { Flag } from './Flag';
 import { useSystems } from './useSystems';
+import { HelpButton } from './HelpButton';
 
 function contractTone(status: string): string {
   switch (status) {
@@ -64,7 +65,7 @@ export function MarketPanel() {
   return (
     <div className="market-panel" data-testid="market-panel">
       <section className="panel">
-        <div className="panel-head"><h2><Icon name="globe" size={15} /> {t('market.title')}</h2><span className="badge ok"><Flag tag={tag} size={13} /> {t('market.buyer', { tag })}</span></div>
+        <div className="panel-head"><h2><Icon name="globe" size={15} /> {t('market.title')}</h2><span className="badge ok"><Flag tag={tag} size={13} /> {t('market.buyer', { tag })}</span><HelpButton chapter="market" /></div>
         <p className="muted small">{t('market.intro')}</p>
         <div className="sys-list">
           {offers.map((o) => {

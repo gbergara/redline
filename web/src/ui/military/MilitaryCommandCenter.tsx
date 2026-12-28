@@ -15,6 +15,7 @@ import {
 import { EquipmentWorkspace } from './EquipmentWorkspace';
 import { FormationWorkspace } from './FormationWorkspace';
 import { Icon, type IconName } from '../icons';
+import { HelpButton } from '../HelpButton';
 import { Flag } from '../Flag';
 import { Portrait } from '../Portrait';
 import { roleCharacter, charactersOf } from '../../campaign/roster';
@@ -833,6 +834,7 @@ export default function MilitaryCommandCenter({ open }: { open: boolean }) {
             <div><strong>{t(`country.${env.tag}`)}</strong><span className="muted small">{t('hud.tick', { tick: env.camp.tick ?? 0 })} · {env.camp.today ?? ''}</span></div>
           </div>
           <div className="mil-topbar-actions">
+            <HelpButton chapter="military" testId="help-military" />
             <label className="mil-scale-control"><span>{t('ui.scale')}</span><select data-testid="mil-scale" aria-label={t('ui.scale')} value={ui.uiScale} onChange={(e) => uiStore.setUiScale(Number(e.target.value))}>{[90, 100, 110, 125].map((v) => <option key={v} value={v}>{v}%</option>)}</select></label>
             {history.length > 0 && <button type="button" className="btn small" data-testid="mil-back" onClick={back}><Icon name="chevronRight" size={13} /> {t('mil.back')}</button>}
             <button type="button" className="btn small" data-testid="mil-open-oob" onClick={() => setOobOpen(true)}><Icon name="layers" size={13} /> {t('mil.openOob')}</button>

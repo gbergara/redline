@@ -556,30 +556,6 @@ export class CampaignOverlay {
     const front = projectedFronts[0];
     if (front) {
       const anchor = RUS_POL_FRONT_ANCHOR;
-      const [sx, sy] = worldToScreen(view, vp, anchor[0], anchor[1]);
-      if (sx > -40 && sy > -40 && sx < vp.width + 40 && sy < vp.height + 40) {
-        const hot = front.posture !== 0 || front.status !== 0 || campaign.state.operations && Object.values(campaign.state.operations).some((o) => o.status === 'active' && o.tag === activeCountryTag);
-        const pulse = 0.5 + 0.5 * Math.sin(time * (hot ? 4.2 : 2.1));
-        const r = (hot ? 17 : 14) + pulse * 3;
-        this.battleG.circle(sx, sy, r + 6);
-        this.battleG.stroke({ width: 1.2, color: COL.hostile, alpha: 0.28 + pulse * 0.25 });
-        this.battleG.circle(sx, sy, r);
-        this.battleG.fill({ color: 0x16080b, alpha: 0.72 });
-        this.battleG.circle(sx, sy, r);
-        this.battleG.stroke({ width: 1.8, color: COL.hostile, alpha: 0.9 });
-        // crossed swords glyph
-        const sw = r * 0.52;
-        this.battleG.moveTo(sx - sw, sy - sw * 0.7); this.battleG.lineTo(sx + sw, sy + sw * 0.7);
-        this.battleG.moveTo(sx + sw, sy - sw * 0.7); this.battleG.lineTo(sx - sw, sy + sw * 0.7);
-        this.battleG.stroke({ width: 1.8, color: 0xffd7d9, alpha: 0.95, cap: 'round' });
-        // strength arcs (two half rings)
-        const sa = Math.max(0.08, Math.min(1, front.strengthA / 10000));
-        const sb = Math.max(0.08, Math.min(1, front.strengthB / 10000));
-        this.battleG.arc(sx, sy, r + 3.5, Math.PI, Math.PI + Math.PI * sa);
-        this.battleG.stroke({ width: 2.4, color: COL.active, alpha: 0.9, cap: 'round' });
-        this.battleG.arc(sx, sy, r + 3.5, 0, Math.PI * sb);
-        this.battleG.stroke({ width: 2.4, color: COL.other, alpha: 0.9, cap: 'round' });
-      }
       // Existing front line / supply hints handled by old layer; draw a subtle front axis here.
       const [ax, ay] = worldToScreen(view, vp, anchor[0], anchor[1]);
       const lineVis = smoothstep(1.4, 2.4, zoom);

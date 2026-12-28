@@ -11,6 +11,7 @@ import { Flag } from './Flag';
 import { Icon } from './icons';
 import { uiStore } from './uiState';
 import { TraitChips } from './CharacterInspector';
+import { HelpButton } from './HelpButton';
 
 type CabinetRole = 'finance' | 'foreign' | 'defence' | 'general';
 const CABINET: CabinetRole[] = ['finance', 'foreign', 'defence', 'general'];
@@ -82,6 +83,7 @@ export function GovernmentPanel() {
           <span>{t(`politics.sub.${country.subideologyKey}`)}</span>
           <span className="gov-sep" />
           <span className="gov-power">{t(`powerRank.${country.powerRankKey}`)}</span>
+          <HelpButton chapter="overview" testId="help-government" />
         </div>
         <div className="gov-meters">
           <Meter labelKey="government.approval" valueBps={approval} />

@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n';
 import type { MirrorState } from '../sim/mirror';
+import { HelpButton } from './HelpButton';
 
 export function WarPanel({ state }: { state: MirrorState }) {
   const { t, num, pct } = useI18n();
@@ -27,6 +28,7 @@ export function WarPanel({ state }: { state: MirrorState }) {
         <span className="muted small">
           {country.tag} — {t(`country.${country.tag}`)}
         </span>
+        <HelpButton chapter="battle" />
       </div>
 
       <h3>{t('war.states.title')}</h3>

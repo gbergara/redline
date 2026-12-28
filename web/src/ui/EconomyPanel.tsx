@@ -9,6 +9,7 @@ import { Flag } from './Flag';
 import { Icon, type IconName } from './icons';
 import { uiStore } from './uiState';
 import { TraitChips } from './CharacterInspector';
+import { HelpButton } from './HelpButton';
 
 export function EconomyPanel() {
   const { t, money, pct, num } = useI18n();
@@ -28,6 +29,7 @@ export function EconomyPanel() {
         <Flag tag={tag} size={18} />
         <strong>{t('economy.title')}</strong>
         <span className="muted small">{t('economy.subtitle', { country: t(`country.${tag}`) })}</span>
+        <HelpButton chapter="budget" testId="help-budget" />
       </div>
       <div className="econ-hero">
         <div className="econ-hero-main">
@@ -87,6 +89,7 @@ export function ConstructionPanel() {
         <Flag tag={tag} size={18} />
         <strong>{t('construction.title')}</strong>
         <span className="muted small">{t('construction.budget', { treasury: money(c.treasury, true) })}</span>
+        <HelpButton chapter="budget" testId="help-construction" />
       </div>
       <p className="construct-hint"><Icon name="mapPin" size={12} /> {t('construction.howTo')}</p>
       <div className="construct-grid">

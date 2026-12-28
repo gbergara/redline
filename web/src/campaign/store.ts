@@ -771,8 +771,10 @@ export class CampaignStore {
   }
 
   /** Submit a real simulation command through the authoritative worker channel. */
-  submitSim(action: Record<string, string | number> & { action: string }): void {
-    void this.sim.submit(action);
+  async submitSim(action: Record<string, string | number> & { action: string }): Promise<{ ok: boolean; code?: string }> {
+    const ack = await this.sim.submit(action);
+    if (ack.ok) await this.sim.refreshProjection();
+    return { ok: ack.ok, code: ack.code };
   }
 
   /**
@@ -780,6 +782,11 @@ export class CampaignStore {
    * simulation worker. The Rust engine owns validation and state; the refreshed projection flows
    * back through the mirror store.
    */
+  /** Advance simulation time through the same mirror store the map controls use (tutorial/steps). */
+  async advance(ticks = 1): Promise<void> {
+    await this.sim.advance(ticks);
+  }
+
   async systemCommand(op: string, args: Record<string, unknown> = {}, opts: { refresh?: boolean } = {}): Promise<{ ok: boolean; code?: string }> {
     const ack = await this.sim.campaign(op, args, opts);
     if (!ack.ok) this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });

@@ -415,6 +415,15 @@ export class MirrorStore {
     }
   }
 
+  /** Fetch the latest projection after a direct simulation command (posture/diplomacy). */
+  async refreshProjection(): Promise<void> {
+    if (this.state.status !== 'ready') return;
+    try {
+      const projection = await this.client.projection();
+      this.set({ projection });
+    } catch { /* next tick will refresh */ }
+  }
+
   /**
    * Submit one campaign-systems command (`op` + camelCase args) to the simulation worker.
    * The command is applied immediately to authoritative campaign state; on success the public

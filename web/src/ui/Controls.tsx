@@ -102,6 +102,7 @@ export function Controls(props: {
           {t('controls.newCampaign')}
         </button>
       </div>
+      <p className="muted small shortcuts-hint" data-testid="shortcuts-hint">{t('controls.shortcutsHint')}</p>
       <div className="sound-row" data-testid="sound-controls">
         <span className="control-label">{t('sound.title')}</span>
         <button type="button" className={`chip ${!ui.soundMuted ? 'active' : ''}`} data-testid="sound-enable" aria-pressed={!ui.soundMuted} onClick={() => { uiStore.setSoundMuted(false); sound.play('click'); }}>{t('sound.on')}</button>

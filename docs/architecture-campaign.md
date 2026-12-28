@@ -138,6 +138,18 @@ changed.
   Layer-swap module artwork, user-authored template favourites and ship/flight designers remain
   future increments; existing Force/Design/Market panels are kept for compatibility.
 
+### Gameplay-first presentation layer (issue #27)
+
+The battle indicator, detailed battle inspector, command guidance, explainable tooltips, field
+manual chapters and optional Field Exercise are presentation-only over existing projections. The
+battle model (`web/src/campaign/battle.ts`) mirrors the published `WAR.*` effective-power terms
+for display and never changes simulation state; posture orders still travel as real
+`SetFrontPosture` engine commands and apply at the next tick. Direct simulation commands refresh
+the projection immediately after acceptance so posture/diplomacy decisions give prompt feedback.
+Known limits are explicit in the UI: weather, per-battle air support and separate casualty records
+are not simulated yet; the inspector shows national air mission power, reserves and an estimated
+attrition pressure instead and states what is not modelled.
+
 ## Migration plan
 
 | Step | Change | Save impact | Status |

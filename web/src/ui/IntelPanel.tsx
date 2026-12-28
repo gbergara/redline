@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
 import { activeCountry, activeSlotFor, armyReadiness, hostileFront, unitSupply } from '../campaign/logic';
 import { uiStore } from './uiState';
+import { HelpButton } from './HelpButton';
 import { Flag } from './Flag';
 import { Icon } from './icons';
 import { eventTitle } from './EventCenter';
@@ -51,6 +52,7 @@ export function IntelPanel() {
       <div className="intel-section-head">
         <h3>{t('intel.alerts')}</h3>
         <span className="muted small">{t('intel.alertCount', { count: alerts.length })}</span>
+        <HelpButton chapter="intel" />
       </div>
       {alerts.length === 0 ? (
         <p className="muted small">{t('intel.noAlerts')}</p>

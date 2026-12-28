@@ -8,6 +8,7 @@ import { useCampaign } from '../campaign/CampaignContext';
 import type { DesignerView, ModuleView, PlatformView } from '../campaign/systems/types';
 import { Icon } from './icons';
 import { useSystems } from './useSystems';
+import { HelpButton } from './HelpButton';
 
 interface Draft { platformId: string; modules: Record<string, string> }
 const STAT_ORDER = ['speed', 'range', 'detection', 'payload', 'maintenance', 'lift', 'firepower', 'protection', 'mobility', 'reliability', 'supply_demand', 'displacement', 'endurance', 'survivability', 'aviation'];
@@ -66,7 +67,7 @@ export function DesignPanel() {
   return (
     <div className="design-panel" data-testid="design-panel">
       <section className="panel">
-        <div className="panel-head"><h2><Icon name="radar" size={15} /> {t('design.title')}</h2><span className="badge ok">{t('design.capacityNote')}</span></div>
+        <div className="panel-head"><h2><Icon name="radar" size={15} /> {t('design.title')}</h2><span className="badge ok">{t('design.capacityNote')}</span><HelpButton chapter="designers" /></div>
         <p className="muted small">{t('design.intro')}</p>
         <div className="sys-list">
           {designers.map((d) => {

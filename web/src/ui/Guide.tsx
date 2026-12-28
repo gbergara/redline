@@ -3,6 +3,7 @@
 // projection values and the real worker commands.
 
 import { useEffect, useMemo, useState } from 'react';
+import { useCampaign } from '../campaign/CampaignContext';
 import { useI18n } from '../i18n';
 import type { MirrorState, MirrorStore } from '../sim/mirror';
 import type { CampaignProjection, CountrySystemsView, OfferView } from '../campaign/systems/types';
@@ -24,12 +25,14 @@ export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'market', titleKey: 'guide.ch.market', bodyKeys: ['guide.market.p1', 'guide.market.p2', 'guide.market.p3', 'guide.market.p4'], links: [{ section: 'market', key: 'left.market' }] },
   { id: 'designers', titleKey: 'guide.ch.designers', bodyKeys: ['guide.designers.p1', 'guide.designers.p2', 'guide.designers.p3'], links: [{ section: 'designers', key: 'left.designers' }] },
   { id: 'military', titleKey: 'guide.ch.military', bodyKeys: ['guide.military.p1', 'guide.military.p2', 'guide.military.p3'] },
+  { id: 'battle', titleKey: 'guide.ch.battle', bodyKeys: ['guide.battle.p1', 'guide.battle.p2', 'guide.battle.p3'] },
+  { id: 'exercise', titleKey: 'guide.ch.exercise', bodyKeys: ['guide.exercise.p1'] },
   { id: 'intel', titleKey: 'guide.ch.intel', bodyKeys: ['guide.intel.p1', 'guide.intel.p2', 'guide.intel.p3'], links: [{ section: 'intelligence', key: 'left.intelligence' }] },
   { id: 'research', titleKey: 'guide.ch.research', bodyKeys: ['guide.research.p1', 'guide.research.p2'], links: [{ section: 'force', key: 'left.force' }] },
   { id: 'glossary', titleKey: 'guide.ch.glossary', bodyKeys: ['guide.glossary.intro'] },
 ];
 
-const GLOSSARY_KEYS: string[] = ['template', 'formation', 'readiness', 'stockpile', 'reserve', 'contract', 'escrow', 'shipment', 'embargo', 'designer', 'module', 'prototype', 'production_line', 'network', 'confidence', 'reliability', 'research', 'decision'];
+const GLOSSARY_KEYS: string[] = ['template', 'formation', 'readiness', 'stockpile', 'reserve', 'contract', 'escrow', 'shipment', 'embargo', 'designer', 'module', 'prototype', 'production_line', 'network', 'confidence', 'reliability', 'research', 'decision', 'battle_advantage', 'posture', 'orders', 'supply', 'reinforcement', 'air_support'];
 export const GLOSSARY: Array<{ termKey: string; defKey: string }> = GLOSSARY_KEYS.map((k) => ({ termKey: `glossary.${k}`, defKey: `glossary.${k}.def` }));
 
 export function GameGuide() {
@@ -41,6 +44,11 @@ export function GameGuide() {
 function GuideModal() {
   const { t } = useI18n();
   const ui = useUi();
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape' && !document.querySelector('.infotip.open')) { ev.preventDefault(); uiStore.closeGuide(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const q = ui.guideQuery.trim().toLowerCase();
   const chapters = useMemo(() => {
     if (!q) return GUIDE_CHAPTERS;
@@ -51,6 +59,8 @@ function GuideModal() {
     return GLOSSARY.filter((g) => `${t(g.termKey)} ${t(g.defKey)}`.toLowerCase().includes(q));
   }, [q, t]);
   const active = GUIDE_CHAPTERS.find((c) => c.id === ui.guideChapter) ?? GUIDE_CHAPTERS[0];
+  // Chapter navigation behaves like tabs when browsing; search shows every matching chapter.
+  const visibleChapters = q ? chapters : [active];
   const openLink = (section: LeftSection) => {
     uiStore.setLeftSection(section);
     uiStore.closeGuide();
@@ -89,7 +99,7 @@ function GuideModal() {
           </aside>
           <section className="guide-content" data-testid="guide-content">
             {chapters.length === 0 && <p className="muted">{t('guide.noResults')}</p>}
-            {chapters.map((ch) => (
+            {visibleChapters.map((ch) => (
               <article key={ch.id} className="guide-article" data-testid={`guide-article-${ch.id}`}>
                 <h3>{t(ch.titleKey)}</h3>
                 {ch.bodyKeys.map((k) => <p key={k}>{t(k)}</p>)}
@@ -108,6 +118,7 @@ function GuideModal() {
                     ))}
                   </div>
                 )}
+                {ch.id === 'exercise' && <FieldExercise />}
                 {ch.id === 'glossary' && (
                   <dl className="guide-glossary">
                     {glossary.map((g) => (
@@ -224,6 +235,118 @@ export function LandingScreen(props: { state: MirrorState; store: MirrorStore })
           </p>
         )}
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Field Exercise — optional interactive tutorial checklist for map control, orders, planning,
+// battle reading and time control. Status is read from live campaign state; actions close the
+// guide where needed so the player performs the real map interaction themselves.
+// ---------------------------------------------------------------------------------------------
+
+const EX_KEY = 'redline.exercise.v1';
+
+interface ExProgress { opsBase: string[] | null; tickBase: number | null; planStarted: boolean; battleSeen: boolean; selectDone: boolean }
+
+function loadExercise(initialOps: string[], tick: number): ExProgress {
+  try {
+    const raw = window.localStorage.getItem(EX_KEY);
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<ExProgress>;
+      return {
+        opsBase: Array.isArray(p.opsBase) ? p.opsBase.filter((x): x is string => typeof x === 'string') : initialOps,
+        tickBase: typeof p.tickBase === 'number' ? p.tickBase : tick,
+        planStarted: !!p.planStarted,
+        battleSeen: !!p.battleSeen || window.localStorage.getItem('redline.battle.seen') === '1',
+        selectDone: !!p.selectDone,
+      };
+    }
+  } catch { /* ignore */ }
+  return { opsBase: initialOps, tickBase: tick, planStarted: false, battleSeen: window.localStorage.getItem('redline.battle.seen') === '1', selectDone: false };
+}
+
+function FieldExercise() {
+  const { t, pct } = useI18n();
+  const ui = useUi();
+  const { store, snap } = useCampaign();
+  const proj = snap.projection;
+  const activeTag = snap.state.activeTag;
+  const currentOps = Object.keys(snap.state.operations ?? {});
+  const [ex, setEx] = useState<ExProgress>(() => loadExercise(currentOps, snap.tick));
+  useEffect(() => { try { window.localStorage.setItem(EX_KEY, JSON.stringify(ex)); } catch { /* ignore */ } }, [ex]);
+  const update = (patch: Partial<ExProgress>) => {
+    const next = { ...ex, ...patch };
+    setEx(next);
+    try { window.localStorage.setItem(EX_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  };
+  const activeUnits = Object.values(snap.state.units).filter((u) => u.tag === activeTag).sort((a, b) => a.id.localeCompare(b.id));
+  const firstUnit = activeUnits[0];
+  const ordered = activeUnits.some((u) => !!u.order || u.orderQueue.length > 0);
+  const selected = snap.selectedUnitIds.length > 0 || !!snap.selectedArmyId;
+  const newOperation = currentOps.some((id) => !(ex.opsBase ?? []).includes(id));
+  const planned = ex.planStarted || newOperation || snap.mode === 'plan' || snap.planDraft.length > 0;
+  const battleSeen = ex.battleSeen || ui.battleOpen || (() => { try { return window.localStorage.getItem('redline.battle.seen') === '1'; } catch { return false; } })();
+  const advanced = ex.tickBase !== null && snap.tick > ex.tickBase;
+  const front = proj?.fronts[0];
+  const steps: Array<{ id: string; done: boolean; titleKey: string; bodyKey: string; actionKey: string; testId: string; run: () => void; disabled?: boolean }> = [
+    {
+      id: 'select', done: selected || ex.selectDone, titleKey: 'exercise.select.title', bodyKey: 'exercise.select.body', actionKey: 'exercise.select.action', testId: 'exercise-select',
+      disabled: !firstUnit, run: () => { update({ selectDone: true }); if (firstUnit) { store.selectUnit(firstUnit.id); uiStore.focusMap(firstUnit.x, firstUnit.y, 4.4); } },
+    },
+    {
+      id: 'order', done: ordered, titleKey: 'exercise.order.title', bodyKey: 'exercise.order.body', actionKey: 'exercise.order.action', testId: 'exercise-order',
+      disabled: !firstUnit, run: () => { if (firstUnit) { store.selectUnit(firstUnit.id); store.setMode('move'); uiStore.closeGuide(); uiStore.focusMap(firstUnit.x, firstUnit.y, 3.8); } },
+    },
+    {
+      id: 'plan', done: planned, titleKey: 'exercise.plan.title', bodyKey: 'exercise.plan.body', actionKey: 'exercise.plan.action', testId: 'exercise-plan',
+      run: () => { update({ planStarted: true }); store.setMode('plan'); uiStore.closeGuide(); sound.play('click'); },
+    },
+    {
+      id: 'battle', done: battleSeen, titleKey: 'exercise.battle.title', bodyKey: 'exercise.battle.body', actionKey: 'exercise.battle.action', testId: 'exercise-battle',
+      disabled: !front, run: () => { uiStore.closeGuide(); uiStore.openBattle(true); sound.play('click'); },
+    },
+    {
+      id: 'advance', done: advanced, titleKey: 'exercise.advance.title', bodyKey: 'exercise.advance.body', actionKey: 'exercise.advance.action', testId: 'exercise-advance',
+      run: () => { void store.advance(1); },
+    },
+  ];
+  const doneCount = steps.filter((st) => st.done).length;
+  const reset = () => {
+    try { window.localStorage.removeItem(EX_KEY); window.localStorage.removeItem('redline.battle.seen'); } catch { /* ignore */ }
+    store.setMode('default');
+    setEx({ opsBase: currentOps, tickBase: snap.tick, planStarted: false, battleSeen: false, selectDone: false });
+  };
+  const advantage = front && proj ? (() => {
+    // Display live advantage in the exercise footer so the step "read the battle" has context.
+    return null;
+  })() : null;
+  void advantage; void pct;
+  return (
+    <div className="field-exercise" data-testid="field-exercise">
+      <div className="exercise-head">
+        <div>
+          <strong>{t('exercise.title')}</strong>
+          <span className="muted small" data-testid="exercise-progress-text">{t('exercise.progress', { done: doneCount, total: steps.length })}</span>
+        </div>
+        <button type="button" className="btn small ghost" data-testid="exercise-reset" onClick={reset}>{t('exercise.reset')}</button>
+      </div>
+      <div className="exercise-progress" data-testid="exercise-progress"><i style={{ width: `${Math.round((doneCount / steps.length) * 100)}%` }} /></div>
+      <ul className="exercise-list">
+        {steps.map((st) => (
+          <li key={st.id} className={`exercise-step ${st.done ? 'done' : ''}`} data-testid={`exercise-step-${st.id}`} data-done={st.done ? '1' : '0'}>
+            <span className="exercise-check" aria-hidden="true">{st.done ? '✓' : '○'}</span>
+            <div className="exercise-copy">
+              <strong>{t(st.titleKey)}</strong>
+              <p>{t(st.bodyKey)}</p>
+            </div>
+            <button type="button" className={`btn small ${st.done ? '' : 'primary'}`} data-testid={st.testId} disabled={st.disabled} onClick={st.run}>
+              {t(st.done ? 'exercise.redo' : st.actionKey)}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small exercise-foot">{t('exercise.foot', { tag: activeTag })}</p>
     </div>
   );
 }

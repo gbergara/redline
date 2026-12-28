@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n';
 import type { MirrorStore, MirrorState } from '../sim/mirror';
 import { RejectionBanner } from './RejectionBanner';
+import { HelpButton } from './HelpButton';
 
 const POSTURE_KEYS = ['posture.hold', 'posture.push', 'posture.encircle', 'posture.withdraw', 'posture.reinforce'];
 
@@ -20,6 +21,7 @@ export function FrontPanel({ state, store }: { state: MirrorState; store: Mirror
             {t(front.status === 0 ? 'front.intact' : 'front.broken')}
           </span>
         )}
+        <HelpButton chapter="battle" />
       </div>
       <RejectionBanner state={state} panel="front" />
       {!front ? (

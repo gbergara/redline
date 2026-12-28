@@ -143,7 +143,7 @@ try {
   await page.click('[data-testid="map-reset"]');
   await waitCam(page, (c) => Math.abs(c.x - 1024) <= 2 && Math.abs(c.y - 512) <= 2 && Math.abs(c.zoom - 1) <= 0.02);
   await page.waitForTimeout(500);
-  const hit = page.locator('[data-testid="map-region-DEU"]');
+  const hit = page.locator('[data-testid="map-region-BRA"]');
   const hitBox = await hit.boundingBox();
   check(!!hitBox, '5 · country label hit-target is present');
   if (hitBox) {
@@ -168,14 +168,19 @@ try {
     await page.waitForTimeout(350);
     const selectedAfter = await page.locator('[data-testid="hud-country"]').innerText();
     check(hitDrag && selectedAfter === selectedBefore, '5 · drag starting on a country label pans the map without selecting that country');
-    // After the drag-suppression window a plain click on the label still selects that country.
+    // After the drag-suppression window (and back at the global view so the label is clear of the
+    // battle indicator) a plain click on the label still selects that country.
     await page.waitForTimeout(380);
-    const hitBox3 = await hit.boundingBox();
+    await page.click('[data-testid="map-reset"]');
+    await waitCam(page, (c) => Math.abs(c.x - 1024) <= 2 && Math.abs(c.y - 512) <= 2 && Math.abs(c.zoom - 1) <= 0.02);
+    await page.waitForTimeout(300);
+    const clickHit = page.locator('[data-testid="map-region-BRA"]');
+    const hitBox3 = await clickHit.boundingBox();
     if (hitBox3) {
       await page.mouse.click(hitBox3.x + 19, hitBox3.y + 19);
       let clickSelected = true;
       try {
-        await page.waitForFunction(() => (document.querySelector('[data-testid="hud-country"]')?.textContent ?? '').includes('DEU'), null, { timeout: 2500 });
+        await page.waitForFunction(() => (document.querySelector('[data-testid="hud-country"]')?.textContent ?? '').includes('BRA'), null, { timeout: 2500 });
       } catch { clickSelected = false; }
       check(clickSelected, '5 · a plain click on a country label still selects it');
     }
@@ -193,10 +198,13 @@ try {
   await page.waitForTimeout(350);
   const panelBox = await page.locator('[data-testid="map"]').boundingBox();
   const fsStage = await page.locator('[data-testid="map-stage"]').boundingBox();
-  const fsLabel = (await full.innerText()).trim();
+  const fsState = await full.getAttribute('data-state');
+  const fsLabel = (await full.getAttribute('aria-label')) ?? '';
   check(!!panelBox && panelBox.x === 0 && panelBox.y === 0 && near(panelBox.width, 1366, 2) && near(panelBox.height, 768, 2), '6 · fullscreen map panel fills the viewport');
   check(!!fsStage && fsStage.height > normalHeight * 1.25, `6 · fullscreen gives the map much more height (${Math.round(normalHeight)} → ${Math.round(fsStage.height)} px)`);
-  check(/exit/i.test(fsLabel), `6 · fullscreen button becomes Exit fullscreen (${fsLabel})`);
+  check(fsState === 'fullscreen' && /exit/i.test(fsLabel) && (await full.locator('svg').count()) === 1, `6 · squared bottom-right fullscreen icon switches to exit-fullscreen (${fsLabel})`);
+  const ibox = await full.boundingBox();
+  check(!!ibox && ibox.width >= 32 && ibox.height >= 32 && Math.abs(ibox.width - ibox.height) <= 1 && ibox.x + ibox.width > 1366 - 24 && ibox.y + ibox.height > fsStage.y + fsStage.height - 24, '6 · fullscreen icon is squared and anchored bottom-right of the map like a web player');
   await page.screenshot({ path: join(shotDir, '02-map-fullscreen-1366.png') });
   await full.click();
   await page.waitForFunction(() => !document.querySelector('.map-panel.is-fullscreen') && !document.fullscreenElement, null, { timeout: 5000 });

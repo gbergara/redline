@@ -17,7 +17,8 @@
     "campaign:validate": "node scripts/campaign/validate.mjs",
     "e2e:systems": "node test/campaign-systems-e2e.mjs",
     "e2e:military": "node test/military-e2e.mjs",
-    "e2e:map": "node test/map-controls-e2e.mjs"
+    "e2e:map": "node test/map-controls-e2e.mjs",
+    "e2e:gameplay": "node test/gameplay-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",
