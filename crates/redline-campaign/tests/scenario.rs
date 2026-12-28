@@ -33,6 +33,14 @@ fn tick_day(c: &mut Campaign, days: i64, ai: &[String]) {
     let from = c.state.last_tick;
     advance_days(&mut c.state, &c.defs, from, from + days, &f, ai);
 }
+fn dispatch_live(
+    c: &mut Campaign,
+    op: &str,
+    args: serde_json::Value,
+) -> Result<serde_json::Value, redline_campaign::CmdError> {
+    let tick = c.state.last_tick;
+    dispatch_value(&mut c.state, &c.defs, op, &args, tick)
+}
 fn budget(c: &Campaign, tag: &str) -> i64 {
     c.state
         .ledger
@@ -1445,6 +1453,462 @@ fn template_editing_revisions_and_surplus_equipment() {
     .unwrap();
     assert!(res["remainingShort"].as_i64().unwrap() >= 40);
     assert_eq!(assigned(&c, "USA", &fid2, "equipment.ifv"), 40);
+}
+
+/// Issue #8: exportable design revisions can be listed for a target country and contracted under
+/// the equipment market's escrow/shipment/cancellation/embargo rules, with no seller stock
+/// reservation: delivery builds the revision model in the buyer's reserve.
+#[test]
+fn design_export_sale_reservation_delivery_cancellation_and_embargo() {
+    let mut c = new_campaign(8);
+    let ai = no_ai();
+    let design_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+            "modules": {
+                "airframe": "module.fighter.airframe.light_4gen",
+                "radar": "module.fighter.radar.mech_scan"
+            },
+            "label": "Export Falcon",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let model = design_model_id(&design_id);
+    let price = 2_500_000_000i64;
+
+    // Listing requires an exportable, owned, non-retired revision.
+    let not_exportable = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "list_design_offer",
+        &json!({ "tag": "USA", "design": design_id, "buyer": "RUS", "priceCents": price, "quantity": 5 }),
+        0,
+    )
+    .expect_err("design must be marked exportable");
+    assert_eq!(not_exportable.code, "design.not_exportable");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_exportable",
+        &json!({ "tag": "USA", "design": design_id, "exportable": true }),
+        0,
+    )
+    .unwrap();
+    // Seed seller reserve of the revision model to prove design exports never consume it.
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .stockpile
+        .insert(model.clone(), 7);
+
+    let offer_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "list_design_offer",
+        &json!({ "tag": "USA", "design": design_id, "buyer": "RUS", "priceCents": price, "quantity": 5 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let offer = c.state.design_offers[&offer_id].clone();
+    assert_eq!(offer.seller, "USA");
+    assert_eq!(offer.buyer_tag.as_deref(), Some("RUS"));
+    assert_eq!(offer.design_id.as_deref(), Some(design_id.as_str()));
+    assert_eq!(offer.model, model);
+    assert_eq!(offer.quantity, 5);
+    assert_eq!(offer.unit_price_cents, price);
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "list_design_offer",
+            &json!({ "tag": "USA", "design": design_id, "buyer": "RUS", "priceCents": price, "quantity": 5 }),
+            0,
+        )
+        .unwrap_err()
+        .code,
+        "offer.already_listed"
+    );
+
+    // Targeted offer visible only to the buyer; seller reserve is not reserved.
+    let rus_view = redline_campaign::market::offer_view(&c.state, &c.defs, "RUS");
+    let listed = rus_view
+        .iter()
+        .find(|o| o["id"] == offer_id.as_str())
+        .expect("target buyer sees the design offer");
+    assert_eq!(listed["designExport"], true);
+    assert_eq!(listed["designId"], design_id.as_str());
+    assert_eq!(listed["buyerTag"], "RUS");
+    assert_eq!(listed["sellable"], 5);
+    assert_eq!(listed["model"], model.as_str());
+    assert!(
+        redline_campaign::market::offer_view(&c.state, &c.defs, "CHN")
+            .iter()
+            .all(|o| o["id"] != offer_id.as_str())
+    );
+    assert_eq!(stock(&c, "USA", &model), 7);
+    let wrong_buyer = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "CHN", "offer": offer_id, "qty": 1 }),
+        0,
+    )
+    .expect_err("offer is targeted at RUS");
+    assert_eq!(wrong_buyer.code, "contract.wrong_buyer");
+
+    // Reservation: buyer signs 4 of 5 units; escrow moves, offer cap drops to 1, no stock reserved.
+    let rus_budget0 = budget(&c, "RUS");
+    let cid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "RUS", "offer": offer_id, "qty": 4 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(budget(&c, "RUS"), rus_budget0 - 4 * price);
+    assert_eq!(stock(&c, "USA", &model), 7);
+    let after_reserve = redline_campaign::market::offer_view(&c.state, &c.defs, "RUS");
+    assert_eq!(
+        after_reserve
+            .iter()
+            .find(|o| o["id"] == offer_id.as_str())
+            .unwrap()["remaining"],
+        1
+    );
+    let over = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "RUS", "offer": offer_id, "qty": 2 }),
+        0,
+    )
+    .expect_err("only 1 unit remains on the offer cap");
+    assert_eq!(over.code, "contract.offer_exhausted");
+
+    // Delivery: default lead 7 days / lot 4 builds 4 models in the buyer's reserve.
+    tick_day(&mut c, 7, &ai);
+    let k = c.state.contracts[&cid].clone();
+    assert!(k.design_export);
+    assert_eq!(k.status, "completed");
+    assert_eq!(k.seller_received_cents, 4 * price);
+    assert_eq!(stock(&c, "RUS", &model), 4);
+    assert_eq!(stock(&c, "USA", &model), 7, "seller reserve untouched");
+
+    // Cancellation: partial delivery 2, cancel, refund only the undelivered 2; delivered stay.
+    let offer_chn = dispatch_live(&mut c, "list_design_offer", json!({ "tag": "USA", "design": design_id, "buyer": "CHN", "priceCents": price, "quantity": 5 }))
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let cid2 = dispatch_live(
+        &mut c,
+        "sign_contract",
+        json!({
+            "buyer": "CHN", "offer": offer_chn, "qty": 4,
+            "schedule": [ { "qty": 2, "afterDays": 2 }, { "qty": 2, "afterDays": 12 } ],
+        }),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 2, &ai);
+    assert_eq!(stock(&c, "CHN", &model), 2);
+    let cancel = dispatch_live(
+        &mut c,
+        "cancel_contract",
+        json!({ "tag": "CHN", "contract": cid2 }),
+    )
+    .unwrap();
+    assert_eq!(cancel["status"], "cancelled");
+    assert_eq!(cancel["refundedCents"], 2 * price);
+    let k2 = c.state.contracts[&cid2].clone();
+    assert_eq!(
+        (
+            k2.paid_cents,
+            k2.refunded_cents,
+            k2.seller_received_cents,
+            k2.reserved_qty
+        ),
+        (4 * price, 2 * price, 2 * price, 0)
+    );
+    assert_eq!(stock(&c, "CHN", &model), 2, "delivered units stay");
+    assert_eq!(stock(&c, "USA", &model), 7, "no reserved stock returned");
+
+    // Embargo interruption: partial delivery then apply_embargo interrupts and refunds pending.
+    let offer_tur = dispatch_live(&mut c, "list_design_offer", json!({ "tag": "USA", "design": design_id, "buyer": "TUR", "priceCents": price, "quantity": 4 }))
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let cid3 = dispatch_live(
+        &mut c,
+        "sign_contract",
+        json!({
+            "buyer": "TUR", "offer": offer_tur, "qty": 4,
+            "schedule": [ { "qty": 2, "afterDays": 2 }, { "qty": 2, "afterDays": 10 } ],
+        }),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 2, &ai);
+    assert_eq!(stock(&c, "TUR", &model), 2);
+    let interrupted = dispatch_live(
+        &mut c,
+        "apply_embargo",
+        json!({ "seller": "USA", "target": "TUR" }),
+    )
+    .unwrap();
+    assert_eq!(interrupted["interrupted"].as_array().unwrap().len(), 1);
+    let k3 = c.state.contracts[&cid3].clone();
+    assert_eq!(k3.status, "interrupted");
+    assert_eq!(k3.refunded_cents, 2 * price);
+    assert_eq!(stock(&c, "TUR", &model), 2);
+    assert_eq!(stock(&c, "USA", &model), 7);
+    // New contracts from USA to TUR are now blocked by the embargo.
+    let blocked = dispatch_live(
+        &mut c,
+        "sign_contract",
+        json!({ "buyer": "TUR", "offer": offer_tur, "qty": 1 }),
+    )
+    .expect_err("embargo blocks new design contracts");
+    assert_eq!(blocked.code, "contract.embargoed");
+}
+
+/// Issue #8: AI buyers evaluate design-export offers by affordability, strategic reserve,
+/// embargoes, diplomatic climate and their own category shortage; AI sellers only list surplus
+/// designs (revision produced, enough reserve stock and no own shortage in that category).
+#[test]
+fn ai_design_export_buyer_evaluation_and_seller_surplus_rule() {
+    let mut c = new_campaign(23);
+    // Isolate design-export evaluation: remove the static fighter offer so AI procurement does
+    // not satisfy RUS's fighter shortage with a YAML equipment offer first.
+    c.defs.offers.remove("offer.fra.rafale_surplus");
+    let design_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "USA", "designer": "designer.usa.lockheed", "platform": "platform.f16",
+            "modules": { "airframe": "module.fighter.airframe.light_4gen" },
+            "label": "AI Export Falcon",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let model = design_model_id(&design_id);
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_exportable",
+        &json!({ "tag": "USA", "design": design_id, "exportable": true }),
+        0,
+    )
+    .unwrap();
+    // Give RUS a real fighter shortfall (new air wing formation).
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "RUS", "template": "template.air_wing", "name": "Evaluation Wing" }),
+        0,
+    )
+    .unwrap();
+    let price = 2_000_000_000i64;
+    let offer_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "list_design_offer",
+        &json!({ "tag": "USA", "design": design_id, "buyer": "RUS", "priceCents": price, "quantity": 4 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let ai_rus = vec!["RUS".to_string()];
+    let mut wf = facts(&c);
+    let no_contract = |c: &Campaign, offer_id: &str| -> bool {
+        c.state.contracts.values().all(|k| k.offer_id != offer_id)
+    };
+
+    // Unaffordable: budget far below unit price (and below the strategic reserve floor).
+    c.state.ledger.get_mut("RUS").unwrap().budget_cents = 100_000;
+    tick_day(&mut c, 1, &ai_rus);
+    assert!(
+        no_contract(&c, &offer_id),
+        "AI must refuse unaffordable offers"
+    );
+
+    // Strategic reserve: budget can cover one unit in gross terms but not after keeping
+    // AI_EXPORT_RESERVE_DAYS (30) days of income in reserve.
+    {
+        let l = c.state.ledger.get_mut("RUS").unwrap();
+        let reserve = l.income_per_day * redline_campaign::ai::AI_EXPORT_RESERVE_DAYS;
+        l.budget_cents = reserve + price / 2 - l.income_per_day;
+    }
+    tick_day(&mut c, 1, &ai_rus);
+    assert!(
+        no_contract(&c, &offer_id),
+        "AI must keep its strategic reserve"
+    );
+
+    // Embargo: a seller-side embargo blocks the offer even with a large budget.
+    c.state.ledger.get_mut("RUS").unwrap().budget_cents = 500_000_000_000;
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .embargoes
+        .push("RUS".into());
+    tick_day(&mut c, 1, &ai_rus);
+    assert!(
+        no_contract(&c, &offer_id),
+        "AI must refuse embargoed offers"
+    );
+    c.state.ledger.get_mut("USA").unwrap().embargoes.clear();
+
+    // Diplomatic risk: low seller diplomatic climate blocks; neutral/positive allows.
+    wf.diplomacy.insert("USA".into(), 20);
+    let from = c.state.last_tick;
+    advance_days(&mut c.state, &c.defs, from, from + 1, &wf, &ai_rus);
+    assert!(
+        no_contract(&c, &offer_id),
+        "AI must refuse high diplomatic risk"
+    );
+    wf.diplomacy.insert("USA".into(), 60);
+    let from = c.state.last_tick;
+    advance_days(&mut c.state, &c.defs, from, from + 1, &wf, &ai_rus);
+    let k = c
+        .state
+        .contracts
+        .values()
+        .find(|k| k.offer_id == offer_id)
+        .expect("AI buyer signs an affordable, non-embargoed, low-risk offer for a shortage")
+        .clone();
+    assert_eq!(
+        (k.seller_tag.as_str(), k.buyer_tag.as_str()),
+        ("USA", "RUS")
+    );
+    assert!(k.design_export);
+    assert_eq!(k.qty, 4);
+    assert_eq!(k.model_id, model);
+    assert_eq!(k.total_cents, 4 * price);
+    tick_day(&mut c, 7, &ai_rus);
+    assert_eq!(stock(&c, "RUS", &model), 4);
+
+    // No shortage: CHN has no fighter shortfall, so it refuses the same design offer.
+    let offer_chn = dispatch_live(&mut c, "list_design_offer", json!({ "tag": "USA", "design": design_id, "buyer": "CHN", "priceCents": price, "quantity": 2 }))
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    c.state.ledger.get_mut("CHN").unwrap().budget_cents = 500_000_000_000;
+    let ai_chn = vec!["CHN".to_string()];
+    let from = c.state.last_tick;
+    advance_days(&mut c.state, &c.defs, from, from + 1, &wf, &ai_chn);
+    assert!(
+        no_contract(&c, &offer_chn),
+        "AI only buys into a current shortage category"
+    );
+
+    // AI sellers list only surplus designs: CHN armor design with no armory shortfall and
+    // enough reserve stock is listed; below threshold or with an own shortfall it is not.
+    let chn_design = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "CHN", "designer": "designer.chn.norinco", "platform": "platform.type99",
+            "modules": { "chassis": "module.armor.chassis.tracked_heavy" },
+            "label": "CHN Export Tank",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let chn_model = design_model_id(&chn_design);
+    let chn_line = dispatch_live(
+        &mut c,
+        "start_production",
+        json!({ "tag": "CHN", "design": chn_design, "rate": 1 }),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    tick_day(&mut c, 7, &no_ai());
+    assert_eq!(stock(&c, "CHN", &chn_model), 1);
+    let now = c.state.last_tick;
+    redline_campaign::ai::ai_sell_design_exports(&mut c.state, &c.defs, "CHN", now);
+    assert!(
+        c.state.design_offers.values().all(|o| o.seller != "CHN"),
+        "one reserve unit is not surplus"
+    );
+    // Produce more so the revision reserve reaches the surplus threshold.
+    dispatch_live(
+        &mut c,
+        "set_line_rate",
+        json!({ "tag": "CHN", "line": chn_line, "rate": 2 }),
+    )
+    .unwrap();
+    tick_day(&mut c, 7, &no_ai());
+    assert_eq!(stock(&c, "CHN", &chn_model), 3);
+    let now = c.state.last_tick;
+    redline_campaign::ai::ai_sell_design_exports(&mut c.state, &c.defs, "CHN", now);
+    let offer = c
+        .state
+        .design_offers
+        .values()
+        .find(|o| o.seller == "CHN")
+        .expect("CHN AI lists its surplus tank design")
+        .clone();
+    assert_eq!(offer.design_id.as_deref(), Some(chn_design.as_str()));
+    assert_eq!(offer.model, chn_model);
+    assert_eq!(offer.buyer_tag.as_deref(), Some("BRA"));
+    assert_eq!(
+        offer.unit_price_cents,
+        redline_campaign::state::apply_bps(
+            c.state.designs[&chn_design].stats.cost_cents,
+            redline_campaign::ai::AI_DESIGN_EXPORT_MARGIN_BPS
+        )
+    );
+    assert!(c.state.designs[&chn_design].exportable);
+    // Creating an own armored formation makes the category short, so the listing is pruned.
+    dispatch_live(
+        &mut c,
+        "create_formation",
+        json!({ "tag": "CHN", "template": "template.armored_battalion" }),
+    )
+    .unwrap();
+    let now = c.state.last_tick;
+    redline_campaign::ai::ai_sell_design_exports(&mut c.state, &c.defs, "CHN", now);
+    assert!(
+        c.state.design_offers.values().all(|o| o.seller != "CHN"),
+        "AI seller withdraws a design that is no longer surplus"
+    );
 }
 
 /// Roadmap #9: AI designers prototype and produce variants, and AI sellers list surplus stock

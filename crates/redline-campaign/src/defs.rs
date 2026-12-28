@@ -289,6 +289,13 @@ pub struct OfferDef {
     pub lot_size: i64,
     #[serde(default)]
     pub lot_interval_days: i64,
+    /// Runtime design-export offers target a design revision owned by `seller`; absent for
+    /// YAML equipment offers and AI surplus equipment offers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub design_id: Option<String>,
+    /// Optional buyer country tag; design-export offers are normally listed for one country.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buyer_tag: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

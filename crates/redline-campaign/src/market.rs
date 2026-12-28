@@ -12,7 +12,7 @@
 //!    refunds or deliveries on retries).
 //!  • An embargo blocks new contracts from that seller and interrupts its active contracts.
 
-use crate::defs::{Definitions, OfferDef, date_at};
+use crate::defs::{Definitions, ExportPolicy, OfferDef, date_at};
 use crate::state::{CampaignState, CmdError, ContractRec, ShipmentRec};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -21,6 +21,15 @@ pub struct ScheduleEntry {
     pub qty: i64,
     pub due_tick: i64,
 }
+
+/// Design-export listing defaults (issue #8): licence/build offers reuse escrow, shipment,
+/// cancellation and embargo rules but reserve no seller stock. Every delivered unit builds the
+/// revision's base/derived model in the buyer's reserve.
+pub const DESIGN_EXPORT_DEFAULT_QTY: i64 = 20;
+pub const DESIGN_EXPORT_MAX_QTY: i64 = 100;
+pub const DESIGN_EXPORT_LEAD_DAYS: i64 = 7;
+pub const DESIGN_EXPORT_LOT_SIZE: i64 = 4;
+pub const DESIGN_EXPORT_LOT_INTERVAL_DAYS: i64 = 2;
 
 pub fn delivered_qty(c: &ContractRec) -> i64 {
     c.shipments
@@ -59,13 +68,16 @@ pub fn find_offer(state: &CampaignState, defs: &Definitions, offer_id: &str) -> 
         .get(offer_id)
         .cloned()
         .or_else(|| state.dynamic_offers.get(offer_id).cloned())
+        .or_else(|| state.design_offers.get(offer_id).cloned())
 }
 
-/// Every tradable offer (static first, then dynamic, both in BTreeMap id order).
+/// Every tradable offer (static first, then dynamic surplus, then design export offers; each
+/// group in BTreeMap id order).
 pub fn all_offers(state: &CampaignState, defs: &Definitions) -> Vec<OfferDef> {
     defs.offers
         .values()
         .chain(state.dynamic_offers.values())
+        .chain(state.design_offers.values())
         .cloned()
         .collect()
 }
@@ -101,6 +113,142 @@ pub fn default_schedule(offer: &OfferDef, qty: i64, tick: i64) -> Vec<ScheduleEn
     out
 }
 
+/// `list_design_offer` — list an exportable, non-retired design revision of `seller_tag` as a
+/// targeted export offer for `buyer_tag`. The produced model id is resolved when the offer is
+/// contracted/delivered; the seller's reserve is not reserved or consumed.
+#[allow(clippy::too_many_arguments)]
+pub fn list_design_offer(
+    state: &mut CampaignState,
+    defs: &Definitions,
+    seller_tag: &str,
+    design_id: &str,
+    buyer_tag: &str,
+    price_cents: i64,
+    quantity: Option<i64>,
+    tick: i64,
+) -> Result<String, CmdError> {
+    let seller = state
+        .ledger
+        .get(seller_tag)
+        .cloned()
+        .ok_or_else(|| CmdError::new("country.unknown", seller_tag))?;
+    if !state.ledger.contains_key(buyer_tag) {
+        return Err(CmdError::new("country.unknown", buyer_tag));
+    }
+    if seller_tag == buyer_tag {
+        return Err(CmdError::new("offer.self", buyer_tag));
+    }
+    let design = state
+        .designs
+        .get(design_id)
+        .cloned()
+        .ok_or_else(|| CmdError::new("design.unknown", design_id))?;
+    if design.tag != seller_tag {
+        return Err(CmdError::new("design.not_owned", design_id));
+    }
+    if design.status == "retired" {
+        return Err(CmdError::new("design.retired", design_id));
+    }
+    if !design.exportable {
+        return Err(CmdError::new("design.not_exportable", design_id));
+    }
+    let qty = quantity.unwrap_or(DESIGN_EXPORT_DEFAULT_QTY);
+    if qty <= 0 || qty > DESIGN_EXPORT_MAX_QTY {
+        return Err(CmdError::new(
+            "offer.bad_quantity",
+            &format!("1..={DESIGN_EXPORT_MAX_QTY}"),
+        ));
+    }
+    if price_cents <= 0 {
+        return Err(CmdError::new("offer.bad_price", &price_cents.to_string()));
+    }
+    let model = crate::design::produced_model_id(defs, &design)
+        .ok_or_else(|| CmdError::new("equipment.unknown", design_id))?;
+    if state.design_offers.values().any(|o| {
+        o.seller == seller_tag
+            && o.design_id.as_deref() == Some(design_id)
+            && o.buyer_tag.as_deref() == Some(buyer_tag)
+            && offer_remaining(state, o) > 0
+    }) {
+        return Err(CmdError::new("offer.already_listed", design_id));
+    }
+    state.seq += 1;
+    let id = format!(
+        "offer.export.{}.{}",
+        seller_tag.to_ascii_lowercase(),
+        state.seq
+    );
+    let offer = OfferDef {
+        id: id.clone(),
+        name_key: "market.design_offer".into(),
+        seller: seller_tag.to_string(),
+        model,
+        quantity: qty,
+        condition: "new".into(),
+        unit_price_cents: price_cents,
+        currency: "USD".into(),
+        available_from: date_at(defs, tick),
+        export: ExportPolicy {
+            embargoed_to: seller.embargoes.clone(),
+        },
+        lead_days: DESIGN_EXPORT_LEAD_DAYS,
+        lot_size: DESIGN_EXPORT_LOT_SIZE.min(qty).max(1),
+        lot_interval_days: DESIGN_EXPORT_LOT_INTERVAL_DAYS,
+        design_id: Some(design_id.to_string()),
+        buyer_tag: Some(buyer_tag.to_string()),
+    };
+    state.design_offers.insert(id.clone(), offer);
+    state.push_log(
+        tick,
+        Some(seller_tag),
+        "offer.design_listed",
+        &[
+            ("offer", id.clone()),
+            ("design", design.label.clone()),
+            ("buyer", buyer_tag.to_string()),
+            ("price", price_cents.to_string()),
+        ],
+    );
+    Ok(id)
+}
+
+/// Own design-export listings for the seller's market panel (remaining cap, price, buyer).
+pub fn design_offer_listings(
+    state: &CampaignState,
+    defs: &Definitions,
+    seller_tag: &str,
+) -> Vec<serde_json::Value> {
+    state
+        .design_offers
+        .values()
+        .filter(|o| o.seller == seller_tag)
+        .map(|o| {
+            let active_contracts = state
+                .contracts
+                .values()
+                .filter(|c| c.offer_id == o.id && c.status == "active")
+                .count();
+            serde_json::json!({
+                "id": o.id,
+                "nameKey": o.name_key,
+                "designId": o.design_id,
+                "model": o.model,
+                "category": crate::design::resolve_equipment(state, defs, &o.model).map(|m| m.category).unwrap_or_default(),
+                "buyerTag": o.buyer_tag,
+                "quantity": o.quantity,
+                "remaining": offer_remaining(state, o),
+                "unitPriceCents": o.unit_price_cents,
+                "currency": o.currency,
+                "availableFrom": o.available_from,
+                "leadDays": o.lead_days,
+                "lotSize": o.lot_size,
+                "lotIntervalDays": o.lot_interval_days,
+                "activeContracts": active_contracts,
+            })
+        })
+        .collect()
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn create_contract(
     state: &mut CampaignState,
@@ -123,6 +271,22 @@ pub fn create_contract(
     }
     if buyer_tag == offer.seller {
         return Err(CmdError::new("contract.self", &offer.seller));
+    }
+    let design_export = offer.design_id.is_some();
+    if let Some(target) = &offer.buyer_tag {
+        if target != buyer_tag {
+            return Err(CmdError::new("contract.wrong_buyer", target));
+        }
+    }
+    if let Some(design_id) = &offer.design_id {
+        let valid = state
+            .designs
+            .get(design_id)
+            .map(|d| d.tag == offer.seller && d.status != "retired" && d.exportable)
+            .unwrap_or(false);
+        if !valid {
+            return Err(CmdError::new("offer.design_unavailable", design_id));
+        }
     }
     if date_at(defs, tick).as_str() < offer.available_from.as_str() {
         return Err(CmdError::new(
@@ -152,7 +316,7 @@ pub fn create_contract(
             &format!("offer has {remaining} left"),
         ));
     }
-    if qty > on_hand {
+    if !design_export && qty > on_hand {
         return Err(CmdError::new(
             "contract.seller_stock",
             &format!("seller holds {on_hand} unreserved {}", offer.model),
@@ -208,13 +372,16 @@ pub fn create_contract(
     let category = crate::design::resolve_equipment(state, defs, &offer.model)
         .map(|m| m.category)
         .unwrap_or_default();
-    // Reserve seller stock and escrow buyer money atomically.
-    let seller = state.ledger.get_mut(&offer.seller).expect("checked");
-    let left = on_hand - qty;
-    if left <= 0 {
-        seller.stockpile.remove(&offer.model);
-    } else {
-        seller.stockpile.insert(offer.model.clone(), left);
+    // Reserve seller stock (equipment offers only) and escrow buyer money atomically. A design
+    // export is built for the buyer on delivery, so the seller's reserve is untouched.
+    if !design_export {
+        let seller = state.ledger.get_mut(&offer.seller).expect("checked");
+        let left = on_hand - qty;
+        if left <= 0 {
+            seller.stockpile.remove(&offer.model);
+        } else {
+            seller.stockpile.insert(offer.model.clone(), left);
+        }
     }
     let buyer = state.ledger.get_mut(buyer_tag).expect("checked");
     buyer.budget_cents -= total;
@@ -254,6 +421,7 @@ pub fn create_contract(
             status: "active".into(),
             created_tick: tick,
             destination_formation_id: destination,
+            design_export,
         },
     );
     state.push_log(
@@ -406,7 +574,7 @@ pub fn settle_active_contract(
         contract.refunded_cents += refund;
         contract.status = reason.to_string();
     }
-    if returned > 0 {
+    if returned > 0 && !c.design_export {
         if let Some(seller) = state.ledger.get_mut(&c.seller_tag) {
             *seller.stockpile.entry(c.model_id.clone()).or_insert(0) += returned;
         }
@@ -495,14 +663,30 @@ pub fn offer_view(
         .map(|l| l.budget_cents)
         .unwrap_or(0);
     for offer in all_offers(state, defs) {
+        let is_design = offer.design_id.is_some();
+        if is_design {
+            if let Some(target) = &offer.buyer_tag {
+                if target != buyer_tag {
+                    continue;
+                }
+            }
+        }
         let remaining = offer_remaining(state, &offer);
-        let stock = state
-            .ledger
-            .get(&offer.seller)
-            .and_then(|l| l.stockpile.get(&offer.model))
-            .copied()
-            .unwrap_or(0);
-        let sellable = remaining.min(stock);
+        let stock = if is_design {
+            0
+        } else {
+            state
+                .ledger
+                .get(&offer.seller)
+                .and_then(|l| l.stockpile.get(&offer.model))
+                .copied()
+                .unwrap_or(0)
+        };
+        let sellable = if is_design {
+            remaining
+        } else {
+            remaining.min(stock)
+        };
         let embargoed = is_embargoed(state, &offer, buyer_tag);
         out.push(serde_json::json!({
             "id": offer.id,
@@ -523,6 +707,9 @@ pub fn offer_view(
             "embargoed": embargoed,
             "affordable": buyer_budget >= offer.unit_price_cents,
             "availableFrom": offer.available_from,
+            "designExport": is_design,
+            "designId": offer.design_id,
+            "buyerTag": offer.buyer_tag,
         }));
     }
     out.sort_by(|a, b| {

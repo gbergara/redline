@@ -222,12 +222,21 @@ export interface ContractView {
   reservedQty: number;
   shipments: Array<{ index: number; qty: number; dueTick: number; status: string; deliveredTick: number | null }>;
   status: string; createdTick: number; destinationFormationId: string | null;
+  designExport?: boolean;
 }
 
 export interface OfferView {
   id: string; nameKey: string; seller: string; model: string; category: string; quantity: number; remaining: number;
   stockOnHand: number; sellable: number; condition: string; unitPriceCents: number; currency: string;
   leadDays: number; lotSize: number; lotIntervalDays: number; embargoed: boolean; affordable: boolean; availableFrom: string;
+  /** Design-export offer: targeted at one buyer, no seller stock reserved; delivery builds the derived model. */
+  designExport?: boolean; designId?: string | null; buyerTag?: string | null;
+}
+
+export interface DesignExportView {
+  id: string; nameKey: string; designId: string | null; model: string; category: string;
+  buyerTag: string | null; quantity: number; remaining: number; unitPriceCents: number; currency: string;
+  availableFrom: string; leadDays: number; lotSize: number; lotIntervalDays: number; activeContracts: number;
 }
 
 export interface CountrySystemsView {
@@ -243,6 +252,7 @@ export interface CountrySystemsView {
   decisions: Array<{ id: string; costCents: number; cooldownDays: number; lastUsedTick: number | null; blocked: string | null }>;
   missionPower: Record<string, number>;
   offers: OfferView[];
+  designExports: DesignExportView[];
 }
 
 export interface TemplateView {

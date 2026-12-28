@@ -16,6 +16,17 @@ use crate::state::{CampaignState, CountryLedger, apply_bps, roll_text};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// AI design-export evaluation constants (issue #8). FormulaId: `CAMPAIGN.DESIGN_EXPORT`.
+/// Buyers keep a strategic reserve of 30 days
+/// of campaign income, need a low-risk diplomatic climate (seller index >= 35), and only buy
+/// into a category with an unfilled formation shortage. AI sellers only list surplus designs
+/// (produced revision model stock >= 2 and no own shortfall in its category), priced at 125% of
+/// derived unit cost.
+pub const AI_EXPORT_RESERVE_DAYS: i64 = 30;
+pub const AI_EXPORT_MIN_RELATION: i64 = 35;
+pub const AI_DESIGN_SURPLUS_MIN_QTY: i64 = 2;
+pub const AI_DESIGN_EXPORT_MARGIN_BPS: i64 = 12_500;
+
 pub fn ai_tags(state: &CampaignState, player_tag: Option<&str>) -> Vec<String> {
     state
         .ledger
@@ -30,7 +41,7 @@ pub fn ai_step(
     state: &mut CampaignState,
     defs: &Definitions,
     tick: i64,
-    _facts: &WorldFacts,
+    facts: &WorldFacts,
     tags: &[String],
 ) {
     for tag in tags {
@@ -43,7 +54,9 @@ pub fn ai_step(
         ai_designers(state, defs, tag, tick);
         ai_sell_surplus(state, defs, tag, tick);
         ai_procurement(state, defs, tag, tick);
+        ai_buy_design_exports(state, defs, tag, tick, facts);
         ai_production(state, defs, tag, tick);
+        ai_sell_design_exports(state, defs, tag, tick);
         ai_decisions(state, defs, tag, tick);
     }
 }
@@ -162,7 +175,10 @@ fn ai_procurement(state: &mut CampaignState, defs: &Definitions, tag: &str, tick
             if pending.get(&cat.category).copied().unwrap_or(0) > 0 {
                 continue;
             }
-            for offer in all_offers(state, defs) {
+            for offer in all_offers(state, defs)
+                .into_iter()
+                .filter(|o| o.design_id.is_none())
+            {
                 if offer.seller == tag || is_embargoed(state, &offer, tag) {
                     continue;
                 }
@@ -209,6 +225,220 @@ fn ai_procurement(state: &mut CampaignState, defs: &Definitions, tag: &str, tick
             if bought {
                 return;
             }
+        }
+    }
+}
+
+/// Unfilled shortfall of a category across a country's formations (used by AI design exports).
+fn category_shortage(state: &CampaignState, defs: &Definitions, tag: &str, category: &str) -> i64 {
+    let Some(ledger) = state.ledger.get(tag) else {
+        return 0;
+    };
+    let mut short = 0i64;
+    for f in ledger.formations.values() {
+        let req = crate::force::formation_required(state, defs, f)
+            .get(category)
+            .copied()
+            .unwrap_or(0);
+        let assigned = crate::force::assigned_by_category(f)
+            .get(category)
+            .copied()
+            .unwrap_or(0);
+        short += (req - assigned).max(0);
+    }
+    short
+}
+
+/// A design is surplus for an AI seller when it has a produced revision (produced > 0), its
+/// produced model reserve holds at least `AI_DESIGN_SURPLUS_MIN_QTY` units, and the country has
+/// no unfilled shortfall in that category.
+fn design_surplus_model(
+    state: &CampaignState,
+    defs: &Definitions,
+    tag: &str,
+    d: &crate::state::DesignRec,
+) -> Option<String> {
+    if d.tag != tag || d.status == "retired" || d.produced <= 0 {
+        return None;
+    }
+    let model = crate::design::produced_model_id(defs, d)?;
+    let stock = state
+        .ledger
+        .get(tag)?
+        .stockpile
+        .get(&model)
+        .copied()
+        .unwrap_or(0);
+    if stock < AI_DESIGN_SURPLUS_MIN_QTY {
+        return None;
+    }
+    if category_shortage(state, defs, tag, &d.category) > 0 {
+        return None;
+    }
+    Some(model)
+}
+
+/// AI sellers list surplus exportable designs at a deterministic margin for a buyer that needs
+/// the category when possible (first non-embargoed country in BTreeMap order otherwise), and
+/// prune listings whose design is no longer surplus.
+pub fn ai_sell_design_exports(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: i64) {
+    if !state.ledger.contains_key(tag) {
+        return;
+    }
+    let stale: Vec<String> = state
+        .design_offers
+        .values()
+        .filter(|o| o.seller == tag && o.design_id.is_some())
+        .filter_map(|o| {
+            let design_id = o.design_id.as_deref()?;
+            let surplus = state
+                .designs
+                .get(design_id)
+                .and_then(|d| design_surplus_model(state, defs, tag, d))
+                .is_some();
+            if surplus { None } else { Some(o.id.clone()) }
+        })
+        .collect();
+    for id in stale {
+        state.design_offers.remove(&id);
+    }
+    let listed: BTreeSet<String> = state
+        .design_offers
+        .values()
+        .filter(|o| o.seller == tag)
+        .filter_map(|o| o.design_id.clone())
+        .collect();
+    let embargoes = state
+        .ledger
+        .get(tag)
+        .map(|l| l.embargoes.clone())
+        .unwrap_or_default();
+    let all_tags: Vec<String> = state.ledger.keys().cloned().collect();
+    let designs: Vec<crate::state::DesignRec> = state
+        .designs
+        .values()
+        .filter(|d| d.tag == tag)
+        .cloned()
+        .collect();
+    for d in designs {
+        if listed.contains(&d.id) {
+            continue;
+        }
+        if design_surplus_model(state, defs, tag, &d).is_none() {
+            continue;
+        }
+        let buyers: Vec<String> = all_tags
+            .iter()
+            .filter(|t| t.as_str() != tag && !embargoes.contains(t))
+            .cloned()
+            .collect();
+        if buyers.is_empty() {
+            continue;
+        }
+        let buyer = buyers
+            .iter()
+            .find(|b| category_shortage(state, defs, b, &d.category) > 0)
+            .cloned()
+            .unwrap_or_else(|| buyers[0].clone());
+        if let Some(dm) = state.designs.get_mut(&d.id) {
+            dm.exportable = true;
+        }
+        let price = apply_bps(d.stats.cost_cents, AI_DESIGN_EXPORT_MARGIN_BPS).max(1);
+        let _ =
+            crate::market::list_design_offer(state, defs, tag, &d.id, &buyer, price, None, tick);
+    }
+}
+
+/// AI buyers evaluate design-export offers targeted at them: they must have an unfilled
+/// shortage in the offered category, a diplomatic climate at or above
+/// `AI_EXPORT_MIN_RELATION` with the seller, no embargo, and enough budget above a strategic
+/// reserve of `AI_EXPORT_RESERVE_DAYS` days of income to pay for at least one unit. Delivery
+/// builds the revision's model in the buyer's reserve; one contract per AI pass.
+fn ai_buy_design_exports(
+    state: &mut CampaignState,
+    defs: &Definitions,
+    tag: &str,
+    tick: i64,
+    facts: &WorldFacts,
+) {
+    let Some(ledger) = state.ledger.get(tag).cloned() else {
+        return;
+    };
+    let mut need: BTreeMap<String, i64> = BTreeMap::new();
+    for f in ledger.formations.values() {
+        let readiness = formation_readiness(state, defs, tag, &f.id, tick);
+        let pending = pending_deliveries(state, tag, &f.id);
+        for c in readiness.categories {
+            if c.short > 0 && pending.get(&c.category).copied().unwrap_or(0) == 0 {
+                *need.entry(c.category).or_insert(0) += c.short;
+            }
+        }
+    }
+    if need.is_empty() {
+        return;
+    }
+    let reserve_floor = ledger.income_per_day.saturating_mul(AI_EXPORT_RESERVE_DAYS);
+    let spendable = (ledger.budget_cents - reserve_floor).max(0);
+    if spendable <= 0 {
+        return;
+    }
+    let today = date_at(defs, tick);
+    let offers: Vec<OfferDef> = state.design_offers.values().cloned().collect();
+    for offer in offers {
+        if offer.seller == tag {
+            continue;
+        }
+        if let Some(target) = &offer.buyer_tag {
+            if target != tag {
+                continue;
+            }
+        }
+        if offer.available_from.as_str() > today.as_str() {
+            continue;
+        }
+        if is_embargoed(state, &offer, tag) {
+            continue;
+        }
+        let Some(design_id) = offer.design_id.as_deref() else {
+            continue;
+        };
+        let Some(design) = state.designs.get(design_id) else {
+            continue;
+        };
+        if design.tag != offer.seller || design.status == "retired" || !design.exportable {
+            continue;
+        }
+        let Some(model) = crate::design::resolve_equipment(state, defs, &offer.model) else {
+            continue;
+        };
+        let Some(need_qty) = need.get(&model.category).copied() else {
+            continue;
+        };
+        if need_qty <= 0 {
+            continue;
+        }
+        let relation = facts.diplomacy.get(&offer.seller).copied().unwrap_or(50);
+        if relation < AI_EXPORT_MIN_RELATION {
+            continue;
+        }
+        let price = offer.unit_price_cents.max(1);
+        let remaining = offer_remaining(state, &offer);
+        if remaining <= 0 || spendable < price {
+            continue;
+        }
+        let qty = need_qty.min(remaining).min(spendable / price);
+        if qty <= 0 {
+            continue;
+        }
+        let res = dispatch_value(
+            state,
+            defs,
+            "sign_contract",
+            &json!({ "buyer": tag, "offer": offer.id, "qty": qty }),
+            tick,
+        );
+        if res.is_ok() {
+            return;
         }
     }
 }
@@ -467,6 +697,8 @@ fn ai_sell_surplus(state: &mut CampaignState, defs: &Definitions, tag: &str, tic
             lead_days: 4,
             lot_size: lot.min(qty).max(1),
             lot_interval_days: 2,
+            design_id: None,
+            buyer_tag: None,
         };
         state.dynamic_offers.insert(id.clone(), offer);
         state.push_log(

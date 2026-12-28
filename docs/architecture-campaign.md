@@ -70,8 +70,9 @@ It exists because the boundary is a design decision, not an accident.
   counterintelligence sweeps, report creation as an estimate band.
 - AI pass per non-player country: research, agent recruitment/tasking, event resolution,
   designer prototyping (issue #9: cheapest unlocked platform in a shortage category), weekly
-  production, surplus listing as dynamic market offers, procurement of shortages through the
-  market, decisions.
+  production, surplus equipment listing as dynamic market offers, procurement of shortages
+  through the market, design-export evaluation (affordability, current category shortage, seller
+  diplomatic climate, embargoes, strategic reserve; only surplus designs listed), decisions.
 - Modifier expiry, dispatches eligibility, decisions cooldown.
 
 ### Deliberate, documented limits of this increment
@@ -88,10 +89,16 @@ It exists because the boundary is a design decision, not an accident.
   platform's YAML base model; old models stay in service and refits swap model ids from reserve
   without changing assigned counts or readiness math. Static market offers remain YAML base
   models for now (dynamic AI surplus offers may carry design models).
-- **No designer exports market.** `exportable` is recorded and shown; listing a design on the
-  market and AI buyers evaluating it is deferred (offers remain data-driven). AI sellers do list
-  **surplus equipment** (including AI-produced units) as dynamic offers (issue #9, `dynamic_offers`
-  in campaign state) which the same market, reservation, escrow and interruption rules govern.
+- **Design exports are targeted build/licence contracts (issue #8).** An exportable, owned,
+  non-retired revision can be listed for one buyer at a negotiated price (`list_design_offer`,
+  `design_offers` in state). Contracts reuse escrow, lot shipments, cancellation and embargo
+  interruption/refund, but reserve no seller stock: each delivery builds the revision's base or
+  derived model in the buyer's reserve. Static YAML offers remain equipment base models; AI
+  surplus equipment offers (issue #9) stay separate. AI buyers evaluate design offers by
+  affordability above a 30-day income strategic reserve, current category shortage, seller
+  diplomatic climate, and embargoes; AI sellers only list surplus designs (produced revision
+  model reserve ≥ 2 and no own shortage in that category). Designer tech/knowledge is not
+  transferred by an export, and exported units do not change the buyer's designer roster.
 - **Research has no points economy beyond one day per day** (no minister/speed modifiers yet).
 - **No campaign state in localStorage.** Armies/units/orders (C3a), plans, construction,
   dispatches and appointments (C3b) all live in the sealed `RLC1` snapshot. Legacy
@@ -113,7 +120,8 @@ It exists because the boundary is a design decision, not an accident.
 | C3b | Operational plans (`plans`), construction queue (`constructions`, cost/duration + `AddTreasury`), illustrated dispatches with modifiers/archive (`dispatches`), appointments with trait effects (`appointments`, army readiness) into `redline-campaign`; worker commands `create_plan`, `activate_plan`, `cancel_plan`, `delete_plan`, `start_construction`, `cancel_construction`, `appoint_minister`, `ingest_news`, `mark_dispatch_read`, `resolve_dispatch`, `import_legacy`; TS `CampaignStore` reduced to a projection mirror + view state; localStorage retired | `state.version` 2 → 3 with migration (v1/v2 states attach defaults); one-time legacy `redline.campaign.v3.*` import then key removal | **Done (#2)** |
 | C3c | Time-based formation training, supply and fuel dynamics with budget resupply (`resupply_formation`), engine training-ground level + `training_bonus` decision modifiers feeding readiness causes | `state.version` 3 → 4 migration clamps legacy formation values; engine `RULE_VERSION` unchanged | **Done (#4)** |
 | C3d | Per-revision design models (`design:<id>`) derived from design revisions, registered in the catalog and resolved by stockpiles, formations, market contracts/deliveries, refits and readiness; unmodified revisions still produce YAML base models | No state version bump: models are derived from existing `designs`; existing stockpiles/formations stay valid as base models | **Done (#7)** |
-| C4 | Designer export market, later-year packs/overlays, AI evaluation of exports/embargoes, production depth | State version bump with migration | Planned |
+| C3e | Design-export market: targeted `design_offers`, `list_design_offer`, escrow/shipment/cancellation/embargo reuse without seller stock reservation, delivery builds the revision model in the buyer's reserve; AI buyer and surplus-seller evaluation | No state version bump: additive `design_offers` map and `design_export` contract flag with serde defaults (old saves load with no exports) | **Done (#8)** |
+| C4 | Later-year packs/overlays, production depth, research/intel depth | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected

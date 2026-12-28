@@ -325,6 +325,9 @@ pub fn retire_design(
             line.active = false;
         }
     }
+    state
+        .design_offers
+        .retain(|_, o| o.design_id.as_deref() != Some(design_id));
     state.push_log(
         state.last_tick,
         Some(tag),
@@ -348,6 +351,11 @@ pub fn set_exportable(
         return Err(CmdError::new("design.not_owned", design_id));
     }
     d.exportable = exportable;
+    if !exportable {
+        state
+            .design_offers
+            .retain(|_, o| o.design_id.as_deref() != Some(design_id));
+    }
     Ok(())
 }
 

@@ -24,12 +24,32 @@ export function MarketPanel() {
   const { camp, view, tag } = useSystems();
   const [dest, setDest] = useState<Record<string, string>>({});
   const [qty, setQty] = useState<Record<string, number>>({});
+  const [exportDesign, setExportDesign] = useState('');
+  const [exportBuyer, setExportBuyer] = useState('');
+  const [exportPrice, setExportPrice] = useState('');
+  const [exportQty, setExportQty] = useState('20');
   if (!camp?.loaded || !view) return <div className="dock-empty" data-testid="market-panel">{t('sys.unavailable')}</div>;
   const cat = camp.catalog!;
   const equipment = cat.equipment;
   const run = (op: string, args: Record<string, unknown>) => store.systemCommand(op, args);
   const offers = view.offers.slice().sort((a, b) => a.id.localeCompare(b.id));
   const contracts = view.contracts.slice().sort((a, b) => b.createdTick - a.createdTick || b.id.localeCompare(a.id));
+  const exportableDesigns = view.designs.filter((d) => d.exportable && d.status !== 'retired').slice().sort((a, b) => a.id.localeCompare(b.id));
+  const selectedExportDesign = exportableDesigns.find((d) => d.id === exportDesign) ?? exportableDesigns[0];
+  const buyerOptions = cat.countries.filter((c) => c.tag !== tag);
+  const selectedBuyer = buyerOptions.some((c) => c.tag === exportBuyer)
+    ? exportBuyer
+    : (buyerOptions.find((c) => c.tag === 'RUS')?.tag ?? buyerOptions[0]?.tag ?? '');
+  const derivedCostCents = selectedExportDesign?.stats.costCents ?? 0;
+  const defaultPriceUsd = Math.max(1, Math.round((derivedCostCents * 1.25) / 100));
+  const priceUsd = exportPrice.trim() === '' ? String(defaultPriceUsd) : exportPrice;
+  const priceCents = Math.max(0, Math.round(Number(priceUsd) * 100));
+  const exportQtyNum = Math.max(1, Math.min(100, Math.trunc(Number(exportQty) || 20)));
+  const buyerBudgetCents = camp.countries?.[selectedBuyer]?.budgetCents ?? 0;
+  const exportEmbargoed = view.embargoes.includes(selectedBuyer);
+  const exportAffordRisk = priceCents > buyerBudgetCents;
+  const exportRiskKey = exportEmbargoed ? 'market.exportRiskEmbargo' : exportAffordRisk ? 'market.exportRiskAfford' : 'market.exportRiskOk';
+  const exportListings = view.designExports ?? [];
   const defaultDest = (o: OfferView): string => {
     if (dest[o.id]) return dest[o.id];
     const f = view.formations.find((x) => x.readiness.categories.some((c) => c.category === o.category && c.short > 0));
@@ -59,10 +79,11 @@ export function MarketPanel() {
                   <strong>{t(model?.nameKey ?? o.model)} <span className="mono muted small">{t(o.category)}</span></strong>
                   <span className="badge"><Flag tag={o.seller} size={13} /> {t(`country.${o.seller}`)}</span>
                 </div>
-                <p className="small muted">{t(o.nameKey)} · {t('market.offerLine', { seller: o.seller, condition: t(`market.condition.${o.condition}`), price: money(o.unitPriceCents, true), lead: o.leadDays, lot: o.lotSize, interval: o.lotIntervalDays })}</p>
+                <p className="small muted">{o.designExport && <span className="badge partial" data-testid={`offer-design-${o.id}`}>{t('market.designExport')}</span>} {t(o.nameKey)} · {t('market.offerLine', { seller: o.seller, condition: t(`market.condition.${o.condition}`), price: money(o.unitPriceCents, true), lead: o.leadDays, lot: o.lotSize, interval: o.lotIntervalDays })}</p>
                 <div className="design-preview small" data-testid={`offer-stock-${o.id}`}>
                   <span className="eq-pill">{t('market.sellable')} <b>{o.sellable}</b></span>
-                  <span className="eq-pill">{t('market.onHand')} <b>{o.stockOnHand}</b></span>
+                  {!o.designExport && <span className="eq-pill">{t('market.onHand')} <b>{o.stockOnHand}</b></span>}
+                  {o.designExport && <span className="eq-pill">{t('market.designExport')} <b>{o.buyerTag ? t(`country.${o.buyerTag}`) : '—'}</b></span>}
                   <span className="eq-pill">{t('market.offerCap')} <b>{o.remaining}/{o.quantity}</b></span>
                   {o.embargoed && <span className="badge broken">{t('market.embargoed')}</span>}
                 </div>
@@ -86,6 +107,60 @@ export function MarketPanel() {
             );
           })}
         </div>
+      </section>
+
+      <section className="panel" data-testid="design-exports-section">
+        <div className="panel-head"><h2><Icon name="radar" size={15} /> {t('market.exportTitle')}</h2><span className="muted small">{t('market.exportIntro')}</span></div>
+        {exportableDesigns.length === 0 ? (
+          <p className="muted small" data-testid="design-export-empty">{t('market.exportNone')}</p>
+        ) : selectedExportDesign && (
+          <div className="sys-card design-export-card" data-testid="design-export-form">
+            <div className="market-buy">
+              <label className="field inline small"><span>{t('market.exportDesign')}</span>
+                <select data-testid="design-export-design" value={selectedExportDesign.id} onChange={(e) => setExportDesign(e.target.value)}>
+                  {exportableDesigns.map((d) => <option key={d.id} value={d.id}>{d.label} r{d.rev}</option>)}
+                </select>
+              </label>
+              <label className="field inline small"><span>{t('market.exportBuyer')}</span>
+                <select data-testid="design-export-buyer" value={selectedBuyer} onChange={(e) => setExportBuyer(e.target.value)}>
+                  {buyerOptions.map((c) => <option key={c.tag} value={c.tag}>{c.tag} — {t(c.nameKey)}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="market-buy">
+              <label className="field inline small"><span>{t('market.exportPrice')}</span>
+                <input type="number" min={1} step={1000} value={priceUsd} data-testid="design-export-price" onChange={(e) => setExportPrice(e.target.value)} />
+              </label>
+              <label className="field inline small"><span>{t('market.exportQty')}</span>
+                <input type="number" min={1} max={100} value={exportQty} data-testid="design-export-qty" onChange={(e) => setExportQty(e.target.value)} />
+              </label>
+              <button type="button" className="btn small primary" data-testid="design-export-list" disabled={!selectedBuyer || priceCents <= 0}
+                onClick={() => void run('list_design_offer', { tag, design: selectedExportDesign.id, buyer: selectedBuyer, priceCents, quantity: exportQtyNum })}>
+                {t('market.exportList')}
+              </button>
+            </div>
+            <div className="design-preview small" data-testid="design-export-hints">
+              <span className="eq-pill">{t('market.exportHintCost', { cost: money(derivedCostCents, true) })}</span>
+              <span className="eq-pill">{t('market.exportHintBudget', { buyer: selectedBuyer, budget: money(buyerBudgetCents, true) })}</span>
+              <span className={`eq-pill ${exportEmbargoed || exportAffordRisk ? 'short' : ''}`} data-testid="design-export-risk" data-risk={exportEmbargoed ? 'embargo' : exportAffordRisk ? 'afford' : 'ok'}>
+                {t(exportRiskKey, { buyer: selectedBuyer })}
+              </span>
+            </div>
+          </div>
+        )}
+        {exportListings.length > 0 && (
+          <div className="sys-list" data-testid="design-listings">
+            {(exportListings ?? []).map((o) => (
+              <div key={o.id} className="sys-card offer-card" data-testid={`design-listing-${o.id}`}>
+                <div className="row-between">
+                  <strong>{t(equipment[o.model]?.nameKey ?? o.model)} <span className="muted small">→ {o.buyerTag ? t(`country.${o.buyerTag}`) : '—'}</span></strong>
+                  <span className="badge ok">{t('market.exportListings')}</span>
+                </div>
+                <p className="small muted">{t('market.exportListingLine', { buyer: o.buyerTag ?? '—', price: money(o.unitPriceCents, true), remaining: o.remaining, quantity: o.quantity })}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="panel">

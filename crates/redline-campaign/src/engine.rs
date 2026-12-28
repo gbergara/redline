@@ -295,6 +295,19 @@ pub fn dispatch_value_with_facts(
             )?;
             Ok(json!({ "replaced": qty }))
         }
+        "list_design_offer" => {
+            let id = market::list_design_offer(
+                state,
+                defs,
+                arg_s(args, "tag")?,
+                arg_s(args, "design")?,
+                arg_s(args, "buyer")?,
+                arg_i(args, "priceCents")?,
+                opt_i(args, "quantity"),
+                tick,
+            )?;
+            Ok(json!({ "id": id }))
+        }
         "sign_contract" => {
             let schedule = parse_schedule(args, tick);
             let id = market::create_contract(

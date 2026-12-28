@@ -77,6 +77,18 @@ async function waitSnap(page, predicate, arg, timeout = 8000) {
   }, { src: predicate.toString(), value: arg }, { timeout });
 }
 
+async function selectCountry(page, tag) {
+  await page.evaluate((t) => {
+    const sel = document.querySelector('[data-testid="country-select"]');
+    const opt = [...sel.options].find((o) => o.textContent.trim().startsWith(`${t} `));
+    if (!opt) throw new Error(`no country option for ${t}`);
+    sel.value = opt.value;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }, tag);
+  await page.waitForFunction((t) => document.querySelector('[data-testid="hud-country"]')?.textContent?.includes(t), tag, { timeout: 5000 });
+  await page.waitForTimeout(300);
+}
+
 const { server, url } = await startServer();
 const browser = await chromium.launch({ headless: true });
 let failed = 0;
@@ -273,6 +285,9 @@ try {
   const rev2Catalog = snapAfterProd.catalog?.equipment?.[rev2Model];
   check(!!rev2Catalog && rev2Catalog.category === rev2.category && rev2Catalog.costCents === rev2.stats.costCents && rev2Catalog.stats.payload === rev2.stats.stats.payload, '5 · per-revision design model is registered in the catalog with derived cost and stats');
   check(snapAfterProd.countries.USA.designs.find((d) => d.id === rev2.id).produced === 2, '5 · produced count and mission power are tracked on the design');
+  await page.click(`[data-testid="design-export-${rev2.id}"]`);
+  await waitSnap(page, (s, id) => s.countries.USA.designs.find((d) => d.id === id)?.exportable === true, rev2.id);
+  check(true, '5 · upgraded design revision can be marked exportable');
   await shot(page, '05-designers');
 
   // ---- 6 · Market: sign, cancel, buy & deliver ------------------------------------------------
@@ -293,6 +308,32 @@ try {
   await page.click(`[data-testid="contract-cancel-${c2.id}"]`);
   await waitSnap(page, (s, id) => { const c = (s.countries?.USA?.contracts ?? []).find((x) => x.id === id); return c?.status === 'cancelled' && c?.refundedCents === 3 * 42000; }, c2.id);
   check((await snapOf(page)).countries.RUS.stockpile['equipment.ak74m'] === 2000, '6 · cancelling refunds the undelivered value once and returns reserved stock to the seller');
+
+  // Export the upgraded fighter revision to RUS, switch to the buyer power, buy and receive it.
+  await page.waitForSelector('[data-testid="design-export-form"]');
+  await page.selectOption('[data-testid="design-export-design"]', rev2.id);
+  await page.selectOption('[data-testid="design-export-buyer"]', 'RUS');
+  await page.fill('[data-testid="design-export-price"]', '35000000');
+  await page.fill('[data-testid="design-export-qty"]', '4');
+  const exportRisk = await page.locator('[data-testid="design-export-risk"]').getAttribute('data-risk');
+  check(exportRisk === 'ok', `6 · export form shows derived cost, buyer budget and a tradable risk hint (${exportRisk})`);
+  await page.click('[data-testid="design-export-list"]');
+  await waitSnap(page, (s, id) => (s.countries?.USA?.designExports ?? []).some((o) => o.designId === id && o.buyerTag === 'RUS'), rev2.id);
+  const exportListing = (await snapOf(page)).countries.USA.designExports.find((o) => o.designId === rev2.id && o.buyerTag === 'RUS');
+  const exportOfferId = exportListing.id;
+  check(await page.locator(`[data-testid="design-listing-${exportOfferId}"]`).count() === 1, '6 · exportable design is listed for the chosen buyer with price and quantity');
+  await selectCountry(page, 'RUS');
+  await page.waitForSelector(`[data-testid="offer-card-${exportOfferId}"]`);
+  check(await page.locator(`[data-testid="offer-design-${exportOfferId}"]`).count() === 1, '6 · buyer power sees the targeted design export offer on its market');
+  await page.fill(`[data-testid="offer-qty-${exportOfferId}"]`, '2');
+  await page.click(`[data-testid="offer-buy-${exportOfferId}"]`);
+  await waitSnap(page, (s, id) => (s.countries?.RUS?.contracts ?? []).some((c) => c.offerId === id && c.status === 'active'), exportOfferId);
+  const exportContract = (await snapOf(page)).countries.RUS.contracts.find((c) => c.offerId === exportOfferId && c.status === 'active');
+  check(exportContract?.designExport === true, '6 · buyer signs a design-export contract with escrow and shipments');
+  await selectCountry(page, 'USA');
+  await advance(page, 7);
+  const rusAfterExport = await snapOf(page);
+  check((rusAfterExport.countries.RUS.stockpile[rev2Model] ?? 0) >= 2, `6 · delivered design export builds ${rev2Model} in the buyer's reserve`);
   await shot(page, '06-market');
 
   // ---- 7 · Intelligence: recruit, network, gather, report confidence/age ----------------------

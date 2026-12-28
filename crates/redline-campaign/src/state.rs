@@ -122,6 +122,10 @@ pub struct ContractRec {
     pub status: String,
     pub created_tick: i64,
     pub destination_formation_id: Option<String>,
+    /// True when the contract is a design-export licence/build (no seller stock reservation or
+    /// return; delivery builds the revision's model in the buyer's reserve).
+    #[serde(default)]
+    pub design_export: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -249,6 +253,9 @@ pub struct CampaignState {
     /// Runtime offers created by AI sellers listing their surplus (static offers live in the pack).
     #[serde(default)]
     pub dynamic_offers: BTreeMap<String, crate::defs::OfferDef>,
+    /// Runtime design-export offers listed by countries for a specific buyer (issue #8).
+    #[serde(default)]
+    pub design_offers: BTreeMap<String, crate::defs::OfferDef>,
     pub intel: BTreeMap<String, AgencyState>,
     pub events_resolved: BTreeMap<String, String>,
     pub log: Vec<LogEntry>,

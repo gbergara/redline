@@ -204,6 +204,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             "sellerReceivedCents": k.seller_received_cents, "reservedQty": k.reserved_qty,
             "shipments": k.shipments.iter().map(|s| json!({ "index": s.index, "qty": s.qty, "dueTick": s.due_tick, "status": s.status, "deliveredTick": s.delivered_tick })).collect::<Vec<_>>(),
             "status": k.status, "createdTick": k.created_tick, "destinationFormationId": k.destination_formation_id,
+            "designExport": k.design_export,
         })).collect();
         let mission_power_by_cat: BTreeMap<String, i64> = [
             "equipment.fighter",
@@ -234,6 +235,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             "formations": formations, "designs": designs, "lines": lines, "contracts": contracts,
             "decisions": decision_states, "missionPower": mission_power_by_cat,
             "offers": market::offer_view(st, defs, tag),
+            "designExports": market::design_offer_listings(st, defs, tag),
         }));
     }
     let templates: Map<String, Value> = st.templates.iter().map(|(id, t)| {

@@ -18,14 +18,14 @@ Baseline captured 2026-12-27 on `feat/phase0-kernel` (HEAD before this work: `e8
 
 | Gate | Result |
 |---|---|
-| `cargo test --workspace` | 295 tests green |
+| `cargo test --workspace` | 297 tests green |
 | `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` | clean |
-| `npm test --workspace web` (i18n check) | 1,782 keys × 3 locales ok |
+| `npm test --workspace web` (i18n check) | 1,801 keys × 3 locales ok |
 | `npm run e2e --workspace web` | Chromium, Firefox, WebKit: main + `es` + `en-XA` green |
 | `npm run e2e:campaign --workspace web` | 58/58 checks |
-| `npm run e2e:systems --workspace web` | 59/59 checks |
-| `npm run e2e:smoke`, `e2e:protocol`, `e2e:audit` | green (10-year hash `7fae210d808a…` in chromium/firefox/webkit; soak ≤ 0.70 ms/tick; auto-run 3.55 ticks/s; cold start ≤ 0.58 s) |
-| Budgets (`scripts/check-budgets.sh`) | shell 286.4 KiB gz ≤ 300; wasm 444.4 KiB gz ≤ 1536; total 3819 KiB gz ≤ 5120 |
+| `npm run e2e:systems --workspace web` | 65/65 checks |
+| `npm run e2e:smoke`, `e2e:protocol`, `e2e:audit` | green (10-year hash `7fae210d808a…` in chromium/firefox/webkit; soak ≤ 0.63 ms/tick; auto-run 3.56 ticks/s; cold start ≤ 0.67 s) |
+| Budgets (`scripts/check-budgets.sh`) | shell 288.0 KiB gz ≤ 300; wasm 453.4 KiB gz ≤ 1536; total 3830 KiB gz ≤ 5120 |
 | `redline-tools parity report` | v1.0 green 13/36 (+ core 2/3 = 15/39), cards 8/8 |
 
 ## 3 · Risks found while reading the repository
@@ -69,7 +69,7 @@ Baseline captured 2026-12-27 on `feat/phase0-kernel` (HEAD before this work: `e8
   appointments live in Rust, and all twelve playable powers have 1 Jan 2000 campaign baselines
   (issue #5) with full coverage across every playable-power category.
 - Formation readiness/training/supply/fuel now evolve in the simulation and feed front combat
-  (#3/#4), and design revisions produce per-revision `design:<id>` equipment models (#7).
-  Remaining P2 milestone work is the designer export market + AI evaluation (#8), production
-  depth (#10), intelligence depth (#11), later-year starts (#12) and the research economy (#13),
-  followed by the P3/P4 items.
+  (#3/#4), design revisions produce per-revision `design:<id>` equipment models (#7), and
+  exportable designs trade on a targeted export market with AI evaluation (#8). Remaining P2
+  milestone work is production depth (#10), intelligence depth (#11), later-year starts (#12)
+  and the research economy (#13), followed by the P3/P4 items.
