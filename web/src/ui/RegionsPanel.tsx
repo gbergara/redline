@@ -1,15 +1,32 @@
 // Regional and industrial baseline workspace: five major regions per playable power with
 // estimated population, GDP share, industry/energy/resource profile and infrastructure counts.
 
+import { useState } from 'react';
 import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
 import { activeCountry } from '../campaign/logic';
 import { Flag } from './Flag';
 import { Icon } from './icons';
+import { roleCharacter } from '../campaign/roster';
+import { sound } from '../audio/sound';
 
-export function RegionsPanel() {
+const COMPARE_INDICATORS = [
+  'gdp_per_capita_usd', 'life_expectancy_centi_years', 'unemployment_bps', 'inflation_annual_bps',
+  'military_spend_bps_gdp', 'armed_forces_personnel', 'trade_openness_bps_gdp', 'electricity_access_bps',
+  'energy_use_kg_oe_pc', 'electricity_use_kwh_pc', 'urban_population_bps', 'internet_users_bps',
+] as const;
+const BPS_KEYS = new Set(['unemployment_bps','inflation_annual_bps','military_spend_bps_gdp','trade_openness_bps_gdp','electricity_access_bps','urban_population_bps','internet_users_bps']);
+const IND_LABEL: Record<string, string> = {
+  gdp_per_capita_usd: 'ind.gdpPc', life_expectancy_centi_years: 'ind.lifeExpectancy', unemployment_bps: 'ind.unemployment',
+  inflation_annual_bps: 'ind.inflation', military_spend_bps_gdp: 'ind.militarySpend', armed_forces_personnel: 'ind.armedForces',
+  trade_openness_bps_gdp: 'ind.tradeOpenness', electricity_access_bps: 'ind.electricityAccess', energy_use_kg_oe_pc: 'ind.energyUse',
+  electricity_use_kwh_pc: 'ind.electricityUse', urban_population_bps: 'ind.urban', internet_users_bps: 'ind.internet',
+};
+
+export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = {}) {
   const { t, num, pct } = useI18n();
   const { snap } = useCampaign();
+  const [indicator, setIndicator] = useState<string>('gdp_per_capita_usd');
   const proj = snap.projection;
   if (!proj) return <div className="dock-empty">{t('app.loading')}</div>;
   const tag = snap.state.activeTag;
@@ -85,6 +102,57 @@ export function RegionsPanel() {
             ))}
           </div>
           <p className="regions-note"><Icon name="info" size={12} /> {t('regions.note')}</p>
+
+          <section className="regions-compare" data-testid="regions-compare">
+            <div className="regions-compare-head">
+              <div>
+                <span className="landing-eyebrow">{t('regions.compareEyebrow')}</span>
+                <h4>{t('regions.compareTitle')}</h4>
+                <p className="muted small">{t('regions.compareHint')}</p>
+              </div>
+              <div className="regions-compare-legend" data-testid="compare-active-label">{t(IND_LABEL[indicator])}</div>
+            </div>
+            <div className="regions-compare-tabs" role="tablist" aria-label={t('regions.compareTitle')}>
+              {COMPARE_INDICATORS.map((key) => (
+                <button key={key} type="button" role="tab" aria-selected={indicator === key}
+                  className={`regions-compare-tab ${indicator === key ? 'active' : ''}`} data-testid={`compare-ind-${key}`}
+                  onClick={() => setIndicator(key)}>{t(IND_LABEL[key])}</button>
+              ))}
+            </div>
+            {(() => {
+              const entries = proj.countries.map((c) => {
+                const im = proj.campaign?.catalog?.countries?.find((m) => m.tag === c.tag);
+                const val = im?.indicators?.[indicator] ?? 0;
+                return { c, im, val, leader: roleCharacter(c.tag, 'leader') };
+              }).sort((a, b) => b.val - a.val);
+              const maxAbs = Math.max(1, ...entries.map((e) => Math.abs(e.val)));
+              const fmtVal = (key: string, val: number) => {
+                if (key === 'gdp_per_capita_usd') return `$${num(val)}`;
+                if (key === 'life_expectancy_centi_years') return num(val / 100, 1);
+                if (BPS_KEYS.has(key)) return pct(val);
+                return num(val);
+              };
+              return (
+                <div className="regions-compare-list" role="table" aria-label={t('regions.compareTitle')}>
+                  {entries.map((e, idx) => (
+                    <button key={e.c.tag} type="button" role="row" className={`regions-compare-row ${e.c.tag === tag ? 'active' : ''}`}
+                      data-testid={`compare-row-${e.c.tag}`} title={t('regions.compareClick')}
+                      onClick={() => { sound.play('select'); props.onSelectSlot?.(e.c.slot); }}>
+                      <span className="compare-rank">{idx + 1}</span>
+                      <Flag tag={e.c.tag} size={17} />
+                      <span className="compare-name">
+                        <b>{t(`country.${e.c.tag}`)}</b>
+                        <small>{e.leader ? `${e.leader.name} · ${t(`politics.partyRole.${e.im?.parties?.[0]?.role ?? 'ruling'}`)} ${e.im?.government?.partyKey ? t(e.im.government.partyKey) : ''}` : e.c.tag}</small>
+                      </span>
+                      <span className="compare-bar"><i style={{ width: `${Math.max(1, (Math.abs(e.val) / maxAbs) * 100)}%` }} className={e.val < 0 ? 'negative' : ''} /></span>
+                      <span className="compare-value">{fmtVal(indicator, e.val)}</span>
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
+            <p className="regions-note"><Icon name="info" size={12} /> {t('regions.compareSource')}</p>
+          </section>
         </>
       )}
     </div>

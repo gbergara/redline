@@ -364,7 +364,7 @@ footer b{color:var(--muted)}
 </section>
 
 <section id="data" class="reveal">
-  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Historical party identities, five estimated major regions per power and 12 World Bank context indicators (per capita GDP, inflation, unemployment, military spending, armed forces, trade, electricity, energy, urbanisation, internet, life expectancy) are verified against public-record and World Bank API 2000 snapshots; statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
+  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Peer comparison of 12 World Bank indicators, historical party identities, five estimated major regions per power and 14 World Bank context indicators (per capita GDP, inflation, unemployment, military spending, armed forces, trade, electricity, energy, urbanisation, internet, life expectancy) are verified against public-record and World Bank API 2000 snapshots; statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
   <div class="panel">
     <div class="filter-row" id="coverageFilters" role="group" aria-label="Filter coverage cells by status">
       <button type="button" class="fbtn active" data-filter="all">All statuses</button>
@@ -557,6 +557,7 @@ const DATA = {
     ['World Bank indicators','14 × 12','verified 2000 snapshot · import + --check'],
     ['Historical parties','4 × 12','2000 public record · ruling/coalition/opposition roles'],
     ['Regional baselines','5 × 12','estimated regions · population/industry/energy/ports/rail'],
+    ['Peer comparison','12 indicators × 12 powers','sortable rankings with leader/party context'],
     ['Market offers','8','surplus lots + targeted design exports'],
     ['Agencies / missions','12 / 8','intelligence depth with upgrades & double agents'],
     ['Events / decisions','3 / 3','dated campaign dispatches & national decisions'],

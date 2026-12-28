@@ -77,7 +77,7 @@ export function NationalCommandCenter(props: { state: MirrorState; store: Mirror
           {ui.nationalSection === 'economy'
             ? <EconomyPanel wide />
             : ui.nationalSection === 'regions'
-              ? <RegionsPanel />
+              ? <RegionsPanel onSelectSlot={(slot) => store.setSelected(slot)} />
               : <PoliticsPanel state={state} store={store} wide />}
         </div>
       </div>

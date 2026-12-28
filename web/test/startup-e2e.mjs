@@ -141,6 +141,13 @@ try {
   await page.waitForSelector('[data-testid="regions-panel"]');
   const regText = await page.locator('[data-testid="regions-panel"]').innerText();
   check((await page.locator('[data-testid^="region-card-"]').count()) === 5 && regText.includes('Bavaria') && regText.includes('not verified'), '4 · Regions tab shows five estimated regional baselines with honest coverage note');
+  await page.click('[data-testid="compare-ind-internet_users_bps"]');
+  check((await page.locator('[data-testid="compare-active-label"]').innerText()).toLowerCase().includes('internet') && (await page.locator('[data-testid^="compare-row-"]').count()) === 12, '4 · regional workspace ranks all 12 powers across World Bank indicators');
+  const topCompare = await page.locator('[data-testid^="compare-row-"]').first().getAttribute('data-testid');
+  check(topCompare === 'compare-row-USA', '4 · peer comparison sorts powers by the selected indicator');
+  await page.click('[data-testid="compare-row-DEU"]');
+  await page.waitForTimeout(200);
+  check((await page.locator('[data-testid="hud-country"]').innerText()).includes('DEU'), '4 · clicking a comparison row keeps or switches the active country');
   await page.click('[data-testid="national-close"]');
   await page.waitForSelector('[data-testid="national-center"]', { state: 'detached' });
   await page.click('[data-testid="advance-day"]');
