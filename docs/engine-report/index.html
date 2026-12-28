@@ -364,7 +364,7 @@ footer b{color:var(--muted)}
 </section>
 
 <section id="data" class="reveal">
-  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Population and GDP are verified against the World Bank API 2000 snapshot; statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
+  <div class="sec-head"><div><div class="eyebrow">Historical grounding</div><h2>Campaign data coverage</h2><p>Twelve authored powers on a 1 January 2000 baseline. Population, GDP and 12 context indicators (per capita GDP, inflation, unemployment, military spending, armed forces, trade, electricity, energy, urbanisation, internet, life expectancy) are verified against the World Bank API 2000 snapshot; statuses are explicit: verified, estimated, projected or missing. Machine-generated matrix: <a href="../research/data-coverage.md">docs/research/data-coverage.md</a> · regenerate with <code>npm run campaign:coverage --workspace web</code>.</p></div></div>
   <div class="panel">
     <div class="filter-row" id="coverageFilters" role="group" aria-label="Filter coverage cells by status">
       <button type="button" class="fbtn active" data-filter="all">All statuses</button>
@@ -518,21 +518,21 @@ const DATA = {
     { name:'Total first load', actual:4163.3, limit:5120, unit:'KiB gz', note:'all dist files · raw 6981.2 KiB' }
   ],
   coverage: {
-    cats: ['borders','government','population','gdp','budget','inventory','formations','equipment_stats','designers','research','intelligence'],
-    labels: { borders:'Borders', government:'Government', population:'Population', gdp:'GDP', budget:'Budget', inventory:'Inventory', formations:'Formations', equipment_stats:'Equipment', designers:'Designers', research:'Research', intelligence:'Intelligence' },
+    cats: ['borders','government','population','gdp','indicators','budget','inventory','formations','equipment_stats','designers','research','intelligence'],
+    labels: { borders:'Borders', government:'Government', population:'Population', gdp:'GDP', indicators:'Indicators', budget:'Budget', inventory:'Inventory', formations:'Formations', equipment_stats:'Equipment', designers:'Designers', research:'Research', intelligence:'Intelligence' },
     rows: [
-      ['USA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['RUS', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['CHN', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['DEU', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['JPN', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['GBR', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['FRA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['IND', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['BRA', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['TUR', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['POL', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
-      ['ZAF', ['verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']]
+      ['USA', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['RUS', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['CHN', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['DEU', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['JPN', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['GBR', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['FRA', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['IND', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['BRA', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['TUR', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['POL', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']],
+      ['ZAF', ['verified','verified','verified','verified','verified','projected','estimated','projected','estimated','estimated','estimated','estimated']]
     ],
     leaders: [
       ['USA','Bill Clinton','President','Democratic Party'],
@@ -554,6 +554,7 @@ const DATA = {
     ['Equipment models','78','13 categories · estimated abstract stats'],
     ['Designers / platforms','19 / 19','46 modules · estimated'],
     ['Unit types / templates','13 / 6','34 authored formations'],
+    ['World Bank indicators','14 × 12','verified 2000 snapshot · import + --check'],
     ['Market offers','8','surplus lots + targeted design exports'],
     ['Agencies / missions','12 / 8','intelligence depth with upgrades & double agents'],
     ['Events / decisions','3 / 3','dated campaign dispatches & national decisions'],

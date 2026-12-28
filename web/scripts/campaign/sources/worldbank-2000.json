@@ -1,86 +1,443 @@
 {
-  "schema": 1,
+  "schema": 2,
   "source": "World Bank Open Data API v2 (https://api.worldbank.org/v2/)",
   "license": "CC BY 4.0",
   "year": 2000,
   "indicators": {
+    "population": "SP.POP.TOTL",
     "gdp": "NY.GDP.MKTP.CD",
-    "population": "SP.POP.TOTL"
+    "gdp_per_capita_usd": "NY.GDP.PCAP.CD",
+    "inflation_annual_bps": "FP.CPI.TOTL.ZG",
+    "unemployment_bps": "SL.UEM.TOTL.ZS",
+    "military_spend_bps_gdp": "MS.MIL.XPND.GD.ZS",
+    "armed_forces_personnel": "MS.MIL.TOTL.P1",
+    "trade_openness_bps_gdp": "NE.TRD.GNFS.ZS",
+    "electricity_access_bps": "EG.ELC.ACCS.ZS",
+    "energy_use_kg_oe_pc": "EG.USE.PCAP.KG.OE",
+    "urban_population_bps": "SP.URB.TOTL.IN.ZS",
+    "internet_users_bps": "IT.NET.USER.ZS",
+    "life_expectancy_centi_years": "SP.DYN.LE00.IN",
+    "electricity_use_kwh_pc": "EG.USE.ELEC.KH.PC"
+  },
+  "conversions": {
+    "bps": "percentage points × 100 (10,000 = 100%)",
+    "life_expectancy_centi_years": "years × 100",
+    "gdp_per_capita_usd": "current US$ rounded to integer",
+    "armed_forces_personnel": "persons rounded to integer",
+    "energy_use_kg_oe_pc": "kg of oil equivalent per capita rounded to integer",
+    "electricity_use_kwh_pc": "kWh per capita rounded to integer",
+    "gdp_musd": "current US$ rounded to integer millions"
   },
   "retrieved": "2026-12-28",
-  "note": "GDP is rounded to integer millions USD for the campaign pack; raw USD is retained in gdpUsd.",
+  "note": "Raw World Bank values and deterministic pack conversions are retained per country; snapshot schema 2 supersedes the schema 1 population/GDP-only file.",
   "countries": {
     "BRA": {
       "iso3": "BRA",
       "gdpUsd": 655448231984,
       "gdpMusd": 655448,
-      "population": 174018282
+      "population": 174018282,
+      "raw": {
+        "gdp_per_capita_usd": 3766.54811466032,
+        "inflation_annual_bps": 7.04414105947265,
+        "unemployment_bps": 10.889,
+        "military_spend_bps_gdp": 1.7307261471,
+        "armed_forces_personnel": 673200,
+        "trade_openness_bps_gdp": 22.6397613567941,
+        "electricity_access_bps": 94.4,
+        "energy_use_kg_oe_pc": 1081.36193393467,
+        "urban_population_bps": 81.1484365423806,
+        "internet_users_bps": 2.8706851585,
+        "life_expectancy_centi_years": 69.584,
+        "electricity_use_kwh_pc": 1905.7710269775
+      },
+      "packed": {
+        "gdp_per_capita_usd": 3767,
+        "inflation_annual_bps": 704,
+        "unemployment_bps": 1089,
+        "military_spend_bps_gdp": 173,
+        "armed_forces_personnel": 673200,
+        "trade_openness_bps_gdp": 2264,
+        "electricity_access_bps": 9440,
+        "energy_use_kg_oe_pc": 1081,
+        "urban_population_bps": 8115,
+        "internet_users_bps": 287,
+        "life_expectancy_centi_years": 6958,
+        "electricity_use_kwh_pc": 1906
+      }
     },
     "CHN": {
       "iso3": "CHN",
       "gdpUsd": 1223754919971,
       "gdpMusd": 1223755,
-      "population": 1262645000
+      "population": 1262645000,
+      "raw": {
+        "gdp_per_capita_usd": 969.199513696287,
+        "inflation_annual_bps": 0.347811226864586,
+        "unemployment_bps": 3.26,
+        "military_spend_bps_gdp": 1.8171227787,
+        "armed_forces_personnel": 3910000,
+        "trade_openness_bps_gdp": 39.0109424774998,
+        "electricity_access_bps": 96.7,
+        "energy_use_kg_oe_pc": 898.073188501035,
+        "urban_population_bps": 36.4320234662299,
+        "internet_users_bps": 1.7759132068,
+        "life_expectancy_centi_years": 72.288,
+        "electricity_use_kwh_pc": 992.943384720171
+      },
+      "packed": {
+        "gdp_per_capita_usd": 969,
+        "inflation_annual_bps": 35,
+        "unemployment_bps": 326,
+        "military_spend_bps_gdp": 182,
+        "armed_forces_personnel": 3910000,
+        "trade_openness_bps_gdp": 3901,
+        "electricity_access_bps": 9670,
+        "energy_use_kg_oe_pc": 898,
+        "urban_population_bps": 3643,
+        "internet_users_bps": 178,
+        "life_expectancy_centi_years": 7229,
+        "electricity_use_kwh_pc": 993
+      }
     },
     "DEU": {
       "iso3": "DEU",
       "gdpUsd": 1966980701145,
       "gdpMusd": 1966981,
-      "population": 82211508
+      "population": 82211508,
+      "raw": {
+        "gdp_per_capita_usd": 23925.8559901991,
+        "inflation_annual_bps": 1.44026838719741,
+        "unemployment_bps": 7.917,
+        "military_spend_bps_gdp": 1.3442158195,
+        "armed_forces_personnel": 221100,
+        "trade_openness_bps_gdp": 59.1955992975405,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 4094.27901518469,
+        "urban_population_bps": 80.0942160905637,
+        "internet_users_bps": 30.2163466049,
+        "life_expectancy_centi_years": 77.9268292682927,
+        "electricity_use_kwh_pc": 6635.42140596667
+      },
+      "packed": {
+        "gdp_per_capita_usd": 23926,
+        "inflation_annual_bps": 144,
+        "unemployment_bps": 792,
+        "military_spend_bps_gdp": 134,
+        "armed_forces_personnel": 221100,
+        "trade_openness_bps_gdp": 5920,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 4094,
+        "urban_population_bps": 8009,
+        "internet_users_bps": 3022,
+        "life_expectancy_centi_years": 7793,
+        "electricity_use_kwh_pc": 6635
+      }
     },
     "FRA": {
       "iso3": "FRA",
       "gdpUsd": 1360959069477,
       "gdpMusd": 1360959,
-      "population": 60918661
+      "population": 60918661,
+      "raw": {
+        "gdp_per_capita_usd": 22340.5939516217,
+        "inflation_annual_bps": 1.67061991153283,
+        "unemployment_bps": 10.218,
+        "military_spend_bps_gdp": 2.0921890103,
+        "armed_forces_personnel": 389400,
+        "trade_openness_bps_gdp": 57.7860470318197,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 4130.17270058081,
+        "urban_population_bps": 76.5143983146093,
+        "internet_users_bps": 14.3079239431,
+        "life_expectancy_centi_years": 79.0560975609756,
+        "electricity_use_kwh_pc": 7223.79633393452
+      },
+      "packed": {
+        "gdp_per_capita_usd": 22341,
+        "inflation_annual_bps": 167,
+        "unemployment_bps": 1022,
+        "military_spend_bps_gdp": 209,
+        "armed_forces_personnel": 389400,
+        "trade_openness_bps_gdp": 5779,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 4130,
+        "urban_population_bps": 7651,
+        "internet_users_bps": 1431,
+        "life_expectancy_centi_years": 7906,
+        "electricity_use_kwh_pc": 7224
+      }
     },
     "GBR": {
       "iso3": "GBR",
       "gdpUsd": 1664952337721,
       "gdpMusd": 1664952,
-      "population": 58892514
+      "population": 58892514,
+      "raw": {
+        "gdp_per_capita_usd": 28271.0352239554,
+        "inflation_annual_bps": 1.18295624210408,
+        "unemployment_bps": 5.558,
+        "military_spend_bps_gdp": 2.353769323,
+        "armed_forces_personnel": 212500,
+        "trade_openness_bps_gdp": 52.5454689208237,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 3786.40281086309,
+        "urban_population_bps": 79.8241408315172,
+        "internet_users_bps": 26.8217543509,
+        "life_expectancy_centi_years": 77.7414634146342,
+        "electricity_use_kwh_pc": 6114.52925918564
+      },
+      "packed": {
+        "gdp_per_capita_usd": 28271,
+        "inflation_annual_bps": 118,
+        "unemployment_bps": 556,
+        "military_spend_bps_gdp": 235,
+        "armed_forces_personnel": 212500,
+        "trade_openness_bps_gdp": 5255,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 3786,
+        "urban_population_bps": 7982,
+        "internet_users_bps": 2682,
+        "life_expectancy_centi_years": 7774,
+        "electricity_use_kwh_pc": 6115
+      }
     },
     "IND": {
       "iso3": "IND",
       "gdpUsd": 468395521654,
       "gdpMusd": 468396,
-      "population": 1057922733
+      "population": 1057922733,
+      "raw": {
+        "gdp_per_capita_usd": 442.750218937263,
+        "inflation_annual_bps": 4.0094359104519,
+        "unemployment_bps": 7.589,
+        "military_spend_bps_gdp": 2.9489299062,
+        "armed_forces_personnel": 2372000,
+        "trade_openness_bps_gdp": 26.9009229104474,
+        "electricity_access_bps": 60.3,
+        "energy_use_kg_oe_pc": 394.906056511579,
+        "urban_population_bps": 27.6470407512523,
+        "internet_users_bps": 0.5275324499,
+        "life_expectancy_centi_years": 62.749,
+        "electricity_use_kwh_pc": 384.989363868788
+      },
+      "packed": {
+        "gdp_per_capita_usd": 443,
+        "inflation_annual_bps": 401,
+        "unemployment_bps": 759,
+        "military_spend_bps_gdp": 295,
+        "armed_forces_personnel": 2372000,
+        "trade_openness_bps_gdp": 2690,
+        "electricity_access_bps": 6030,
+        "energy_use_kg_oe_pc": 395,
+        "urban_population_bps": 2765,
+        "internet_users_bps": 53,
+        "life_expectancy_centi_years": 6275,
+        "electricity_use_kwh_pc": 385
+      }
     },
     "JPN": {
       "iso3": "JPN",
       "gdpUsd": 5042381838343,
       "gdpMusd": 5042382,
-      "population": 126843000
+      "population": 126843000,
+      "raw": {
+        "gdp_per_capita_usd": 39752.937397755,
+        "inflation_annual_bps": -0.676578683595175,
+        "unemployment_bps": 4.748,
+        "military_spend_bps_gdp": 0.9025390011,
+        "armed_forces_personnel": 248700,
+        "trade_openness_bps_gdp": 19.2751936529389,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 4067.03534426909,
+        "urban_population_bps": 78.6126803295375,
+        "internet_users_bps": 29.9907403589,
+        "life_expectancy_centi_years": 81.0760975609756,
+        "electricity_use_kwh_pc": 8048.23285478899
+      },
+      "packed": {
+        "gdp_per_capita_usd": 39753,
+        "inflation_annual_bps": -68,
+        "unemployment_bps": 475,
+        "military_spend_bps_gdp": 90,
+        "armed_forces_personnel": 248700,
+        "trade_openness_bps_gdp": 1928,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 4067,
+        "urban_population_bps": 7861,
+        "internet_users_bps": 2999,
+        "life_expectancy_centi_years": 8108,
+        "electricity_use_kwh_pc": 8048
+      }
     },
     "POL": {
       "iso3": "POL",
       "gdpUsd": 172953527033,
       "gdpMusd": 172954,
-      "population": 38258629
+      "population": 38258629,
+      "raw": {
+        "gdp_per_capita_usd": 4520.64100449111,
+        "inflation_annual_bps": 9.90017538843065,
+        "unemployment_bps": 14.928,
+        "military_spend_bps_gdp": 1.8190453511,
+        "armed_forces_personnel": 238800,
+        "trade_openness_bps_gdp": 60.6107209423297,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 2321.77643337011,
+        "urban_population_bps": 61.7459160613903,
+        "internet_users_bps": 7.2854287081,
+        "life_expectancy_centi_years": 73.7487804878049,
+        "electricity_use_kwh_pc": 3256.18045539478
+      },
+      "packed": {
+        "gdp_per_capita_usd": 4521,
+        "inflation_annual_bps": 990,
+        "unemployment_bps": 1493,
+        "military_spend_bps_gdp": 182,
+        "armed_forces_personnel": 238800,
+        "trade_openness_bps_gdp": 6061,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 2322,
+        "urban_population_bps": 6175,
+        "internet_users_bps": 729,
+        "life_expectancy_centi_years": 7375,
+        "electricity_use_kwh_pc": 3256
+      }
     },
     "RUS": {
       "iso3": "RUS",
       "gdpUsd": 259710142197,
       "gdpMusd": 259710,
-      "population": 146596869
+      "population": 146596869,
+      "raw": {
+        "gdp_per_capita_usd": 1771.59411621094,
+        "inflation_annual_bps": 20.7987606558704,
+        "unemployment_bps": 10.581,
+        "military_spend_bps_gdp": 3.3070298367,
+        "armed_forces_personnel": 1427100,
+        "trade_openness_bps_gdp": 68.0939070373555,
+        "electricity_access_bps": 97.8,
+        "energy_use_kg_oe_pc": 4224.98951887146,
+        "urban_population_bps": 73.1568222045898,
+        "internet_users_bps": 1.977230109,
+        "life_expectancy_centi_years": 65.4836585365854,
+        "electricity_use_kwh_pc": 5198.40570401268
+      },
+      "packed": {
+        "gdp_per_capita_usd": 1772,
+        "inflation_annual_bps": 2080,
+        "unemployment_bps": 1058,
+        "military_spend_bps_gdp": 331,
+        "armed_forces_personnel": 1427100,
+        "trade_openness_bps_gdp": 6809,
+        "electricity_access_bps": 9780,
+        "energy_use_kg_oe_pc": 4225,
+        "urban_population_bps": 7316,
+        "internet_users_bps": 198,
+        "life_expectancy_centi_years": 6548,
+        "electricity_use_kwh_pc": 5198
+      }
     },
     "TUR": {
       "iso3": "TUR",
       "gdpUsd": 274748463179,
       "gdpMusd": 274748,
-      "population": 65425961
+      "population": 65425961,
+      "raw": {
+        "gdp_per_capita_usd": 4199.3798635759,
+        "inflation_annual_bps": 54.9153700139238,
+        "unemployment_bps": 6.495,
+        "military_spend_bps_gdp": 3.637410781,
+        "armed_forces_personnel": 827700,
+        "trade_openness_bps_gdp": 42.3746746988077,
+        "electricity_access_bps": 99.9,
+        "energy_use_kg_oe_pc": 1166.01412005443,
+        "urban_population_bps": 58.9706120006403,
+        "internet_users_bps": 3.7616850351,
+        "life_expectancy_centi_years": 71.931,
+        "electricity_use_kwh_pc": 1597.53098620898
+      },
+      "packed": {
+        "gdp_per_capita_usd": 4199,
+        "inflation_annual_bps": 5492,
+        "unemployment_bps": 650,
+        "military_spend_bps_gdp": 364,
+        "armed_forces_personnel": 827700,
+        "trade_openness_bps_gdp": 4237,
+        "electricity_access_bps": 9990,
+        "energy_use_kg_oe_pc": 1166,
+        "urban_population_bps": 5897,
+        "internet_users_bps": 376,
+        "life_expectancy_centi_years": 7193,
+        "electricity_use_kwh_pc": 1598
+      }
     },
     "USA": {
       "iso3": "USA",
       "gdpUsd": 10250952000000,
       "gdpMusd": 10250952,
-      "population": 282162411
+      "population": 282162411,
+      "raw": {
+        "gdp_per_capita_usd": 36329.9702595751,
+        "inflation_annual_bps": 3.37685727149929,
+        "unemployment_bps": 3.992,
+        "military_spend_bps_gdp": 3.112242147,
+        "armed_forces_personnel": 1454800,
+        "trade_openness_bps_gdp": 25.1029855568536,
+        "electricity_access_bps": 100,
+        "energy_use_kg_oe_pc": 8055.14548852416,
+        "urban_population_bps": 79.0740897861327,
+        "internet_users_bps": 43.0791626375,
+        "life_expectancy_centi_years": 76.6365853658537,
+        "electricity_use_kwh_pc": 13671.0520240061
+      },
+      "packed": {
+        "gdp_per_capita_usd": 36330,
+        "inflation_annual_bps": 338,
+        "unemployment_bps": 399,
+        "military_spend_bps_gdp": 311,
+        "armed_forces_personnel": 1454800,
+        "trade_openness_bps_gdp": 2510,
+        "electricity_access_bps": 10000,
+        "energy_use_kg_oe_pc": 8055,
+        "urban_population_bps": 7907,
+        "internet_users_bps": 4308,
+        "life_expectancy_centi_years": 7664,
+        "electricity_use_kwh_pc": 13671
+      }
     },
     "ZAF": {
       "iso3": "ZAF",
       "gdpUsd": 151752757215,
       "gdpMusd": 151753,
-      "population": 47159719
+      "population": 47159719,
+      "raw": {
+        "gdp_per_capita_usd": 3217.84693448467,
+        "inflation_annual_bps": 5.33895913599827,
+        "unemployment_bps": 22.788,
+        "military_spend_bps_gdp": 1.3872891314,
+        "armed_forces_personnel": 71600,
+        "trade_openness_bps_gdp": 46.2207217354077,
+        "electricity_access_bps": 72.4,
+        "energy_use_kg_oe_pc": 2278.62672798315,
+        "urban_population_bps": 56.2589954883628,
+        "internet_users_bps": 5.348559732,
+        "life_expectancy_centi_years": 58.368,
+        "electricity_use_kwh_pc": 4367.07436700376
+      },
+      "packed": {
+        "gdp_per_capita_usd": 3218,
+        "inflation_annual_bps": 534,
+        "unemployment_bps": 2279,
+        "military_spend_bps_gdp": 139,
+        "armed_forces_personnel": 71600,
+        "trade_openness_bps_gdp": 4622,
+        "electricity_access_bps": 7240,
+        "energy_use_kg_oe_pc": 2279,
+        "urban_population_bps": 5626,
+        "internet_users_bps": 535,
+        "life_expectancy_centi_years": 5837,
+        "electricity_use_kwh_pc": 4367
+      }
     }
   }
 }

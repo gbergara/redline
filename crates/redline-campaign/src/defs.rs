@@ -489,6 +489,8 @@ pub struct CountryDef {
     #[serde(default)]
     pub data_status: BTreeMap<String, String>,
     #[serde(default)]
+    pub indicators: BTreeMap<String, i64>,
+    #[serde(default)]
     pub start: CountryStart,
     #[serde(default)]
     pub government: GovernmentDef,

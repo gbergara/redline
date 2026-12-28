@@ -5,10 +5,10 @@
 //   node web/scripts/campaign/import-worldbank.mjs             # update YAML from the vendored snapshot (offline)
 //   node web/scripts/campaign/import-worldbank.mjs --check     # verify YAML matches snapshot/source metadata
 //
-// Indicators: NY.GDP.MKTP.CD (GDP, current US$) and SP.POP.TOTL (population, total), year 2000.
-// Values are public World Bank Open Data (CC BY 4.0); GDP is stored as integer millions USD.
+// Source: World Bank Open Data API v2 (CC BY 4.0), year 2000. Raw values are retained in the
+// vendored snapshot; conversion to fixed-point integer fields happens deterministically here.
 
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,9 +17,30 @@ const webRoot = resolve(here, '..', '..');
 const countriesDir = join(webRoot, 'public', 'campaign', 'countries');
 const snapshotPath = join(here, 'sources', 'worldbank-2000.json');
 const YEAR = 2000;
-const INDICATORS = { gdp: 'NY.GDP.MKTP.CD', population: 'SP.POP.TOTL' };
-const SOURCE_REF_GDP = (tag) => `World Bank API ${INDICATORS.gdp} (GDP, current US$), ${YEAR} — https://api.worldbank.org/v2/country/${tag}/indicator/${INDICATORS.gdp}?date=${YEAR}`;
-const SOURCE_REF_POP = (tag) => `World Bank API ${INDICATORS.population} (population, total), ${YEAR} — https://api.worldbank.org/v2/country/${tag}/indicator/${INDICATORS.population}?date=${YEAR}`;
+
+const CORE_INDICATORS = {
+  gdp: 'NY.GDP.MKTP.CD',
+  population: 'SP.POP.TOTL',
+};
+
+// key => [World Bank indicator id, pack conversion]
+const INDICATORS = [
+  { key: 'gdp_per_capita_usd', id: 'NY.GDP.PCAP.CD', pack: (v) => Math.round(v) },
+  { key: 'inflation_annual_bps', id: 'FP.CPI.TOTL.ZG', pack: (v) => Math.round(v * 100) },
+  { key: 'unemployment_bps', id: 'SL.UEM.TOTL.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'military_spend_bps_gdp', id: 'MS.MIL.XPND.GD.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'armed_forces_personnel', id: 'MS.MIL.TOTL.P1', pack: (v) => Math.round(v) },
+  { key: 'trade_openness_bps_gdp', id: 'NE.TRD.GNFS.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'electricity_access_bps', id: 'EG.ELC.ACCS.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'energy_use_kg_oe_pc', id: 'EG.USE.PCAP.KG.OE', pack: (v) => Math.round(v) },
+  { key: 'urban_population_bps', id: 'SP.URB.TOTL.IN.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'internet_users_bps', id: 'IT.NET.USER.ZS', pack: (v) => Math.round(v * 100) },
+  { key: 'life_expectancy_centi_years', id: 'SP.DYN.LE00.IN', pack: (v) => Math.round(v * 100) },
+  { key: 'electricity_use_kwh_pc', id: 'EG.USE.ELEC.KH.PC', pack: (v) => Math.round(v) },
+];
+
+const SOURCE_REF_INDICATORS = (tag) =>
+  `World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, ${INDICATORS.map((i) => i.id).join(', ')} (${YEAR}) — https://api.worldbank.org/v2/country/${tag}/indicator?date=${YEAR}`;
 
 const args = new Set(process.argv.slice(2));
 const refresh = args.has('--refresh');
@@ -49,28 +70,45 @@ async function fetchIndicator(indicator) {
 }
 
 async function refreshSnapshot() {
-  const [gdp, population] = await Promise.all([
-    fetchIndicator(INDICATORS.gdp),
-    fetchIndicator(INDICATORS.population),
-  ]);
   const tags = await loadTags();
+  const ids = [CORE_INDICATORS.gdp, CORE_INDICATORS.population, ...INDICATORS.map((i) => i.id)];
+  const results = await Promise.all(ids.map((id) => fetchIndicator(id)));
+  const byId = Object.fromEntries(ids.map((id, i) => [id, results[i]]));
   const countries = {};
   for (const tag of tags) {
+    const raw = {};
+    for (const i of INDICATORS) raw[i.key] = byId[i.id][tag];
+    const gdpUsd = Math.round(byId[CORE_INDICATORS.gdp][tag]);
     countries[tag] = {
       iso3: tag,
-      gdpUsd: Math.round(gdp[tag]),
-      gdpMusd: Math.round(gdp[tag] / 1_000_000),
-      population: Math.round(population[tag]),
+      gdpUsd,
+      gdpMusd: Math.round(gdpUsd / 1_000_000),
+      population: Math.round(byId[CORE_INDICATORS.population][tag]),
+      raw,
+      packed: Object.fromEntries(INDICATORS.map((i) => [i.key, i.pack(byId[i.id][tag])])),
     };
   }
   const snapshot = {
-    schema: 1,
+    schema: 2,
     source: 'World Bank Open Data API v2 (https://api.worldbank.org/v2/)',
     license: 'CC BY 4.0',
     year: YEAR,
-    indicators: INDICATORS,
-    retrieved: new Date().toISOString().slice(0, 10),
-    note: 'GDP is rounded to integer millions USD for the campaign pack; raw USD is retained in gdpUsd.',
+    indicators: {
+      population: CORE_INDICATORS.population,
+      gdp: CORE_INDICATORS.gdp,
+      ...Object.fromEntries(INDICATORS.map((i) => [i.key, i.id])),
+    },
+    conversions: {
+      bps: 'percentage points × 100 (10,000 = 100%)',
+      life_expectancy_centi_years: 'years × 100',
+      gdp_per_capita_usd: 'current US$ rounded to integer',
+      armed_forces_personnel: 'persons rounded to integer',
+      energy_use_kg_oe_pc: 'kg of oil equivalent per capita rounded to integer',
+      electricity_use_kwh_pc: 'kWh per capita rounded to integer',
+      gdp_musd: 'current US$ rounded to integer millions',
+    },
+    retrieved: '2026-12-28',
+    note: 'Raw World Bank values and deterministic pack conversions are retained per country; snapshot schema 2 supersedes the schema 1 population/GDP-only file.',
     countries,
   };
   await writeFile(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
@@ -87,24 +125,35 @@ function parseSources(text) {
 }
 
 function applyToYaml(text, tag, row) {
+  const packed = row.packed ?? {};
+  if (!row.raw || Object.keys(packed).length !== INDICATORS.length) {
+    throw new Error(`${tag}: snapshot missing packed indicators; run --refresh`);
+  }
   let out = text;
   // start block values
   out = out.replace(/(^start:\n(?:  [^\n]+\n)*?  population:) \d+/m, `$1 ${row.population}`);
   out = out.replace(/(^start:\n(?:  [^\n]+\n)*?  gdp_musd:) \d+/m, `$1 ${row.gdpMusd}`);
-  // data_status values (only in the top data_status block; the first occurrences)
+  // data_status values (between data_status and start)
   const statusIdx = out.indexOf('\ndata_status:\n');
   const startIdx = out.indexOf('\nstart:\n');
   if (statusIdx < 0 || startIdx < 0) throw new Error(`${tag}: missing data_status/start blocks`);
   let block = out.slice(statusIdx, startIdx);
   block = block.replace(/^  population: \w+$/m, '  population: verified');
   block = block.replace(/^  gdp_musd: \w+$/m, '  gdp_musd: verified');
+  if (/^  indicators: \w+$/m.test(block)) block = block.replace(/^  indicators: \w+$/m, '  indicators: verified');
+  else block = `${block.trimEnd()}\n  indicators: verified\n`;
   out = out.slice(0, statusIdx) + block + out.slice(startIdx);
-  // sources: keep non-World-Bank/Census provenance, append verified API references
+  // indicators block before military
+  out = out.replace(/\n*indicators:\n(?:  [^\n]+\n)*\n*/g, '\n');
+  const indBlock = `\nindicators:\n${INDICATORS.map((i) => `  ${i.key}: ${packed[i.key]}`).join('\n')}\n`;
+  const milIdx = out.indexOf('\nmilitary:\n');
+  if (milIdx < 0) throw new Error(`${tag}: missing military block`);
+  out = out.slice(0, milIdx) + indBlock + out.slice(milIdx);
+  // sources: keep non-World-Bank/Census provenance, append verified World Bank API reference
   const parsed = parseSources(out);
   if (!parsed) throw new Error(`${tag}: missing sources block`);
   const kept = parsed.entries.filter((e) => !/World Bank|Rosstat|US Census Bureau/i.test(e.ref));
-  kept.push({ ref: SOURCE_REF_GDP(tag), status: 'verified' });
-  kept.push({ ref: SOURCE_REF_POP(tag), status: 'verified' });
+  kept.push({ ref: SOURCE_REF_INDICATORS(tag), status: 'verified' });
   return `${parsed.head}\nsources:\n${kept.map((e) => `  - ref: ${JSON.stringify(e.ref)}\n    status: ${e.status}`).join('\n')}\n`;
 }
 
@@ -112,7 +161,7 @@ async function main() {
   let snapshot;
   if (refresh) {
     snapshot = await refreshSnapshot();
-    console.log(`✓ refreshed World Bank snapshot (${Object.keys(snapshot.countries).length} countries, retrieved ${snapshot.retrieved})`);
+    console.log(`✓ refreshed World Bank snapshot (${Object.keys(snapshot.countries).length} countries × ${INDICATORS.length + 2} indicators)`);
   } else {
     snapshot = JSON.parse(await readFile(snapshotPath, 'utf8'));
   }
@@ -138,7 +187,7 @@ async function main() {
     }
     console.log(`✓ World Bank baseline matches snapshot for ${tags.length} countries`);
   } else {
-    console.log(`✓ updated World Bank baseline values/sources for ${tags.length} countries`);
+    console.log(`✓ updated World Bank baseline values/sources/indicators for ${tags.length} countries`);
   }
 }
 

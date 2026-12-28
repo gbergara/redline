@@ -18,6 +18,8 @@ data_status:
   research: estimated
   intelligence: estimated
   government: verified
+  indicators: verified
+
 start:
   population: 1262645000
   gdp_musd: 1223755
@@ -28,6 +30,20 @@ government:
   party_key: party.chn.communist
   ideology_key: ideology.state_socialism
   term_end: "2003-03-15"
+indicators:
+  gdp_per_capita_usd: 969
+  inflation_annual_bps: 35
+  unemployment_bps: 326
+  military_spend_bps_gdp: 182
+  armed_forces_personnel: 3910000
+  trade_openness_bps_gdp: 3901
+  electricity_access_bps: 9670
+  energy_use_kg_oe_pc: 898
+  urban_population_bps: 3643
+  internet_users_bps: 178
+  life_expectancy_centi_years: 7229
+  electricity_use_kwh_pc: 993
+
 military:
   doctrine_key: doctrine.deep_battle
   reserve_personnel: 800000
@@ -86,7 +102,5 @@ sources:
     status: projected
   - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
     status: verified
-  - ref: "World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.MKTP.CD?date=2000"
-    status: verified
-  - ref: "World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/SP.POP.TOTL?date=2000"
+  - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000"
     status: verified

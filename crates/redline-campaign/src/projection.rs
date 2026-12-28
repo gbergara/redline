@@ -118,6 +118,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
                 "tag": c.tag, "nameKey": c.name_key, "startDate": c.start_date,
                 "start": { "population": c.start.population, "gdpMusd": c.start.gdp_musd },
                 "government": { "leader": c.government.leader, "partyKey": c.government.party_key, "ideologyKey": c.government.ideology_key, "termEnd": c.government.term_end },
+                "indicators": c.indicators,
                 "dataStatus": c.data_status,
                 "sources": c.sources.iter().map(|s| json!({ "ref": s.r#ref, "status": s.status })).collect::<Vec<_>>(),
             })

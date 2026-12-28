@@ -47,6 +47,9 @@ export function EconomyPanel(props: { wide?: boolean } = {}) {
   const completed = Object.values(snap.state.constructions).filter((p) => p.tag === tag && p.status === 'complete');
   const building = Object.values(snap.state.constructions).filter((p) => p.tag === tag && p.status === 'building');
   const systems = proj.campaign?.countries?.[tag];
+  const meta = proj.campaign?.catalog?.countries?.find((x) => x.tag === tag);
+  const wb = meta?.indicators ?? {};
+  const hasHistory = Object.keys(wb).length > 0;
   const industrial = systems?.industrial;
   const gdpCents = Math.round(c.gdpMicro / 10_000);
   const taxRateDraft = corp + pop;
@@ -255,6 +258,27 @@ export function EconomyPanel(props: { wide?: boolean } = {}) {
           </button>
         </div>
       </section>
+
+      {hasHistory && (
+        <section className="econ-section" data-testid="econ-history">
+          <h3 className="econ-section-title">{t('ind.title')}</h3>
+          <div className="econ-history-grid">
+            <div><small>{t('ind.gdpPc')}</small><b>${num(wb.gdp_per_capita_usd)}</b></div>
+            <div><small>{t('ind.unemployment')}</small><b>{pct(wb.unemployment_bps)}</b></div>
+            <div><small>{t('ind.inflation')}</small><b>{pct(wb.inflation_annual_bps)}</b></div>
+            <div><small>{t('ind.militarySpend')}</small><b>{pct(wb.military_spend_bps_gdp)}</b></div>
+            <div><small>{t('ind.armedForces')}</small><b>{num(wb.armed_forces_personnel)}</b></div>
+            <div><small>{t('ind.tradeOpenness')}</small><b>{pct(wb.trade_openness_bps_gdp)}</b></div>
+            <div><small>{t('ind.electricityAccess')}</small><b>{pct(wb.electricity_access_bps)}</b></div>
+            <div><small>{t('ind.energyUse')}</small><b>{num(wb.energy_use_kg_oe_pc)}</b></div>
+            <div><small>{t('ind.electricityUse')}</small><b>{num(wb.electricity_use_kwh_pc)}</b></div>
+            <div><small>{t('ind.urban')}</small><b>{pct(wb.urban_population_bps)}</b></div>
+            <div><small>{t('ind.internet')}</small><b>{pct(wb.internet_users_bps)}</b></div>
+            <div><small>{t('ind.lifeExpectancy')}</small><b>{num(wb.life_expectancy_centi_years / 100, 1)}</b></div>
+          </div>
+          <p className="econ-note"><Icon name="info" size={12} /> {t('ind.source')}</p>
+        </section>
+      )}
 
       <section className="econ-section" data-testid="econ-inflation-ring">
         <h3 className="econ-section-title">{t('economy.inflationTitle')}</h3>

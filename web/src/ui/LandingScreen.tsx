@@ -18,7 +18,7 @@ import { Icon } from './icons';
 import { WorldPicker } from './WorldPicker';
 
 const GROUND = new Set(['mbt', 'ifv', 'spg', 'mlrs', 'sam', 'truck']);
-const DATA_FIELDS = ['borders', 'government', 'population', 'gdp', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+const DATA_FIELDS = ['borders', 'government', 'population', 'gdp', 'indicators', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
 
 function difficultyKey(rank: number): string {
   if (rank <= 0) return 'easy';
@@ -66,6 +66,8 @@ export function LandingScreen(props: {
   const units = Object.values(proj?.campaign?.map?.units ?? {}).filter((u) => u.tag === tag);
   const groundUnits = units.filter((u) => GROUND.has(u.kind));
   const industrial = systems?.industrial;
+  const wb = meta?.indicators ?? {};
+  const hasHistory = Object.keys(wb).length > 0;
   const latestSave = saves[0] ?? null;
 
   const q = query.trim().toLowerCase();
@@ -282,6 +284,23 @@ export function LandingScreen(props: {
                 </div>
 
                 <p className="landing-desc">{t(`landing.desc.${tag}`)}</p>
+
+                {hasHistory && (
+                  <div className="landing-history" data-testid="landing-history">
+                    <span className="landing-card-label">{t('ind.title')}</span>
+                    <div className="landing-history-grid">
+                      <div><small>{t('ind.gdpPc')}</small><b>${num(wb.gdp_per_capita_usd)}</b></div>
+                      <div><small>{t('ind.unemployment')}</small><b>{pct(wb.unemployment_bps)}</b></div>
+                      <div><small>{t('ind.inflation')}</small><b>{pct(wb.inflation_annual_bps)}</b></div>
+                      <div><small>{t('ind.militarySpend')}</small><b>{pct(wb.military_spend_bps_gdp)}</b></div>
+                      <div><small>{t('ind.armedForces')}</small><b>{num(wb.armed_forces_personnel)}</b></div>
+                      <div><small>{t('ind.lifeExpectancy')}</small><b>{num(wb.life_expectancy_centi_years / 100, 1)}</b></div>
+                      <div><small>{t('ind.electricityAccess')}</small><b>{pct(wb.electricity_access_bps)}</b></div>
+                      <div><small>{t('ind.internet')}</small><b>{pct(wb.internet_users_bps)}</b></div>
+                    </div>
+                    <p className="landing-hint">{t('ind.source')}</p>
+                  </div>
+                )}
 
                 <div className="landing-stat-grid">
                   <div data-testid="landing-stat-gdp"><small>{t('economy.gdp')}</small><b>{money(Math.round(selected.gdpMicro / 10_000), true)}</b></div>

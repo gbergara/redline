@@ -14,20 +14,20 @@ or roster and regenerate. Narrative coverage notes live in `docs/research/covera
 Statuses: `verified` (checked against a cited public source) · `estimated` (rounded public-data
 estimate) · `projected` (gameplay value chosen for balance) · `missing` (not modelled).
 
-| Country | borders | government | population | gdp | budget | inventory | formations | equipment_stats | designers | research | intelligence |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **USA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **RUS** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **CHN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **DEU** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **JPN** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **GBR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **FRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **IND** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **BRA** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **TUR** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **POL** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
-| **ZAF** | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| Country | borders | government | population | gdp | indicators | budget | inventory | formations | equipment_stats | designers | research | intelligence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **USA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **RUS** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **CHN** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **DEU** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **JPN** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **GBR** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **FRA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **IND** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **BRA** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **TUR** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **POL** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
+| **ZAF** | verified | verified | verified | verified | verified | projected | estimated | projected | estimated | estimated | estimated | estimated |
 
 ## 2 · Historical leaders on the scenario start date
 
@@ -63,8 +63,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/USA/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/USA/indicator?date=2000
 
 ### RUS — country.RUS
 
@@ -75,8 +74,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/RUS/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/RUS/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/RUS/indicator?date=2000
 
 ### CHN — country.CHN
 
@@ -87,8 +85,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/CHN/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000
 
 ### DEU — country.DEU
 
@@ -99,8 +96,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/DEU/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/DEU/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/DEU/indicator?date=2000
 
 ### JPN — country.JPN
 
@@ -111,8 +107,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/JPN/indicator?date=2000
 
 ### GBR — country.GBR
 
@@ -123,8 +118,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/GBR/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/GBR/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/GBR/indicator?date=2000
 
 ### FRA — country.FRA
 
@@ -135,8 +129,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/FRA/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/FRA/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/FRA/indicator?date=2000
 
 ### IND — country.IND
 
@@ -147,8 +140,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000
 
 ### BRA — country.BRA
 
@@ -159,8 +151,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/BRA/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/BRA/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/BRA/indicator?date=2000
 
 ### TUR — country.TUR
 
@@ -171,8 +162,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/TUR/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000
 
 ### POL — country.POL
 
@@ -183,8 +173,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/POL/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/POL/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/POL/indicator?date=2000
 
 ### ZAF — country.ZAF
 
@@ -195,8 +184,7 @@ original Redline fiction unless noted by the separate world-leader portrait set.
   - [verified] Natural Earth 1:50m (borders)
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [verified] Heads of state/government and ruling party as of 1 January 2000 (public record)
-  - [verified] World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/ZAF/indicator/NY.GDP.MKTP.CD?date=2000
-  - [verified] World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/ZAF/indicator/SP.POP.TOTL?date=2000
+  - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/ZAF/indicator?date=2000
 
 ## 4 · Coverage by domain
 

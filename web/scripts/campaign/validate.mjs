@@ -390,6 +390,14 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     }
     if (c.government?.leader && !characterIds.has(c.government.leader)) report(c.entry, `${c.id}: government.leader "${c.government.leader}" is not in the character roster`);
     if (c.government?.term_end && !isValidDate(c.government.term_end)) report(c.entry, `${c.id}: government.term_end is not a valid date`);
+    if (c.indicators !== undefined) {
+      const allowed = new Set(['gdp_per_capita_usd','inflation_annual_bps','unemployment_bps','military_spend_bps_gdp','armed_forces_personnel','trade_openness_bps_gdp','electricity_access_bps','energy_use_kg_oe_pc','urban_population_bps','internet_users_bps','life_expectancy_centi_years','electricity_use_kwh_pc']);
+      if (typeof c.indicators !== 'object' || Array.isArray(c.indicators)) report(c.entry, `${c.id}: indicators must be a mapping of integer values`);
+      else for (const [k, v] of Object.entries(c.indicators)) {
+        if (!allowed.has(k)) report(c.entry, `${c.id}: unknown indicator "${k}"`);
+        if (!isInt(v) || (v < 0 && k !== 'inflation_annual_bps')) report(c.entry, `${c.id}: indicator ${k} must be a non-negative integer (inflation may be negative)`);
+      }
+    }
     for (const t of c.military?.techs ?? []) requireRef(c.entry, c.id, 'military.techs', t, 'tech');
     for (const d of c.designers ?? []) {
       if (!requireRef(c.entry, c.id, 'designers', d, 'designer')) continue;
@@ -445,7 +453,7 @@ export function buildCoverage({ lists }) {
   // Coverage matrix: latest support per country & category, statuses counted from explicit data_status
   // and per-definition source.status values. Missing items are reported where a category has no
   // covered model for that country.
-  const cats = ['borders', 'government', 'population', 'gdp', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+  const cats = ['borders', 'government', 'population', 'gdp', 'indicators', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
   const rows = lists.countries.map((c) => {
     const ds = c.data_status ?? {};
     const models = lists.models.filter((m) => m.origin === c.tag).length;
@@ -456,6 +464,7 @@ export function buildCoverage({ lists }) {
         government: ds.government ?? 'missing',
         population: ds.population ?? 'missing',
         gdp: ds.gdp_musd ?? 'missing',
+        indicators: ds.indicators ?? 'missing',
         budget: ds.budget ?? 'missing',
         inventory: ds.inventory ?? 'missing',
         formations: ds.formations ?? 'missing',

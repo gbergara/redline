@@ -698,6 +698,8 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
         "designers",
         "research",
         "intelligence",
+        "government",
+        "indicators",
     ];
     assert_eq!(c.defs.countries.len(), 12);
     let projection = redline_campaign::projection::campaign_projection(&c, None);
@@ -726,6 +728,10 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
         assert!(country.agency.is_some(), "{tag}: agency");
         assert!(!country.inventory.stockpile.is_empty(), "{tag}: inventory");
         assert!(!country.sources.is_empty(), "{tag}: sources");
+        assert!(
+            country.indicators.len() >= 12,
+            "{tag}: World Bank indicators"
+        );
         for key in required_status {
             let status = country
                 .data_status

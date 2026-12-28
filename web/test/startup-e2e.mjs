@@ -87,6 +87,8 @@ try {
   let detail = await page.locator('[data-testid="landing-country-detail"]').innerText();
   check((await page.getAttribute('[data-testid="landing-country-detail"]', 'data-tag')) === 'DEU', '2 · clicking a country selects it');
   check(detail.includes('Gerhard Schröder') && detail.includes('Social Democratic Party (SPD)'), '2 · dossier shows the historical leader and ruling party');
+  const histText = await page.locator('[data-testid="landing-history"]').innerText();
+  check(histText.includes('World Bank') && /unemployment/i.test(histText) && /\d/.test(histText), '2 · dossier shows verified World Bank 2000 historical indicators');
   check(await page.locator('[data-testid="landing-data-government"]').getAttribute('data-status') === 'verified', '2 · dossier labels verified government provenance');
   await page.click('[data-testid="landing-sources-toggle"]');
   check(await page.locator('[data-testid="landing-sources"] li').count() >= 3, '2 · dossier lists source references with confidence labels');
@@ -115,6 +117,8 @@ try {
   await page.waitForSelector('[data-testid="national-center"]');
   await page.waitForSelector('[data-testid="economy-panel"]');
   check((await page.locator('[data-testid="national-nav-economy"]').getAttribute('aria-pressed')) === 'true', '4 · National Command opens on the Economy screen');
+  const econHist = await page.locator('[data-testid="econ-history"]').innerText();
+  check(econHist.includes('World Bank') && /trade openness/i.test(econHist), '4 · Economy screen exposes the historical World Bank baseline');
   const setRange = async (id, v) => page.evaluate(({ id, v }) => {
     const el = document.querySelector(`[data-testid="${id}"]`);
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;

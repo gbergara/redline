@@ -18,6 +18,8 @@ data_status:
   research: estimated
   intelligence: estimated
   government: verified
+  indicators: verified
+
 start:
   population: 1057922733
   gdp_musd: 468396
@@ -28,6 +30,20 @@ government:
   party_key: party.ind.bjp
   ideology_key: ideology.national_conservatism
   term_end: "2004-05-22"
+indicators:
+  gdp_per_capita_usd: 443
+  inflation_annual_bps: 401
+  unemployment_bps: 759
+  military_spend_bps_gdp: 295
+  armed_forces_personnel: 2372000
+  trade_openness_bps_gdp: 2690
+  electricity_access_bps: 6030
+  energy_use_kg_oe_pc: 395
+  urban_population_bps: 2765
+  internet_users_bps: 53
+  life_expectancy_centi_years: 6275
+  electricity_use_kwh_pc: 385
+
 military:
   doctrine_key: doctrine.continental
   reserve_personnel: 500000
@@ -87,7 +103,5 @@ sources:
     status: projected
   - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
     status: verified
-  - ref: "World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/IND/indicator/NY.GDP.MKTP.CD?date=2000"
-    status: verified
-  - ref: "World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/IND/indicator/SP.POP.TOTL?date=2000"
+  - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000"
     status: verified

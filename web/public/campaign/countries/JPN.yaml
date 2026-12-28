@@ -18,6 +18,8 @@ data_status:
   research: estimated
   intelligence: estimated
   government: verified
+  indicators: verified
+
 start:
   population: 126843000
   gdp_musd: 5042382
@@ -28,6 +30,20 @@ government:
   party_key: party.jpn.ldp
   ideology_key: ideology.conservatism
   term_end: "2000-04-05"
+indicators:
+  gdp_per_capita_usd: 39753
+  inflation_annual_bps: -68
+  unemployment_bps: 475
+  military_spend_bps_gdp: 90
+  armed_forces_personnel: 248700
+  trade_openness_bps_gdp: 1928
+  electricity_access_bps: 10000
+  energy_use_kg_oe_pc: 4067
+  urban_population_bps: 7861
+  internet_users_bps: 2999
+  life_expectancy_centi_years: 8108
+  electricity_use_kwh_pc: 8048
+
 military:
   doctrine_key: doctrine.defensive
   reserve_personnel: 45000
@@ -87,7 +103,5 @@ sources:
     status: projected
   - ref: "Heads of state/government and ruling party as of 1 January 2000 (public record)"
     status: verified
-  - ref: "World Bank API NY.GDP.MKTP.CD (GDP, current US$), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/NY.GDP.MKTP.CD?date=2000"
-    status: verified
-  - ref: "World Bank API SP.POP.TOTL (population, total), 2000 — https://api.worldbank.org/v2/country/JPN/indicator/SP.POP.TOTL?date=2000"
+  - ref: "World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/JPN/indicator?date=2000"
     status: verified
