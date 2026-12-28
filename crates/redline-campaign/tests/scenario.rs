@@ -1156,6 +1156,125 @@ fn ai_designers_produce_and_sell_surplus_offers() {
     assert_eq!(run(), run());
 }
 
+/// Roadmap #25: when a technology unlocks better modules for an existing AI design, the AI
+/// creates a new revision, retires the old one (produced models stay in service) and switches
+/// production to the upgraded revision.
+#[test]
+fn ai_upgrades_designs_when_technologies_unlock() {
+    let mut c = new_campaign(33);
+    let ai = all_tags(&c);
+    let wf = facts(&c);
+    let mut first_rev1: Option<String> = None;
+    let mut saw_upgrade = false;
+    for _ in 0..6 {
+        let from = c.state.last_tick;
+        advance_days(&mut c.state, &c.defs, from, from + 25, &wf, &ai);
+        if first_rev1.is_none() {
+            first_rev1 = c
+                .state
+                .designs
+                .values()
+                .find(|d| d.tag == "RUS" && d.rev == 1)
+                .map(|d| d.id.clone());
+        }
+        if c.state
+            .designs
+            .values()
+            .any(|d| d.tag == "RUS" && d.rev >= 2)
+        {
+            saw_upgrade = true;
+            break;
+        }
+    }
+    assert!(
+        saw_upgrade,
+        "RUS AI must upgrade after tech unlock: {:?}",
+        c.state
+            .designs
+            .values()
+            .map(|d| (
+                d.tag.clone(),
+                d.label.clone(),
+                d.rev,
+                d.status.clone(),
+                d.produced
+            ))
+            .collect::<Vec<_>>()
+    );
+    let r1_id = first_rev1.expect("RUS rev 1 exists");
+    let old = c.state.designs[&r1_id].clone();
+    let new = c
+        .state
+        .designs
+        .values()
+        .filter(|d| d.tag == "RUS")
+        .max_by_key(|d| d.rev)
+        .cloned()
+        .unwrap();
+    assert_eq!(new.rev, 2);
+    assert_eq!(old.status, "retired", "superseded revision is retired");
+    assert_eq!(new.base_design_id.as_deref(), Some(old.id.as_str()));
+    assert_ne!(new.modules, old.modules);
+    assert!(
+        new.modules
+            .values()
+            .any(|m| m == "module.heli.sensors.longbow")
+            || new
+                .modules
+                .values()
+                .any(|m| m == "module.heli.weapons.hellfire_ii"),
+        "new unlocked modules fitted: {:?}",
+        new.modules
+    );
+    assert!(new.stats.cost_cents >= old.stats.cost_cents);
+    // Production switches to the new revision while the old produced models remain recorded.
+    let from = c.state.last_tick;
+    advance_days(&mut c.state, &c.defs, from, from + 45, &wf, &ai);
+    let old2 = c.state.designs[&r1_id].clone();
+    let new2 = c
+        .state
+        .designs
+        .values()
+        .filter(|d| d.tag == "RUS")
+        .max_by_key(|d| d.rev)
+        .cloned()
+        .unwrap();
+    assert!(
+        old2.produced >= 1 && old2.status == "retired",
+        "old revision keeps its produced models"
+    );
+    assert!(
+        new2.produced >= 1 && new2.status == "production",
+        "upgraded revision enters production"
+    );
+    let has_active_new_line = c
+        .state
+        .lines
+        .values()
+        .any(|l| l.design_id == new2.id && l.active);
+    let has_active_old_line = c
+        .state
+        .lines
+        .values()
+        .any(|l| l.design_id == r1_id && l.active);
+    assert!(
+        has_active_new_line && !has_active_old_line,
+        "production line moved to the upgraded design"
+    );
+    // Determinism across an identical 195-day AI-only run.
+    let run = || {
+        let mut c2 = new_campaign(33);
+        let ai2 = all_tags(&c2);
+        let f2 = facts(&c2);
+        for _ in 0..6 {
+            let f = c2.state.last_tick;
+            advance_days(&mut c2.state, &c2.defs, f, f + 25, &f2, &ai2);
+        }
+        c2.state_json()
+    };
+    assert_eq!(run(), run());
+}
+
 /// Editing the data pack (as YAML would be edited) changes results with no Rust change.
 #[test]
 fn editing_pack_data_changes_the_game_without_code_changes() {

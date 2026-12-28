@@ -2,14 +2,17 @@
 //! shortages through the market, prototype production and national decisions. Runs in Rust for
 //! every non-player country; in an AI-only run every country takes these decisions.
 
-use crate::defs::{Definitions, ExportPolicy, OfferDef, date_at};
-use crate::design::{CreateDesignInput, active_design_count, compute_design_stats, create_design};
+use crate::defs::{Definitions, ExportPolicy, ModuleDef, OfferDef, PlatformDef, date_at};
+use crate::design::{
+    CreateDesignInput, active_design_count, compute_design_stats, create_design, retire_design,
+    upgrade_design,
+};
 use crate::engine::dispatch_value;
 use crate::events::{decision_block_reason, eligible_events, resolve_event};
 use crate::force::{formation_readiness, pending_deliveries};
 use crate::intel::{WorldFacts, recruit_agent, start_mission, start_research};
 use crate::market::{all_offers, is_embargoed, offer_committed, offer_remaining};
-use crate::state::{CampaignState, apply_bps, roll_text};
+use crate::state::{CampaignState, CountryLedger, apply_bps, roll_text};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -209,6 +212,62 @@ fn ai_procurement(state: &mut CampaignState, defs: &Definitions, tag: &str, tick
     }
 }
 
+/// Heuristic module value used by AI design choice: positive stat effects are worth 10 points
+/// per unit; cost/upkeep/build percentages are penalised. Deterministic tie-break by module id.
+fn module_score(m: &ModuleDef) -> i64 {
+    let mut score: i64 = 0;
+    for (k, v) in &m.effects {
+        match k.as_str() {
+            "cost_pct" => score -= v * 8 / 10,
+            "upkeep_pct" => score -= v * 4 / 10,
+            "build_pct" => score -= v * 4 / 10,
+            _ => score += v * 10,
+        }
+    }
+    score
+}
+
+/// Best unlocked, in-date module for every slot of a platform (at most one module per slot).
+fn best_modules(
+    defs: &Definitions,
+    ledger: &CountryLedger,
+    platform: &PlatformDef,
+    today: &str,
+) -> BTreeMap<String, String> {
+    let mut out: BTreeMap<String, String> = BTreeMap::new();
+    for slot in &platform.slots {
+        let mut best: Option<(i64, &String)> = None;
+        for mid in &platform.allowed_modules {
+            let Some(m) = defs.modules.get(mid) else {
+                continue;
+            };
+            if &m.slot != slot {
+                continue;
+            }
+            if let Some(t) = &m.requires_tech {
+                if !ledger.techs.contains(t) {
+                    continue;
+                }
+            }
+            if today < m.available_from.as_str() {
+                continue;
+            }
+            let score = module_score(m);
+            if best
+                .as_ref()
+                .map(|(s, id)| score > *s || (score == *s && mid < *id))
+                .unwrap_or(true)
+            {
+                best = Some((score, mid));
+            }
+        }
+        if let Some((_, id)) = best {
+            out.insert(slot.clone(), id.clone());
+        }
+    }
+    out
+}
+
 /// AI designers: prototype one named variant when the country can afford it, preferring a
 /// designer whose category matches a live equipment shortage (then the cheapest affordable
 /// platform). Modules are chosen deterministically from the slots that are unlocked and in date.
@@ -216,7 +275,71 @@ fn ai_designers(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: 
     let Some(ledger) = state.ledger.get(tag).cloned() else {
         return;
     };
-    if state.designs.values().any(|d| d.tag == tag) {
+    let today = date_at(defs, tick);
+    // Existing design: upgrade it when newly unlocked / in-date modules improve the score. The
+    // previous revision is retired (its produced models stay in service) and production switches
+    // to the new revision on the next AI production pass.
+    let active: Vec<crate::state::DesignRec> = state
+        .designs
+        .values()
+        .filter(|d| d.tag == tag && d.status != "retired")
+        .cloned()
+        .collect();
+    if let Some(current) = active.iter().max_by_key(|d| (d.rev, d.id.clone())) {
+        let Some(platform) = defs.platforms.get(&current.platform_id) else {
+            return;
+        };
+        let best = best_modules(defs, &ledger, platform, &today);
+        let cur_score: i64 = current
+            .modules
+            .values()
+            .filter_map(|id| defs.modules.get(id))
+            .map(module_score)
+            .sum();
+        let new_score: i64 = best
+            .values()
+            .filter_map(|id| defs.modules.get(id))
+            .map(module_score)
+            .sum();
+        if best == current.modules || new_score <= cur_score {
+            return;
+        }
+        let Some(designer) = defs.designers.get(&current.designer_id) else {
+            return;
+        };
+        if active_design_count(state, &designer.id) as i64 >= designer.capacity {
+            return;
+        }
+        let stats = compute_design_stats(defs, platform, &best);
+        if ledger.budget_cents < stats.cost_cents.saturating_mul(2) {
+            return;
+        }
+        let label = format!(
+            "{} AI r{}",
+            platform
+                .id
+                .trim_start_matches("platform.")
+                .to_ascii_uppercase(),
+            current.rev + 1
+        );
+        if let Ok(new_id) = upgrade_design(
+            state,
+            defs,
+            tag,
+            &current.id,
+            Some(best),
+            BTreeMap::new(),
+            Some(label),
+            tick,
+        ) {
+            let _ = retire_design(state, tag, &current.id);
+            state.push_log(
+                tick,
+                Some(tag),
+                "design.upgraded",
+                &[("from", current.id.clone()), ("to", new_id)],
+            );
+        }
         return;
     }
     let mut wanted: Vec<String> = Vec::new();
@@ -230,8 +353,7 @@ fn ai_designers(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: 
     }
     wanted.sort();
     wanted.dedup();
-    let today = date_at(defs, tick);
-    let mut platforms: Vec<&crate::defs::PlatformDef> = Vec::new();
+    let mut platforms: Vec<&PlatformDef> = Vec::new();
     for d in defs.designers.values() {
         if !ledger.designers.contains(&d.id) {
             continue;
@@ -260,27 +382,7 @@ fn ai_designers(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: 
         (want, cost, p.id.clone())
     });
     for p in platforms {
-        let mut modules: BTreeMap<String, String> = BTreeMap::new();
-        for slot in &p.slots {
-            for mid in &p.allowed_modules {
-                let Some(m) = defs.modules.get(mid) else {
-                    continue;
-                };
-                if &m.slot != slot {
-                    continue;
-                }
-                if let Some(t) = &m.requires_tech {
-                    if !ledger.techs.contains(t) {
-                        continue;
-                    }
-                }
-                if today.as_str() < m.available_from.as_str() {
-                    continue;
-                }
-                modules.insert(slot.clone(), m.id.clone());
-                break;
-            }
-        }
+        let modules = best_modules(defs, &ledger, p, &today);
         let stats = compute_design_stats(defs, p, &modules);
         if ledger.budget_cents < stats.cost_cents.saturating_mul(2) {
             continue;

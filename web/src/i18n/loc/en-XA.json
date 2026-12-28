@@ -1424,6 +1424,7 @@
   "sys.log.decision.used": "Deeciisiioon eenaacteed: {decision}",
   "sys.log.design.prototyped": "Deesiign {label} prootootypeed",
   "sys.log.design.retired": "Deesiign {id} reetiireed",
+  "sys.log.design.upgraded": "Deesiign uupgraadeed: {from} → {to}",
   "sys.log.event.resolved": "Diispaatch {event} reesoolveed: {choice}",
   "sys.log.formation.created": "Foormaatiioon {id} creeaateed",
   "sys.log.formation.refitted": "Foormaatiioon {id} reefiitteed: {qty} × {model}",

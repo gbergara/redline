@@ -1424,6 +1424,7 @@
   "sys.log.decision.used": "Decision enacted: {decision}",
   "sys.log.design.prototyped": "Design {label} prototyped",
   "sys.log.design.retired": "Design {id} retired",
+  "sys.log.design.upgraded": "Design upgraded: {from} → {to}",
   "sys.log.event.resolved": "Dispatch {event} resolved: {choice}",
   "sys.log.formation.created": "Formation {id} created",
   "sys.log.formation.refitted": "Formation {id} refitted: {qty} × {model}",
