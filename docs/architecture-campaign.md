@@ -70,7 +70,13 @@ It exists because the boundary is a design decision, not an accident.
   cost and resets efficiency to at most 60%.
 - Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile).
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
-  counterintelligence sweeps, report creation as an estimate band.
+  counterintelligence sweeps, report creation as an estimate band. Missions include gathering
+  (economy/military/diplomacy), network building, infiltration (persistent network + moles),
+  sabotage (target stockpile and line efficiency), propaganda (engine stability shock plus
+  readiness penalty), passive collection (two reports) and counterintelligence (security, burning
+  compromised agents, removing foreign moles). Agency upgrades complete after their campaign days
+  and compromised agents can be turned into double agents; secret reports stay in the agency
+  archive with age-decayed reliability.
 - AI pass per non-player country: research, agent recruitment/tasking, event resolution,
   designer prototyping (issue #9: cheapest unlocked platform in a shortage category), weekly
   production, surplus equipment listing as dynamic market offers, procurement of shortages
@@ -116,6 +122,22 @@ It exists because the boundary is a design decision, not an accident.
   `forecastUnitsPerWeek` and `forecastCostCents`; AI production checks remaining capacity before
   starting a line. Legacy lines without `efficiencyBps` load at 100% (serde default; no state
   version bump).
+- **Intelligence depth (issue #11).** The model adds four missions: infiltration (network gain
+  `12 + skill × 3 + roll % 5` and a placed mole up to 3 per target, each mole +5 effective network
+  for chance/confidence), sabotage (`3 + skill + roll % 4` stockpile units removed and active
+  target line efficiency −30 percentage points, floor 10%), propaganda (pending engine stability
+  shock `-(300 + skill × 100)` bps applied via the existing `SetStability` command on the next tick
+  boundary, plus a `-(6 + skill × 2)` readiness modifier for 14 days as the war-support hit) and
+  passive collection (economy + military reports at confidence −5). Agency upgrades have three
+  levels (800M / 1.6B / 2.6B cents, 30 / 45 / 60 days, cumulative +400 / +800 / +1 200 bps mission
+  success, +8 security per level, +2 counterintelligence sweep gain per level); upgrades are
+  projected with level/ends-tick/next cost/bonus. Compromised agents can be turned into double
+  agents for 100M cents (idle, +800 bps success, exposure × 0.60 on future missions). A successful
+  counterintelligence sweep detects and removes one foreign mole in the agency's own country.
+  Reports remain an 80-entry archive per agency with age-decayed reliability and target/confidence/
+  age filtering in Intel; foreign AI agencies can target the player with propaganda/sabotage after
+  the opening months (tick ≥ 45). A dedicated engine war-support delta command remains future work;
+  currently the war-support effect is represented by a temporary target readiness penalty.
 - **Research has no points economy beyond one day per day** (no minister/speed modifiers yet).
 - **No campaign state in localStorage.** Armies/units/orders (C3a), plans, construction,
   dispatches and appointments (C3b) all live in the sealed `RLC1` snapshot. Legacy
@@ -198,7 +220,8 @@ panel; the editor focuses the axis immediately on entry.
 | C3d | Per-revision design models (`design:<id>`) derived from design revisions, registered in the catalog and resolved by stockpiles, formations, market contracts/deliveries, refits and readiness; unmodified revisions still produce YAML base models | No state version bump: models are derived from existing `designs`; existing stockpiles/formations stay valid as base models | **Done (#7)** |
 | C3e | Design-export market: targeted `design_offers`, `list_design_offer`, escrow/shipment/cancellation/embargo reuse without seller stock reservation, delivery builds the revision model in the buyer's reserve; AI buyer and surplus-seller evaluation | No state version bump: additive `design_offers` map and `design_export` contract flag with serde defaults (old saves load with no exports) | **Done (#8)** |
 | C3g | Production depth (issue #10): country industrial capacity from economy + completed factories/supply hubs, proportional capacity allocation across active lines, efficiency ramp from 40% to 100% per weekly batch, line conversion cost/efficiency reset, projection `industrial` + per-line efficiency/forecast, UI capacity/efficiency/forecast/conversion, AI capacity check | No state version bump: additive `LineRec.efficiency_bps` with serde default 10 000 (old lines load at full efficiency); capacity is derived from existing pack GDP + construction records | **Done (#10)** |
-| C4 | Later-year packs/overlays, research/intel depth | State version bump with migration | Planned |
+| C3h | Intelligence depth (issue #11): four new missions (infiltration/moles, sabotage, propaganda, passive collection), agency upgrades (budget + days), turn compromised agents into double agents, foreign moles detected by counterintelligence sweeps, pending stability effects applied to the engine through `SetStability`, filterable archive + agent history + mission progress UI, foreign AI operations against the player | Additive `AgencyState` fields (`upgradeLevel`, `upgradeEndsTick`, `moles`), `IntelAgent.doubleAgent` and `CampaignState.pendingWorldEffects` all serde-default (old saves load cleanly, no state-version bump); no engine rule change | **Done (#11)** |
+| C4 | Later-year packs/overlays, research depth | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 
 State version rule: `CampaignState.version` is checked on restore; unknown versions are rejected

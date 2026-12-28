@@ -284,7 +284,13 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
     }).collect();
     let intel: Map<String, Value> = st.intel.iter().map(|(id, a)| (id.clone(), json!({
         "id": a.id, "tag": a.tag, "fundingLevel": a.funding_level, "security": a.security,
-        "agents": a.agents.iter().map(|g| json!({ "id": g.id, "code": g.code, "skill": g.skill, "status": g.status, "missionId": g.mission_id })).collect::<Vec<_>>(),
+        "upgradeLevel": a.upgrade_level,
+        "upgradeEndsTick": a.upgrade_ends_tick,
+        "nextUpgradeCostCents": crate::intel::upgrade_cost_cents(a.upgrade_level),
+        "nextUpgradeDays": crate::intel::upgrade_days(a.upgrade_level),
+        "upgradeBonusBps": crate::intel::upgrade_bonus_bps(a.upgrade_level),
+        "moles": a.moles,
+        "agents": a.agents.iter().map(|g| json!({ "id": g.id, "code": g.code, "skill": g.skill, "status": g.status, "missionId": g.mission_id, "doubleAgent": g.double_agent })).collect::<Vec<_>>(),
         "networks": a.networks,
         "missions": a.missions.iter().map(|m| json!({
             "id": m.id, "missionId": m.mission_id, "agentId": m.agent_id, "targetTag": m.target_tag,

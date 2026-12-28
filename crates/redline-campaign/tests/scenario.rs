@@ -66,6 +66,58 @@ fn assigned(c: &Campaign, tag: &str, formation: &str, category: &str) -> i64 {
         .unwrap_or(0)
 }
 
+/// Test helper: start a mission and advance days until it resolves successfully (retrying on a
+/// deterministic failure). Tests set agency security high so exposure/capture cannot fire.
+fn run_mission_success(
+    c: &mut Campaign,
+    ai: &[String],
+    tag: &str,
+    mission: &str,
+    agent: &str,
+    target: Option<&str>,
+) {
+    let aid = c
+        .state
+        .ledger
+        .get(tag)
+        .and_then(|l| l.agency_id.clone())
+        .expect("agency");
+    for _ in 0..6 {
+        let tick = c.state.last_tick;
+        let task = dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_mission",
+            &json!({ "tag": tag, "mission": mission, "agent": agent, "target": target }),
+            tick,
+        )
+        .expect("mission starts")["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let end = c.state.intel[&aid]
+            .missions
+            .iter()
+            .rev()
+            .find(|m| m.id == task)
+            .unwrap()
+            .end_tick;
+        let f = facts(c);
+        advance_days(&mut c.state, &c.defs, tick, end, &f, ai);
+        let outcome = c.state.intel[&aid]
+            .missions
+            .iter()
+            .find(|m| m.id == task)
+            .unwrap()
+            .outcome
+            .clone();
+        if outcome.as_deref() == Some("success") {
+            return;
+        }
+    }
+    panic!("mission {mission} did not succeed in six attempts");
+}
+
 /// The synthetic scenario from the brief: a formation requiring 30 vehicles with 20 assigned and
 /// none in reserve; buy 10 from a seller holding 15; six arrive first; save/reload; four arrive.
 #[test]
@@ -1375,6 +1427,7 @@ fn intelligence_reports_narrow_with_better_intel_and_decay_with_age() {
             skill: 3,
             status: "idle".into(),
             mission_id: None,
+            double_agent: false,
         });
     }
     let b0 = budget(&c, "USA");
@@ -2231,6 +2284,373 @@ fn ai_designers_produce_and_sell_surplus_offers() {
         c2.state_json()
     };
     assert_eq!(run(), run());
+}
+
+/// Issue #11: mission effects observable in state — infiltration (persistent network + mole),
+/// passive collection (two-domain archive), sabotage (stockpile + production efficiency),
+/// propaganda (readiness penalty + pending engine stability shock), foreign infiltration and
+/// counterintelligence mole detection, plus archive retention with reliability decay.
+#[test]
+fn intel_depth_missions_effects_archive_and_foreign_ops() {
+    let mut c = new_campaign(29);
+    let ai = no_ai();
+    let usa_aid = c.state.ledger["USA"].agency_id.clone().unwrap();
+    let rus_aid = c.state.ledger["RUS"].agency_id.clone().unwrap();
+    {
+        let a = c.state.intel.get_mut(&usa_aid).unwrap();
+        a.funding_level = 3;
+        a.security = 10_000;
+        a.networks.insert("RUS".into(), 60);
+    }
+    let usa_agent = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "recruit_agent",
+        &json!({ "tag": "USA" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    c.state.intel.get_mut(&usa_aid).unwrap().agents[0].skill = 3;
+
+    // Infiltration: persistent network gain + one placed mole.
+    run_mission_success(
+        &mut c,
+        &ai,
+        "USA",
+        "mission.infiltration",
+        &usa_agent,
+        Some("RUS"),
+    );
+    {
+        let a = c.state.intel[&usa_aid].clone();
+        assert!(
+            a.networks["RUS"] > 60,
+            "infiltration raises network: {:?}",
+            a.networks
+        );
+        assert_eq!(a.moles.get("RUS").copied(), Some(1));
+    }
+
+    // Passive collection: two reports (economy + military) in the archive.
+    let reports_before = c.state.intel[&usa_aid].reports.len();
+    run_mission_success(
+        &mut c,
+        &ai,
+        "USA",
+        "mission.collection.passive",
+        &usa_agent,
+        Some("RUS"),
+    );
+    let reports_after = c.state.intel[&usa_aid].reports.len();
+    assert_eq!(reports_after, reports_before + 2);
+    let archived_id = c.state.intel[&usa_aid].reports[reports_before].id.clone();
+    let new_domains: Vec<&str> = c.state.intel[&usa_aid].reports[reports_before..]
+        .iter()
+        .map(|r| r.domain.as_str())
+        .collect();
+    assert!(new_domains.contains(&"economy") && new_domains.contains(&"military"));
+
+    // Sabotage: target stockpile shrinks and active line efficiency drops by 30 points.
+    let rus_design = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_design",
+        &json!({
+            "tag": "RUS", "designer": "designer.rus.uvz", "platform": "platform.t90",
+            "modules": {}, "label": "Sabotage Target",
+        }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let rus_line = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_production",
+        &json!({ "tag": "RUS", "design": rus_design, "rate": 1 }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    {
+        let l = c.state.lines.get_mut(&rus_line).unwrap();
+        l.started_tick = 10_000;
+        l.efficiency_bps = 10_000;
+    }
+    let stock_before: i64 = c.state.ledger["RUS"].stockpile.values().sum();
+    run_mission_success(
+        &mut c,
+        &ai,
+        "USA",
+        "mission.sabotage",
+        &usa_agent,
+        Some("RUS"),
+    );
+    let stock_after: i64 = c.state.ledger["RUS"].stockpile.values().sum();
+    assert!(
+        stock_after < stock_before,
+        "sabotage damages reserve stockpile"
+    );
+    assert_eq!(c.state.lines[&rus_line].efficiency_bps, 7_000);
+
+    // Propaganda: temporary readiness penalty on the target + pending stability shock.
+    run_mission_success(
+        &mut c,
+        &ai,
+        "USA",
+        "mission.propaganda",
+        &usa_agent,
+        Some("RUS"),
+    );
+    assert!(
+        c.state.ledger["RUS"]
+            .modifiers
+            .iter()
+            .any(|m| m.key == "readiness_bonus" && m.value < 0 && m.until_tick > c.state.last_tick)
+    );
+    assert!(
+        c.state
+            .pending_world_effects
+            .iter()
+            .any(|e| e.tag == "RUS" && e.stability_delta_bps < 0)
+    );
+    let p = campaign_projection(&c, None);
+    let r_row = p["intel"][&usa_aid]["reports"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == archived_id.as_str())
+        .expect("archive keeps the earlier report");
+    assert!(r_row["ageDays"].as_i64().unwrap() > 0);
+    assert!(r_row["reliability"].as_i64().unwrap() < r_row["confidence"].as_i64().unwrap());
+    assert_eq!(p["intel"][&usa_aid]["moles"]["RUS"], 1);
+
+    // Foreign agency (RUS) infiltrates the player (USA) and places a mole; a USA sweep removes it.
+    {
+        let a = c.state.intel.get_mut(&rus_aid).unwrap();
+        a.funding_level = 3;
+        a.security = 10_000;
+        a.networks.insert("USA".into(), 60);
+    }
+    let now_tick = c.state.last_tick;
+    let rus_agent = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "recruit_agent",
+        &json!({ "tag": "RUS" }),
+        now_tick,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    c.state.intel.get_mut(&rus_aid).unwrap().agents[0].skill = 3;
+    run_mission_success(
+        &mut c,
+        &ai,
+        "RUS",
+        "mission.infiltration",
+        &rus_agent,
+        Some("USA"),
+    );
+    assert_eq!(c.state.intel[&rus_aid].moles.get("USA").copied(), Some(1));
+    run_mission_success(
+        &mut c,
+        &ai,
+        "USA",
+        "mission.counterintel.sweep",
+        &usa_agent,
+        None,
+    );
+    assert_eq!(
+        c.state.intel[&rus_aid]
+            .moles
+            .get("USA")
+            .copied()
+            .unwrap_or(0),
+        0,
+        "counterintelligence sweep exposes and removes a foreign mole"
+    );
+}
+
+/// Issue #11: agency upgrades cost budget and campaign days; compromised agents can be turned
+/// into double agents with lower exposure and higher success.
+#[test]
+fn intel_depth_upgrade_agency_and_turn_double_agent() {
+    let mut c = new_campaign(31);
+    let ai = no_ai();
+    let usa_aid = c.state.ledger["USA"].agency_id.clone().unwrap();
+    let initial_security = c.state.intel[&usa_aid].security;
+    let budget0 = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "upgrade_agency",
+        &json!({ "tag": "USA" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        c.state.intel[&usa_aid].upgrade_ends_tick,
+        Some(redline_campaign::intel::AGENCY_UPGRADE_DAYS[0])
+    );
+    assert_eq!(
+        budget(&c, "USA"),
+        budget0 - redline_campaign::intel::AGENCY_UPGRADE_COSTS[0]
+    );
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "upgrade_agency",
+        &json!({ "tag": "USA" }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(again.code, "intel.upgrade_in_progress");
+    let p0 = campaign_projection(&c, None);
+    assert_eq!(p0["intel"][&usa_aid]["upgradeLevel"], 0);
+    assert_eq!(
+        p0["intel"][&usa_aid]["nextUpgradeCostCents"],
+        redline_campaign::intel::AGENCY_UPGRADE_COSTS[0]
+    );
+    tick_day(&mut c, 30, &ai);
+    let a = c.state.intel[&usa_aid].clone();
+    assert_eq!(a.upgrade_level, 1);
+    assert_eq!(a.upgrade_ends_tick, None);
+    assert_eq!(a.security, initial_security + 8);
+    let p1 = campaign_projection(&c, None);
+    assert_eq!(p1["intel"][&usa_aid]["upgradeLevel"], 1);
+    assert_eq!(p1["intel"][&usa_aid]["upgradeBonusBps"], 400);
+    assert_eq!(
+        p1["intel"][&usa_aid]["nextUpgradeCostCents"],
+        redline_campaign::intel::AGENCY_UPGRADE_COSTS[1]
+    );
+
+    // Turn a compromised agent into a double agent (budget cost, lower exposure).
+    let tick = c.state.last_tick;
+    let agent_id = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "recruit_agent",
+        &json!({ "tag": "USA" }),
+        tick,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    {
+        let a = c.state.intel.get_mut(&usa_aid).unwrap();
+        let agent = a.agents.iter_mut().find(|x| x.id == agent_id).unwrap();
+        agent.status = "compromised".into();
+        agent.skill = 3;
+        a.security = 10_000;
+        a.networks.insert("RUS".into(), 50);
+    }
+    let not_bad = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "turn_double_agent",
+        &json!({ "tag": "USA", "agent": "agent.missing" }),
+        tick,
+    )
+    .unwrap_err();
+    assert_eq!(not_bad.code, "intel.unknown_agent");
+    let budget_before = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "turn_double_agent",
+        &json!({ "tag": "USA", "agent": agent_id }),
+        tick,
+    )
+    .unwrap();
+    let agent = c.state.intel[&usa_aid]
+        .agents
+        .iter()
+        .find(|x| x.id == agent_id)
+        .unwrap();
+    assert_eq!(agent.status, "idle");
+    assert!(agent.double_agent);
+    assert_eq!(
+        budget(&c, "USA"),
+        budget_before - redline_campaign::intel::DOUBLE_AGENT_COST_CENTS
+    );
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "turn_double_agent",
+        &json!({ "tag": "USA", "agent": agent_id }),
+        tick,
+    )
+    .unwrap_err();
+    assert_eq!(again.code, "intel.not_compromised");
+
+    // A double agent's next mission has reduced exposure and is projected with doubleAgent=true.
+    let task = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_mission",
+        &json!({
+            "tag": "USA", "mission": "mission.network.build",
+            "agent": agent_id, "target": "RUS"
+        }),
+        tick,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let target_security = c.state.ledger["RUS"]
+        .agency_id
+        .as_ref()
+        .and_then(|id| c.state.intel.get(id))
+        .map(|a| a.security)
+        .unwrap_or(0);
+    let base_exposure = 1_000 + target_security / 2;
+    let expected = redline_campaign::state::apply_bps(
+        base_exposure,
+        redline_campaign::intel::DOUBLE_AGENT_EXPOSURE_BPS,
+    );
+    let mission = c.state.intel[&usa_aid]
+        .missions
+        .iter()
+        .find(|m| m.id == task)
+        .unwrap();
+    assert_eq!(mission.exposure_bps, expected);
+    let p2 = campaign_projection(&c, None);
+    assert_eq!(p2["intel"][&usa_aid]["agents"][0]["doubleAgent"], true);
+
+    // Max-level and insufficient-budget guards.
+    c.state.intel.get_mut(&usa_aid).unwrap().upgrade_level =
+        redline_campaign::intel::AGENCY_MAX_UPGRADE;
+    let max = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "upgrade_agency",
+        &json!({ "tag": "USA" }),
+        tick,
+    )
+    .unwrap_err();
+    assert_eq!(max.code, "intel.upgrade_max");
+    c.state.intel.get_mut(&usa_aid).unwrap().upgrade_level = 1;
+    c.state.ledger.get_mut("USA").unwrap().budget_cents = 0;
+    let broke = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "upgrade_agency",
+        &json!({ "tag": "USA" }),
+        tick,
+    )
+    .unwrap_err();
+    assert_eq!(broke.code, "budget.insufficient");
 }
 
 /// Roadmap #25: when a technology unlocks better modules for an existing AI design, the AI

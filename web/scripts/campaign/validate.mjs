@@ -21,7 +21,7 @@ const ROSTER_PATH = join(webRoot, 'src', 'campaign', 'roster.json');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(['verified', 'estimated', 'disputed', 'projected', 'example']);
 const BRANCHES = new Set(['land', 'air', 'naval', 'infantry']);
-const DOMAINS = new Set(['economy', 'military', 'diplomacy', 'network', 'counterintel']);
+const DOMAINS = new Set(['economy', 'military', 'diplomacy', 'network', 'counterintel', 'infiltration', 'sabotage', 'propaganda', 'passive']);
 const PERCENT_KEYS = new Set(['cost_pct', 'upkeep_pct', 'build_pct']);
 const CATEGORY_STATS = {
   'equipment.fighter': ['speed', 'range', 'detection', 'payload', 'maintenance'],

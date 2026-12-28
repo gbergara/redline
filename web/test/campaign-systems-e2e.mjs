@@ -395,6 +395,42 @@ try {
     const log = (await snapOf(page)).intel['agency.usa.cia'].missions;
     check(log.some((m) => m.missionId === 'mission.gather.economy' && m.status !== 'active'), '7 · gather mission settled (failed/compromised outcome recorded)');
   }
+  // New mission types, agency upgrade, agent history and archive filters.
+  const newMissionRows = ['mission.infiltration', 'mission.sabotage', 'mission.propaganda', 'mission.collection.passive'];
+  check((await Promise.all(newMissionRows.map((id) => page.locator(`[data-testid="mission-row-${id}"]`).count()))).every((n) => n === 1), '7 · infiltration, sabotage, propaganda and passive collection missions appear in Intel');
+  const preUpgrade = await snapOf(page);
+  check(preUpgrade.intel['agency.usa.cia'].upgradeLevel === 0 && preUpgrade.intel['agency.usa.cia'].nextUpgradeCostCents === 800000000, '7 · agency upgrade level and next cost are projected');
+  await page.click('[data-testid="intel-upgrade-agency"]');
+  await waitSnap(page, (s) => s.intel['agency.usa.cia'].upgradeEndsTick !== null);
+  check(await page.locator('[data-testid="intel-upgrade-progress"]').isVisible(), '7 · starting an agency upgrade shows its campaign-day progress');
+  check(await page.locator('[data-testid="intel-agent-history"]').isVisible(), '7 · agent history lists each agent and their mission outcomes');
+  if (sawReport && reports.length > 0) {
+    await page.selectOption('[data-testid="report-filter-target"]', 'RUS');
+    await page.selectOption('[data-testid="report-filter-confidence"]', '80');
+    const expectedShown = reports.filter((r) => r.targetTag === 'RUS' && r.confidence >= 80).length;
+    const countText = await page.locator('[data-testid="intel-report-count"]').innerText();
+    check(countText.includes(`${expectedShown} shown of ${reports.length}`), `7 · report archive filters by target and minimum confidence (${countText.trim()})`);
+    check(expectedShown === 0 ? await page.locator('[data-testid="intel-no-filtered-reports"]').isVisible() : await page.locator('.report-card').count() === expectedShown, '7 · archive filter result matches the rendered report cards');
+    await page.selectOption('[data-testid="report-filter-confidence"]', '0');
+    await page.selectOption('[data-testid="report-filter-target"]', 'all');
+  }
+  // Launch passive collection from the UI and advance its 30 days; the agency upgrade completes too.
+  let passiveSnap = await snapOf(page);
+  if (!passiveSnap.intel['agency.usa.cia'].agents.some((a) => a.status === 'idle')) {
+    await page.click('[data-testid="intel-recruit"]');
+    await waitSnap(page, (s, n) => s.intel['agency.usa.cia'].agents.length > n, passiveSnap.intel['agency.usa.cia'].agents.length);
+  }
+  await page.selectOption('[data-testid="mission-target-mission.collection.passive"]', 'RUS');
+  await page.click('[data-testid="mission-start-mission.collection.passive"]');
+  await waitSnap(page, (s) => s.intel['agency.usa.cia'].missions.some((m) => m.missionId === 'mission.collection.passive' && m.status === 'active'));
+  passiveSnap = await snapOf(page);
+  const passiveTask = passiveSnap.intel['agency.usa.cia'].missions.filter((m) => m.missionId === 'mission.collection.passive').at(-1);
+  check(!!passiveTask && await page.locator(`[data-testid="intel-mission-progress-${passiveTask.id}"]`).isVisible(), '7 · active mission shows a progress bar from start/end ticks');
+  await advance(page, 30);
+  await waitSnap(page, (s, id) => { const m = s.intel['agency.usa.cia'].missions.find((x) => x.id === id); return !!m && m.status !== 'active' && !!m.outcome; }, passiveTask.id);
+  const postPassive = await snapOf(page);
+  check(postPassive.intel['agency.usa.cia'].upgradeLevel === 1 && postPassive.intel['agency.usa.cia'].upgradeEndsTick === null, '7 · agency upgrade completes after its campaign days and raises the level');
+  check(postPassive.intel['agency.usa.cia'].agents.some((a) => a.id === passiveTask.agentId && a.status !== 'assigned'), '7 · passive collection returns its agent and records an outcome');
   await shot(page, '07-intel');
 
   // ---- 8 · Save / reload through the sealed snapshot -------------------------------------------

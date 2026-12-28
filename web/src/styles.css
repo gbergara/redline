@@ -2368,3 +2368,18 @@ body { overflow: hidden; overscroll-behavior: none; }
 .line-convert summary { cursor: pointer; color: var(--brass); font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase; letter-spacing: .04em; }
 .line-convert-body { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 2px; background: rgba(7, 12, 17, 0.6); }
 .line-convert-body select { max-width: 170px; font-size: 10px; }
+
+/* Intelligence depth: agency upgrades, moles, double agents, mission progress and report filters */
+.agency-upgrade { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 5px 0 3px; padding: 5px 6px; border: 1px solid rgba(215, 178, 108, .24); border-radius: 2px; background: rgba(7, 12, 17, 0.5); }
+.agent-row { display: inline-flex; align-items: center; gap: 4px; }
+.agent-chip[data-double="true"] { border-color: var(--brass); color: #f6e2b4; }
+.mole-pill { border-color: rgba(226, 92, 102, .45); color: #ffc2c6; }
+.mission-progress { display: block; height: 4px; width: 100%; margin: 3px 0 1px; background: rgba(5, 9, 13, 0.75); border: 1px solid var(--line); border-radius: 1px; overflow: hidden; }
+.mission-progress i { display: block; height: 100%; background: linear-gradient(90deg, #4a9c7f, #8fd8b6); }
+.agent-history { margin-top: 7px; padding-top: 5px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.agent-history h3 { margin: 0 0 2px; font-family: var(--font-cond); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
+.agent-history-row { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 10px; color: var(--text-2); }
+.agent-history-row strong { font-family: var(--font-mono); font-size: 9px; color: var(--text); }
+.report-filters { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 4px 0; align-items: flex-end; }
+.report-filters select { font-size: 10px; }
+.report-archive { max-height: 320px; overflow-y: auto; padding-right: 2px; }

@@ -144,6 +144,9 @@ pub struct IntelAgent {
     pub skill: i64,
     pub status: String,
     pub mission_id: Option<String>,
+    /// A turned compromised agent: lower exposure and higher success on future missions.
+    #[serde(default)]
+    pub double_agent: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -186,6 +189,26 @@ pub struct AgencyState {
     pub missions: Vec<IntelMission>,
     pub reports: Vec<IntelReport>,
     pub seq: i64,
+    /// Agency upgrade level (0..=3), funded with budget and campaign days.
+    #[serde(default)]
+    pub upgrade_level: i64,
+    /// Tick when the current upgrade completes; None when idle.
+    #[serde(default)]
+    pub upgrade_ends_tick: Option<i64>,
+    /// Placed moles per target country (0..=3): persistent network bonus on that target and
+    /// discoverable by the target's counterintelligence sweeps.
+    #[serde(default)]
+    pub moles: BTreeMap<String, i64>,
+}
+
+/// Campaign effect applied to the engine world on the next tick boundary (drained by the wasm
+/// `GameSession`; native tests can inspect the queued effect directly).
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingWorldEffect {
+    pub tag: String,
+    #[serde(default)]
+    pub stability_delta_bps: i64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -285,6 +308,9 @@ pub struct CampaignState {
     /// National modifiers from resolved dispatches (C3b).
     #[serde(default)]
     pub modifiers: CampaignModifiers,
+    /// Intel effects queued for the engine world on the next tick (stability shocks).
+    #[serde(default)]
+    pub pending_world_effects: Vec<PendingWorldEffect>,
 }
 
 impl CampaignState {

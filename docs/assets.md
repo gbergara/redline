@@ -108,11 +108,11 @@ Fonts: **Barlow**, **Barlow Condensed** and **IBM Plex Mono** under the SIL Open
 | Equipment hero renders + manifest (`assets/military`, 12 WebP) | ~275 KiB raw |
 | Portraits (`portraits`, 84 fictional roster + 2 real POC leaders, responsive WebP + `available.json`) | ~1.65 MB raw |
 | Fonts (8 woff2) | 120 KB raw |
-| JS/WASM app shell | 1040.2 KiB raw / 289.3 KiB gzip (shell gate 300 KiB) |
-| Whole `dist` first load | 6873.2 KiB raw / 4132.8 KiB gzip (gate 5 MiB gzip) |
+| JS/WASM app shell | 1048.2 KiB raw / 291.5 KiB gzip (shell gate 300 KiB) |
+| Whole `dist` first load | 6897.0 KiB raw / 4139.2 KiB gzip (gate 5 MiB gzip) |
 
 `scripts/check-budgets.sh` enforces the paper budgets after every build; current status is green
-(shell 289.3 KiB gz ≤ 300, WASM 457.4 KiB gz ≤ 1536, packs 28.8 KiB gz ≤ 7168, total 4132.8 KiB gz
+(shell 291.5 KiB gz ≤ 300, WASM 460.4 KiB gz ≤ 1536, packs 28.8 KiB gz ≤ 7168, total 4139.2 KiB gz
 ≤ 5120). The Military Command Center JavaScript/CSS and all 12 equipment renders are lazy chunks
 and count only toward first-load total, not the app shell. All 86 runtime portrait ids (84
 fictional + 2 real POC leaders) are generated.

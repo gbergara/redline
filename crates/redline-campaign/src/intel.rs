@@ -4,7 +4,8 @@
 
 use crate::defs::{Definitions, date_at, is_date};
 use crate::state::{
-    CampaignState, CmdError, IntelAgent, IntelMission, IntelReport, clamp_i64, roll_bps, roll_text,
+    CampaignState, CmdError, IntelAgent, IntelMission, IntelReport, ModifierRec,
+    PendingWorldEffect, apply_bps, clamp_i64, roll_bps, roll_text,
 };
 use std::collections::BTreeMap;
 
@@ -171,6 +172,129 @@ pub fn step_research(state: &mut CampaignState, defs: &Definitions) {
 // Intelligence
 // ---------------------------------------------------------------------------------------------
 
+// Intelligence depth constants (issue #11). FormulaIds:
+// `CAMPAIGN.INTEL_MISSIONS`, `CAMPAIGN.INTEL_UPGRADE`.
+pub const INFILTRATION_BASE_NETWORK: i64 = 12;
+pub const MOLE_NETWORK_BONUS: i64 = 5;
+pub const MOLE_MAX_PER_TARGET: i64 = 3;
+pub const SABOTAGE_EFFICIENCY_LOSS_BPS: i64 = 3_000;
+pub const SABOTAGE_EFFICIENCY_FLOOR_BPS: i64 = 1_000;
+pub const SABOTAGE_STOCKPILE_BASE: i64 = 3;
+pub const PROPAGANDA_STABILITY_BASE_BPS: i64 = 300;
+pub const PROPAGANDA_READINESS_BASE: i64 = 6;
+pub const PROPAGANDA_DAYS: i64 = 14;
+pub const PASSIVE_CONFIDENCE_PENALTY: i64 = 5;
+
+pub const AGENCY_MAX_UPGRADE: i64 = 3;
+pub const AGENCY_UPGRADE_COSTS: [i64; 3] = [800_000_000, 1_600_000_000, 2_600_000_000];
+pub const AGENCY_UPGRADE_DAYS: [i64; 3] = [30, 45, 60];
+pub const AGENCY_UPGRADE_SUCCESS_BONUS_BPS: [i64; 3] = [400, 800, 1_200];
+pub const AGENCY_UPGRADE_SECURITY_BONUS: i64 = 8;
+pub const DOUBLE_AGENT_COST_CENTS: i64 = 100_000_000;
+pub const DOUBLE_AGENT_SUCCESS_BONUS_BPS: i64 = 800;
+pub const DOUBLE_AGENT_EXPOSURE_BPS: i64 = 6_000;
+
+pub fn upgrade_cost_cents(level: i64) -> Option<i64> {
+    if (0..AGENCY_MAX_UPGRADE).contains(&level) {
+        Some(AGENCY_UPGRADE_COSTS[level as usize])
+    } else {
+        None
+    }
+}
+
+pub fn upgrade_days(level: i64) -> Option<i64> {
+    if (0..AGENCY_MAX_UPGRADE).contains(&level) {
+        Some(AGENCY_UPGRADE_DAYS[level as usize])
+    } else {
+        None
+    }
+}
+
+pub fn upgrade_bonus_bps(level: i64) -> i64 {
+    if level <= 0 {
+        0
+    } else if level > AGENCY_MAX_UPGRADE {
+        AGENCY_UPGRADE_SUCCESS_BONUS_BPS[AGENCY_MAX_UPGRADE as usize - 1]
+    } else {
+        AGENCY_UPGRADE_SUCCESS_BONUS_BPS[level as usize - 1]
+    }
+}
+
+/// `upgrade_agency` — pay budget and wait campaign days for the next agency upgrade level.
+/// FormulaId: `CAMPAIGN.INTEL_UPGRADE`.
+pub fn upgrade_agency(state: &mut CampaignState, tag: &str, tick: i64) -> Result<(), CmdError> {
+    let (level, cost, days) = {
+        let (agency, ledger) = agency_country(state, tag)?;
+        if agency.upgrade_ends_tick.is_some() {
+            return Err(CmdError::new("intel.upgrade_in_progress", &agency.id));
+        }
+        let level = agency.upgrade_level;
+        let Some(cost) = upgrade_cost_cents(level) else {
+            return Err(CmdError::new("intel.upgrade_max", tag));
+        };
+        if ledger.budget_cents < cost {
+            return Err(CmdError::new(
+                "budget.insufficient",
+                &format!("need {cost}, have {}", ledger.budget_cents),
+            ));
+        }
+        let days = upgrade_days(level).unwrap_or(30);
+        ledger.budget_cents -= cost;
+        agency.upgrade_ends_tick = Some(tick + days);
+        (level, cost, days)
+    };
+    state.push_log(
+        tick,
+        Some(tag),
+        "intel.upgrade_started",
+        &[
+            ("level", (level + 1).to_string()),
+            ("cost", cost.to_string()),
+            ("days", days.to_string()),
+        ],
+    );
+    Ok(())
+}
+
+/// `turn_double_agent` — recruit a compromised agent back as a double agent for 1M cents: the
+/// agent becomes idle with lower exposure and higher success on future missions.
+pub fn turn_double_agent(
+    state: &mut CampaignState,
+    tag: &str,
+    agent_id: &str,
+    tick: i64,
+) -> Result<(), CmdError> {
+    {
+        let (agency, ledger) = agency_country(state, tag)?;
+        let Some(agent) = agency.agents.iter_mut().find(|a| a.id == agent_id) else {
+            return Err(CmdError::new("intel.unknown_agent", agent_id));
+        };
+        if agent.status != "compromised" {
+            return Err(CmdError::new("intel.not_compromised", agent_id));
+        }
+        if ledger.budget_cents < DOUBLE_AGENT_COST_CENTS {
+            return Err(CmdError::new(
+                "budget.insufficient",
+                &format!(
+                    "need {DOUBLE_AGENT_COST_CENTS}, have {}",
+                    ledger.budget_cents
+                ),
+            ));
+        }
+        ledger.budget_cents -= DOUBLE_AGENT_COST_CENTS;
+        agent.status = "idle".into();
+        agent.mission_id = None;
+        agent.double_agent = true;
+    }
+    state.push_log(
+        tick,
+        Some(tag),
+        "intel.double_agent",
+        &[("agent", agent_id.to_string())],
+    );
+    Ok(())
+}
+
 fn agency_country<'a>(
     state: &'a mut CampaignState,
     tag: &str,
@@ -234,6 +358,7 @@ pub fn recruit_agent(state: &mut CampaignState, tag: &str, tick: i64) -> Result<
         skill,
         status: "idle".into(),
         mission_id: None,
+        double_agent: false,
     });
     state.push_log(tick, Some(tag), "intel.recruited", &[("agent", id.clone())]);
     Ok(id)
@@ -293,10 +418,11 @@ pub fn start_mission(
             &agency.agents[agent_index].id,
         ));
     }
+    let double_agent = agency.agents[agent_index].double_agent;
     ledger.budget_cents -= mission.cost_cents;
     agency.seq += 1;
     let task_id = format!("task.{}", agency.seq);
-    let exposure = clamp_i64(
+    let base_exposure = clamp_i64(
         mission.exposure_bps
             + if mission.domain == "counterintel" {
                 0
@@ -306,6 +432,15 @@ pub fn start_mission(
         0,
         9_500,
     );
+    let exposure = if double_agent {
+        clamp_i64(
+            apply_bps(base_exposure, DOUBLE_AGENT_EXPOSURE_BPS),
+            0,
+            9_500,
+        )
+    } else {
+        base_exposure
+    };
     agency.agents[agent_index].status = "assigned".into();
     agency.agents[agent_index].mission_id = Some(task_id.clone());
     agency.missions.push(IntelMission {
@@ -380,6 +515,27 @@ pub fn step_intel(state: &mut CampaignState, defs: &Definitions, tick: i64, fact
                 }
             }
         }
+        // Complete a funded agency upgrade when its days have elapsed.
+        let upgrade_due = state
+            .intel
+            .get(&aid)
+            .and_then(|a| a.upgrade_ends_tick)
+            .is_some_and(|end| end <= tick);
+        if upgrade_due {
+            let mut new_level = 0i64;
+            if let Some(a) = state.intel.get_mut(&aid) {
+                a.upgrade_ends_tick = None;
+                a.upgrade_level = (a.upgrade_level + 1).min(AGENCY_MAX_UPGRADE);
+                a.security = (a.security + AGENCY_UPGRADE_SECURITY_BONUS).min(100);
+                new_level = a.upgrade_level;
+            }
+            state.push_log(
+                tick,
+                Some(&tag),
+                "intel.upgraded",
+                &[("level", new_level.to_string())],
+            );
+        }
         // Resolve due missions (stable order by id).
         let due: Vec<String> = state
             .intel
@@ -427,7 +583,14 @@ fn resolve_mission(
         .find(|f| f.level == agency.funding_level)
         .map(|f| f.success_bonus_bps)
         .unwrap_or(0);
-    let network = agency.networks.get(&task.target_tag).copied().unwrap_or(0);
+    let raw_network = agency.networks.get(&task.target_tag).copied().unwrap_or(0);
+    let moles = agency
+        .moles
+        .get(&task.target_tag)
+        .copied()
+        .unwrap_or(0)
+        .min(MOLE_MAX_PER_TARGET);
+    let network = (raw_network + moles * MOLE_NETWORK_BONUS).min(100);
     let target_security = if task.target_tag == agency.tag {
         0
     } else {
@@ -439,8 +602,19 @@ fn resolve_mission(
             .map(|a| a.security)
             .unwrap_or(0)
     };
+    let double_bonus = if agent.double_agent {
+        DOUBLE_AGENT_SUCCESS_BONUS_BPS
+    } else {
+        0
+    };
     let chance = clamp_i64(
-        5_500 + agent.skill * 800 + funding_bonus + network / 4 - target_security / 3
+        5_500
+            + agent.skill * 800
+            + funding_bonus
+            + upgrade_bonus_bps(agency.upgrade_level)
+            + double_bonus
+            + network / 4
+            - target_security / 3
             + agency.security,
         500,
         9_500,
@@ -451,13 +625,14 @@ fn resolve_mission(
     let caught = detect_roll < caught_chance;
 
     let mut report_id: Option<String> = None;
-    let mut outcome;
+    let outcome;
     if caught {
         outcome = "compromised".to_string();
         if let Some(a) = state.intel.get_mut(agency_id) {
             if let Some(ag) = a.agents.get_mut(agent_index) {
                 ag.status = "compromised".into();
                 ag.mission_id = None;
+                ag.double_agent = false;
             }
         }
     } else if success_roll < chance {
@@ -471,8 +646,22 @@ fn resolve_mission(
                         .insert(task.target_tag.clone(), (cur + gain).min(100));
                 }
             }
+            "infiltration" => {
+                // Persistent network boost plus a placed mole (capped per target). Moles add
+                // +5 effective network on that target and can be swept by counterintelligence.
+                let gain = INFILTRATION_BASE_NETWORK + agent.skill * 3 + (success_roll % 5);
+                if let Some(a) = state.intel.get_mut(agency_id) {
+                    let cur = a.networks.get(&task.target_tag).copied().unwrap_or(0);
+                    a.networks
+                        .insert(task.target_tag.clone(), (cur + gain).min(100));
+                    let current_moles = a.moles.get(&task.target_tag).copied().unwrap_or(0);
+                    if current_moles < MOLE_MAX_PER_TARGET {
+                        a.moles.insert(task.target_tag.clone(), current_moles + 1);
+                    }
+                }
+            }
             "counterintel" => {
-                let gain = 8 + agent.skill * 2;
+                let gain = 8 + agent.skill * 2 + agency.upgrade_level * 2;
                 let sweep_roll = roll_bps(&[seed, tick, task_num, 91]);
                 if let Some(a) = state.intel.get_mut(agency_id) {
                     a.security = (a.security + gain).min(100);
@@ -482,6 +671,147 @@ fn resolve_mission(
                             a.agents.iter_mut().find(|x| x.status == "compromised")
                         {
                             target.status = "burned".into();
+                        }
+                    }
+                }
+                // A successful sweep detects and removes one foreign mole placed in our country.
+                let own_tag = agency.tag.clone();
+                let foreign_ids: Vec<String> = state.intel.keys().cloned().collect();
+                let mut exposed_owner: Option<String> = None;
+                for other_id in foreign_ids {
+                    if other_id == agency_id {
+                        continue;
+                    }
+                    let has_mole = state
+                        .intel
+                        .get(&other_id)
+                        .and_then(|a| a.moles.get(&own_tag))
+                        .copied()
+                        .unwrap_or(0)
+                        > 0;
+                    if has_mole {
+                        if let Some(other) = state.intel.get_mut(&other_id) {
+                            let cur = other.moles.get(&own_tag).copied().unwrap_or(0);
+                            if cur <= 1 {
+                                other.moles.remove(&own_tag);
+                            } else {
+                                other.moles.insert(own_tag.clone(), cur - 1);
+                            }
+                        }
+                        exposed_owner = Some(other_id);
+                        break;
+                    }
+                }
+                if let Some(owner) = exposed_owner {
+                    state.push_log(
+                        tick,
+                        Some(&agency.tag),
+                        "intel.mole_exposed",
+                        &[("agency", owner)],
+                    );
+                }
+            }
+            "sabotage" => {
+                let damage = SABOTAGE_STOCKPILE_BASE + agent.skill + (success_roll % 4);
+                let mut removed = 0i64;
+                let mut model_hit = String::new();
+                if let Some(target_ledger) = state.ledger.get_mut(&task.target_tag) {
+                    if let Some((model, qty)) =
+                        target_ledger.stockpile.iter_mut().find(|(_, q)| **q > 0)
+                    {
+                        let take = (*qty).min(damage);
+                        *qty -= take;
+                        removed = take;
+                        model_hit = model.clone();
+                    }
+                }
+                let mut lines_hit = 0i64;
+                for line in state.lines.values_mut() {
+                    if line.tag == task.target_tag && line.active {
+                        let next = (line.efficiency_bps - SABOTAGE_EFFICIENCY_LOSS_BPS)
+                            .max(SABOTAGE_EFFICIENCY_FLOOR_BPS);
+                        if next < line.efficiency_bps {
+                            line.efficiency_bps = next;
+                            lines_hit += 1;
+                        }
+                    }
+                }
+                state.push_log(
+                    tick,
+                    Some(&agency.tag),
+                    "intel.sabotage",
+                    &[
+                        ("target", task.target_tag.clone()),
+                        ("model", model_hit),
+                        ("qty", removed.to_string()),
+                        ("lines", lines_hit.to_string()),
+                    ],
+                );
+            }
+            "propaganda" => {
+                // Real engine stability shock (drained by the wasm tick loop) plus a temporary
+                // campaign readiness penalty representing the war-support hit.
+                let stability_delta = -(PROPAGANDA_STABILITY_BASE_BPS + agent.skill * 100);
+                let readiness_penalty = -(PROPAGANDA_READINESS_BASE + agent.skill * 2);
+                if let Some(target_ledger) = state.ledger.get_mut(&task.target_tag) {
+                    target_ledger.modifiers.push(ModifierRec {
+                        key: "readiness_bonus".into(),
+                        value: readiness_penalty,
+                        until_tick: tick + PROPAGANDA_DAYS,
+                    });
+                }
+                state.pending_world_effects.push(PendingWorldEffect {
+                    tag: task.target_tag.clone(),
+                    stability_delta_bps: stability_delta,
+                });
+                state.push_log(
+                    tick,
+                    Some(&agency.tag),
+                    "intel.propaganda",
+                    &[
+                        ("target", task.target_tag.clone()),
+                        ("stability", stability_delta.to_string()),
+                    ],
+                );
+            }
+            "passive" => {
+                // Low-risk standing collection yields both economic and military estimates.
+                for domain in ["economy", "military"] {
+                    if let Some(truth) = facts.value(&task.target_tag, domain) {
+                        let confidence = (confidence_for(
+                            network,
+                            agent.skill,
+                            agency.funding_level,
+                            agency.security,
+                        ) - PASSIVE_CONFIDENCE_PENALTY)
+                            .max(10);
+                        let (low, high) = estimate_band(truth, confidence);
+                        let seq = state.seq + 1;
+                        state.seq = seq;
+                        let rid = format!("report.{seq}");
+                        let report = IntelReport {
+                            id: rid.clone(),
+                            target_tag: task.target_tag.clone(),
+                            domain: domain.to_string(),
+                            tick,
+                            low,
+                            high,
+                            confidence,
+                            unit: if domain == "economy" {
+                                "musd".into()
+                            } else {
+                                "index".into()
+                            },
+                        };
+                        if let Some(a) = state.intel.get_mut(agency_id) {
+                            a.reports.push(report);
+                            if a.reports.len() > 80 {
+                                let drop = a.reports.len() - 80;
+                                a.reports.drain(0..drop);
+                            }
+                        }
+                        if report_id.is_none() {
+                            report_id = Some(rid);
                         }
                     }
                 }
@@ -548,8 +878,6 @@ fn resolve_mission(
             m.report_id = report_id;
         }
     }
-    // Keep the variable mutable for future outcome variants without warnings.
-    let _ = &mut outcome;
     state.push_log(
         tick,
         Some(&agency.tag),

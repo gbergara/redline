@@ -1099,7 +1099,15 @@ impl Definitions {
         for m in self.missions.values() {
             if !matches!(
                 m.domain.as_str(),
-                "economy" | "military" | "diplomacy" | "network" | "counterintel"
+                "economy"
+                    | "military"
+                    | "diplomacy"
+                    | "network"
+                    | "counterintel"
+                    | "infiltration"
+                    | "sabotage"
+                    | "propaganda"
+                    | "passive"
             ) {
                 errors.push(format!(
                     "{}: unknown intelligence domain \"{}\"",

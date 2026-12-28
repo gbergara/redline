@@ -279,7 +279,9 @@ export interface TemplateTotalsView {
 
 export interface AgencyView {
   id: string; tag: string; fundingLevel: number; security: number;
-  agents: Array<{ id: string; code: string; skill: number; status: string; missionId: string | null }>;
+  upgradeLevel: number; upgradeEndsTick: number | null; nextUpgradeCostCents: number | null; nextUpgradeDays: number | null; upgradeBonusBps: number;
+  moles: Record<string, number>;
+  agents: Array<{ id: string; code: string; skill: number; status: string; missionId: string | null; doubleAgent: boolean }>;
   networks: Record<string, number>;
   missions: Array<{ id: string; missionId: string; agentId: string; targetTag: string; startTick: number; endTick: number; status: string; exposureBps: number; outcome: string | null; reportId: string | null }>;
   reports: Array<{ id: string; targetTag: string; domain: string; tick: number; low: number; high: number; confidence: number; unit: string; reliability: number; ageDays: number }>;

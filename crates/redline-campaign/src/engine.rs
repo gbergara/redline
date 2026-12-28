@@ -362,6 +362,14 @@ pub fn dispatch_value_with_facts(
             )?;
             Ok(json!({ "id": id }))
         }
+        "upgrade_agency" => {
+            intel::upgrade_agency(state, arg_s(args, "tag")?, tick)?;
+            Ok(json!({ "ok": true }))
+        }
+        "turn_double_agent" => {
+            intel::turn_double_agent(state, arg_s(args, "tag")?, arg_s(args, "agent")?, tick)?;
+            Ok(json!({ "ok": true }))
+        }
         "use_decision" => {
             use_decision(
                 state,

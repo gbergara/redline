@@ -52,6 +52,38 @@ missions:
     cost_cents: 150000000
     exposure_bps: 300
     skill: 1
+  - id: mission.infiltration
+    name_key: mission.infiltration
+    description_key: mission.infiltration.desc
+    domain: infiltration
+    duration_days: 21
+    cost_cents: 350000000
+    exposure_bps: 2200
+    skill: 2
+  - id: mission.sabotage
+    name_key: mission.sabotage
+    description_key: mission.sabotage.desc
+    domain: sabotage
+    duration_days: 16
+    cost_cents: 320000000
+    exposure_bps: 2600
+    skill: 2
+  - id: mission.propaganda
+    name_key: mission.propaganda
+    description_key: mission.propaganda.desc
+    domain: propaganda
+    duration_days: 12
+    cost_cents: 220000000
+    exposure_bps: 1800
+    skill: 2
+  - id: mission.collection.passive
+    name_key: mission.collection.passive
+    description_key: mission.collection.passive.desc
+    domain: passive
+    duration_days: 30
+    cost_cents: 90000000
+    exposure_bps: 300
+    skill: 1
 agencies:
   - id: agency.usa.cia
     name_key: agency.usa.cia

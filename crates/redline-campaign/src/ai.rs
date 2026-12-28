@@ -100,6 +100,28 @@ fn ai_intelligence(state: &mut CampaignState, defs: &Definitions, tag: &str, tic
     let Some(idle) = agency.agents.iter().find(|a| a.status == "idle").cloned() else {
         return;
     };
+    // After the opening months, foreign agencies can run covert operations against the player's
+    // country (propaganda first, then sabotage on alternating cycles).
+    let active_tag = state.map.active_tag.clone();
+    if tick >= 45 && agency.agents.len() >= 2 && (tick / 14) % 4 == 2 && active_tag != tag {
+        let mission_id = if (tick / 14) % 8 == 2 {
+            "mission.propaganda"
+        } else {
+            "mission.sabotage"
+        };
+        if defs.missions.contains_key(mission_id) {
+            let _ = start_mission(
+                state,
+                defs,
+                tag,
+                mission_id,
+                Some(idle.id.clone()),
+                Some(active_tag),
+                tick,
+            );
+            return;
+        }
+    }
     let targets: Vec<&crate::defs::CountryDef> =
         defs.countries.values().filter(|c| c.tag != tag).collect();
     let Some(target) = targets.first() else {

@@ -683,6 +683,7 @@ impl GameSession {
             delta_bytes_total = delta_bytes_total.saturating_add(out.delta_bytes_total);
             last_report = Some(out.report);
             // Step the campaign systems one simulated day using the fresh engine facts.
+            let mut pending_world_effects = Vec::new();
             if let Some(camp) = self.campaign.as_mut() {
                 let facts = {
                     let inner = &self.inner;
@@ -692,6 +693,42 @@ impl GameSession {
                 let from = camp.state.last_tick;
                 let to = self.inner.tick() as i64;
                 advance_days(&mut camp.state, &camp.defs, from, to, &facts, &ai);
+                pending_world_effects = std::mem::take(&mut camp.state.pending_world_effects);
+            }
+            // Apply campaign intelligence world effects (e.g. propaganda stability shocks) through
+            // the existing engine SetStability command at the next tick boundary.
+            for effect in pending_world_effects {
+                let slot = {
+                    let w = self.inner.world();
+                    w.country_slots.iter_alive().find(|&slot| {
+                        let s = slot as usize;
+                        s < w.countries.tag.len()
+                            && projection::tag_string(&w.countries.tag[s]) == effect.tag
+                    })
+                };
+                let Some(slot) = slot else {
+                    continue;
+                };
+                let current = self
+                    .inner
+                    .world()
+                    .countries
+                    .stability
+                    .get(slot as usize)
+                    .map(|b| i64::from(b.0))
+                    .unwrap_or(5_000);
+                let next = (current + effect.stability_delta_bps).clamp(0, 10_000) as i32;
+                let tick_guard = self.inner.tick();
+                let seq = self.next_seq();
+                self.inner.enqueue(Command::new(
+                    0,
+                    seq,
+                    tick_guard,
+                    Cmd::SetStability {
+                        country: CountryId::new(slot, 0),
+                        value: Bps(next),
+                    },
+                ));
             }
         }
         let delta = merged.map_or(last_frame, |d| d.encode());
@@ -1767,5 +1804,64 @@ mod game_tests {
             pl["campaign"]["countries"]["USA"]["formations"][0]["id"],
             "formation.usa.1st_armored"
         );
+    }
+    #[test]
+    fn game_session_campaign_pending_world_effects_apply_stability_shock() {
+        let mut g = GameSession::new(42);
+        assert!(g.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        let p0 = parse(&g.projection());
+        let before = p0["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap()["stabilityBps"]
+            .as_i64()
+            .unwrap();
+        g.campaign
+            .as_mut()
+            .unwrap()
+            .state
+            .pending_world_effects
+            .push(redline_campaign::state::PendingWorldEffect {
+                tag: "USA".into(),
+                stability_delta_bps: -500,
+            });
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let _ = parse(&g.advance(1).unwrap());
+        let p1 = parse(&g.projection());
+        let after = p1["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap()["stabilityBps"]
+            .as_i64()
+            .unwrap();
+        // Compare against an identical session without the intelligence shock so natural
+        // engine stability changes cancel out.
+        let mut control = GameSession::new(42);
+        assert!(
+            control
+                .load_campaign_defs(PACK_JSON)
+                .contains("\"ok\":true")
+        );
+        let _ = control.advance(2).unwrap();
+        let pc = parse(&control.projection());
+        let control_after = pc["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap()["stabilityBps"]
+            .as_i64()
+            .unwrap();
+        assert_eq!(
+            after,
+            control_after - 500,
+            "pending intelligence world effects apply real engine stability changes"
+        );
+        let _ = before;
     }
 }
