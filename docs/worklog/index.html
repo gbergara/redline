@@ -118,8 +118,8 @@
     </div>
     <div class="card">
       <div class="k">S-rung tick p95</div>
-      <div class="v">0.107<small> ms</small></div>
-      <div class="n">193 nations · 1,268 states · 96 fronts · 50k dormant cards, 20 years (budget 12 ms). Hot 333 KB; snapshot 305 KB → 72 KB Zstd; delta 750 B.</div>
+      <div class="v">0.110<small> ms</small></div>
+      <div class="n">193 nations · 1,268 states · 96 fronts · 50k dormant cards, 20 years (budget 12 ms). Hot 341 KB; snapshot 313 KB → 74 KB Zstd; delta 750 B.</div>
     </div>
   </div>
 
@@ -154,7 +154,7 @@
         <tr>
           <td><b>4 · Content cut &amp; release</b></td><td class="mono">31–42</td><td class="num">28.6%</td>
           <td><div class="bar teal"><i style="width:82%"></i></div></td><td class="num">82%</td>
-          <td>Done: manual Stability workflow hardened, bench soak invariants, parity matrix refreshed (v1.0 green 12/35), provenance check (88 FormulaIds / 90 fixture pointers), budget gate, modding docs + validating alt-history pack. Left: PWA offline install, content cut (majors + card library), green Stability run marking v1.0.0 stable.</td>
+          <td>Done: manual Stability workflow hardened, bench soak invariants, parity matrix refreshed, provenance check, budget gate, modding docs + validating alt-history pack. Left: PWA offline install, content cut (majors + card library), green Stability run marking v1.0.0 stable.</td>
         </tr>
       </tbody>
     </table>
@@ -215,13 +215,13 @@
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">Replay determinism: same seed → same hash over 10 years; seed, start tick, pack hash and rule_version all change the hash</td><td><span class="chip done">done</span></td><td><code>44b03793da453d95a2c29c2a951d762b</code> (S, seed 42, 10y)</td></tr>
+        <tr><td style="width:56%">Replay determinism: same seed → same hash over 10 years; seed, start tick, pack hash and rule_version all change the hash</td><td><span class="chip done">done</span></td><td><code>71d2ff4ee6e3a0d183b992275dedba9e</code> (S, seed 42, 10y)</td></tr>
         <tr><td>Command intake D6: sorted by (seat, seq), duplicate seq no-op, stale tick guard rejected, generational handle validation</td><td><span class="chip done">done</span></td><td>Shuffled-order fuzz + driver test</td></tr>
         <tr><td>D1–D10 contract audit: integer-only clippy bans, keyed RNG substreams, canonical hash golden vectors, no env inputs, snapshot equality (D9), build pinning (D10)</td><td><span class="chip done">done</span></td><td>Each rule has a regression test</td></tr>
-        <tr><td>Native parallel 1 / 4 / 8-thread replay equals the sequential hash</td><td><span class="chip done">done</span></td><td>All four runs <code>44b03793…</code></td></tr>
+        <tr><td>Native parallel 1 / 4 / 8-thread replay equals the sequential hash</td><td><span class="chip done">done</span></td><td>All four runs <code>71d2ff4e…</code></td></tr>
         <tr><td>WASM smoke: eight-phase skeleton + <code>SoloSession</code> in a module Web Worker under Chromium, Firefox and WebKit; single-thread WASM hash equals native</td><td><span class="chip done">done</span></td><td>10y + 365d hashes identical in all three; snapshot/restore + corrupt rejection in worker</td></tr>
         <tr><td>i18n scaffolding: typed catalogues en + es + en-XA, placeholder and ICU plural-category parity, Rust and JS checks</td><td><span class="chip done">done</span></td><td>18 keys; es/en length ratio 1.20</td></tr>
-        <tr><td>Cross-machine replay: a second machine (CI Ubuntu runner) reproduces the macOS 10-year hash</td><td><span class="chip partial">partial</span></td><td>First push to main runs it; expects <code>44b03793…</code></td></tr>
+        <tr><td>Cross-machine replay: a second machine (CI Ubuntu runner) reproduces the macOS 10-year hash</td><td><span class="chip partial">partial</span></td><td>First push to main runs it; expects <code>71d2ff4e…</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -230,7 +230,7 @@
   <div class="panel">
     <table>
       <tbody>
-        <tr><td style="width:56%">20-year headless S-rung p95 ≤ 12 ms and ≤ 1.25× the year-1 p95</td><td><span class="chip done">done</span></td><td>p95 0.107 ms; budget 12 ms</td></tr>
+        <tr><td style="width:56%">20-year headless S-rung p95 ≤ 12 ms and ≤ 1.25× the year-1 p95</td><td><span class="chip done">done</span></td><td>p95 0.110 ms; budget 12 ms</td></tr>
         <tr><td>Hot state ≤ 2 MB at S rung</td><td><span class="chip done">done</span></td><td>302 KB</td></tr>
         <tr><td>50,000 dormant event cards &lt; 50 µs/day average</td><td><span class="chip done">done</span></td><td>Events phase ≈ 0.1 µs/day; catalog stays in the pack</td></tr>
         <tr><td>Snapshot ≤ 1 MB raw / ≤ 250 KB Zstd at S rung</td><td><span class="chip done">done</span></td><td>275 KB raw → 70 KB Zstd in 1.69 ms</td></tr>
@@ -262,7 +262,7 @@
         <tr><td>Saves: IndexedDB chunk store with manifest-last swap, <code>.redsave</code> export/import, Web Locks single-writer lease, <code>navigator.storage.persist()</code> + quiet best-effort cue, 30-tick autosave</td><td><span class="chip done">done</span></td><td>app smoke save → reload → continue, export → import, autosave day 30</td></tr>
         <tr><td>Map shell + Token Lab: lazy PixiJS v8 map canvas (12-nation regions, bloc/metric fills, selection) with inline SVG counters; one TOKENS geometry table rendering MBT, IFV, Frigate, Fighter</td><td><span class="chip done">done</span></td><td>Pixi lazy chunk 152 KB gz; Token Lab smoke ok</td></tr>
         <tr><td>Pages &amp; CI: <code>stage-site.sh</code> stages the built app at the site root and docs under subpaths; web build + app smoke + exit audit wired into CI and release workflows</td><td><span class="chip done">done</span></td><td>subpath smoke under <code>/redline/latest/</code></td></tr>
-        <tr><td>Exit audit (three browsers): cold start ≤ 303 ms, 10-year soak identical hash <code>57b5838a2572…</code> across engines, slice p95 ≤ 8.4 ms (≤ 12 ms/tick), budgets shell 113 KB gz, WASM 195 KB gz, total 475 KB gz</td><td><span class="chip done">done</span></td><td><code>npm run e2e:audit --workspace web</code></td></tr>
+        <tr><td>Exit audit (three browsers): cold start ≤ 303 ms, 10-year soak identical hash <code>7fae210d808a…</code> across engines, slice p95 ≤ 8.4 ms (≤ 12 ms/tick), budgets shell 113 KB gz, WASM 195 KB gz, total 475 KB gz</td><td><span class="chip done">done</span></td><td><code>npm run e2e:audit --workspace web</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -293,7 +293,7 @@
         <tr><td>Fronts over state adjacency: anchors, reserves (Reinforce transfers), breakthrough flip, occupation controller change + control/resistance drift, garrison columns</td><td><span class="chip done">done</span></td><td><code>parity_war_supply.rs</code>, <code>large_world.rs</code> (S + XL)</td></tr>
         <tr><td>Air/naval theatre mission budgets (5 missions each, exact integer allocation, attrition) and nuclear deterrence score (warheads × survivable second strike, cap 500), now updated from the ticks</td><td><span class="chip done">done</span></td><td>4 <code>parity_nuclear</code> fixtures</td></tr>
         <tr><td>AI L2 GOAP-lite front commander (five orders, supply/strength/reserve preconditions, utility weights, tie-breaks) + L3 event responder under credit budget, called from the phases with signal-indexed wake-ups</td><td><span class="chip done">done</span></td><td><code>redline-ai/src/front.rs</code>, <code>responder.rs</code>, <code>dzygar-ai/src/goap.rs</code>; <code>signals.rs</code></td></tr>
-        <tr><td>Runtime integration: supply/occupation/reserves/air-naval/nuclear move country/front/state columns deterministically on the 12-nation scenario and S-rung synthetic world</td><td><span class="chip done">done</span></td><td>integration tests in <code>parity_war_supply</code> / <code>parity_nuclear</code>; S p95 0.107 ms</td></tr>
+        <tr><td>Runtime integration: supply/occupation/reserves/air-naval/nuclear move country/front/state columns deterministically on the 12-nation scenario and S-rung synthetic world</td><td><span class="chip done">done</span></td><td>integration tests in <code>parity_war_supply</code> / <code>parity_nuclear</code>; S p95 0.110 ms</td></tr>
         <tr><td>Full 193-nation / 1,268-state authored world inside the browser worker + low-end device profile + performance pass</td><td><span class="chip partial">partial</span></td><td>193-nation pack + map generator ready; browser worker still runs the 12-nation slice</td></tr>
       </tbody>
     </table>
@@ -305,7 +305,7 @@
       <tbody>
         <tr><td style="width:56%"><code>stability.yml</code> manual Stability run (quality, soak per seed, determinism/scale, optional mark → <code>stable/vX.Y.Z</code> + Pages), aligned with the merged scripts and dry-run green</td><td><span class="chip done">done</span></td><td>YAML validated; <code>soak --seed 1 --years 1 --budget-ms 12</code> ok (p95 0.133 ms)</td></tr>
         <tr><td><code>dzygar-bench soak</code>: per-tick invariants, p95 budget gate, late-game flatness gate with 0.5 ms noise floor, JSON summary, non-zero exit on violation</td><td><span class="chip done">done</span></td><td>bench tests + soak runs</td></tr>
-        <tr><td><code>docs/parity.md</code> matrix + <code>redline-tools parity report</code> (51 rows, 8 formula cards, 17 fixture files scanned) and <code>provenance check</code> (88 FormulaIds, 83 rows, 90 fixture pointers verified)</td><td><span class="chip done">done</span></td><td>v1.0 green 12/35 + core 2/3 (14/38), cards 8/8 — was 4/35 before refresh</td></tr>
+        <tr><td><code>docs/parity.md</code> matrix + <code>redline-tools parity report</code> (52 rows, 8 formula cards, 17 fixture files scanned) and <code>provenance check</code> (90 FormulaIds, 85 rows, 94 fixture pointers verified)</td><td><span class="chip done">done</span></td><td>v1.0 green 13/36 + core 2/3 (15/39), cards 8/8</td></tr>
         <tr><td><code>scripts/check-budgets.sh</code> budget gate (shell ≤ 300 KB gz, WASM ≤ 1.5 MB gz, first load ≤ 5 MB gz)</td><td><span class="chip done">done</span></td><td>shell 113 KB / WASM 195 KB / packs 29 KB / total 475 KB gz — ok</td></tr>
         <tr><td>Modding: <code>docs/modding.md</code> + validating alternate-history sample pack under <code>examples/alt-history/</code></td><td><span class="chip done">done</span></td><td><code>pack validate examples/alt-history</code> ok (2 packs, 7 countries, 2 events, 17 loc keys)</td></tr>
         <tr><td>PWA offline install + relative service worker; content cut (12–24 authored majors, 60–90 cards); green Stability run marking the release stable</td><td><span class="chip todo">todo</span></td><td>next Phase 4 increment</td></tr>
@@ -371,6 +371,17 @@
     </tbody></table>
   </div>
 
+  <h2>Round 7 · campaign readiness coupled to front combat (issue #3)</h2>
+  <p class="sub">Formation readiness (equipment shortfalls, outstanding deliveries, supply, fuel, training and decision modifiers) now reaches the engine front: rule_version 9→10, snapshot RLW9/v9, daily <code>SetCountryReadiness</code> commands from the coupled GameSession daily loop.</p>
+  <div class="grp">Coupling — one formula, one command, deterministic ticks</div>
+  <div class="panel">
+    <table><tbody>
+      <tr><td style="width:56%"><b>WAR.READINESS:</b> per-country factor <code>readiness_bps = round(mean(formation_readiness_i) × 100)</code> (equal weight over the country's formations, 0..=10 000 bps, default 10 000 when no formations/ledger). <code>GameSession::advance</code> loops day by day when a campaign pack is loaded: it pushes changed factors as <code>SetCountryReadiness</code> before each engine tick, runs the tick, then steps the campaign day with fresh facts. The combat phase multiplies effective power: <code>eff_a = strength_a × supply_a × (1 + posture) × readiness_a</code>, <code>eff_b = strength_b × supply_b × 1.10 × readiness_b</code>.</td><td><span class="chip done">done</span></td><td><code>redline-rules/war.rs</code>, <code>redline-campaign/force.rs</code>, <code>redline-wasm/lib.rs</code>; <code>parity_war_readiness_factor_scales_effective_power_and_progress</code>, <code>country_readiness_factor_tracks_shortfall_and_recovery</code>, <code>game_session_campaign_readiness_couples_to_front_and_recovers_after_delivery</code></td></tr>
+      <tr><td><b>Parity, saves and determinism.</b> Parity matrix gains a new green War row (v1.0 13/36 + core 2/3); provenance adds <code>WAR.READINESS</code> and <code>RULE.SNAPSHOT_V9</code> (RLW8 snapshots / rule_version 9 rejected, no silent reinterpretation); bench S report 2026-12-28 published to the paper (p95 0.110 ms, hot 341 KB, snapshot 313 KB → 74 KB Zstd); native 10-year replay <code>71d2ff4e…</code>, browser exit audit across Chromium/Firefox/WebKit <code>7fae210d…</code>, slice sizes identical.</td><td><span class="chip done">done</span></td><td><code>bench/reports/2026-12-28-S-0202906.json</code>, <code>redline-tools parity report</code>, <code>e2e:audit</code></td></tr>
+      <tr><td><b>Disclosed limits</b>: per-country average readiness (no per-formation weighting inside one front yet); time-based training/supply/fuel dynamics remain #4; division-level casualties and per-front width remain pending.</td><td><span class="chip partial">partial</span></td><td><code>docs/research/millennium-dawn.md</code> rows 18/20, <code>docs/architecture-campaign.md</code></td></tr>
+    </tbody></table>
+  </div>
+
   <h2>Scale-Lab snapshot</h2>
   <p class="sub">From the recorded reports: seed 42, release build, <code>aarch64-apple-darwin</code>, commit <code>8a22ce6</code> (rule_version 9, Phase 2/3 runtime + content merged). Re-run with <code>cargo run --release -p dzygar-bench -- report --rung &lt;R&gt; --seed 42 --years &lt;N&gt; --out …</code>; publish with <code>redline-tools bench publish</code>.</p>
   <div class="panel">
@@ -379,7 +390,7 @@
         <tr><th>Rung</th><th class="num">Nations / states / fronts / cards</th><th class="num">Ticks</th><th class="num">Mean ms</th><th class="num">p95 ms</th><th class="num">Hot world</th><th class="num">Snapshot raw → Zstd</th><th class="num">Δ typical</th><th class="mono">Replay hash</th></tr>
       </thead>
       <tbody>
-        <tr><td><b>S</b> · Redline world</td><td class="num">193 / 1,268 / 96 / 50,000</td><td class="num">7,300 (20y)</td><td class="num">0.086</td><td class="num">0.107</td><td class="num">333 KB</td><td class="num">305 KB → 72 KB</td><td class="num">750 B</td><td class="mono">5441c1d724f86ff898ae25dabe373f41</td></tr>
+        <tr><td><b>S</b> · Redline world</td><td class="num">193 / 1,268 / 96 / 50,000</td><td class="num">7,300 (20y)</td><td class="num">0.089</td><td class="num">0.110</td><td class="num">341 KB</td><td class="num">313 KB → 74 KB</td><td class="num">750 B</td><td class="mono">204004ac9091c70a5e57e8a4d7a8ba31</td></tr>
         <tr><td><b>M</b> · 10× world</td><td class="num">2,000 / 12,000 / 1,000 / 500,000</td><td class="num">7,300 (20y)</td><td class="num">0.778</td><td class="num">0.956</td><td class="num">2.86 MB</td><td class="num">2.64 MB → 630 KB</td><td class="num">7.0 KB</td><td class="mono">7dbc2c44ccde14d73df48457b864b185</td></tr>
         <tr><td><b>L</b> · 100× world</td><td class="num">20,000 / 120,000 / 10,000 / 5,000,000</td><td class="num">7,300 (20y)</td><td class="num">8.27</td><td class="num">10.13</td><td class="num">29.5 MB</td><td class="num">26.0 MB → 6.27 MB</td><td class="num">70 KB</td><td class="mono">23571cd3a3cc63f9c9852a1b51e71e5f</td></tr>
         <tr><td><b>XL</b> · break test</td><td class="num">100,000 / 1,000,000 / 50,000 / 25,000,000</td><td class="num">1,825 (5y)</td><td class="num">45.5</td><td class="num">53.0</td><td class="num">168.7 MB</td><td class="num">155.0 MB → 38.9 MB</td><td class="num">287 KB</td><td class="mono">b6bc40a7a132de217407df1d8c0e58cd</td></tr>
@@ -387,14 +398,14 @@
       </tbody>
     </table>
   </div>
-  <p class="note">Recorded after merging round 2 (compiled history runtime, tech/industry, corruption, sanctions, decisions, runtime L2/L3 AI, signal-indexed wake-ups, mission pools and deterrence). S stays inside every budget with wide margin; L and XL exceed the 12 ms S-rung budget as expected — they are curve checks, not shipping gates. The browser exit audit on the 12-nation slice reports 10-year hash <code>57b5838a2572…</code> identical across Chromium, Firefox and WebKit.</p>
+  <p class="note">Recorded after merging round 2 (compiled history runtime, tech/industry, corruption, sanctions, decisions, runtime L2/L3 AI, signal-indexed wake-ups, mission pools and deterrence). S stays inside every budget with wide margin; L and XL exceed the 12 ms S-rung budget as expected — they are curve checks, not shipping gates. The browser exit audit on the 12-nation slice reports 10-year hash <code>7fae210d808a…</code> identical across Chromium, Firefox and WebKit.</p>
 
   <h2>What's next</h2>
-  <p class="sub">Open work is tracked as GitHub issues (#1–#24; #24 is the ordered index): P1 readiness→front coupling (#3), time-based training/supply/fuel (#4), campaign packs for the 10 remaining playable powers (#5); P2 per-revision models, designer exports, production depth, intel depth, later-year starts, research economy; P3 transport/PWA/full world/GPU profile/missiles/resources; P4 stability, cross-machine CI and first release.</p>
+  <p class="sub">Open work is tracked as GitHub issues (#1–#24; #24 is the ordered index): P1 time-based training/supply/fuel dynamics (#4), campaign packs for the 10 remaining playable powers (#5); P2 per-revision models, designer exports, production depth, intel depth, later-year starts, research economy; P3 transport/PWA/full world/GPU profile/missiles/resources; P4 stability, cross-machine CI and first release.</p>
   <div class="next">
     <div class="card">
       <h3>1 · Couple campaign readiness to the front</h3>
-      <p>Feed formation equipment/supply/fuel/training readiness into fielded front strength (rule_version bump + parity fixture + bench) and time-based training, supply and fuel daily rules; author campaign packs for the remaining ten playable powers.</p>
+      <p>Add time-based training accrual, supply tracking and fuel drain/refill so readiness evolves over campaign days (#4), then author campaign packs for the remaining ten playable powers (#5).</p>
     </div>
     <div class="card">
       <h3>2 · Country &amp; year packs</h3>

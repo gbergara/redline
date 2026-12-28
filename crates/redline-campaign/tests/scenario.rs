@@ -2498,3 +2498,57 @@ fn legacy_import_and_v2_migration() {
     assert_eq!(p["modifiers"]["readinessBonus"], 6);
     assert_eq!(p["operations"]["op-USA-3"]["points"][0], 630.6);
 }
+
+/// WAR.READINESS campaign side: per-country factor is the average formation readiness in bps;
+/// countries without formations default to full readiness, equipment shortfall lowers the
+/// factor and returning replacement equipment restores it.
+#[test]
+fn country_readiness_factor_tracks_shortfall_and_recovery() {
+    use redline_campaign::force::{assign_equipment, country_readiness_bps, unassign_equipment};
+    let mut c = new_campaign(42);
+    // No campaign ledger/formations → full readiness.
+    assert_eq!(country_readiness_bps(&c.state, &c.defs, "POL", 0), 10_000);
+    // RUS starts with truck + helicopter shortfalls: strictly below full, above 70%.
+    let r0 = country_readiness_bps(&c.state, &c.defs, "RUS", 0);
+    assert!((7_000..10_000).contains(&r0), "RUS readiness factor {r0}");
+    // Halving the MBTs of the 1st armored formation drops the factor further.
+    unassign_equipment(
+        &mut c.state,
+        &c.defs,
+        "RUS",
+        "formation.rus.2nd_guards",
+        "equipment.t90",
+        46,
+    )
+    .unwrap();
+    let r1 = country_readiness_bps(&c.state, &c.defs, "RUS", 0);
+    assert!(r1 < r0, "shortfall lowers readiness factor: {r1} vs {r0}");
+    // The unassigned tanks sit in reserve; assigning them back restores the factor exactly.
+    assign_equipment(
+        &mut c.state,
+        &c.defs,
+        "RUS",
+        "formation.rus.2nd_guards",
+        "equipment.t90",
+        46,
+    )
+    .unwrap();
+    assert_eq!(country_readiness_bps(&c.state, &c.defs, "RUS", 0), r0);
+    // Modifiers from decisions apply (readiness_bonus modifier on the ledger).
+    let ledger = c.state.ledger.get_mut("RUS").unwrap();
+    ledger.modifiers.push(redline_campaign::state::ModifierRec {
+        key: "readiness_bonus".into(),
+        value: 10,
+        until_tick: 100,
+    });
+    let r2 = country_readiness_bps(&c.state, &c.defs, "RUS", 50);
+    assert!(
+        r2 > r0,
+        "positive readiness modifier raises factor: {r2} vs {r0}"
+    );
+    assert_eq!(
+        country_readiness_bps(&c.state, &c.defs, "RUS", 101),
+        r0,
+        "expired modifier no longer applies"
+    );
+}

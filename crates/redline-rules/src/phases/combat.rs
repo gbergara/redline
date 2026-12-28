@@ -47,11 +47,23 @@ pub fn eval(world: &World, front: u32, cx: &TickCtx) -> CombatPatch {
     let generation = world.front_slots.generations()[s];
     let raw_id = EntityId::<FrontKind>::new(front, generation).raw();
     let roll = substream(cx.seed, cx.tick, raw_id, PURP_FRONT_COMBAT).next_below(10_000) as i32;
-    let day = war::resolve_combat_day(
+    let country_rows = world.countries.len();
+    let slot_of = |raw: u32| (raw & 0x00FF_FFFF) as usize;
+    let readiness = |raw: u32| -> i32 {
+        let slot = slot_of(raw);
+        if slot < country_rows {
+            world.countries.readiness_bps[slot].0
+        } else {
+            war::COMBAT_READINESS_FULL_BPS
+        }
+    };
+    let day = war::resolve_combat_day_coupled(
         f.strength_a[s],
         f.strength_b[s],
         f.supply_a[s].0,
         f.supply_b[s].0,
+        readiness(f.a[s]),
+        readiness(f.b[s]),
         f.posture[s],
         roll,
     );

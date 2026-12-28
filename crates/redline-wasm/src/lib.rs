@@ -12,7 +12,7 @@ mod projection;
 
 use dzygar_bridge::{BridgeError, Session};
 use dzygar_core::{Bps, Cents};
-use dzygar_flow::{Command, RejectCode};
+use dzygar_flow::{Command, RejectCode, TickReport};
 use redline_campaign::Campaign as CampaignSystems;
 use redline_campaign::ai::ai_tags;
 use redline_campaign::engine::advance_days;
@@ -316,6 +316,9 @@ pub struct GameSession {
     /// Sequence counter for engine commands enqueued by campaign operations (attack orders
     /// push the real front posture). Kept in a high range so UI envelopes keep their order.
     queued_seq: u32,
+    /// Last combat-readiness factor pushed per country slot (0..=10_000 bps), so the coupled
+    /// daily loop only enqueues engine commands when campaign formation readiness changes.
+    readiness_sent: std::collections::BTreeMap<u32, i64>,
 }
 
 /// Snapshot wrapper magic: [magic 4][defs_len u32][state_len u32][defs JSON][state JSON][engine bundle].
@@ -370,6 +373,7 @@ impl GameSession {
             campaign: None,
             player_tag: Some("USA".to_string()),
             queued_seq: 0,
+            readiness_sent: std::collections::BTreeMap::new(),
         }
     }
 
@@ -533,43 +537,136 @@ impl GameSession {
 
     /// Advance `ticks` days (the UI sends slices of 1..=8). Returns a JSON summary of the last
     /// tick; `delta()` then holds one `WorldDelta` frame covering the whole slice.
+    ///
+    /// With a campaign pack loaded the slice advances one day at a time: campaign formation
+    /// readiness is pushed as `SetCountryReadiness` before each engine tick (WAR.READINESS), the
+    /// engine tick runs, then the campaign steps one day with the fresh world facts. Without a
+    /// campaign pack the engine slice advances directly (worker smoke/soak path).
     pub fn advance(&mut self, ticks: u32) -> Result<String, JsValue> {
-        let out = self
-            .inner
-            .advance(ticks)
-            .map_err(|e| JsValue::from_str(&e.to_string()))?;
-        // Step the campaign systems once per simulated day after the engine advanced.
-        if let Some(camp) = self.campaign.as_mut() {
-            let new_tick = self.inner.tick() as i64;
-            let facts = {
-                let inner = &self.inner;
-                world_facts(inner, camp)
-            };
-            let ai = ai_tags(&camp.state, self.player_tag.as_deref());
-            let from = camp.state.last_tick;
-            advance_days(&mut camp.state, &camp.defs, from, new_tick, &facts, &ai);
+        if ticks == 0 {
+            // Preserve the engine's zero-tick rejection path.
+            let _ = self
+                .inner
+                .advance(0)
+                .map_err(|e| JsValue::from_str(&e.to_string()))?;
         }
-        self.last_delta = out.delta;
-        self.last_delta_bytes = out.report.delta_bytes;
-        let rejected: Vec<&'static str> = out
-            .report
+        let (report, delta, delta_bytes_total) = if self.campaign.is_some() {
+            self.advance_with_campaign(ticks)?
+        } else {
+            let out = self
+                .inner
+                .advance(ticks)
+                .map_err(|e| JsValue::from_str(&e.to_string()))?;
+            (out.report, out.delta, out.delta_bytes_total)
+        };
+        self.last_delta = delta;
+        self.last_delta_bytes = report.delta_bytes;
+        let rejected: Vec<&'static str> = report
             .rejected
             .iter()
             .filter(|c| **c != RejectCode::None)
             .map(|c| c.key())
             .collect();
         Ok(serde_json::json!({
-            "tick": out.report.tick,
-            "rev": out.report.rev,
+            "tick": report.tick,
+            "rev": report.rev,
             "revAfter": self.inner.rev(),
             "tickAfter": self.inner.tick(),
-            "hash": hash_hex(&out.report.hash),
+            "hash": hash_hex(&report.hash),
             "deltaBytes": self.last_delta_bytes,
-            "deltaBytesTotal": out.delta_bytes_total,
-            "signalsPublished": out.report.signals_published,
+            "deltaBytesTotal": delta_bytes_total,
+            "signalsPublished": report.signals_published,
             "rejected": rejected,
         })
         .to_string())
+    }
+
+    /// Push changed per-country formation readiness factors as engine commands before the tick.
+    fn sync_readiness_commands(&mut self) {
+        let updates: Vec<(u32, i64)> = {
+            let Some(camp) = self.campaign.as_ref() else {
+                return;
+            };
+            let w = self.inner.world();
+            let mut updates = Vec::new();
+            for slot in w.country_slots.iter_alive() {
+                let s = slot as usize;
+                if s >= w.countries.tag.len() {
+                    continue;
+                }
+                let tag = projection::tag_string(&w.countries.tag[s]);
+                let readiness = redline_campaign::force::country_readiness_bps(
+                    &camp.state,
+                    &camp.defs,
+                    &tag,
+                    camp.state.last_tick,
+                );
+                if self.readiness_sent.get(&(s as u32)).copied() != Some(readiness) {
+                    updates.push((s as u32, readiness));
+                }
+            }
+            updates
+        };
+        let tick_guard = self.inner.tick();
+        for (slot, readiness) in updates {
+            let seq = self.next_seq();
+            self.inner.enqueue(Command::new(
+                0,
+                seq,
+                tick_guard,
+                Cmd::SetCountryReadiness {
+                    country: CountryId::new(slot, 0),
+                    readiness_bps: Bps(readiness as i32),
+                },
+            ));
+            self.readiness_sent.insert(slot, readiness);
+        }
+    }
+
+    fn advance_with_campaign(&mut self, ticks: u32) -> Result<(TickReport, Vec<u8>, u32), JsValue> {
+        let mut merged: Option<dzygar_proto::WorldDelta> = None;
+        let mut last_frame: Vec<u8> = Vec::new();
+        let mut last_report: Option<TickReport> = None;
+        let mut delta_bytes_total = 0u32;
+        for _ in 0..ticks {
+            self.sync_readiness_commands();
+            let out = self
+                .inner
+                .advance(1)
+                .map_err(|e| JsValue::from_str(&e.to_string()))?;
+            if let Ok(decoded) = dzygar_proto::WorldDelta::decode(&out.delta) {
+                match &mut merged {
+                    None => merged = Some(decoded),
+                    Some(acc) => {
+                        acc.rev_after = decoded.rev_after;
+                        acc.tick = decoded.tick;
+                        for section in decoded.sections {
+                            match acc.sections.iter_mut().find(|s| s.kind == section.kind) {
+                                Some(existing) => existing.rows.union_with(&section.rows),
+                                None => acc.sections.push(section),
+                            }
+                        }
+                    }
+                }
+            }
+            last_frame = out.delta;
+            delta_bytes_total = delta_bytes_total.saturating_add(out.delta_bytes_total);
+            last_report = Some(out.report);
+            // Step the campaign systems one simulated day using the fresh engine facts.
+            if let Some(camp) = self.campaign.as_mut() {
+                let facts = {
+                    let inner = &self.inner;
+                    world_facts(inner, camp)
+                };
+                let ai = ai_tags(&camp.state, self.player_tag.as_deref());
+                let from = camp.state.last_tick;
+                let to = self.inner.tick() as i64;
+                advance_days(&mut camp.state, &camp.defs, from, to, &facts, &ai);
+            }
+        }
+        let delta = merged.map_or(last_frame, |d| d.encode());
+        let report = last_report.expect("ticks >= 1 validated above");
+        Ok((report, delta, delta_bytes_total))
     }
 
     /// The last slice's encoded `WorldDelta` bytes.
@@ -661,6 +758,7 @@ impl GameSession {
                 campaign: Some(campaign),
                 player_tag,
                 queued_seq: 0,
+                readiness_sent: std::collections::BTreeMap::new(),
             });
         }
         let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
@@ -673,6 +771,7 @@ impl GameSession {
             campaign: None,
             player_tag: Some("USA".to_string()),
             queued_seq: 0,
+            readiness_sent: std::collections::BTreeMap::new(),
         })
     }
 }
@@ -1228,6 +1327,180 @@ mod game_tests {
         );
     }
 
+    /// Setup helper for the readiness-coupling test: configure every RUS formation either
+    /// fully equipped or at half of each required category (missing equipment parked in the
+    /// reserve stockpile so `auto_fill` can restore it like a real replacement delivery).
+    fn configure_rus_readiness(g: &mut GameSession, half: bool) {
+        let camp = g.campaign.as_mut().expect("pack loaded");
+        let ids: Vec<String> = camp
+            .state
+            .ledger
+            .get("RUS")
+            .unwrap()
+            .formations
+            .keys()
+            .cloned()
+            .collect();
+        for id in ids {
+            let req = {
+                let f = camp
+                    .state
+                    .ledger
+                    .get("RUS")
+                    .unwrap()
+                    .formations
+                    .get(&id)
+                    .unwrap();
+                redline_campaign::force::formation_required(&camp.state, &camp.defs, f)
+            };
+            let mut equipment = std::collections::BTreeMap::new();
+            for (cat, n) in &req {
+                if *n <= 0 {
+                    continue;
+                }
+                let model = camp
+                    .state
+                    .ledger
+                    .get("RUS")
+                    .unwrap()
+                    .formations
+                    .get(&id)
+                    .unwrap()
+                    .equipment
+                    .get(cat)
+                    .and_then(|m| m.keys().next().cloned())
+                    .unwrap_or_else(|| {
+                        camp.defs
+                            .models
+                            .values()
+                            .find(|m| &m.category == cat)
+                            .map(|m| m.id.clone())
+                            .expect("model for required category")
+                    });
+                let (assigned, removed) = if half {
+                    let assigned = *n / 2;
+                    (assigned, *n - assigned)
+                } else {
+                    (*n, 0)
+                };
+                if assigned > 0 {
+                    let mut map = std::collections::BTreeMap::new();
+                    map.insert(model.clone(), assigned);
+                    equipment.insert(cat.clone(), map);
+                }
+                if removed > 0 {
+                    let ledger = camp.state.ledger.get_mut("RUS").unwrap();
+                    *ledger.stockpile.entry(model).or_insert(0) += removed;
+                }
+            }
+            let f = camp
+                .state
+                .ledger
+                .get_mut("RUS")
+                .unwrap()
+                .formations
+                .get_mut(&id)
+                .unwrap();
+            f.equipment = equipment;
+            f.supply = 100;
+            f.fuel = 100;
+            f.training = 100;
+        }
+    }
+
+    #[test]
+    fn game_session_campaign_readiness_couples_to_front_and_recovers_after_delivery() {
+        let mut full = GameSession::new(42);
+        let mut half = GameSession::new(42);
+        assert!(full.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        assert!(half.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        configure_rus_readiness(&mut full, false);
+        configure_rus_readiness(&mut half, true);
+        let readiness = |g: &GameSession| {
+            let c = g.campaign.as_ref().unwrap();
+            redline_campaign::force::country_readiness_bps(&c.state, &c.defs, "RUS", 0)
+        };
+        assert_eq!(readiness(&full), 10_000);
+        let half_factor = readiness(&half);
+        assert!(
+            (7_000..8_000).contains(&half_factor),
+            "half-equipped formations → readiness factor {half_factor}"
+        );
+        // Identical fronts ordered to Push; the half-equipped session resolves the same day.
+        for g in [&mut full, &mut half] {
+            let ack = parse(&g.submit(
+                r#"{"seat":0,"seq":1,"tickGuard":0,"action":"setFrontPosture","front":0,"posture":1}"#,
+            ));
+            assert_eq!(ack["ok"], true, "{ack}");
+        }
+        full.advance(1).unwrap();
+        half.advance(1).unwrap();
+        let pf = parse(&full.projection());
+        let ph = parse(&half.projection());
+        assert_eq!(pf["countries"][2]["readinessBps"], 10_000);
+        assert_eq!(ph["countries"][2]["readinessBps"], half_factor);
+        // The fully ready attacker deals more damage: POL defender strength is lower.
+        assert!(
+            pf["fronts"][0]["strengthB"].as_i64().unwrap()
+                < ph["fronts"][0]["strengthB"].as_i64().unwrap(),
+            "full readiness must damage the defender more: full {} vs half {}",
+            pf["fronts"][0]["strengthB"],
+            ph["fronts"][0]["strengthB"]
+        );
+        // Replacement deliveries: auto-fill every RUS formation from the reserve stockpile.
+        let ids: Vec<String> = {
+            let c = half.campaign.as_ref().unwrap();
+            c.state
+                .ledger
+                .get("RUS")
+                .unwrap()
+                .formations
+                .keys()
+                .cloned()
+                .collect()
+        };
+        for id in &ids {
+            let ack = parse(
+                &half.submit(
+                    &serde_json::json!({
+                        "action": "campaign", "op": "auto_fill", "tag": "RUS", "formation": id
+                    })
+                    .to_string(),
+                ),
+            );
+            assert_eq!(ack["ok"], true, "{ack}");
+        }
+        assert_eq!(
+            readiness(&half),
+            10_000,
+            "deliveries restore full readiness"
+        );
+        // Advance one day: the engine readiness factor recovers to 10 000 and the daily damage
+        // on the defender returns to the full-readiness rate (progress speeds back up).
+        let b_before = ph["fronts"][0]["strengthB"].as_i64().unwrap();
+        half.advance(1).unwrap();
+        let pb = parse(&half.projection());
+        assert_eq!(pb["countries"][2]["readinessBps"], 10_000);
+        let recovered_damage = b_before - pb["fronts"][0]["strengthB"].as_i64().unwrap();
+        let full_damage = 5_000 - pf["fronts"][0]["strengthB"].as_i64().unwrap();
+        assert!(
+            recovered_damage >= full_damage,
+            "recovered readiness restores damage rate: {recovered_damage} vs {full_damage}"
+        );
+        // Engine hash stays deterministic across identical coupled runs.
+        let mut twin = GameSession::new(42);
+        assert!(twin.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        configure_rus_readiness(&mut twin, false);
+        assert_eq!(
+            parse(&twin.submit(
+                r#"{"seat":0,"seq":1,"tickGuard":0,"action":"setFrontPosture","front":0,"posture":1}"#,
+            ))["ok"],
+            true
+        );
+        twin.advance(1).unwrap();
+        assert_eq!(twin.hash(), full.hash());
+    }
+
     const PACK_JSON: &str = include_str!("../../redline-campaign/tests/fixtures/pack.json");
 
     #[test]
@@ -1300,10 +1573,20 @@ mod game_tests {
         assert_eq!(c3["sellerReceivedCents"], 10 * 265_000_000i64);
         let form3 = &p3["campaign"]["countries"]["USA"]["formations"][0];
         assert_eq!(form3["equipment"]["equipment.ifv"]["equipment.bmp3"], 10);
-        // Determinism: the engine hash is the same as a session that never loaded a campaign pack.
+        // Coupling: campaign formation readiness feeds the engine front (WAR.READINESS), so the
+        // coupled hash differs from a plain session without campaign data; restoring the coupled
+        // snapshot reproduces the state hash exactly.
         let mut plain = GameSession::new(42);
         plain.advance(3).unwrap();
-        assert_eq!(plain.hash(), s2.hash());
+        assert_ne!(plain.hash(), s2.hash());
+        let twin = GameSession::restore(&s2.snapshot().unwrap()).unwrap();
+        assert_eq!(twin.hash(), s2.hash());
+        let rp = parse(&twin.projection());
+        assert!(
+            rp["countries"][2]["readinessBps"].as_i64().unwrap() < 10_000,
+            "RUS campaign readiness is projected to the engine country: {}",
+            rp["countries"][2]["readinessBps"]
+        );
 
         // Legacy snapshot (plain engine bundle from a session without campaign defs) still restores.
         let legacy = GameSession::new(42).snapshot().unwrap();

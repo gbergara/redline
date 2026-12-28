@@ -5,12 +5,12 @@ use dzygar_core::rng::{PURP_FRONT_COMBAT, substream};
 use dzygar_core::{Bps, Tick};
 use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, advance_tick};
 use redline_rules::war::{
-    ATTRITION_DIV_ATTACKER, ATTRITION_DIV_DEFENDER, DEFENDER_BONUS_BPS, POSTURE_COUNT,
-    POSTURE_ENCIRCLE, POSTURE_HOLD, POSTURE_PUSH, POSTURE_REINFORCE, POSTURE_WITHDRAW,
-    STRENGTH_MAX, STRENGTH_MIN, SUPPLY_RECOVERY_PER_DAY_BPS, posture_modifier_bps,
-    posture_supply_drain_bps, resolve_combat_day,
+    ATTRITION_DIV_ATTACKER, ATTRITION_DIV_DEFENDER, COMBAT_READINESS_FULL_BPS, DEFENDER_BONUS_BPS,
+    POSTURE_COUNT, POSTURE_ENCIRCLE, POSTURE_HOLD, POSTURE_PUSH, POSTURE_REINFORCE,
+    POSTURE_WITHDRAW, STRENGTH_MAX, STRENGTH_MIN, SUPPLY_RECOVERY_PER_DAY_BPS,
+    posture_modifier_bps, posture_supply_drain_bps, resolve_combat_day, resolve_combat_day_coupled,
 };
-use redline_rules::{Cmd, FrontId, RedlineRules, World, synthetic_config};
+use redline_rules::{Cmd, CountryId, FrontId, RedlineRules, World, synthetic_config};
 
 fn start_tick() -> u64 {
     Tick::from_ymd(2024, 1, 3).0 // Wednesday day 3: no weekly/monthly economy work
@@ -226,4 +226,106 @@ fn parity_war_broken_front_stops_recovering_and_fighting() {
     assert_eq!(w.fronts.supply_a[0], frozen_sup_a);
     assert_eq!(w.fronts.supply_b[0], frozen_sup_b);
     assert_eq!(w.fronts.status[0], 1);
+}
+
+/// WAR.READINESS — campaign formation readiness scales front effective power: a half-ready
+/// attacker deals less damage (slower progress), and the same command on the defender lowers
+/// the attacker's losses. Readiness clamps to 0..=10 000 bps; full readiness is the identity.
+#[test]
+fn parity_war_readiness_factor_scales_effective_power_and_progress() {
+    assert_eq!(COMBAT_READINESS_FULL_BPS, 10_000);
+    // Full readiness is the identity of the uncoupled formula.
+    let full =
+        resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 10_000, 10_000, POSTURE_PUSH, 5);
+    assert_eq!(
+        full,
+        resolve_combat_day(6_000, 5_000, 8_000, 9_000, POSTURE_PUSH, 5)
+    );
+
+    // Attacker at 77.5% readiness: eff_a = 5760 × 7750 / 10000 = 4464; loss_b = 22 + 2 = 24.
+    let half =
+        resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 7_750, 10_000, POSTURE_PUSH, 5);
+    assert_eq!(half.eff_a, 4_464);
+    assert_eq!(half.eff_b, full.eff_b);
+    assert_eq!(half.loss_a, full.loss_a);
+    assert_eq!(half.loss_b, 24);
+    assert!(half.eff_a < full.eff_a && half.loss_b < full.loss_b);
+
+    // Defender readiness scales entrenchment: attacker suffers fewer losses.
+    let def_half =
+        resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 10_000, 5_000, POSTURE_PUSH, 5);
+    assert_eq!(def_half.eff_b, 2_475);
+    assert_eq!(def_half.loss_a, 11); // round(2475/250)=10 + 1
+    assert!(def_half.loss_a < full.loss_a);
+    // Half-readiness attacker against a half-ready defender: both sides weaker.
+    let both_half =
+        resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 5_000, 5_000, POSTURE_PUSH, 5);
+    assert_eq!(both_half.eff_a, 2_880);
+    assert_eq!(both_half.eff_b, 2_475);
+    assert!(both_half.loss_a < full.loss_a && both_half.loss_b < full.loss_b);
+
+    // Clamps: 0 readiness → zero effective power; over-range clamps to full; negative to zero.
+    let zero = resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 0, 10_000, POSTURE_PUSH, 0);
+    assert_eq!(zero.eff_a, 0);
+    assert_eq!(zero.loss_b, 0);
+    let clamped =
+        resolve_combat_day_coupled(6_000, 5_000, 8_000, 9_000, 20_000, -1, POSTURE_PUSH, 5);
+    assert_eq!(clamped.eff_a, full.eff_a);
+    assert_eq!(clamped.eff_b, 0);
+
+    // End-to-end tick: identical fronts, half-ready RUS attacker slows defender damage.
+    let tick = start_tick();
+    let cfg = synthetic_config(42);
+    let mut w_full = World::scenario_s12();
+    let mut w_half = World::scenario_s12();
+    for w in [&mut w_full, &mut w_half] {
+        w.fronts.strength_a[0] = 6_000;
+        w.fronts.strength_b[0] = 5_000;
+        w.fronts.supply_a[0] = Bps(8_500);
+        w.fronts.supply_b[0] = Bps(9_000);
+        w.fronts.posture[0] = POSTURE_PUSH;
+    }
+    let mut sched_full = Scheduler::new(tick);
+    let mut q_full = CommandQueue::<Cmd>::new();
+    advance_tick::<RedlineRules>(&mut w_full, &mut sched_full, &mut q_full, &cfg).unwrap();
+    let mut sched_half = Scheduler::new(tick);
+    let mut q_half = CommandQueue::<Cmd>::new();
+    q_half.push(Command::new(
+        0,
+        1,
+        tick,
+        Cmd::SetCountryReadiness {
+            country: CountryId::new(2, 0),
+            readiness_bps: Bps(5_000),
+        },
+    ));
+    let report =
+        advance_tick::<RedlineRules>(&mut w_half, &mut sched_half, &mut q_half, &cfg).unwrap();
+    assert_eq!(report.rejected[0], RejectCode::None);
+    assert_eq!(w_half.countries.readiness_bps[2], Bps(5_000));
+    assert_eq!(w_full.countries.readiness_bps[2], Bps(10_000));
+    assert!(
+        w_half.fronts.strength_b[0] > w_full.fronts.strength_b[0],
+        "half-ready attacker deals less damage: {} vs {}",
+        w_half.fronts.strength_b[0],
+        w_full.fronts.strength_b[0]
+    );
+
+    // Invalid readiness is rejected at the tick boundary and leaves the factor untouched.
+    let mut w_bad = World::scenario_s12();
+    let mut sched_bad = Scheduler::new(tick);
+    let mut q_bad = CommandQueue::<Cmd>::new();
+    q_bad.push(Command::new(
+        0,
+        1,
+        tick,
+        Cmd::SetCountryReadiness {
+            country: CountryId::new(2, 0),
+            readiness_bps: Bps(10_001),
+        },
+    ));
+    let report =
+        advance_tick::<RedlineRules>(&mut w_bad, &mut sched_bad, &mut q_bad, &cfg).unwrap();
+    assert_eq!(report.rejected[0], RejectCode::OutOfRange);
+    assert_eq!(w_bad.countries.readiness_bps[2], Bps(10_000));
 }

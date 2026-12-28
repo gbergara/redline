@@ -34,15 +34,24 @@ It exists because the boundary is a design decision, not an accident.
    `GameSession::restore` restores both; plain legacy bundles (no wrapper) still load the engine
    world and are reported as `needsCampaignDefs() == true`, after which the worker attaches a
    fresh campaign pack at the saved tick.
-6. **Campaign steps never alter the engine hash.** The engine world is advanced first; campaign
-   systems are then stepped once per simulated day (`advance_days`). Replay hashes, soak hashes
-   and cross-engine determinism are unchanged (verified by the exit audit).
+6. **Campaign state reaches the engine only through tick-boundary commands.** With a campaign
+   pack loaded, `GameSession::advance` interleaves one engine tick and one campaign day per day:
+   before each engine tick it pushes changed per-country formation readiness as
+   `SetCountryReadiness` (`WAR.READINESS`: `readiness_bps = round(mean(formation_readiness) × 100)`,
+   clamped 0..=10 000, default full readiness with no formations), and after the tick it steps the
+   campaign day with fresh `WorldFacts`. The engine multiplies front effective power by the
+   country factor in the combat phase. Other engine mutations still use real commands
+   (`SetFrontPosture`, `AddTreasury`). A session with no campaign pack loaded is untouched by the
+   coupling; replay hashes and cross-engine determinism stay identical within a rule version.
 
 ### What the Rust engine owns day to day
 
 - Income and budget ledger; agency running costs; research progress (one day per campaign day).
 - Map forces: daily step of move/attack orders (route progress, arrival, queued-order start),
   front-supply blending for units of belligerent powers (from `WorldFacts.front_supply`).
+- Readiness → front coupling: per-country formation readiness (`force::country_readiness_bps`)
+  is pushed to the engine as `SetCountryReadiness` before each tick; the engine combat phase
+  scales effective attacker/defender power by it (`WAR.READINESS`).
 - Operational plans: active plans progress (30 days offensive / 24 otherwise) and complete.
 - Construction queue: building projects track elapsed days and complete; the cost is enqueued as
   the engine's real `AddTreasury` deduction by `GameSession::submit`.

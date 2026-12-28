@@ -9,7 +9,7 @@ use crate::phases::{self, Patch};
 use crate::world::World;
 
 /// Gameplay-rule semantics version recorded in saves and hashed into every state hash (D10).
-pub const RULE_VERSION: u16 = 9;
+pub const RULE_VERSION: u16 = 10;
 
 /// The eight phases, always in this order (paper §04, Fig. 2).
 pub const PHASE_COUNT: usize = 8;
@@ -62,6 +62,12 @@ pub enum Cmd {
     SetFrontPosture {
         front: crate::ids::FrontId,
         posture: u8,
+    },
+    /// Set a country's combat readiness factor (`WAR.READINESS`, 0..=10 000 bps) from campaign
+    /// formation readiness. Applied at the tick boundary before the phases run.
+    SetCountryReadiness {
+        country: CountryId,
+        readiness_bps: Bps,
     },
     /// Invite a party (1..=3) into the governing coalition (card 5).
     InviteCoalition {
@@ -379,6 +385,23 @@ impl RuleSet for RedlineRules {
                 world.fronts.manual_order[s] = 1;
                 world.fronts.wake.clear(s as u32);
                 world.fronts.dirty.set(s as u32);
+                Ok(())
+            }
+            Cmd::SetCountryReadiness {
+                country,
+                readiness_bps,
+            } => {
+                if !world.country_slots.is_valid(*country) {
+                    return Err(RejectCode::InvalidTarget);
+                }
+                if !(0..=10_000).contains(&readiness_bps.0) {
+                    return Err(RejectCode::OutOfRange);
+                }
+                let slot = country.slot();
+                if world.countries.readiness_bps[slot] != *readiness_bps {
+                    world.countries.readiness_bps[slot] = *readiness_bps;
+                    world.countries.dirty.set(slot as u32);
+                }
                 Ok(())
             }
             Cmd::InviteCoalition { country, party } => {

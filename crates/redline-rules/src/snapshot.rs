@@ -12,13 +12,10 @@ use crate::arenas::{CountryArena, DueRow, FrontArena, InfluenceArena, StateArena
 use crate::supply::StateNetwork;
 use crate::world::{BlocRecord, STAGGER_BUCKETS, World};
 
-/// Magic + layout version of the Redline world snapshot body. v8 combines the Phase 1 slice
-/// columns, the Phase 2 statecraft/content state (politics, UN/NATO/subjects, compiled history
-/// runtime, industry/tech, corruption, sanctions, decisions) and the Phase 3 runtime state
-/// (supply network, occupation, air/naval pools, warheads/deterrence, crisis signal wake masks,
-/// front wake bitsets/manual orders, AI sweep cursor).
-pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW8";
-pub const WORLD_SNAPSHOT_VERSION: u16 = 8;
+/// Magic + layout version of the Redline world snapshot body. v9 adds the per-country combat
+/// readiness factor (`readiness_bps`, `WAR.READINESS`) on top of the v8 Phase 1–3 columns.
+pub const WORLD_SNAPSHOT_MAGIC: [u8; 4] = *b"RLW9";
+pub const WORLD_SNAPSHOT_VERSION: u16 = 9;
 
 fn write_bitset(w: &mut ByteWriter, b: &BitSet) -> Result<(), SnapshotError> {
     w.write_u32(b.len());
@@ -298,6 +295,7 @@ pub fn encode_world(world: &World) -> Vec<u8> {
     write_i32s(&mut w, &c.survivable_fraction_bps, |v| v.0).expect("fits u32");
     let deterrence: Vec<u32> = c.deterrence_score.iter().map(|v| u32::from(*v)).collect();
     w.write_u32_slice(&deterrence).expect("fits u32");
+    write_i32s(&mut w, &c.readiness_bps, |v| v.0).expect("fits u32");
     w.write_blob(&c.crisis_dirty_mask).expect("fits u32");
     w.write_blob(&c.crisis_signal_state).expect("fits u32");
     write_bitset(&mut w, &c.crisis_dirty).expect("fits u32");
@@ -708,6 +706,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         .map(u16::try_from)
         .collect::<Result<Vec<_>, _>>()
         .map_err(|_| SnapshotError::Corrupt("deterrence_score"))?;
+    let readiness_bps = i32_vec_to_bps(r.read_i32_vec()?);
     let crisis_dirty_mask = r.read_blob()?.to_vec();
     let crisis_signal_state = r.read_blob()?.to_vec();
     let crisis_dirty = read_bitset(&mut r)?;
@@ -789,6 +788,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         ("warheads", warheads.len()),
         ("survivable_fraction_bps", survivable_fraction_bps.len()),
         ("deterrence_score", deterrence_score.len()),
+        ("readiness_bps", readiness_bps.len()),
         ("crisis_dirty_mask", crisis_dirty_mask.len()),
         ("crisis_signal_state", crisis_signal_state.len()),
     ] {
@@ -870,6 +870,7 @@ pub fn decode_world(bytes: &[u8]) -> Result<World, SnapshotError> {
         warheads,
         survivable_fraction_bps,
         deterrence_score,
+        readiness_bps,
         crisis_dirty_mask,
         crisis_signal_state,
         crisis_dirty,

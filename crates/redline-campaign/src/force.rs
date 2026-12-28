@@ -356,6 +356,37 @@ pub fn formation_readiness(
     }
 }
 
+/// WAR.READINESS campaign side: per-country front readiness factor in basis points
+/// (`0..=10_000`), the equal-weight average of every formation's readiness (`0..=100` × 100).
+/// Countries without formations (or without a campaign ledger) report full readiness 10 000.
+/// Equipment shortfalls, outstanding pending deliveries, supply, fuel, training and active
+/// decision modifiers all flow through [`formation_readiness`].
+pub fn country_readiness_bps(
+    state: &CampaignState,
+    defs: &Definitions,
+    tag: &str,
+    tick: i64,
+) -> i64 {
+    let Some(ledger) = state.ledger.get(tag) else {
+        return 10_000;
+    };
+    if ledger.formations.is_empty() {
+        return 10_000;
+    }
+    let mut sum = 0i64;
+    let mut count = 0i64;
+    for f in ledger.formations.values() {
+        let readiness = formation_readiness(state, defs, tag, &f.id, tick);
+        sum += clamp_i64(readiness.readiness, 0, 100);
+        count += 1;
+    }
+    if count == 0 {
+        10_000
+    } else {
+        clamp_i64(div_round(sum * 100, count), 0, 10_000)
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Mutations (called from the command dispatcher)
 // ---------------------------------------------------------------------------------------------

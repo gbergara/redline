@@ -26,6 +26,8 @@ export interface CountryProjection {
   slot: number;
   tag: string;
   treasury: number;
+  /** Combat readiness factor pushed from campaign formations (0..=10 000 bps). */
+  readinessBps?: number;
   debt: number;
   gdpMicro: number;
   debtRatioBps: number;

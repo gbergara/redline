@@ -14,6 +14,8 @@ pub const POSTURE_COUNT: u8 = 5;
 
 /// Defender entrenchment bonus (+10% effective power).
 pub const DEFENDER_BONUS_BPS: i32 = 1_000;
+/// Full combat readiness factor (10 000 bps = 100%).
+pub const COMBAT_READINESS_FULL_BPS: i32 = 10_000;
 /// Strength bounds (bps-like 0..=10_000 scale, floor 100 keeps a broken army on the map).
 pub const STRENGTH_MIN: i32 = 100;
 pub const STRENGTH_MAX: i32 = 9_900;
@@ -75,18 +77,23 @@ pub struct CombatDay {
     pub broken: bool,
 }
 
-/// WAR.COMBAT_DAY — resolve one day:
+/// WAR.COMBAT_DAY / WAR.READINESS — resolve one day with explicit readiness factors:
 ///
-/// * `eff_a = strength_a × supply_a × (1 + posture_mod)`
-/// * `eff_b = strength_b × supply_b × 1.10` (defender entrenchment)
+/// * `eff_a = strength_a × supply_a × (1 + posture_mod) × readiness_a`
+/// * `eff_b = strength_b × supply_b × 1.10 × readiness_b` (defender entrenchment)
 /// * `loss_a = round(eff_b / 250) + (roll / 3) % 3`
 /// * `loss_b = round(eff_a / 200) + roll % 3`
 /// * broken when `strength_b − loss_b ≤ 100` and `eff_a > eff_b`
-pub fn resolve_combat_day(
+///
+/// Readiness factors are clamped to 0..=10_000 bps; 10 000 is full readiness (identity).
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_combat_day_coupled(
     strength_a: i32,
     strength_b: i32,
     supply_a: i32,
     supply_b: i32,
+    readiness_a: i32,
+    readiness_b: i32,
     posture: u8,
     roll: i32,
 ) -> CombatDay {
@@ -94,11 +101,19 @@ pub fn resolve_combat_day(
     let sb = strength_b.clamp(0, STRENGTH_MAX);
     let sup_a = supply_a.clamp(0, 10_000);
     let sup_b = supply_b.clamp(0, 10_000);
+    let ready_a = readiness_a.clamp(0, COMBAT_READINESS_FULL_BPS);
+    let ready_b = readiness_b.clamp(0, COMBAT_READINESS_FULL_BPS);
     let att_mod = Bps(10_000 + posture_modifier_bps(posture));
-    let eff_a = mul_bps(mul_bps(i64::from(sa), Bps(sup_a)), att_mod) as i32;
+    let eff_a = mul_bps(
+        mul_bps(mul_bps(i64::from(sa), Bps(sup_a)), att_mod),
+        Bps(ready_a),
+    ) as i32;
     let eff_b = mul_bps(
-        mul_bps(i64::from(sb), Bps(sup_b)),
-        Bps(10_000 + DEFENDER_BONUS_BPS),
+        mul_bps(
+            mul_bps(i64::from(sb), Bps(sup_b)),
+            Bps(10_000 + DEFENDER_BONUS_BPS),
+        ),
+        Bps(ready_b),
     ) as i32;
     let roll = roll.rem_euclid(10_000);
     let loss_a = div_round(i64::from(eff_b), ATTRITION_DIV_ATTACKER) as i32 + (roll / 3) % 3;
@@ -118,6 +133,27 @@ pub fn resolve_combat_day(
         drain_b,
         broken,
     }
+}
+
+/// WAR.COMBAT_DAY — resolve one day at full readiness for both sides.
+pub fn resolve_combat_day(
+    strength_a: i32,
+    strength_b: i32,
+    supply_a: i32,
+    supply_b: i32,
+    posture: u8,
+    roll: i32,
+) -> CombatDay {
+    resolve_combat_day_coupled(
+        strength_a,
+        strength_b,
+        supply_a,
+        supply_b,
+        COMBAT_READINESS_FULL_BPS,
+        COMBAT_READINESS_FULL_BPS,
+        posture,
+        roll,
+    )
 }
 
 /// WAR.REINFORCE — daily strength gained and reserve spent by a Reinforce order.

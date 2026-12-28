@@ -355,6 +355,7 @@ pub fn projection_value(session: &Session<RedlineRules>) -> Value {
             "slot": slot,
             "tag": tag_string(&c.tag[s]),
             "treasury": c.treasury[s].0,
+            "readinessBps": c.readiness_bps[s].0,
             "debt": c.debt[s].0,
             "gdpMicro": c.gdp_micro[s].0,
             "debtRatioBps": debt_ratio_bps,

@@ -182,6 +182,9 @@ pub struct CountryArena {
     pub survivable_fraction_bps: Vec<Bps>,
     /// Derived nuclear deterrence score (`NUC.DETERRENCE`).
     pub deterrence_score: Vec<u16>,
+    /// Combat readiness factor (`WAR.READINESS`, 0..=10_000 bps) pushed from campaign
+    /// formation readiness; full readiness by default.
+    pub readiness_bps: Vec<Bps>,
     /// Per-country bitmask of crisis cards due for evaluation (6 bits).
     pub crisis_dirty_mask: Vec<u8>,
     /// Last published crisis signal bucket mask (6 bits, inverted-index source).
@@ -276,6 +279,7 @@ impl CountryArena {
             warheads: Vec::with_capacity(n),
             survivable_fraction_bps: Vec::with_capacity(n),
             deterrence_score: Vec::with_capacity(n),
+            readiness_bps: Vec::with_capacity(n),
             crisis_dirty_mask: Vec::with_capacity(n),
             crisis_signal_state: Vec::with_capacity(n),
             crisis_dirty: BitSet::with_capacity(rows),
@@ -375,6 +379,7 @@ impl CountryArena {
         self.warheads.push(0);
         self.survivable_fraction_bps.push(Bps(0));
         self.deterrence_score.push(0);
+        self.readiness_bps.push(Bps(10_000));
         // Every new country starts with all crisis cards queued for its first evaluation;
         // later updates wake cards through the inverted signal index.
         self.crisis_dirty_mask.push(crate::crisis::ALL_CARDS_MASK);
@@ -458,6 +463,7 @@ impl CountryArena {
             self.warheads,
             self.survivable_fraction_bps,
             self.deterrence_score,
+            self.readiness_bps,
             self.crisis_dirty_mask,
             self.crisis_signal_state
         ) + self
@@ -631,6 +637,7 @@ impl CountryArena {
         self.warheads.write_canonical(w);
         self.survivable_fraction_bps.write_canonical(w);
         self.deterrence_score.write_canonical(w);
+        self.readiness_bps.write_canonical(w);
         self.crisis_dirty_mask.write_canonical(w);
         self.crisis_signal_state.write_canonical(w);
         self.crisis_dirty.write_canonical(w);

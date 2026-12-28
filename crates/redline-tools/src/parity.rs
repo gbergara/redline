@@ -9,7 +9,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-pub const EXPECTED_V1_0: usize = 35;
+pub const EXPECTED_V1_0: usize = 36;
 pub const EXPECTED_V1_0_CORE: usize = 3;
 pub const EXPECTED_V1_X: usize = 13;
 pub const EXPECTED_CARDS: usize = 8;
@@ -74,7 +74,7 @@ pub struct Summary {
 }
 
 impl Summary {
-    /// v1.0 scope = the 35 v1.0 rows + the 3 split-row v1.0 cores.
+    /// v1.0 scope = the 36 v1.0 rows + the 3 split-row v1.0 cores.
     pub fn v1_0_scope(&self) -> Coverage {
         Coverage {
             green: self.v1_0.green + self.v1_0_core.green,
@@ -580,7 +580,7 @@ pub fn report_text(report: &Report) -> String {
     out.push_str(&line("v1.x", &s.v1_x));
     out.push_str(&line("cards", &s.cards));
     out.push_str(&format!(
-        "  v1.0 scope (35 rows + 3 split cores): green {}/{} pending {} — {}\n",
+        "  v1.0 scope (36 rows + 3 split cores): green {}/{} pending {} — {}\n",
         scope.green,
         scope.total(),
         scope.pending,
@@ -689,7 +689,7 @@ mod tests {
         assert_eq!(s.v1_x.total(), EXPECTED_V1_X);
         assert_eq!(s.cards.total(), EXPECTED_CARDS);
         assert_eq!(s.cards.green, 1);
-        assert_eq!(s.v1_0_scope().total(), 38);
+        assert_eq!(s.v1_0_scope().total(), 39);
         assert_eq!(s.pending_v1_0(), EXPECTED_V1_0 - 1 + EXPECTED_V1_0_CORE);
         assert_eq!(strict_errors(&report).len(), s.pending_v1_0());
 
@@ -700,7 +700,7 @@ mod tests {
         assert_eq!(json["errors"].as_array().unwrap().len(), 0);
         let text = report_text(&report);
         assert!(text.contains("v1.0-core"));
-        assert!(text.contains("green  1/35"));
+        assert!(text.contains("green  1/36"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -816,7 +816,7 @@ mod tests {
         // Strict mode reports pending v1.0 rows while Phase 1 is still in progress.
         assert!(!strict_errors(&report).is_empty());
         let json: Value = serde_json::from_str(&report_json(&report)).unwrap();
-        assert_eq!(json["rows"], 51);
+        assert_eq!(json["rows"], 52);
         assert_eq!(json["formula_cards"], 8);
     }
 }
