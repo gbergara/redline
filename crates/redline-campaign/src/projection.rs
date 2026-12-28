@@ -145,6 +145,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
                 "templateRev": f.template_rev, "equipment": f.equipment, "training": f.training,
                 "supply": f.supply, "fuel": f.fuel, "required": req,
                 "pending": pending_deliveries(st, tag, &f.id), "readiness": readiness,
+                "resupplyCostCents": crate::force::resupply_cost_cents(f),
             })
         }).collect();
         let designs: Vec<Value> = st.designs.values().filter(|d| &d.tag == tag).map(|d| {

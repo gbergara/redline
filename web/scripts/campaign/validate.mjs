@@ -342,7 +342,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     for (const ef of effects) {
       if (!ef || typeof ef !== 'object' || !EFFECT_TYPES.has(ef.type)) { report(entry, `${owner}: unknown effect type "${ef?.type}" (allowed: ${[...EFFECT_TYPES].join(', ')})`); continue; }
       if (ef.type === 'budget_cents' && !isInt(ef.value)) report(entry, `${owner}: budget_cents effect needs integer value`);
-      if (ef.type === 'modifier' && (!['readiness_bonus', 'construction_pct', 'research_pct'].includes(ef.key) || !isInt(ef.value))) report(entry, `${owner}: modifier effect needs key in readiness_bonus|construction_pct|research_pct and integer value`);
+      if (ef.type === 'modifier' && (!['readiness_bonus', 'construction_pct', 'research_pct', 'training_bonus'].includes(ef.key) || !isInt(ef.value))) report(entry, `${owner}: modifier effect needs key in readiness_bonus|construction_pct|research_pct|training_bonus and integer value`);
       if (ef.type === 'flag' && typeof ef.value !== 'string') report(entry, `${owner}: flag effect needs a string value`);
       if ((ef.type === 'intel_security' || ef.type === 'research_progress') && !isInt(ef.value)) report(entry, `${owner}: ${ef.type} effect needs integer value`);
     }

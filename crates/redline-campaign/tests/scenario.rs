@@ -227,9 +227,11 @@ fn required_scenario_buy_deliver_reload_and_clear_shortage() {
         r0.equipment_penalty,
         r1.categories
     );
+    // Dynamic training: 90 → 93 over three days (penalty 2 → 1); supply/fuel unchanged
+    // because no state/front supply facts or movement orders are present in this fixture.
     assert_eq!(
         (r1.supply_penalty, r1.fuel_penalty, r1.training_penalty),
-        (r0.supply_penalty, r0.fuel_penalty, r0.training_penalty)
+        (r0.supply_penalty, r0.fuel_penalty, 1)
     );
 
     // Save and reload: state JSON round-trips through the snapshot sections.
@@ -279,11 +281,15 @@ fn required_scenario_buy_deliver_reload_and_clear_shortage() {
             "penalty {key} must remain"
         );
     }
+    // Training has reached 96 (penalty 1); supply and fuel penalties remain unchanged.
     assert_eq!(
         (r2.supply_penalty, r2.fuel_penalty, r2.training_penalty),
-        (r0.supply_penalty, r0.fuel_penalty, r0.training_penalty)
+        (r0.supply_penalty, r0.fuel_penalty, 1)
     );
-    assert_eq!(r2.readiness, 100 - other_penalties);
+    assert_eq!(
+        r2.readiness,
+        100 - (r2.supply_penalty + r2.fuel_penalty + r2.training_penalty)
+    );
 
     // Advancing further never duplicates deliveries or refunds.
     tick_day(&mut c, 5, &ai);
@@ -1617,7 +1623,7 @@ fn map_forces_orders_advance_save_restore_and_migrate() {
         v1.as_object_mut().unwrap().remove("map");
         v1["version"] = json!(1);
         let migrated = Campaign::from_snapshot(PACK, &v1.to_string()).expect("v1 state migrates");
-        assert_eq!(migrated.state.version, 3);
+        assert_eq!(migrated.state.version, 4);
         assert_eq!(migrated.state.map.armies.len(), 12);
         assert_eq!(migrated.state.map.units["USA-11-carrier"].kind, "carrier");
         (c.state_json(), c.projection_value(None))
@@ -2450,7 +2456,7 @@ fn legacy_import_and_v2_migration() {
         v2.as_object_mut().unwrap().remove(key);
     }
     let migrated = Campaign::from_snapshot(PACK, &v2.to_string()).unwrap();
-    assert_eq!(migrated.state.version, 3);
+    assert_eq!(migrated.state.version, 4);
     assert_eq!(
         migrated.state.appointments["USA"].finance.as_deref(),
         Some("USA-finance")
@@ -2551,4 +2557,298 @@ fn country_readiness_factor_tracks_shortfall_and_recovery() {
         r0,
         "expired modifier no longer applies"
     );
+}
+
+/// Issue #4: time-based formation training (new formations start at 40 and rise ≥70 in 30 days;
+/// training grounds and decisions speed it up), supply following state/front supply facts,
+/// fuel draining on movement orders and refilling from budget purchases, and readiness causes
+/// reflecting the dynamic values.
+#[test]
+fn formation_dynamics_training_supply_fuel_and_resupply() {
+    use redline_campaign::force::{
+        FUEL_DRAIN_MOVING_PER_DAY, NEW_FORMATION_TRAINING, RESUPPLY_FUEL_CENTS_PER_POINT,
+        RESUPPLY_SUPPLY_CENTS_PER_POINT, SUPPLY_ADJUST_PER_DAY, TRAINING_BASE_PER_DAY,
+        formation_readiness, resupply_cost_cents,
+    };
+    // --- Training: new formation starts at 40, accrues 1/day → 70 after 30 days -----------
+    let mut c = new_campaign(42);
+    let ai = no_ai();
+    let f = facts(&c);
+    let fid = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(
+        c.state.ledger["USA"].formations[&fid].training,
+        NEW_FORMATION_TRAINING
+    );
+    assert_eq!(NEW_FORMATION_TRAINING, 40);
+    let r0 = formation_readiness(&c.state, &c.defs, "USA", &fid, 0);
+    assert!(
+        r0.causes
+            .iter()
+            .any(|k| k.key == "training" && k.value == Some(40)),
+        "new formation reports its low training as a readiness cause: {:?}",
+        r0.causes
+    );
+    advance_days(&mut c.state, &c.defs, 0, 30, &f, &ai);
+    let f30 = &c.state.ledger["USA"].formations[&fid];
+    assert_eq!(f30.training, 70, "40 + 30 × 1 point/day = 70");
+    assert!(f30.training >= 70);
+    let r30 = formation_readiness(&c.state, &c.defs, "USA", &fid, 30);
+    assert!(
+        r30.training_penalty < r0.training_penalty,
+        "training cause penalty falls as training accrues"
+    );
+    // Training caps at 100.
+    advance_days(&mut c.state, &c.defs, 30, 90, &f, &ai);
+    assert_eq!(c.state.ledger["USA"].formations[&fid].training, 100);
+    assert!(
+        formation_readiness(&c.state, &c.defs, "USA", &fid, 90)
+            .causes
+            .iter()
+            .all(|k| k.key != "training")
+    );
+
+    // --- Decisions speed training: mobilization_exercise adds training_bonus +2/day --------
+    let mut cd = new_campaign(43);
+    let fd = facts(&cd);
+    let fid_d = dispatch_value(
+        &mut cd.state,
+        &cd.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    dispatch_value(
+        &mut cd.state,
+        &cd.defs,
+        "use_decision",
+        &json!({ "tag": "USA", "decision": "decision.2000.mobilization_exercise" }),
+        1,
+    )
+    .unwrap();
+    advance_days(&mut cd.state, &cd.defs, 1, 11, &fd, &ai); // 10 days at 1 + 2 = 3/day
+    assert_eq!(cd.state.ledger["USA"].formations[&fid_d].training, 70);
+
+    // --- Training grounds level from engine facts speeds training ---------------------------
+    let mut cg = new_campaign(44);
+    let mut fg = facts(&cg);
+    fg.training_level.insert("USA".to_string(), 3);
+    let fid_g = dispatch_value(
+        &mut cg.state,
+        &cg.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    advance_days(&mut cg.state, &cg.defs, 0, 10, &fg, &ai); // 1 + 3 = 4/day
+    assert_eq!(
+        cg.state.ledger["USA"].formations[&fid_g].training,
+        40 + 10 * (TRAINING_BASE_PER_DAY + 3)
+    );
+
+    // --- Supply follows state/front supply facts --------------------------------------------
+    let mut cs = new_campaign(45);
+    let mut fs = facts(&cs);
+    fs.state_supply.insert("USA".to_string(), 80);
+    let fid_s = dispatch_value(
+        &mut cs.state,
+        &cs.defs,
+        "create_formation",
+        &json!({ "tag": "USA", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // 100 → 80 at 2/day = 10 days.
+    advance_days(&mut cs.state, &cs.defs, 0, 10, &fs, &ai);
+    assert_eq!(
+        cs.state.ledger["USA"].formations[&fid_s].supply,
+        100 - 10 * SUPPLY_ADJUST_PER_DAY
+    );
+    // Front supply takes precedence over state supply.
+    fs.front_supply.insert("USA".to_string(), 40);
+    advance_days(&mut cs.state, &cs.defs, 10, 30, &fs, &ai);
+    assert_eq!(cs.state.ledger["USA"].formations[&fid_s].supply, 40);
+    let low = formation_readiness(&cs.state, &cs.defs, "USA", &fid_s, 30);
+    assert!(
+        low.supply_penalty > 0
+            && low
+                .causes
+                .iter()
+                .any(|k| k.key == "supply" && k.value == Some(40)),
+        "low supply propagates to readiness: {:?}",
+        low.causes
+    );
+
+    // --- Fuel drains with movement orders ---------------------------------------------------
+    let mut cf = new_campaign(46);
+    let ff = facts(&cf);
+    let fid_f = dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "create_formation",
+        &json!({ "tag": "RUS", "template": "template.synthetic.ifv_company" }),
+        0,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "issue_order",
+        &json!({
+            "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "move",
+            "x": 1_250_000, "y": 170_000
+        }),
+        0,
+    )
+    .unwrap();
+    advance_days(&mut cf.state, &cf.defs, 0, 1, &ff, &ai);
+    assert_eq!(
+        cf.state.ledger["RUS"].formations[&fid_f].fuel,
+        100 - FUEL_DRAIN_MOVING_PER_DAY
+    );
+    let fuel_low = formation_readiness(&cf.state, &cf.defs, "RUS", &fid_f, 1);
+    assert!(
+        fuel_low
+            .causes
+            .iter()
+            .any(|k| k.key == "fuel" && k.value == Some(95)),
+        "fuel drain shows as a readiness cause: {:?}",
+        fuel_low.causes
+    );
+    // A second day drains again while the order is active.
+    advance_days(&mut cf.state, &cf.defs, 1, 2, &ff, &ai);
+    assert_eq!(
+        cf.state.ledger["RUS"].formations[&fid_f].fuel,
+        100 - 2 * FUEL_DRAIN_MOVING_PER_DAY
+    );
+
+    // --- Resupply from budget purchases restores supply/fuel and readiness ------------------
+    let before = formation_readiness(&cf.state, &cf.defs, "RUS", &fid_f, 2);
+    let formation_before = cf.state.ledger["RUS"].formations[&fid_f].clone();
+    let expected_cost = resupply_cost_cents(&formation_before);
+    assert_eq!(
+        expected_cost,
+        (100 - formation_before.supply) * RESUPPLY_SUPPLY_CENTS_PER_POINT
+            + (100 - formation_before.fuel) * RESUPPLY_FUEL_CENTS_PER_POINT
+    );
+    let budget_before = budget(&cf, "RUS");
+    let res = dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "resupply_formation",
+        &json!({ "tag": "RUS", "formation": fid_f }),
+        2,
+    )
+    .unwrap();
+    assert_eq!(res["costCents"], expected_cost);
+    assert_eq!(budget(&cf, "RUS"), budget_before - expected_cost);
+    let after_form = &cf.state.ledger["RUS"].formations[&fid_f];
+    assert_eq!((after_form.supply, after_form.fuel), (100, 100));
+    let after = formation_readiness(&cf.state, &cf.defs, "RUS", &fid_f, 2);
+    assert_eq!((after.supply_penalty, after.fuel_penalty), (0, 0));
+    assert!(after.readiness > before.readiness);
+    // Already-full resupply costs nothing; insufficient budget is rejected.
+    let free = dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "resupply_formation",
+        &json!({ "tag": "RUS", "formation": fid_f }),
+        2,
+    )
+    .unwrap();
+    assert_eq!(free["costCents"], 0);
+    let poor_fid = dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "create_formation",
+        &json!({ "tag": "RUS", "template": "template.synthetic.ifv_company" }),
+        2,
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    cf.state
+        .ledger
+        .get_mut("RUS")
+        .unwrap()
+        .formations
+        .get_mut(&poor_fid)
+        .unwrap()
+        .fuel = 10;
+    cf.state.ledger.get_mut("RUS").unwrap().budget_cents = 1;
+    let err = dispatch_value(
+        &mut cf.state,
+        &cf.defs,
+        "resupply_formation",
+        &json!({ "tag": "RUS", "formation": poor_fid }),
+        2,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "resupply.insufficient_budget");
+    assert_eq!(cf.state.ledger["RUS"].formations[&poor_fid].fuel, 10);
+
+    // --- v3 → v4 migration clamps legacy values and loads cleanly ---------------------------
+    let mut legacy: Value = serde_json::from_str(&cf.state_json()).unwrap();
+    legacy["version"] = json!(3);
+    {
+        let files = legacy.as_object_mut().unwrap();
+        // Mutate the first RUS formation in ledger JSON to out-of-range values.
+        let rus = files["ledger"]["RUS"].as_object_mut().unwrap();
+        let form = rus["formations"]
+            .as_object_mut()
+            .unwrap()
+            .values_mut()
+            .next()
+            .unwrap();
+        form["training"] = json!(140);
+        form["supply"] = json!(-5);
+        form["fuel"] = json!(250);
+    }
+    let migrated = Campaign::from_snapshot(PACK, &legacy.to_string()).unwrap();
+    assert_eq!(migrated.state.version, 4);
+    let first_form = migrated.state.ledger["RUS"]
+        .formations
+        .values()
+        .next()
+        .unwrap();
+    assert_eq!(
+        (first_form.training, first_form.supply, first_form.fuel),
+        (100, 0, 100)
+    );
+    // Projection carries dynamic values and resupply cost for the UI.
+    let proj = cf.projection_value(None);
+    let form_view = proj["countries"]["RUS"]["formations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["id"] == fid_f)
+        .unwrap();
+    assert_eq!(form_view["training"], 42);
+    assert_eq!(form_view["supply"], 100);
+    assert_eq!(form_view["fuel"], 100);
+    assert_eq!(form_view["resupplyCostCents"], 0);
 }

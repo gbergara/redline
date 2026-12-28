@@ -28,6 +28,8 @@ export interface CountryProjection {
   treasury: number;
   /** Combat readiness factor pushed from campaign formations (0..=10 000 bps). */
   readinessBps?: number;
+  /** Engine national training-ground level (0..=3). */
+  trainingLevel?: number;
   debt: number;
   gdpMicro: number;
   debtRatioBps: number;

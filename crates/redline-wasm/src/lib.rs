@@ -229,6 +229,11 @@ fn parse_envelope(text: &str) -> Result<Command<Cmd>, &'static str> {
                 posture,
             }
         }
+        "setTrainingLevel" => {
+            let c = country("country")?;
+            let level = u8_field("level")?;
+            Cmd::SetTrainingLevel { country: c, level }
+        }
         "setStability" => {
             let value = v
                 .get("value")
@@ -327,16 +332,41 @@ const CAMPAIGN_MAGIC: &[u8; 4] = b"RLC1";
 fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFacts {
     let mut facts = WorldFacts::from_defs(&camp.defs);
     let w = inner.world();
+    let mut tags_by_slot: Vec<Option<String>> = vec![None; w.countries.len()];
     for slot in w.country_slots.iter_alive() {
         let s = slot as usize;
         let tag = projection::tag_string(&w.countries.tag[s]);
         facts
             .treasury_cents
             .insert(tag.clone(), w.countries.treasury[s].0);
+        facts
+            .training_level
+            .insert(tag.clone(), i64::from(w.countries.training_level[s]));
         if facts.economy.contains_key(&tag) {
             let gdp_musd =
                 dzygar_core::div_round(w.countries.gdp_micro[s].0, 1_000_000_000_000).max(0);
-            facts.economy.insert(tag, gdp_musd);
+            facts.economy.insert(tag.clone(), gdp_musd);
+        }
+        tags_by_slot[s] = Some(tag);
+    }
+    // Average state supply per owning country (0..=100) for formation supply convergence.
+    let mut supply_sum = vec![0i64; w.countries.len()];
+    let mut supply_count = vec![0i64; w.countries.len()];
+    for s in 0..w.states.len() {
+        let owner = (w.states.owner[s] & 0x00FF_FFFF) as usize;
+        if owner < supply_sum.len() {
+            supply_sum[owner] += i64::from(w.states.supply_bps[s].0);
+            supply_count[owner] += 1;
+        }
+    }
+    for (slot, tag) in tags_by_slot.into_iter().enumerate() {
+        if let Some(tag) = tag {
+            if supply_count[slot] > 0 {
+                let avg_bps = dzygar_core::div_round(supply_sum[slot], supply_count[slot]);
+                facts
+                    .state_supply
+                    .insert(tag, dzygar_core::div_round(avg_bps, 100).clamp(0, 100));
+            }
         }
     }
     // Live front supply per belligerent tag (0..=100) for map unit supply refresh.
@@ -1499,6 +1529,143 @@ mod game_tests {
         );
         twin.advance(1).unwrap();
         assert_eq!(twin.hash(), full.hash());
+    }
+
+    #[test]
+    fn game_session_formation_dynamics_training_supply_fuel_and_resupply() {
+        let mut g = GameSession::new(42);
+        assert!(g.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        let ack = parse(&g.submit(
+            r#"{"action":"campaign","op":"create_formation","tag":"USA","template":"template.synthetic.ifv_company"}"#,
+        ));
+        assert_eq!(ack["ok"], true, "{ack}");
+        let fid = ack["result"]["id"].as_str().unwrap().to_string();
+        let form = |g: &GameSession| -> Value {
+            let p = parse(&g.projection());
+            p["campaign"]["countries"]["USA"]["formations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|f| f["id"] == fid)
+                .cloned()
+                .unwrap()
+        };
+        // New formations start at training 40; resupply cost is 0 while supply/fuel are full.
+        let f0 = form(&g);
+        assert_eq!(f0["training"], 40);
+        assert_eq!(f0["supply"], 100);
+        assert_eq!(f0["fuel"], 100);
+        assert_eq!(f0["resupplyCostCents"], 0);
+        // 7 days: training 40→47; supply converges from 100 toward state supply (−2/day → 86);
+        // readiness causes carry the live dynamic values.
+        g.advance(7).unwrap();
+        let f7 = form(&g);
+        assert_eq!(f7["training"], 47);
+        assert_eq!(f7["supply"], 86);
+        assert_eq!(f7["fuel"], 100);
+        let causes = f7["readiness"]["causes"].as_array().unwrap();
+        assert!(
+            causes
+                .iter()
+                .any(|c| c["key"] == "supply" && c["value"] == 86),
+            "supply cause carries dynamic value: {causes:?}"
+        );
+        assert!(
+            causes
+                .iter()
+                .any(|c| c["key"] == "training" && c["value"] == 47),
+            "training cause carries dynamic value: {causes:?}"
+        );
+        // A move order drains fuel by 5 points/day while active.
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "issue_order",
+                    "tag": "USA", "unitIds": ["USA-1-mbt"], "kind": "move",
+                    "x": 700_000, "y": 300_000
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        g.advance(1).unwrap();
+        let f8 = form(&g);
+        assert_eq!(f8["fuel"], 95);
+        let causes8 = f8["readiness"]["causes"].as_array().unwrap();
+        assert!(
+            causes8
+                .iter()
+                .any(|c| c["key"] == "fuel" && c["value"] == 95),
+            "fuel cause carries dynamic value: {causes8:?}"
+        );
+        // Resupply buys the missing supply and fuel points from the campaign budget.
+        let cost = f8["resupplyCostCents"].as_i64().unwrap();
+        assert!(cost > 0);
+        let budget_before = parse(&g.projection())["campaign"]["countries"]["USA"]["budgetCents"]
+            .as_i64()
+            .unwrap();
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "resupply_formation",
+                    "tag": "USA", "formation": fid
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        assert_eq!(ack["result"]["costCents"], cost);
+        let p = parse(&g.projection());
+        assert_eq!(
+            p["campaign"]["countries"]["USA"]["budgetCents"]
+                .as_i64()
+                .unwrap(),
+            budget_before - cost
+        );
+        let f9 = form(&g);
+        assert_eq!(
+            (f9["supply"].as_i64(), f9["fuel"].as_i64()),
+            (Some(100), Some(100))
+        );
+        assert_eq!(f9["resupplyCostCents"], 0);
+        let causes9 = f9["readiness"]["causes"].as_array().unwrap();
+        assert!(
+            causes9
+                .iter()
+                .all(|c| c["key"] != "supply" && c["key"] != "fuel")
+        );
+
+        // Training grounds (engine training level 3, set via the real engine command) speed up
+        // training for subsequent formations: 40 → 60 in 5 days at 1 + 3 = 4/day.
+        let tick = parse(&g.header())["tick"].as_u64().unwrap();
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "seat": 1, "seq": 99, "tickGuard": tick,
+                    "action": "setTrainingLevel", "country": 0, "level": 3
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        let ack = parse(&g.submit(
+            r#"{"action":"campaign","op":"create_formation","tag":"USA","template":"template.synthetic.ifv_company"}"#,
+        ));
+        let fid2 = ack["result"]["id"].as_str().unwrap().to_string();
+        g.advance(5).unwrap();
+        let p = parse(&g.projection());
+        let f2 = p["campaign"]["countries"]["USA"]["formations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["id"] == fid2)
+            .unwrap()
+            .clone();
+        assert_eq!(
+            f2["training"], 60,
+            "training-ground acceleration from engine facts"
+        );
+        assert_eq!(p["countries"][0]["trainingLevel"], 3);
     }
 
     const PACK_JSON: &str = include_str!("../../redline-campaign/tests/fixtures/pack.json");

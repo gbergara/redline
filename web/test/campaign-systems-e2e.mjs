@@ -209,6 +209,13 @@ try {
   const deliveredQty = (snapAfterWalk.countries.USA.contracts ?? []).filter((c) => c.destinationFormationId === 'formation.usa.4th_mech').reduce((n, c) => n + c.shipments.filter((s) => s.status === 'delivered').reduce((m, s) => m + s.qty, 0), 0);
   check(deliveredQty > 0 && postCat.short === preOrderShort - deliveredQty, `3 · after 7 days delivered replacements reduce the shortfall by exactly the delivered quantity (${preOrderShort} → ${postCat.short}, delivered ${deliveredQty})`);
   check(postForm.readiness.equipmentPenalty < preOrderForm.readiness.equipmentPenalty, '3 · equipment penalty falls with the delivery while other penalties are untouched');
+  const supplyCause = postForm.readiness.causes.find((c) => c.key === 'supply');
+  check(postForm.supply < preOrderForm.supply && !!supplyCause && supplyCause.value === postForm.supply, `3 · formation supply converges toward engine state supply and the cause carries the live value (${preOrderForm.supply} → ${postForm.supply})`);
+  const dynEl = page.locator('[data-testid="formation-dynamics-formation.usa.4th_mech"]');
+  const [uiTraining, uiSupply, uiFuel] = await Promise.all([
+    dynEl.getAttribute('data-training'), dynEl.getAttribute('data-supply'), dynEl.getAttribute('data-fuel'),
+  ]);
+  check(Number(uiTraining) === postForm.training && Number(uiSupply) === postForm.supply && Number(uiFuel) === postForm.fuel, '3 · formation readiness UI reflects live training/supply/fuel values');
 
   // ---- 4 · Templates: revise, preview, apply (surplus returns to stockpile) -------------------
   await page.click('[data-testid="left-tab-force"]');

@@ -20,11 +20,12 @@ Baseline captured 2026-12-27 on `feat/phase0-kernel` (HEAD before this work: `e8
 |---|---|
 | `cargo test --workspace` | 268 tests green |
 | `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --check` | clean |
-| `npm test --workspace web` (i18n check) | 1,065 keys × 3 locales ok |
+| `npm test --workspace web` (i18n check) | 1,660 keys × 3 locales ok |
 | `npm run e2e --workspace web` | Chromium, Firefox, WebKit: main + `es` + `en-XA` green |
 | `npm run e2e:campaign --workspace web` | 58/58 checks |
+| `npm run e2e:systems --workspace web` | 50/50 checks |
 | `npm run e2e:smoke`, `e2e:protocol`, `e2e:audit` | green (10-year hash `7fae210d808a…` in chromium/firefox/webkit; soak ≤ 1.3 ms/tick after lite-fix; auto-run 3.55 ticks/s; cold start ≤ 0.34 s) |
-| Budgets (`scripts/check-budgets.sh`) | shell 241.4 KiB gz ≤ 300; wasm 194.7 KiB gz ≤ 1536; total 3449 KiB gz ≤ 5120 |
+| Budgets (`scripts/check-budgets.sh`) | shell 281.2 KiB gz ≤ 300; wasm 438.7 KiB gz ≤ 1536; total 3796 KiB gz ≤ 5120 |
 | `redline-tools parity report` | v1.0 green 13/36 (+ core 2/3 = 15/39), cards 8/8 |
 
 ## 3 · Risks found while reading the repository

@@ -2,12 +2,31 @@
 //! assigned equipment, reserve stockpiles and readiness diagnostics.
 
 use crate::defs::{ComponentDef, Definitions, EquipmentPolicy};
+use crate::intel::WorldFacts;
 use crate::state::{
     CampaignState, CmdError, FormationRec, TemplateRec, TemplateRevision, apply_bps, clamp_i64,
     div_round,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
+
+// --- Formation time dynamics (issue #4) ------------------------------------------------------
+/// Newly raised formations start with low training (points 0..=100).
+pub const NEW_FORMATION_TRAINING: i64 = 40;
+/// Base daily training accrual (one point per day → 40 to 70 in 30 days).
+pub const TRAINING_BASE_PER_DAY: i64 = 1;
+/// Extra daily training points per national training-ground level (0..=3).
+pub const TRAINING_PER_LEVEL_PER_DAY: i64 = 1;
+/// Cap on decision/modifier training acceleration (`training_bonus` points/day).
+pub const TRAINING_BONUS_CAP_PER_DAY: i64 = 5;
+/// Daily supply convergence toward the state/front supply target (points/day).
+pub const SUPPLY_ADJUST_PER_DAY: i64 = 2;
+/// Daily fuel drain while the country has moving/attacking map units.
+pub const FUEL_DRAIN_MOVING_PER_DAY: i64 = 5;
+/// Budget price per missing supply point when resupplying a formation.
+pub const RESUPPLY_SUPPLY_CENTS_PER_POINT: i64 = 5_000_000;
+/// Budget price per missing fuel point when resupplying a formation.
+pub const RESUPPLY_FUEL_CENTS_PER_POINT: i64 = 8_000_000;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TemplateTotals {
@@ -387,6 +406,110 @@ pub fn country_readiness_bps(
     }
 }
 
+/// Daily formation dynamics (issue #4):
+/// * training accrues toward 100 at `1 + training_level + clamp(training_bonus, 0, 5)` points/day;
+/// * supply moves `SUPPLY_ADJUST_PER_DAY` toward the front supply (priority) or state supply from
+///   `WorldFacts`, when the engine provides a target;
+/// * fuel drains `FUEL_DRAIN_MOVING_PER_DAY` while the country has move/attack map orders.
+pub fn step_formations(state: &mut CampaignState, tick: i64, facts: &WorldFacts) {
+    let tags: Vec<String> = state.ledger.keys().cloned().collect();
+    for tag in tags {
+        let training_level = facts
+            .training_level
+            .get(&tag)
+            .copied()
+            .unwrap_or(0)
+            .clamp(0, 3);
+        let training_bonus = crate::events::modifier_total(state, &tag, "training_bonus", tick)
+            .clamp(0, TRAINING_BONUS_CAP_PER_DAY);
+        let training_rate =
+            TRAINING_BASE_PER_DAY + training_level * TRAINING_PER_LEVEL_PER_DAY + training_bonus;
+        let supply_target = facts
+            .front_supply
+            .get(&tag)
+            .or_else(|| facts.state_supply.get(&tag))
+            .copied()
+            .map(|v| clamp_i64(v, 0, 100));
+        let moving = state.map.units.values().any(|u| {
+            u.tag == tag
+                && u.order
+                    .as_ref()
+                    .map(|o| o.kind == "move" || o.kind == "attack")
+                    .unwrap_or(false)
+        });
+        let Some(ledger) = state.ledger.get_mut(&tag) else {
+            continue;
+        };
+        for f in ledger.formations.values_mut() {
+            f.training = clamp_i64(f.training + training_rate, 0, 100);
+            if let Some(target) = supply_target {
+                if f.supply < target {
+                    f.supply = (f.supply + SUPPLY_ADJUST_PER_DAY).min(target);
+                } else if f.supply > target {
+                    f.supply = (f.supply - SUPPLY_ADJUST_PER_DAY).max(target);
+                }
+            }
+            if moving {
+                f.fuel -= FUEL_DRAIN_MOVING_PER_DAY;
+            }
+            f.training = clamp_i64(f.training, 0, 100);
+            f.supply = clamp_i64(f.supply, 0, 100);
+            f.fuel = clamp_i64(f.fuel, 0, 100);
+        }
+    }
+}
+
+/// Budget cost in cents to refill a formation's supply and fuel to 100.
+pub fn resupply_cost_cents(f: &FormationRec) -> i64 {
+    let supply_missing = (100 - f.supply.clamp(0, 100)).max(0);
+    let fuel_missing = (100 - f.fuel.clamp(0, 100)).max(0);
+    supply_missing * RESUPPLY_SUPPLY_CENTS_PER_POINT + fuel_missing * RESUPPLY_FUEL_CENTS_PER_POINT
+}
+
+/// `resupply_formation` — buy missing supply and fuel points from the campaign budget.
+pub fn resupply_formation(
+    state: &mut CampaignState,
+    args: &serde_json::Value,
+) -> Result<serde_json::Value, CmdError> {
+    let tag = crate::engine::arg_s(args, "tag")?.to_string();
+    let fid = crate::engine::arg_s(args, "formation")?.to_string();
+    let Some(ledger) = state.ledger.get_mut(&tag) else {
+        return Err(CmdError::new("country.unknown", &tag));
+    };
+    let Some(f) = ledger.formations.get(&fid) else {
+        return Err(CmdError::new("formation.unknown", &fid));
+    };
+    let cost = resupply_cost_cents(f);
+    if ledger.budget_cents < cost {
+        return Err(CmdError::new(
+            "resupply.insufficient_budget",
+            &format!("cost {cost}"),
+        ));
+    }
+    ledger.budget_cents -= cost;
+    let f = ledger.formations.get_mut(&fid).expect("checked above");
+    f.supply = 100;
+    f.fuel = 100;
+    Ok(serde_json::json!({
+        "ok": true,
+        "costCents": cost,
+        "supply": f.supply,
+        "fuel": f.fuel,
+    }))
+}
+
+/// State version 3 → 4 migration: clamp legacy formation training/supply/fuel to 0..=100;
+/// dynamics start from those stored values on the next campaign day.
+pub fn migrate_v4(state: &mut CampaignState) {
+    for ledger in state.ledger.values_mut() {
+        for f in ledger.formations.values_mut() {
+            f.training = clamp_i64(f.training, 0, 100);
+            f.supply = clamp_i64(f.supply, 0, 100);
+            f.fuel = clamp_i64(f.fuel, 0, 100);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Mutations (called from the command dispatcher)
 // ---------------------------------------------------------------------------------------------
@@ -721,7 +844,7 @@ pub fn create_formation(
             template_id: template_id.to_string(),
             template_rev: rec.active_rev,
             equipment: BTreeMap::new(),
-            training: 100,
+            training: NEW_FORMATION_TRAINING,
             supply: 100,
             fuel: 100,
         },

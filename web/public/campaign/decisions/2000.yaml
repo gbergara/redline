@@ -11,6 +11,7 @@ decisions:
     cooldown_days: 90
     effects:
       - { type: modifier, key: readiness_bonus, value: 4, days: 45 }
+      - { type: modifier, key: training_bonus, value: 2, days: 45 }
   - id: decision.2000.counterintel_review
     name_key: decision.2000.counterintel_review
     description_key: decision.2000.counterintel_review.desc

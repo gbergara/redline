@@ -392,6 +392,7 @@ pub fn dispatch_value_with_facts(
         "ingest_news" => crate::dispatches::ingest_news(state, args),
         "mark_dispatch_read" => crate::dispatches::mark_read(state, args),
         "resolve_dispatch" => crate::dispatches::resolve(state, args),
+        "resupply_formation" => force::resupply_formation(state, args),
         "import_legacy" => crate::legacy::import_legacy(state, args),
         other => Err(CmdError::new("reject.unknown_action", other)),
     }
@@ -414,6 +415,7 @@ pub fn step_day(
     intel::step_research(state, defs);
     design::step_production(state, defs, tick);
     market::step_market(state, tick);
+    force::step_formations(state, tick, facts);
     intel::step_intel(state, defs, tick, facts);
     mapforces::step_day(state, defs, tick, facts);
     crate::plans::step_day(state, tick);

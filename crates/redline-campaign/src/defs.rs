@@ -1291,10 +1291,15 @@ impl Definitions {
                 "modifier" => {
                     let key_ok = matches!(
                         ef.key.as_deref(),
-                        Some("readiness_bonus" | "construction_pct" | "research_pct")
+                        Some(
+                            "readiness_bonus"
+                                | "construction_pct"
+                                | "research_pct"
+                                | "training_bonus"
+                        )
                     );
                     if !key_ok || ef.value.as_ref().and_then(Value::as_i64).is_none() {
-                        errors.push(format!("{}: modifier effect needs key in readiness_bonus|construction_pct|research_pct and integer value", owner));
+                        errors.push(format!("{}: modifier effect needs key in readiness_bonus|construction_pct|research_pct|training_bonus and integer value", owner));
                     }
                 }
                 "flag" => {

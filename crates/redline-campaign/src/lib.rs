@@ -105,6 +105,12 @@ impl Campaign {
             state.constructions = Default::default();
             state.dispatches = Default::default();
             state.modifiers = Default::default();
+            state.version = 3;
+        }
+        // Migration C4 (#4): v3 states clamp formation training/supply/fuel into 0..=100 and
+        // continue with time-based dynamics from the stored values.
+        if state.version == 3 {
+            crate::force::migrate_v4(&mut state);
             state.version = state::STATE_VERSION;
         }
         Ok(Campaign {

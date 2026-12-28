@@ -19,6 +19,10 @@ pub struct WorldFacts {
     pub front_supply: BTreeMap<String, i64>,
     /// Engine treasury per country tag in cents (for construction affordability checks).
     pub treasury_cents: BTreeMap<String, i64>,
+    /// Average state supply per country tag (0..=100) from the engine state network.
+    pub state_supply: BTreeMap<String, i64>,
+    /// Engine national training-ground level per country tag (0..=3).
+    pub training_level: BTreeMap<String, i64>,
 }
 
 impl WorldFacts {

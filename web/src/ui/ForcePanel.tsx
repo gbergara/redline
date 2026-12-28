@@ -251,7 +251,7 @@ function FormationCard(props: {
   refitPick: Record<string, string>; setRefitPick: (v: Record<string, string>) => void;
   run: (op: string, args: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }>; selected: boolean;
 }) {
-  const { t, num, pct } = useI18n();
+  const { t, num, pct, money } = useI18n();
   const { f, view, tag, templates, preview, setPreview, refitPick, setRefitPick, run } = props;
   const eq = props.camp.catalog?.equipment ?? {};
   const tpl = templates[f.templateId];
@@ -264,6 +264,9 @@ function FormationCard(props: {
         <span className={`badge ${r.fullyEquipped ? 'ok' : 'warn'}`} data-testid={`formation-readiness-${f.id}`}>{t('force.readiness')} {pct(r.readiness * 100)}</span>
       </div>
       <div className="muted small">{f.customName ? '' : f.id} · {t('force.templateLine', { template: tpl?.customName || t(tpl?.nameKey ?? f.templateId), rev: f.templateRev })}</div>
+      <div className="muted small formation-dynamics" data-testid={`formation-dynamics-${f.id}`} data-training={f.training} data-supply={f.supply} data-fuel={f.fuel}>
+        {t('force.dynamics', { training: f.training, supply: f.supply, fuel: f.fuel })}
+      </div>
       {r.categories.length > 0 && (
         <div className="readiness-cats small">
           {r.categories.map((c) => (
@@ -303,6 +306,10 @@ function FormationCard(props: {
           }}>{t('force.confirmRevision', { rev: preview.rev })}</button>
         )}
         <button type="button" className="btn small" data-testid={`formation-autofill-${f.id}`} onClick={(ev) => { ev.stopPropagation(); void run('auto_fill', { tag, formation: f.id }); }}>{t('force.autofill')}</button>
+        <button type="button" className="btn small" data-testid={`formation-resupply-${f.id}`} disabled={(f.resupplyCostCents ?? 0) > view.budgetCents || ((f.supply ?? 0) >= 100 && (f.fuel ?? 0) >= 100)}
+          onClick={(ev) => { ev.stopPropagation(); void run('resupply_formation', { tag, formation: f.id }); }}>
+          {t('force.resupply', { cost: money(f.resupplyCostCents ?? 0, true) })}
+        </button>
       </div>
       {r.categories.map((c) => {
         const candidates = Object.keys(view.stockpile).filter((m) => eq[m]?.category === c.category && (view.stockpile[m] ?? 0) > 0);

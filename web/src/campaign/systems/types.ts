@@ -195,6 +195,8 @@ export interface FormationView {
   id: string; nameKey: string | null; customName?: string | null; templateId: string; templateRev: number;
   equipment: Record<string, Record<string, number>>; training: number; supply: number; fuel: number;
   required: Record<string, number>; pending: Record<string, number>; readiness: ReadinessView;
+  /** Budget cost in cents to refill supply and fuel to 100 (`resupply_formation`). */
+  resupplyCostCents?: number;
 }
 
 export interface DesignView {
