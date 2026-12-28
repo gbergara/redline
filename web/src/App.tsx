@@ -8,27 +8,21 @@ import { currentPersistState, requestPersistentStorage, type PersistState } from
 import { MirrorStore } from './sim/mirror';
 import { Controls } from './ui/Controls';
 import { CountrySelector } from './ui/CountrySelector';
-import { CrisisDeskModal } from './ui/CrisisDeskModal';
 import { Hud } from './ui/Hud';
 import { NewsTicker } from './ui/NewsTicker';
-import { SavesPanel, type SaveRunner } from './ui/SavesPanel';
-import { WeeklyBrief } from './ui/WeeklyBrief';
-import { WorldTimeline } from './ui/WorldTimeline';
 import { BrandMark } from './ui/brandMark';
 import { Icon, type IconName } from './ui/icons';
+import type { SaveRunner } from './ui/SavesPanel';
 import { CampaignStore } from './campaign/store';
 import { CampaignProvider } from './campaign/CampaignContext';
 import { GovernmentPanel } from './ui/GovernmentPanel';
 import { DiplomacyInspector } from './ui/DiplomacyInspector';
 import { MilitaryPanel } from './ui/MilitaryPanel';
 import { CommandBar } from './ui/CommandBar';
-import { BattleInspector } from './ui/BattleInspector';
 import { GuidancePanel } from './ui/GuidancePanel';
 import { EventCenter, EventToasts } from './ui/EventCenter';
-import { CharacterInspectorOverlay } from './ui/CharacterInspector';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
 import { EventDispatchBlock } from './ui/DispatchBlock';
-import { SoundSettings } from './ui/SoundSettings';
 import { sound } from './audio/sound';
 
 const LOCALES: Array<{ id: Locale; key: string }> = [
@@ -79,6 +73,13 @@ const DesignPanel = lazy(() => import('./ui/DesignPanel').then((m) => ({ default
 const MarketPanel = lazy(() => import('./ui/MarketPanel').then((m) => ({ default: m.MarketPanel })));
 const IntelPanel = lazy(() => import('./ui/IntelPanel').then((m) => ({ default: m.IntelPanel })));
 const MilitaryCommandCenter = lazy(() => import('./ui/military/MilitaryCommandCenter').then((m) => ({ default: m.default })));
+const SavesPanel = lazy(() => import('./ui/SavesPanel').then((m) => ({ default: m.SavesPanel })));
+const WeeklyBrief = lazy(() => import('./ui/WeeklyBrief').then((m) => ({ default: m.WeeklyBrief })));
+const WorldTimeline = lazy(() => import('./ui/WorldTimeline').then((m) => ({ default: m.WorldTimeline })));
+const CharacterInspectorOverlay = lazy(() => import('./ui/CharacterInspector').then((m) => ({ default: m.CharacterInspectorOverlay })));
+const BattleInspector = lazy(() => import('./ui/BattleInspector').then((m) => ({ default: m.BattleInspector })));
+const CrisisDeskModal = lazy(() => import('./ui/CrisisDeskModal').then((m) => ({ default: m.CrisisDeskModal })));
+const SoundSettings = lazy(() => import('./ui/SoundSettings').then((m) => ({ default: m.SoundSettings })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
@@ -578,17 +579,19 @@ function AppInner() {
           <MilitaryPanel />
           <Controls state={state} store={store} autoRun={autoRun} onAutoRun={setAutoRun} />
           <NewsTicker state={state} />
-          <WeeklyBrief state={state} />
-          <WorldTimeline state={state} />
-          <SavesPanel
-            store={store}
-            state={state}
-            writerHeld={writerHeld}
-            persistState={persistState}
-            savesVersion={savesVersion}
-            refreshSaves={() => setSavesVersion((v) => v + 1)}
-            runSave={runSave}
-          />
+          <Suspense fallback={null}>
+            <WeeklyBrief state={state} />
+            <WorldTimeline state={state} />
+            <SavesPanel
+              store={store}
+              state={state}
+              writerHeld={writerHeld}
+              persistState={persistState}
+              savesVersion={savesVersion}
+              refreshSaves={() => setSavesVersion((v) => v + 1)}
+              runSave={runSave}
+            />
+          </Suspense>
         </div>
       )}
       <button type="button" className="dock-edge-btn right" data-testid="toggle-right-dock" aria-label={t(ui.rightOpen ? 'dock.hideRight' : 'dock.showRight')} title={t(ui.rightOpen ? 'dock.hideRight' : 'dock.showRight')} onClick={() => uiStore.toggleRight()}>
@@ -730,7 +733,7 @@ function AppInner() {
             {ui.soundPanelOpen && (
               <div className="sound-popover" data-testid="sound-popover">
                 <strong className="small">{t('audio.settings')}</strong>
-                <SoundSettings compact testPrefix="audio" />
+                <Suspense fallback={null}><SoundSettings compact testPrefix="audio" /></Suspense>
               </div>
             )}
             <button type="button" className={`topbar-btn ${ui.soundMuted ? 'muted' : ''}`} data-testid="sound-toggle" aria-label={t(ui.soundMuted ? 'sound.unmute' : 'sound.mute')} title={t(ui.soundMuted ? 'sound.unmute' : 'sound.mute')} onClick={() => { uiStore.setSoundMuted(!ui.soundMuted); sound.play('click'); }}>
@@ -827,8 +830,8 @@ function AppInner() {
               {state.projection && <CommandBar />}
             </main>
             <EventCenter />
-            <CharacterInspectorOverlay ui={ui} />
-            <BattleInspector />
+            <Suspense fallback={null}><CharacterInspectorOverlay ui={ui} /></Suspense>
+            <Suspense fallback={null}><BattleInspector /></Suspense>
           </>
         )}
 
@@ -838,7 +841,7 @@ function AppInner() {
           </Suspense>
         )}
         <Suspense fallback={null}><NationalCommandCenter state={state} store={store} /></Suspense>
-        <CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} />
+        <Suspense fallback={null}><CrisisDeskModal state={state} open={crisisOpen} onClose={() => setCrisisOpen(false)} /></Suspense>
         <Suspense fallback={null}>
           <GameGuide />
           <First30Days state={state} store={store} />
