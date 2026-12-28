@@ -2,6 +2,16 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.16.0](https://github.com/gbergara/redline/compare/v1.15.0...v1.16.0) (2026-12-28)
+
+### Features
+
+* **startup:** persist and restore campaigns, add scenario selector and national command ([b32426c](https://github.com/gbergara/redline/commit/b32426c17f3f0239138a14e11cbc8fdc4f71a27f))
+
+### Fixes
+
+* **startup:** start fresh when save store is unavailable on continue ([b6baca5](https://github.com/gbergara/redline/commit/b6baca5be1fde0fd6127f98b5e444044476e67f6))
+
 ## [1.15.0](https://github.com/gbergara/redline/compare/v1.14.0...v1.15.0) (2026-12-28)
 
 ### Features
