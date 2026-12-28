@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.4.0](https://github.com/gbergara/redline/compare/v1.3.0...v1.4.0) (2026-12-28)
+
+### Features
+
+* **campaign:** move plans, construction, dispatches and appointments into Rust (C3b) ([8987eb6](https://github.com/gbergara/redline/commit/8987eb65d2dbdbdfb0916f21362a000b20de5abc)), closes [#2](https://github.com/gbergara/redline/issues/2)
+
 ## [1.3.0](https://github.com/gbergara/redline/compare/v1.2.0...v1.3.0) (2026-12-28)
 
 ### Features
