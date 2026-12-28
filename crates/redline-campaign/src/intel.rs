@@ -17,6 +17,8 @@ pub struct WorldFacts {
     pub diplomacy: BTreeMap<String, i64>,
     /// Front supply per belligerent country tag (0..=100), injected from the engine world.
     pub front_supply: BTreeMap<String, i64>,
+    /// Engine treasury per country tag in cents (for construction affordability checks).
+    pub treasury_cents: BTreeMap<String, i64>,
 }
 
 impl WorldFacts {

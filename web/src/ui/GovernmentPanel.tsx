@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
-import { activeAppointments, activeCountry, constructionCost } from '../campaign/logic';
+import { activeAppointments, activeCountry } from '../campaign/logic';
 import { charactersOf, getCharacter, roleCharacter, TRAIT_DEFS } from '../campaign/roster';
 import { Portrait } from './Portrait';
 import { Flag } from './Flag';
@@ -38,6 +38,7 @@ export function GovernmentPanel() {
   const tag = snap.state.activeTag;
   const country = activeCountry(snap.state, proj);
   const appt = activeAppointments(snap.state, tag);
+  const infrastructureCost = proj.campaign?.constructionCatalog?.[tag]?.find((d) => d.kind === 'infrastructure')?.costCents ?? 0;
   const leader = roleCharacter(tag, 'leader');
   const deputy = roleCharacter(tag, 'deputy');
   const pool = charactersOf(tag);
@@ -180,7 +181,7 @@ export function GovernmentPanel() {
             <div className="modifier-row">
               <Icon name="treasury" size={13} />
               <span>{t('modifier.constructionNext')}</span>
-              <b>{money(constructionCost(snap.state, tag, 'infrastructure'), true)}</b>
+              <b>{money(infrastructureCost, true)}</b>
             </div>
             <div className="modifier-row">
               <Icon name="politics" size={13} />

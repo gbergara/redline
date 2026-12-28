@@ -91,6 +91,8 @@ export interface Army {
   commanderId: string;
   unitIds: string[];
   parentGroupKey?: string;
+  /** Authoritative readiness (0..100) computed by the Rust campaign engine. */
+  readiness?: number;
 }
 
 export type OperationKind = 'offensive' | 'defensive' | 'frontline' | 'naval' | 'air';

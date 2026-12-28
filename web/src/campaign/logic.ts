@@ -2,8 +2,7 @@
 // construction pricing, operational supply radius and trait effects.
 
 import type { Projection } from '../sim/types';
-import type { Army, CampaignState, Character, ConstructionKind, TraitId, Unit, UnitKind } from './types';
-import { CONSTRUCTION_BY_KIND } from './model';
+import type { Army, CampaignState, Character, TraitId, Unit, UnitKind } from './types';
 import { getCharacter, roleCharacter } from './roster';
 
 export function activeSlotFor(state: CampaignState, projection: Projection): number {
@@ -114,27 +113,10 @@ export function unitStatusKey(unit: Unit, supply: number): string {
   return `status.${unit.status}`;
 }
 
-export function armyReadiness(state: CampaignState, army: Army): number {
-  const units = army.unitIds.map((id) => state.units[id]).filter(Boolean);
-  if (units.length === 0) return 0;
-  let strength = 0, org = 0, supply = 0;
-  for (const u of units) {
-    strength += u.strength;
-    org += u.organization;
-    supply += unitSupply(state, u);
-  }
-  strength /= units.length; org /= units.length; supply /= units.length;
-  const commander = armyCommander(state, army);
-  let bonus = state.modifiers.readinessBonus;
-  if (hasTrait(commander, 'logistician')) bonus += 4;
-  if (hasTrait(commander, 'organizer')) bonus += 4;
-  if (hasTrait(commander, 'defensive')) bonus += 2;
-  if (hasTrait(commander, 'aggressive')) bonus += 2;
-  if (hasTrait(commander, 'veteran')) bonus += 3;
-  const defence = state.appointments[army.tag]?.defence;
-  if (hasTrait(getCharacter(defence), 'organizer')) bonus += 2;
-  const raw = strength * 0.35 + org * 0.35 + supply * 0.30 + bonus;
-  return Math.max(0, Math.min(100, Math.round(raw)));
+/** Army readiness is computed authoritatively in Rust (`mapforces::army_readiness`) and
+ * projected on the army mirror alongside its commander, units and appointments/modifiers. */
+export function armyReadiness(_state: CampaignState, army: Army): number {
+  return typeof army.readiness === 'number' ? army.readiness : 0;
 }
 
 export function armyStrength(state: CampaignState, army: Army): { strength: number; organization: number; supply: number; experience: number; count: number } {
@@ -148,29 +130,6 @@ export function armyStrength(state: CampaignState, army: Army): { strength: numb
     experience: avg((u) => u.experience),
     count: units.length,
   };
-}
-
-export function constructionCost(state: CampaignState, tag: string, kind: ConstructionKind): number {
-  const def = CONSTRUCTION_BY_KIND.get(kind);
-  if (!def) return 0;
-  const appt = activeAppointments(state, tag);
-  let mul = 1;
-  if (hasTrait(appt.finance, 'economist')) mul -= 0.10;
-  if (hasTrait(appt.finance, 'technocrat')) mul -= 0.05;
-  if (hasTrait(appt.finance, 'reformer')) mul -= 0.04;
-  mul -= Math.min(0.15, state.modifiers.constructionSpeedBonus / 200);
-  return Math.round(def.costCents * Math.max(0.6, mul));
-}
-
-export function constructionDuration(state: CampaignState, tag: string, kind: ConstructionKind): number {
-  const def = CONSTRUCTION_BY_KIND.get(kind);
-  if (!def) return 1;
-  const appt = activeAppointments(state, tag);
-  let mul = 1;
-  if (hasTrait(appt.finance, 'economist')) mul -= 0.10;
-  if (hasTrait(appt.finance, 'organizer')) mul -= 0.06;
-  mul -= Math.min(0.2, Math.max(0, state.modifiers.constructionSpeedBonus) / 100);
-  return Math.max(3, Math.round(def.durationTicks * Math.max(0.55, mul)));
 }
 
 export function traitEffectLines(character: Character, state: CampaignState): Array<{ trait: TraitId; value: string; key: string }> {

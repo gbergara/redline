@@ -19,6 +19,74 @@ export interface CampaignProjection {
   log?: Array<{ tick: number; tag: string | null; key: string; vars: Record<string, string> }>;
   /** Simulation-owned map forces: armies, unit counters and map orders (C3a). */
   map?: MapForcesView;
+  /** C3b: Rust-owned appointments, plans, construction queue, dispatches and modifiers. */
+  appointments?: Record<string, Partial<Record<'finance' | 'foreign' | 'defence' | 'general', string>>>;
+  operations?: Record<string, OperationView>;
+  constructions?: Record<string, ConstructionView>;
+  constructionCatalog?: Record<string, ConstructionTypeView[]>;
+  dispatches?: DispatchView[];
+  modifiers?: { readinessBonus: number; constructionSpeedBonus: number; diplomacyBonus: number; influenceBonus: number };
+}
+
+export interface OperationView {
+  id: string;
+  tag: string;
+  nameKey: string;
+  kind: string;
+  armyIds: string[];
+  points: number[];
+  objectiveX: number;
+  objectiveY: number;
+  status: string;
+  createdTick: number;
+  progress: number;
+  frontSlot: number | null;
+}
+
+export interface ConstructionView {
+  id: string;
+  tag: string;
+  kind: string;
+  nameKey: string;
+  x: number;
+  y: number;
+  countryId: number | null;
+  costCents: number;
+  startedTick: number;
+  durationTicks: number;
+  progress: number;
+  status: string;
+}
+
+export interface ConstructionTypeView {
+  kind: string;
+  nameKey: string;
+  descKey: string;
+  effectKey: string;
+  icon: string;
+  costCents: number;
+  durationTicks: number;
+}
+
+export interface DispatchView {
+  id: string;
+  tick: number;
+  kind: string;
+  titleKey: string;
+  bodyKey: string;
+  tag?: string;
+  characterId?: string;
+  countryId?: number;
+  x?: number;
+  y?: number;
+  choices: Array<{ id: string; labelKey: string; effectKey?: string | null }>;
+  resolvedChoice?: string | null;
+  read: boolean;
+  source?: string;
+  newsKey?: string;
+  labelKey?: string;
+  countryTag?: string;
+  vars?: Record<string, string | number>;
 }
 
 export interface MapOrderView {
@@ -64,6 +132,7 @@ export interface MapArmyView {
   commanderId: string;
   unitIds: string[];
   parentGroupKey?: string | null;
+  readiness?: number;
 }
 
 export interface MapForcesView {

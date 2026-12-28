@@ -5,7 +5,6 @@ import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
 import { armyCommander, armyReadiness, unitSupply } from '../campaign/logic';
 import { getCharacter } from '../campaign/roster';
-import { CONSTRUCTION_BY_KIND } from '../campaign/model';
 import { Portrait } from './Portrait';
 import { Flag } from './Flag';
 import { Icon } from './icons';
@@ -59,7 +58,9 @@ export function CommandBar() {
   const eta = firstOrder && firstOrder.etaTicks > 0 ? Math.max(0, Math.ceil(firstOrder.etaTicks * (1 - firstOrder.progress))) : 0;
   const drawing = snap.mode === 'plan' || snap.mode === 'frontline';
   const constructing = snap.mode === 'construct';
-  const constructDef = snap.constructionKind ? CONSTRUCTION_BY_KIND.get(snap.constructionKind) : null;
+  const constructDef = snap.constructionKind
+    ? proj.campaign?.constructionCatalog?.[tag]?.find((d) => d.kind === snap.constructionKind) ?? null
+    : null;
 
   return (
     <>

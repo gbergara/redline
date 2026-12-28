@@ -170,6 +170,19 @@ const POWERS: [PowerDef; 12] = [
     },
 ];
 
+/// Playable powers in slot order.
+pub const PLAYABLE_TAGS: [&str; 12] = [
+    "USA", "CHN", "RUS", "DEU", "JPN", "GBR", "FRA", "IND", "BRA", "TUR", "POL", "ZAF",
+];
+
+pub fn slot_for_tag(tag: &str) -> Option<i64> {
+    POWERS.iter().position(|p| p.tag == tag).map(|i| i as i64)
+}
+
+pub fn capital_mpx(tag: &str) -> Option<[i64; 2]> {
+    POWERS.iter().find(|p| p.tag == tag).map(|p| p.capital)
+}
+
 const ARMY_HOME_RUS_POL: [i64; 2] = [1_107_000, 176_400];
 
 /// Ground deployment grid offsets in tenths of a pixel (spread by 0.9 on the front or 0.72).
@@ -438,6 +451,16 @@ fn commander_traits<'a>(
         .map(|c| c.traits.as_slice())
 }
 
+fn army_commander_traits<'a>(defs: &'a Definitions, army: &MapArmy) -> Option<&'a [String]> {
+    if let Some(c) = defs.characters.get(&army.commander_id) {
+        return Some(c.traits.as_slice());
+    }
+    defs.characters
+        .values()
+        .find(|c| c.tag == army.tag && c.role == "general")
+        .map(|c| c.traits.as_slice())
+}
+
 /// Authoritative unit speed in milli-pixels per day (kind base × commander trait multiplier).
 pub fn unit_speed_mpx(defs: &Definitions, st: &MapForcesState, unit: &MapUnit) -> i64 {
     let base = match unit.kind.as_str() {
@@ -555,33 +578,34 @@ fn validate_units(
     Ok(out)
 }
 
-/// `issue_order` — move / attack (or objective defend) orders for one or more selected units.
-/// `x` and `y` are target design coordinates in milli-pixels; `queue` appends to each order slot.
-pub fn issue_order(
+/// Core ordered-unit issuance shared by `issue_order` and plan activation. Returns
+/// `(unit_count, first_eta)`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn issue_orders_for_units(
     state: &mut CampaignState,
     defs: &Definitions,
-    args: &Value,
+    tag: &str,
+    unit_ids: &[String],
+    kind: &str,
+    x: i64,
+    y: i64,
     tick: i64,
-) -> Result<Value, CmdError> {
-    let tag = arg_str(args, "tag")?.to_string();
-    let kind = arg_str(args, "kind")?.to_string();
-    if !matches!(kind.as_str(), "move" | "attack" | "defend") {
-        return Err(CmdError::new("order.bad_kind", &kind));
+    target_tag: Option<String>,
+    target_country_id: Option<i64>,
+    front_slot: Option<i64>,
+    queue: bool,
+) -> Result<(i64, i64), CmdError> {
+    if !matches!(kind, "move" | "attack" | "defend") {
+        return Err(CmdError::new("order.bad_kind", kind));
     }
-    let x = arg_int(args, "x")?;
-    let y = arg_int(args, "y")?;
-    let target_tag = opt_str(args, "targetTag");
-    let target_country_id = opt_int(args, "targetCountryId");
-    let front_slot = opt_int(args, "frontSlot");
-    let queue = args.get("queue").and_then(Value::as_bool).unwrap_or(false);
-    let selected = validate_units(state, &tag, &arg_unit_ids(args))?;
+    let selected = validate_units(state, tag, unit_ids)?;
     let count = selected.len() as i64;
     let mut first_eta = 0i64;
     for (idx, id) in selected.iter().enumerate() {
         let idx_i = idx as i64;
         let spread = (2 * idx_i - (count - 1)) * 1_600;
         let tx = (x + spread).clamp(MIN_MM, MAX_X_MM);
-        let (pos_off, neg_off) = match kind.as_str() {
+        let (pos_off, neg_off) = match kind {
             "attack" => (2_400, -2_400),
             _ => (2_600, -2_200),
         };
@@ -594,7 +618,7 @@ pub fn issue_order(
             &state.map,
             seq,
             &unit_snapshot,
-            &kind,
+            kind,
             tx,
             ty,
             tick,
@@ -618,6 +642,39 @@ pub fn issue_order(
             };
         }
     }
+    Ok((count, first_eta))
+}
+
+/// `issue_order` — move / attack (or objective defend) orders for one or more selected units.
+/// `x` and `y` are target design coordinates in milli-pixels; `queue` appends to each order slot.
+pub fn issue_order(
+    state: &mut CampaignState,
+    defs: &Definitions,
+    args: &Value,
+    tick: i64,
+) -> Result<Value, CmdError> {
+    let tag = arg_str(args, "tag")?.to_string();
+    let kind = arg_str(args, "kind")?.to_string();
+    let x = arg_int(args, "x")?;
+    let y = arg_int(args, "y")?;
+    let target_tag = opt_str(args, "targetTag");
+    let target_country_id = opt_int(args, "targetCountryId");
+    let front_slot = opt_int(args, "frontSlot");
+    let queue = args.get("queue").and_then(Value::as_bool).unwrap_or(false);
+    let (count, first_eta) = issue_orders_for_units(
+        state,
+        defs,
+        &tag,
+        &arg_unit_ids(args),
+        &kind,
+        x,
+        y,
+        tick,
+        target_tag,
+        target_country_id,
+        front_slot,
+        queue,
+    )?;
     Ok(json!({ "eta": first_eta, "count": count }))
 }
 
@@ -908,6 +965,69 @@ pub fn step_day(state: &mut CampaignState, defs: &Definitions, tick: i64, facts:
     }
 }
 
+/// Effective supply (0..=100) including nearby completed supply hubs / infrastructure.
+pub fn unit_supply(state: &CampaignState, unit: &MapUnit) -> i64 {
+    let mut bps = unit.supply * 100;
+    for c in state.constructions.values() {
+        if c.tag != unit.tag || c.status != "complete" {
+            continue;
+        }
+        let d = hypot_round(c.x - unit.x, c.y - unit.y);
+        if c.kind == "supply_hub" && d < 32_000 {
+            bps += div_round(1_200 * (32_000 - d), 32_000);
+        }
+        if c.kind == "infrastructure" && d < 48_000 {
+            bps += div_round(600 * (48_000 - d), 48_000);
+        }
+    }
+    div_round(bps.clamp(0, 10_000), 100)
+}
+
+/// Authoritative army readiness (0..=100): unit strength/org/supply averages plus commander,
+/// defence-minister and national modifier bonuses. Mirrors the UI display formula in integers.
+pub fn army_readiness(state: &CampaignState, defs: &Definitions, army: &MapArmy) -> i64 {
+    let mut units: Vec<&MapUnit> = Vec::new();
+    for id in &army.unit_ids {
+        if let Some(u) = state.map.units.get(id) {
+            units.push(u);
+        }
+    }
+    if units.is_empty() {
+        return 0;
+    }
+    let n = units.len() as i64;
+    let mut sum_strength = 0i64;
+    let mut sum_org = 0i64;
+    let mut sum_supply = 0i64;
+    for u in &units {
+        sum_strength += u.strength;
+        sum_org += u.organization;
+        sum_supply += unit_supply(state, u);
+    }
+    let base = div_round(sum_strength * 35 + sum_org * 35 + sum_supply * 30, 100 * n);
+    let mut bonus = state.modifiers.readiness_bonus;
+    let traits = army_commander_traits(defs, army);
+    if has_trait(traits, "logistician") {
+        bonus += 4;
+    }
+    if has_trait(traits, "organizer") {
+        bonus += 4;
+    }
+    if has_trait(traits, "defensive") {
+        bonus += 2;
+    }
+    if has_trait(traits, "aggressive") {
+        bonus += 2;
+    }
+    if has_trait(traits, "veteran") {
+        bonus += 3;
+    }
+    if crate::appointments::has_trait(defs, state, &army.tag, "defence", "organizer") {
+        bonus += 2;
+    }
+    (base + bonus).clamp(0, 100)
+}
+
 // ---------------------------------------------------------------------------------------------
 // Public projection (design px floats only at the view boundary)
 // ---------------------------------------------------------------------------------------------
@@ -933,7 +1053,7 @@ fn order_json(o: &MapOrder) -> Value {
     })
 }
 
-pub fn projection(state: &CampaignState) -> Value {
+pub fn projection(state: &CampaignState, defs: &Definitions) -> Value {
     let armies: BTreeMap<String, Value> = state
         .map
         .armies
@@ -949,6 +1069,7 @@ pub fn projection(state: &CampaignState) -> Value {
                     "commanderId": a.commander_id,
                     "unitIds": a.unit_ids,
                     "parentGroupKey": a.parent_group_key,
+                    "readiness": army_readiness(state, defs, a),
                 }),
             )
         })

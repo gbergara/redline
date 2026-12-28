@@ -4,7 +4,7 @@
 
 use redline_campaign::Campaign;
 use redline_campaign::defs::Definitions;
-use redline_campaign::engine::{advance_days, dispatch_value, step_day};
+use redline_campaign::engine::{advance_days, dispatch_value, dispatch_value_with_facts, step_day};
 use redline_campaign::force::{assign_equipment, formation_readiness};
 use redline_campaign::intel::{
     WorldFacts, confidence_for, estimate_band, report_reliability, start_mission,
@@ -1617,7 +1617,7 @@ fn map_forces_orders_advance_save_restore_and_migrate() {
         v1.as_object_mut().unwrap().remove("map");
         v1["version"] = json!(1);
         let migrated = Campaign::from_snapshot(PACK, &v1.to_string()).expect("v1 state migrates");
-        assert_eq!(migrated.state.version, 2);
+        assert_eq!(migrated.state.version, 3);
         assert_eq!(migrated.state.map.armies.len(), 12);
         assert_eq!(migrated.state.map.units["USA-11-carrier"].kind, "carrier");
         (c.state_json(), c.projection_value(None))
@@ -1799,4 +1799,702 @@ fn map_armies_commanders_and_order_validation() {
     )
     .unwrap();
     assert_eq!(c.state.map.active_tag, "RUS");
+}
+
+/// C3b: appointments and their trait effects on construction pricing/duration, real construction
+/// queue progress/completion and treasury validation.
+#[test]
+fn appointments_construction_costs_traits_and_progress() {
+    use redline_campaign::constructions::{cost_cents, duration_ticks};
+    let mut c = new_campaign(42);
+    // Default USA finance minister (economist + technocrat): infrastructure 40M → 34M,
+    // factory 60M → 51M; durations 14 → 13 and 21 → 19.
+    assert_eq!(
+        c.state.appointments["USA"].finance.as_deref(),
+        Some("USA-finance")
+    );
+    assert_eq!(
+        cost_cents(&c.defs, &c.state, "USA", "infrastructure"),
+        34_000_000
+    );
+    assert_eq!(
+        duration_ticks(&c.defs, &c.state, "USA", "infrastructure"),
+        13
+    );
+    assert_eq!(cost_cents(&c.defs, &c.state, "USA", "factory"), 51_000_000);
+    assert_eq!(duration_ticks(&c.defs, &c.state, "USA", "factory"), 19);
+    // Appointing a minister without finance traits changes cost/duration (still same country).
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "appoint_minister",
+        &json!({ "tag": "USA", "role": "finance", "characterId": "USA-defence" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        c.state.appointments["USA"].finance.as_deref(),
+        Some("USA-defence")
+    );
+    assert_eq!(
+        cost_cents(&c.defs, &c.state, "USA", "infrastructure"),
+        40_000_000
+    );
+    // USA-defence is organiser: duration multiplier 0.94 → factory 21 * 0.94 = 19.74 → 20.
+    assert_eq!(duration_ticks(&c.defs, &c.state, "USA", "factory"), 20);
+    // Foreign character is rejected.
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "appoint_minister",
+        &json!({ "tag": "USA", "role": "finance", "characterId": "RUS-finance" }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "appoint.foreign_character");
+    // Construction modifier: +5% with organiser (-6%) → cost 40M * 0.975 = 39M,
+    // duration 14 * 0.89 = 12.46 → 12.
+    c.state.modifiers.construction_speed_bonus = 5;
+    assert_eq!(
+        cost_cents(&c.defs, &c.state, "USA", "infrastructure"),
+        39_000_000
+    );
+    assert_eq!(
+        duration_ticks(&c.defs, &c.state, "USA", "infrastructure"),
+        12
+    );
+    // Negative modifier increases cost (matching the legacy formula) but never duration:
+    // 14 * 0.94 = 13.16 → 13.
+    c.state.modifiers.construction_speed_bonus = -5;
+    assert_eq!(
+        cost_cents(&c.defs, &c.state, "USA", "infrastructure"),
+        41_000_000
+    );
+    assert_eq!(
+        duration_ticks(&c.defs, &c.state, "USA", "infrastructure"),
+        13
+    );
+    c.state.modifiers.construction_speed_bonus = 0;
+    // Start a construction with treasury facts; cost is returned for the AddTreasury enqueue.
+    let mut f = facts(&c);
+    f.treasury_cents.insert("USA".to_string(), 300_000_000);
+    let res = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "start_construction",
+        &json!({
+            "tag": "USA", "kind": "infrastructure", "x": 630_600, "y": 272_300,
+            "territorySlot": 0, "countryId": 0
+        }),
+        0,
+        Some(&f),
+    )
+    .unwrap();
+    let cid = res["id"].as_str().unwrap().to_string();
+    assert_eq!(res["costCents"], 40_000_000);
+    assert_eq!(res["slot"], 0);
+    let rec = &c.state.constructions[&cid];
+    assert_eq!(
+        (rec.status.as_str(), rec.duration_ticks, rec.progress_bps),
+        ("building", 13, 0)
+    );
+    assert_eq!(rec.tag, "USA");
+    // Non-own territory and insufficient treasury are rejected.
+    let err = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "start_construction",
+        &json!({ "tag": "USA", "kind": "factory", "x": 1_185_600, "y": 169_200, "territorySlot": 2 }),
+        0,
+        Some(&f),
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "construct.own_territory");
+    let mut poor = facts(&c);
+    poor.treasury_cents.insert("USA".to_string(), 1_000);
+    let err = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "start_construction",
+        &json!({ "tag": "USA", "kind": "factory", "x": 630_600, "y": 272_300, "territorySlot": 0 }),
+        0,
+        Some(&poor),
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "construct.no_funds");
+    // Advance the queue: progress tracks elapsed days and reaches complete after duration.
+    let ai = no_ai();
+    advance_days(&mut c.state, &c.defs, 0, 6, &f, &ai);
+    let mid = &c.state.constructions[&cid];
+    assert_eq!(mid.status, "building");
+    assert_eq!(mid.progress_bps, 6 * 10_000 / 13);
+    advance_days(&mut c.state, &c.defs, 6, 14, &f, &ai);
+    let done = &c.state.constructions[&cid];
+    assert_eq!(
+        (done.status.as_str(), done.progress_bps),
+        ("complete", 10_000)
+    );
+    // Cancelling a second project stops its progress.
+    let res2 = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "start_construction",
+        &json!({ "tag": "USA", "kind": "factory", "x": 632_000, "y": 274_000, "territorySlot": 0 }),
+        14,
+        Some(&f),
+    )
+    .unwrap();
+    let cid2 = res2["id"].as_str().unwrap().to_string();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "cancel_construction",
+        &json!({ "id": cid2 }),
+        14,
+    )
+    .unwrap();
+    assert_eq!(c.state.constructions[&cid2].status, "cancelled");
+    advance_days(&mut c.state, &c.defs, 14, 20, &f, &ai);
+    assert_eq!(c.state.constructions[&cid2].status, "cancelled");
+    // Projection carries constructions, construction catalog and appointments.
+    let p = c.projection_value(None);
+    assert_eq!(p["constructions"][&cid]["status"], "complete");
+    assert_eq!(p["appointments"]["USA"]["finance"], "USA-defence");
+    let catalog = p["constructionCatalog"]["USA"].as_array().unwrap();
+    assert_eq!(catalog.len(), 7);
+    assert!(
+        catalog
+            .iter()
+            .any(|row| row["kind"] == "factory" && row["costCents"] == 60_000_000)
+    );
+    // Appointing a new general hands command of the first army.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "appoint_minister",
+        &json!({ "tag": "RUS", "role": "general", "characterId": "RUS-defence" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(
+        c.state.appointments["RUS"].general.as_deref(),
+        Some("RUS-defence")
+    );
+    assert_eq!(c.state.map.armies["army-RUS-1"].commander_id, "RUS-defence");
+}
+
+/// C3b: operational plans — creation, activation committing army orders, daily progress,
+/// defensive attack mapping and cancellation/deletion.
+#[test]
+fn plans_create_activate_progress_and_cancel() {
+    let mut c = new_campaign(42);
+    let ai = no_ai();
+    let f = facts(&c);
+    // Default Baltic defensive plan exists in the initial projection.
+    let p0 = c.projection_value(None);
+    assert_eq!(p0["operations"]["op-rus-west-1"]["kind"], "defensive");
+    assert_eq!(p0["operations"]["op-rus-west-1"]["status"], "draft");
+    assert_eq!(p0["operations"]["op-rus-west-1"]["objectiveX"], 1094.0);
+    // Switch player to RUS, draw an offensive plan on the map and activate it.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        0,
+    )
+    .unwrap();
+    let created = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_plan",
+        &json!({
+            "tag": "RUS", "kind": "offensive",
+            "points": [1_100_000, 172_000, 1_104_000, 178_000, 1_108_000, 184_000],
+            "armyIds": ["army-RUS-1"], "frontSlot": 0
+        }),
+        1,
+    )
+    .unwrap();
+    let op_id = created["id"].as_str().unwrap().to_string();
+    let op = &c.state.operations[&op_id];
+    assert_eq!(
+        (op.status.as_str(), op.name_key.as_str(), op.progress_bps),
+        ("draft", "operation.offensive", 0)
+    );
+    assert_eq!((op.objective_x, op.objective_y), (1_108_000, 184_000));
+    // Non-owner cannot activate a RUS plan.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "USA" }),
+        1,
+    )
+    .unwrap();
+    let err = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "activate_plan",
+        &json!({ "id": op_id }),
+        1,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "plan.not_yours");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        1,
+    )
+    .unwrap();
+    let act = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "activate_plan",
+        &json!({ "id": op_id }),
+        1,
+    )
+    .unwrap();
+    assert_eq!(act["count"], 11);
+    assert_eq!(act["frontSlot"], 0);
+    assert_eq!(act["posture"], 1);
+    let rec = &c.state.operations[&op_id];
+    assert_eq!((rec.status.as_str(), rec.created_tick), ("active", 1));
+    // The army's units now have attack orders toward the objective.
+    let unit = &c.state.map.units["RUS-1-mbt"];
+    assert_eq!(unit.status, "moving");
+    let order = unit.order.as_ref().unwrap();
+    assert_eq!((order.kind.as_str(), order.front_slot), ("attack", Some(0)));
+    // Daily step advances the operation: 1 day → 1/30 progress; 30 days → completed.
+    advance_days(&mut c.state, &c.defs, 1, 2, &f, &ai);
+    assert_eq!(c.state.operations[&op_id].progress_bps, 10_000 / 30);
+    advance_days(&mut c.state, &c.defs, 2, 31, &f, &ai);
+    assert_eq!(c.state.operations[&op_id].status, "completed");
+    assert_eq!(c.state.operations[&op_id].progress_bps, 10_000);
+    // Defensive plan: defend orders (no movement) and posture 0, 24-day progress.
+    let def = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "activate_plan",
+        &json!({ "id": "op-rus-west-1" }),
+        31,
+    )
+    .unwrap();
+    assert_eq!(def["posture"], 0);
+    assert_eq!(def["count"], 11);
+    assert_eq!(
+        c.state.map.units["RUS-1-mbt"].order.as_ref().unwrap().kind,
+        "defend"
+    );
+    assert_eq!(c.state.map.units["RUS-1-mbt"].status, "defending");
+    advance_days(&mut c.state, &c.defs, 31, 32, &f, &ai);
+    assert_eq!(
+        c.state.operations["op-rus-west-1"].progress_bps,
+        10_000 / 24
+    );
+    // Cancel and delete.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "cancel_plan",
+        &json!({ "id": "op-rus-west-1" }),
+        32,
+    )
+    .unwrap();
+    assert_eq!(c.state.operations["op-rus-west-1"].status, "cancelled");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "delete_plan",
+        &json!({ "id": op_id }),
+        32,
+    )
+    .unwrap();
+    assert!(!c.state.operations.contains_key(&op_id));
+    // Validation errors.
+    let too_short = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_plan",
+        &json!({ "tag": "RUS", "kind": "offensive", "points": [1, 2], "armyIds": [] }),
+        32,
+    )
+    .unwrap_err();
+    assert_eq!(too_short.code, "plan.too_short");
+    let bad_kind = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "create_plan",
+        &json!({ "tag": "RUS", "kind": "nope", "points": [1,2,3,4], "armyIds": [] }),
+        32,
+    )
+    .unwrap_err();
+    assert_eq!(bad_kind.code, "plan.bad_kind");
+    // Projection progress appears as a fraction.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        32,
+    )
+    .unwrap();
+    let p = c.projection_value(None);
+    assert_eq!(p["operations"]["op-rus-west-1"]["status"], "cancelled");
+}
+
+/// C3b: dispatch generation, choices → modifiers, read state, simulated-news ingestion and
+/// archive cap.
+#[test]
+fn dispatches_generate_resolve_modifiers_and_ingest_news() {
+    let mut c = new_campaign(42);
+    let ai = no_ai();
+    let f = facts(&c);
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_player",
+        &json!({ "tag": "RUS" }),
+        0,
+    )
+    .unwrap();
+    advance_days(&mut c.state, &c.defs, 0, 5, &f, &ai);
+    assert!(c.state.dispatches.events.is_empty());
+    advance_days(&mut c.state, &c.defs, 5, 6, &f, &ai);
+    let ev = &c.state.dispatches.events[0];
+    assert_eq!(
+        (
+            ev.id.as_str(),
+            ev.tick,
+            ev.kind.as_str(),
+            ev.title_key.as_str(),
+            ev.character_id.as_deref(),
+        ),
+        (
+            "evt-campaign-RUS-1",
+            6,
+            "decision",
+            "event.review.title",
+            Some("RUS-defence")
+        )
+    );
+    assert_eq!((ev.x, ev.y), (Some(1_187_600), Some(168_200)));
+    assert_eq!(ev.choices.len(), 2);
+    assert!(!ev.read && ev.resolved_choice.is_none());
+    // Resolve "expand": readiness +6, construction speed -4; read true.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_dispatch",
+        &json!({ "event": "evt-campaign-RUS-1", "choice": "expand" }),
+        6,
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            c.state.modifiers.readiness_bonus,
+            c.state.modifiers.construction_speed_bonus
+        ),
+        (6, -4)
+    );
+    assert_eq!(
+        c.state.dispatches.events[0].resolved_choice.as_deref(),
+        Some("expand")
+    );
+    assert!(c.state.dispatches.events[0].read);
+    // Resolving again is idempotent; unknown choice is rejected.
+    let again = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_dispatch",
+        &json!({ "event": "evt-campaign-RUS-1", "choice": "hold" }),
+        6,
+    )
+    .unwrap();
+    assert_eq!(again["changed"], false);
+    assert_eq!(c.state.modifiers.readiness_bonus, 6);
+    let id2 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_dispatch",
+        &json!({ "event": "evt-campaign-RUS-2", "choice": "nope" }),
+        6,
+    )
+    .unwrap_err();
+    assert_eq!(id2.code, "dispatch.unknown_event");
+    // Tick 18 generates the second (diplomatic) dispatch for RUS.
+    advance_days(&mut c.state, &c.defs, 6, 18, &f, &ai);
+    assert!(
+        c.state
+            .dispatches
+            .events
+            .iter()
+            .any(|e| e.id == "evt-campaign-RUS-2")
+    );
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_dispatch",
+        &json!({ "event": "evt-campaign-RUS-2", "choice": "backchannel" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            c.state.modifiers.diplomacy_bonus,
+            c.state.modifiers.influence_bonus
+        ),
+        (8, 5)
+    );
+    // Simulated news ingestion: only crisis/template/UN/occupied entries, idempotent.
+    let ignored = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "ingest_news",
+        &json!({ "newsId": 7, "tick": 18, "key": "news.advanced" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(ignored["ignored"], true);
+    let n1 = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "ingest_news",
+        &json!({ "newsId": 8, "tick": 18, "key": "news.crisis.fired", "labelKey": "crisis.bondMarket", "countryTag": "USA" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(n1["ok"], true);
+    let dup = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "ingest_news",
+        &json!({ "newsId": 8, "tick": 18, "key": "news.crisis.fired", "countryTag": "USA" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(dup["duplicate"], true);
+    let crisis = c
+        .state
+        .dispatches
+        .events
+        .iter()
+        .find(|e| e.id == "news-8-news.crisis.fired")
+        .unwrap();
+    assert_eq!(
+        (
+            crisis.kind.as_str(),
+            crisis.source.as_deref(),
+            crisis.character_id.as_deref(),
+            crisis.choices.len(),
+        ),
+        ("decision", Some("sim"), Some("USA-finance"), 3)
+    );
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_dispatch",
+        &json!({ "event": "news-8-news.crisis.fired", "choice": "stimulus" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(
+        (
+            c.state.modifiers.readiness_bonus,
+            c.state.modifiers.construction_speed_bonus
+        ),
+        (10, -10)
+    );
+    let unknown_choice = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "ingest_news",
+        &json!({ "newsId": 9, "tick": 18, "key": "news.template", "countryTag": "RUS" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(unknown_choice["ok"], true);
+    let unread = c.state.dispatches.events.iter().filter(|e| !e.read).count();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "mark_dispatch_read",
+        &json!({ "event": "news-9-news.template" }),
+        18,
+    )
+    .unwrap();
+    assert_eq!(
+        c.state.dispatches.events.iter().filter(|e| !e.read).count(),
+        unread - 1
+    );
+    // Projection uses the legacy shape for campaign dispatches before archive rollover.
+    let pc = c.projection_value(None);
+    let campaign = pc["dispatches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "evt-campaign-RUS-1")
+        .unwrap();
+    assert_eq!(campaign["x"], 1187.6);
+    assert_eq!(campaign["resolvedChoice"], "expand");
+    // Archive is capped at 40 entries, keeping the newest.
+    for i in 0..45 {
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "ingest_news",
+            &json!({ "newsId": 100 + i, "tick": 18, "key": "news.un.passed", "labelKey": "diplomacy.motion.law" }),
+            18,
+        )
+        .unwrap();
+    }
+    assert_eq!(c.state.dispatches.events.len(), 40);
+    assert!(
+        c.state
+            .dispatches
+            .events
+            .iter()
+            .any(|e| e.id == "news-144-news.un.passed")
+    );
+    assert!(
+        !c.state
+            .dispatches
+            .events
+            .iter()
+            .any(|e| e.id == "news-100-news.un.passed")
+    );
+    // Projection for news dispatches omits x/y and carries choices.
+    let p = c.projection_value(None);
+    let newest = p["dispatches"].as_array().unwrap().last().unwrap();
+    assert_eq!(newest["id"], "news-144-news.un.passed");
+    assert!(newest.get("x").is_none());
+    assert_eq!(newest["kind"], "diplomatic");
+    assert_eq!(newest["choices"][0]["labelKey"], "event.choice.acknowledge");
+}
+
+/// C3b: one-time legacy localStorage import and v2→v3 snapshot migration.
+#[test]
+fn legacy_import_and_v2_migration() {
+    let mut c = new_campaign(42);
+    // Simulate the UI adapter's converted legacy payload (coordinates in milli-pixels).
+    let payload = json!({
+        "appointments": {
+            "USA": { "finance": "USA-leader", "foreign": "USA-foreign", "defence": "USA-defence", "general": "USA-general" }
+        },
+        "operations": {
+            "op-USA-3": {
+                "id": "op-USA-3", "tag": "USA", "nameKey": "operation.offensive", "kind": "offensive",
+                "armyIds": ["army-USA-1"], "points": [630600, 272300, 700000, 280000],
+                "objectiveX": 700000, "objectiveY": 280000, "status": "draft", "createdTick": 4,
+                "progressBps": 0, "frontSlot": null
+            }
+        },
+        "constructions": {
+            "con-USA-2": {
+                "id": "con-USA-2", "tag": "USA", "kind": "infrastructure", "nameKey": "construction.infrastructure",
+                "x": 631000, "y": 272000, "countryId": 0, "costCents": 40000000, "startedTick": 2,
+                "durationTicks": 14, "status": "building", "progressBps": 2500
+            }
+        },
+        "dispatches": [
+            {
+                "id": "evt-campaign-USA-1", "tick": 6, "kind": "decision", "titleKey": "event.review.title",
+                "bodyKey": "event.review.body", "tag": "USA", "characterId": "USA-defence", "countryId": 0,
+                "x": 632600, "y": 271300,
+                "choices": [
+                    { "id": "expand", "labelKey": "event.choice.expandReadiness", "effectKey": "event.effect.expandReadiness" },
+                    { "id": "hold", "labelKey": "event.choice.holdBudget", "effectKey": "event.effect.holdBudget" }
+                ],
+                "resolvedChoice": "expand", "read": true, "source": "campaign"
+            }
+        ],
+        "modifiers": { "readinessBonus": 6, "constructionSpeedBonus": -4, "diplomacyBonus": 2, "influenceBonus": 1 },
+        "seq": 9
+    });
+    dispatch_value(&mut c.state, &c.defs, "import_legacy", &payload, 0).unwrap();
+    assert_eq!(
+        c.state.appointments["USA"].finance.as_deref(),
+        Some("USA-leader")
+    );
+    assert!(c.state.operations.contains_key("op-USA-3"));
+    assert!(!c.state.operations.contains_key("op-rus-west-1"));
+    assert_eq!(c.state.constructions["con-USA-2"].progress_bps, 2_500);
+    assert_eq!(c.state.dispatches.events.len(), 1);
+    assert_eq!(
+        c.state.dispatches.events[0].resolved_choice.as_deref(),
+        Some("expand")
+    );
+    assert_eq!(
+        (
+            c.state.modifiers.readiness_bonus,
+            c.state.modifiers.construction_speed_bonus,
+            c.state.modifiers.diplomacy_bonus,
+            c.state.modifiers.influence_bonus
+        ),
+        (6, -4, 2, 1)
+    );
+    assert_eq!(c.state.seq, 9);
+    // A v2 snapshot (map forces, no C3b fields) migrates to v3 with defaults attached while
+    // keeping its map forces.
+    let mut v2: Value = serde_json::from_str(&c.state_json()).unwrap();
+    v2["version"] = json!(2);
+    for key in [
+        "appointments",
+        "operations",
+        "constructions",
+        "dispatches",
+        "modifiers",
+    ] {
+        v2.as_object_mut().unwrap().remove(key);
+    }
+    let migrated = Campaign::from_snapshot(PACK, &v2.to_string()).unwrap();
+    assert_eq!(migrated.state.version, 3);
+    assert_eq!(
+        migrated.state.appointments["USA"].finance.as_deref(),
+        Some("USA-finance")
+    );
+    assert!(migrated.state.operations.contains_key("op-rus-west-1"));
+    assert!(migrated.state.constructions.is_empty());
+    assert_eq!(migrated.state.map.armies.len(), 12);
+    // Determinism across identical C3b runs (appointments, plans, construction, dispatches).
+    let run = || {
+        let mut x = new_campaign(7);
+        let ai = no_ai();
+        let f = facts(&x);
+        dispatch_value(
+            &mut x.state,
+            &x.defs,
+            "set_player",
+            &json!({ "tag": "RUS" }),
+            0,
+        )
+        .unwrap();
+        dispatch_value(
+            &mut x.state,
+            &x.defs,
+            "activate_plan",
+            &json!({ "id": "op-rus-west-1" }),
+            0,
+        )
+        .unwrap();
+        dispatch_value(
+            &mut x.state,
+            &x.defs,
+            "resolve_dispatch",
+            &json!({ "event": "evt-campaign-RUS-1", "choice": "expand" }),
+            6,
+        )
+        .unwrap_or(json!(null));
+        advance_days(&mut x.state, &x.defs, 0, 30, &f, &ai);
+        x.state_json()
+    };
+    assert_eq!(run(), run());
+    // The legacy import command is present in the projection shape used by the UI adapter.
+    let p = c.projection_value(None);
+    assert_eq!(p["appointments"]["USA"]["finance"], "USA-leader");
+    assert_eq!(p["constructions"]["con-USA-2"]["progress"], 0.25);
+    assert_eq!(p["modifiers"]["readinessBonus"], 6);
+    assert_eq!(p["operations"]["op-USA-3"]["points"][0], 630.6);
 }

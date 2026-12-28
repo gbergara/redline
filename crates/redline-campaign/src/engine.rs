@@ -101,6 +101,18 @@ pub fn dispatch_value(
     args: &Value,
     tick: i64,
 ) -> Result<Value, CmdError> {
+    dispatch_value_with_facts(state, defs, op, args, tick, None)
+}
+
+/// Apply one campaign command with optional read-only world facts (engine treasury).
+pub fn dispatch_value_with_facts(
+    state: &mut CampaignState,
+    defs: &Definitions,
+    op: &str,
+    args: &Value,
+    tick: i64,
+    facts: Option<&WorldFacts>,
+) -> Result<Value, CmdError> {
     match op {
         "set_research" => {
             let tag = arg_s(args, "tag")?;
@@ -357,6 +369,7 @@ pub fn dispatch_value(
             if !tag.is_empty() {
                 state.map.active_tag = tag.to_string();
             }
+            crate::dispatches::ensure_campaign_dispatches(state, tick);
             Ok(json!({ "ok": true, "activeTag": state.map.active_tag }))
         }
         "issue_order" => mapforces::issue_order(state, defs, args, tick),
@@ -366,6 +379,20 @@ pub fn dispatch_value(
         "rename_army" => mapforces::rename_army(state, args),
         "create_army" => mapforces::create_army(state, defs, args),
         "assign_units_to_army" => mapforces::assign_units_to_army(state, args),
+        // C3b: appointments, operational plans, constructions, dispatches and legacy import.
+        "appoint_minister" => crate::appointments::appoint(state, defs, args),
+        "create_plan" => crate::plans::create_plan(state, args, tick),
+        "activate_plan" => crate::plans::activate_plan(state, defs, args, tick),
+        "cancel_plan" => crate::plans::cancel_plan(state, args),
+        "delete_plan" => crate::plans::delete_plan(state, args),
+        "start_construction" => {
+            crate::constructions::start_construction(state, defs, facts, args, tick)
+        }
+        "cancel_construction" => crate::constructions::cancel_construction(state, args),
+        "ingest_news" => crate::dispatches::ingest_news(state, args),
+        "mark_dispatch_read" => crate::dispatches::mark_read(state, args),
+        "resolve_dispatch" => crate::dispatches::resolve(state, args),
+        "import_legacy" => crate::legacy::import_legacy(state, args),
         other => Err(CmdError::new("reject.unknown_action", other)),
     }
 }
@@ -389,6 +416,9 @@ pub fn step_day(
     market::step_market(state, tick);
     intel::step_intel(state, defs, tick, facts);
     mapforces::step_day(state, defs, tick, facts);
+    crate::plans::step_day(state, tick);
+    crate::constructions::step_day(state, tick);
+    crate::dispatches::step_day(state, defs, tick);
     ai_step(state, defs, tick, facts, ai_tags);
 }
 

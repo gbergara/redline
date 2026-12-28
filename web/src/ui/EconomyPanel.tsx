@@ -2,11 +2,11 @@
 
 import { useI18n } from '../i18n';
 import { useCampaign } from '../campaign/CampaignContext';
-import { activeAppointments, activeCountry, constructionCost, constructionDuration } from '../campaign/logic';
-import { CONSTRUCTIONS, CONSTRUCTION_BY_KIND } from '../campaign/model';
+import { activeAppointments, activeCountry } from '../campaign/logic';
+import type { ConstructionKind } from '../campaign/types';
 import { Portrait } from './Portrait';
 import { Flag } from './Flag';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { uiStore } from './uiState';
 import { TraitChips } from './CharacterInspector';
 
@@ -79,6 +79,8 @@ export function ConstructionPanel() {
   const c = activeCountry(snap.state, proj);
   const projects = Object.values(snap.state.constructions).filter((p) => p.tag === tag).sort((a, b) => (a.startedTick - b.startedTick) || a.id.localeCompare(b.id));
   const activeKind = snap.mode === 'construct' ? snap.constructionKind : null;
+  const catalog = proj.campaign?.constructionCatalog?.[tag] ?? [];
+  const activeDef = activeKind ? catalog.find((d) => d.kind === activeKind) : null;
   return (
     <div className="construction-panel" data-testid="construction-panel">
       <div className="construct-head">
@@ -88,23 +90,21 @@ export function ConstructionPanel() {
       </div>
       <p className="construct-hint"><Icon name="mapPin" size={12} /> {t('construction.howTo')}</p>
       <div className="construct-grid">
-        {CONSTRUCTIONS.map((def) => {
-          const cost = constructionCost(snap.state, tag, def.kind);
-          const duration = constructionDuration(snap.state, tag, def.kind);
-          const affordable = c.treasury >= cost;
+        {catalog.map((def) => {
+          const affordable = c.treasury >= def.costCents;
           return (
             <button
               key={def.kind}
               type="button"
               className={`construct-card ${activeKind === def.kind ? 'active' : ''} ${affordable ? '' : 'unaffordable'}`}
               data-testid={`construct-card-${def.kind}`}
-              onClick={() => store.setConstructionKind(def.kind)}
+              onClick={() => store.setConstructionKind(def.kind as ConstructionKind)}
             >
-              <span className="construct-icon"><Icon name={def.icon} size={18} /></span>
+              <span className="construct-icon"><Icon name={def.icon as IconName} size={18} /></span>
               <span className="construct-body">
                 <strong>{t(def.nameKey)}</strong>
                 <small>{t(def.descKey)}</small>
-                <span className="construct-meta"><b>{money(cost, true)}</b> · {t('construction.days', { days: duration })} · {t(def.effectKey)}</span>
+                <span className="construct-meta"><b>{money(def.costCents, true)}</b> · {t('construction.days', { days: def.durationTicks })} · {t(def.effectKey)}</span>
               </span>
             </button>
           );
@@ -112,7 +112,7 @@ export function ConstructionPanel() {
       </div>
       {activeKind && (
         <div className="construct-active-bar">
-          <span><Icon name="mapPin" size={13} /> {t('construction.placing', { kind: t(CONSTRUCTION_BY_KIND.get(activeKind)?.nameKey ?? 'construction.title') })}</span>
+          <span><Icon name="mapPin" size={13} /> {t('construction.placing', { kind: t(activeDef?.nameKey ?? 'construction.title') })}</span>
           <button type="button" className="btn small" onClick={() => store.setMode('default')}>{t('common.cancel')}</button>
         </div>
       )}
@@ -125,11 +125,11 @@ export function ConstructionPanel() {
       ) : (
         <ul className="construct-queue">
           {projects.map((p) => {
-            const def = CONSTRUCTION_BY_KIND.get(p.kind);
+            const def = catalog.find((d) => d.kind === p.kind);
             const pctDone = Math.round(p.progress * 100);
             return (
               <li key={p.id} className={`construct-row status-${p.status}`} data-testid={`construct-row-${p.id}`} data-status={p.status}>
-                <span className="construct-row-icon"><Icon name={def?.icon ?? 'factory'} size={15} /></span>
+                <span className="construct-row-icon"><Icon name={(def?.icon ?? 'factory') as IconName} size={15} /></span>
                 <span className="construct-row-main">
                   <span className="construct-row-top">
                     <strong>{t(def?.nameKey ?? p.nameKey)}</strong>

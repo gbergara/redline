@@ -327,6 +327,9 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
     for slot in w.country_slots.iter_alive() {
         let s = slot as usize;
         let tag = projection::tag_string(&w.countries.tag[s]);
+        facts
+            .treasury_cents
+            .insert(tag.clone(), w.countries.treasury[s].0);
         if facts.economy.contains_key(&tag) {
             let gdp_musd =
                 dzygar_core::div_round(w.countries.gdp_micro[s].0, 1_000_000_000_000).max(0);
@@ -431,12 +434,22 @@ impl GameSession {
                     }
                     return serde_json::json!({ "ok": true, "queued": false }).to_string();
                 }
-                let Some(camp) = self.campaign.as_mut() else {
+                if self.campaign.is_none() {
                     return serde_json::json!({ "ok": false, "code": "campaign.not_loaded" })
                         .to_string();
+                }
+                let facts = {
+                    let camp = self.campaign.as_ref().expect("checked above");
+                    world_facts(&self.inner, camp)
                 };
-                return match camp.apply_json(&v) {
+                let result = self
+                    .campaign
+                    .as_mut()
+                    .expect("checked above")
+                    .apply_json_with_facts(&v, Some(&facts));
+                return match result {
                     Ok(payload) => {
+                        let tick_guard = self.inner.tick();
                         // An accepted attack order pushes the real front posture through the
                         // engine command queue (applied at the next tick boundary).
                         if op == Some("issue_order")
@@ -444,9 +457,7 @@ impl GameSession {
                         {
                             if let Some(front) = v.get("frontSlot").and_then(|f| f.as_u64()) {
                                 if let Ok(front) = u32::try_from(front) {
-                                    self.queued_seq = self.queued_seq.saturating_add(1);
-                                    let seq = 1_000_000u32.saturating_add(self.queued_seq);
-                                    let tick_guard = self.inner.tick();
+                                    let seq = self.next_seq();
                                     self.inner.enqueue(Command::new(
                                         0,
                                         seq,
@@ -454,6 +465,48 @@ impl GameSession {
                                         Cmd::SetFrontPosture {
                                             front: FrontId::new(front, 0),
                                             posture: 1,
+                                        },
+                                    ));
+                                }
+                            }
+                        }
+                        // Starting a construction pays its cost from the engine treasury.
+                        if op == Some("start_construction") {
+                            let slot = payload.get("slot").and_then(|x| x.as_i64());
+                            let cost = payload.get("costCents").and_then(|x| x.as_i64());
+                            if let (Some(slot), Some(cost)) = (slot, cost) {
+                                if let Ok(slot) = u32::try_from(slot) {
+                                    let seq = self.next_seq();
+                                    self.inner.enqueue(Command::new(
+                                        0,
+                                        seq,
+                                        tick_guard,
+                                        Cmd::AddTreasury {
+                                            country: CountryId::new(slot, 0),
+                                            delta: Cents(-cost),
+                                        },
+                                    ));
+                                }
+                            }
+                        }
+                        // Activating an operation sets the real front posture (0 defensive,
+                        // 1 otherwise) when the plan is attached to a front.
+                        if op == Some("activate_plan") {
+                            if let Some(front) = payload.get("frontSlot").and_then(|x| x.as_i64()) {
+                                let posture = payload
+                                    .get("posture")
+                                    .and_then(|x| x.as_u64())
+                                    .and_then(|p| u8::try_from(p).ok())
+                                    .unwrap_or(1);
+                                if let Ok(front) = u32::try_from(front) {
+                                    let seq = self.next_seq();
+                                    self.inner.enqueue(Command::new(
+                                        0,
+                                        seq,
+                                        tick_guard,
+                                        Cmd::SetFrontPosture {
+                                            front: FrontId::new(front, 0),
+                                            posture,
                                         },
                                     ));
                                 }
@@ -574,6 +627,11 @@ impl GameSession {
 }
 
 impl GameSession {
+    fn next_seq(&mut self) -> u32 {
+        self.queued_seq = self.queued_seq.saturating_add(1);
+        1_000_000u32.saturating_add(self.queued_seq)
+    }
+
     fn restore_from_bytes(bytes: &[u8]) -> Result<GameSession, BridgeError> {
         if bytes.len() >= 12 && &bytes[0..4] == CAMPAIGN_MAGIC {
             let defs_len = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
@@ -988,6 +1046,185 @@ mod game_tests {
         assert_eq!(
             n1["campaign"]["map"]["units"]["RUS-2-ifv"]["order"]["progress"],
             n2["campaign"]["map"]["units"]["RUS-2-ifv"]["order"]["progress"]
+        );
+    }
+
+    #[test]
+    fn game_session_c3b_appointments_constructions_plans_dispatches_and_snapshot() {
+        let mut g = GameSession::new(42);
+        assert!(g.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        let p0 = parse(&g.projection());
+        assert_eq!(
+            p0["campaign"]["appointments"]["USA"]["finance"],
+            "USA-finance"
+        );
+        assert_eq!(
+            p0["campaign"]["appointments"]["RUS"]["general"],
+            "RUS-general"
+        );
+        assert_eq!(
+            p0["campaign"]["operations"]["op-rus-west-1"]["status"],
+            "draft"
+        );
+        assert_eq!(
+            p0["campaign"]["constructionCatalog"]["USA"]
+                .as_array()
+                .unwrap()
+                .len(),
+            7
+        );
+        assert_eq!(
+            p0["campaign"]["constructionCatalog"]["USA"][0]["costCents"],
+            34_000_000
+        );
+        // Appoint the US leader as finance minister (same country; changes construction cost).
+        let ack = parse(&g.submit(
+            r#"{"action":"campaign","op":"appoint_minister","tag":"USA","role":"finance","characterId":"USA-leader"}"#,
+        ));
+        assert_eq!(ack["ok"], true, "{ack}");
+        let p1 = parse(&g.projection());
+        assert_eq!(
+            p1["campaign"]["appointments"]["USA"]["finance"],
+            "USA-leader"
+        );
+        // USA-leader is a reformer: −4 % cost → 38.4M.
+        assert_eq!(
+            p1["campaign"]["constructionCatalog"]["USA"][0]["costCents"],
+            38_400_000
+        );
+        // Start a construction: the wasm session enqueues the real AddTreasury deduction.
+        let treasury_before = p1["countries"][0]["treasury"].as_i64().unwrap();
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "start_construction",
+                    "tag": "USA", "kind": "infrastructure", "x": 630600, "y": 272300,
+                    "territorySlot": 0, "countryId": 0
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        let cid = ack["result"]["id"].as_str().unwrap().to_string();
+        let cost = ack["result"]["costCents"].as_i64().unwrap();
+        assert_eq!(cost, 38_400_000);
+        let p2 = parse(&g.projection());
+        assert_eq!(p2["campaign"]["constructions"][&cid]["status"], "building");
+        assert_eq!(p2["campaign"]["constructions"][&cid]["costCents"], cost);
+        // Rejected construction (wrong territory) enqueues no treasury command.
+        let bad = parse(&g.submit(
+            r#"{"action":"campaign","op":"start_construction","tag":"USA","kind":"factory","x":630600,"y":272300,"territorySlot":2}"#,
+        ));
+        assert_eq!(bad["ok"], false);
+        assert_eq!(bad["code"], "construct.own_territory");
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p3 = parse(&g.projection());
+        // Control session with the same seed and no construction: the treasury difference is
+        // exactly the construction cost enqueued as AddTreasury.
+        let mut ctl = GameSession::new(42);
+        assert!(ctl.load_campaign_defs(PACK_JSON).contains("\"ok\":true"));
+        ctl.advance(1).unwrap();
+        let ctl_p = parse(&ctl.projection());
+        assert_eq!(
+            p3["countries"][0]["treasury"].as_i64().unwrap(),
+            ctl_p["countries"][0]["treasury"].as_i64().unwrap() - cost,
+            "treasury must pay the construction cost ({} → {})",
+            treasury_before,
+            p3["countries"][0]["treasury"]
+        );
+        assert_eq!(p3["campaign"]["constructions"][&cid]["status"], "building");
+        let prog = p3["campaign"]["constructions"][&cid]["progress"]
+            .as_f64()
+            .unwrap();
+        assert!((0.07..0.08).contains(&prog), "day 1 of 14: {prog}");
+        // C3a attack order still pushes real front posture (regression).
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "issue_order",
+                    "tag": "RUS", "unitIds": ["RUS-1-mbt"], "kind": "attack",
+                    "x": 1110000, "y": 180000, "targetTag": "POL", "frontSlot": 0
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true);
+        // Switch player to RUS, draw and activate an offensive plan on the front.
+        assert_eq!(
+            parse(&g.submit(r#"{"action":"campaign","op":"set_player","tag":"RUS"}"#))["ok"],
+            true
+        );
+        let ack = parse(
+            &g.submit(
+                &serde_json::json!({
+                    "action": "campaign", "op": "create_plan",
+                    "tag": "RUS", "kind": "offensive",
+                    "points": [1100000, 172000, 1104000, 178000, 1108000, 184000],
+                    "armyIds": ["army-RUS-1"], "frontSlot": 0
+                })
+                .to_string(),
+            ),
+        );
+        assert_eq!(ack["ok"], true, "{ack}");
+        let op_id = ack["result"]["id"].as_str().unwrap().to_string();
+        let ack = parse(&g.submit(
+            &serde_json::json!({"action":"campaign","op":"activate_plan","id":op_id}).to_string(),
+        ));
+        assert_eq!(ack["ok"], true, "{ack}");
+        assert_eq!(ack["result"]["frontSlot"], 0);
+        assert_eq!(ack["result"]["posture"], 1);
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["rejected"].as_array().unwrap().len(), 0);
+        let p4 = parse(&g.projection());
+        assert_eq!(p4["fronts"][0]["posture"], 1);
+        assert_eq!(p4["campaign"]["operations"][&op_id]["status"], "active");
+        assert!(
+            p4["campaign"]["operations"][&op_id]["progress"]
+                .as_f64()
+                .unwrap()
+                > 0.0
+        );
+        assert_eq!(
+            p4["campaign"]["map"]["units"]["RUS-1-mbt"]["order"]["kind"],
+            "attack"
+        );
+        // Advance to day 6: the dated review dispatch appears for RUS; resolve it.
+        g.advance(3).unwrap(); // tick 3..=5
+        assert_eq!(parse(&g.header())["tick"], 5);
+        g.advance(1).unwrap(); // tick 6
+        let p5 = parse(&g.projection());
+        assert_eq!(p5["campaign"]["dispatches"][0]["id"], "evt-campaign-RUS-1");
+        let ack = parse(&g.submit(
+            r#"{"action":"campaign","op":"resolve_dispatch","event":"evt-campaign-RUS-1","choice":"expand"}"#,
+        ));
+        assert_eq!(ack["ok"], true, "{ack}");
+        let p6 = parse(&g.projection());
+        assert_eq!(p6["campaign"]["modifiers"]["readinessBonus"], 6);
+        assert_eq!(p6["campaign"]["modifiers"]["constructionSpeedBonus"], -4);
+        assert_eq!(p6["campaign"]["dispatches"][0]["resolvedChoice"], "expand");
+        // Snapshot round-trip carries all C3b state; restored session continues identically.
+        let bytes = g.snapshot().unwrap();
+        let mut g2 = GameSession::restore(&bytes).unwrap();
+        let s6 = parse(&g2.projection());
+        for key in [
+            "appointments",
+            "operations",
+            "constructions",
+            "dispatches",
+            "modifiers",
+        ] {
+            assert_eq!(
+                s6["campaign"][key], p6["campaign"][key],
+                "snapshot keeps {key}"
+            );
+        }
+        let h1 = parse(&g.advance(1).unwrap());
+        let h2 = parse(&g2.advance(1).unwrap());
+        assert_eq!(h1["hash"], h2["hash"]);
+        assert_eq!(
+            parse(&g.projection())["campaign"]["constructions"][&cid]["progress"],
+            parse(&g2.projection())["campaign"]["constructions"][&cid]["progress"]
         );
     }
 

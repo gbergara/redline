@@ -308,6 +308,64 @@ try {
 
   check(pageErrors.length === 0, `no page errors (${pageErrors.length})`);
   if (pageErrors.length) console.log(pageErrors.slice(0, 5).join('\n'));
+
+  // 16 · No campaign data in localStorage; legacy localStorage is imported into Rust once -----
+  const leftover = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
+  check(leftover.length === 0, `16 · campaign state is not written to localStorage (found ${leftover.length} keys)`);
+
+  const legacyCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const legacyPage = await legacyCtx.newPage();
+  const legacyErrors = [];
+  legacyPage.on('pageerror', (e) => legacyErrors.push(String(e)));
+  await legacyPage.addInitScript(() => {
+    try {
+      if (sessionStorage.getItem('redline.legacy.seeded')) return;
+      sessionStorage.setItem('redline.legacy.seeded', '1');
+      const legacy = {
+        version: 3, seed: 42, ready: true, lastTick: 0, activeTag: 'USA',
+        appointments: { USA: { finance: 'USA-leader', foreign: 'USA-foreign', defence: 'USA-defence', general: 'USA-general' } },
+        operations: {
+          'op-legacy-1': {
+            id: 'op-legacy-1', tag: 'USA', nameKey: 'operation.offensive', kind: 'offensive',
+            armyIds: ['army-USA-1'], points: [630.6, 272.3, 700, 280], objectiveX: 700, objectiveY: 280,
+            status: 'draft', createdTick: 0, progress: 0, frontSlot: null,
+          },
+        },
+        constructions: {
+          'con-legacy-1': {
+            id: 'con-legacy-1', tag: 'USA', kind: 'infrastructure', nameKey: 'construction.infrastructure',
+            x: 631, y: 272, countryId: 0, costCents: 40000000, startedTick: 0, durationTicks: 14,
+            progress: 0.25, status: 'building',
+          },
+        },
+        events: [], modifiers: { readinessBonus: 2, constructionSpeedBonus: 0, diplomacyBonus: 0, influenceBonus: 0 }, seq: 5,
+      };
+      localStorage.setItem('redline.campaign.v3.42', JSON.stringify(legacy));
+    } catch { /* storage unavailable */ }
+  });
+  await legacyPage.goto(`${url}${SUBPATH}`, { waitUntil: 'networkidle' });
+  await legacyPage.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
+  await legacyPage.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
+  await legacyPage.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
+  await legacyPage.click('[data-testid="landing-continue"]');
+  await legacyPage.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  await legacyPage.waitForFunction(() => !!window.__redlineCampaign?.snapshot?.()?.operations?.['op-legacy-1'], null, { timeout: 10000 });
+  const legacySnap = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
+  check(legacySnap.appointments.USA.finance === 'USA-leader' && legacySnap.modifiers.readinessBonus === 2, '16 · legacy appointments and modifiers imported into Rust');
+  check(legacySnap.constructions['con-legacy-1']?.progress === 0.25, '16 · legacy construction queue imported into Rust');
+  const legacyKeys = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
+  check(legacyKeys.length === 0, '16 · legacy localStorage campaign keys are removed after one-time import');
+  await legacyPage.reload({ waitUntil: 'networkidle' });
+  await legacyPage.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
+  await legacyPage.waitForSelector('[data-testid="landing-continue"]', { timeout: 15000 });
+  await legacyPage.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
+  await legacyPage.click('[data-testid="landing-continue"]');
+  await legacyPage.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
+  await legacyPage.waitForTimeout(500);
+  const afterReload = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
+  check(!afterReload?.operations?.['op-legacy-1'] && !afterReload?.constructions?.['con-legacy-1'], '16 · legacy data is imported only once (fresh session after reload, no localStorage)');
+  check(legacyErrors.length === 0, `16 · legacy import produced no page errors (${legacyErrors.length})`);
+  await legacyCtx.close();
 } catch (err) {
   console.error('✗ campaign e2e aborted:', err instanceof Error ? err.message : String(err));
   failed = 1;

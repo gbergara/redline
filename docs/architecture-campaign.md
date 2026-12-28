@@ -12,7 +12,7 @@ It exists because the boundary is a design decision, not an accident.
 | Campaign **content** (equipment, designers, modules, unit types, templates, offers, missions, events, decisions, country baselines) | **Editable YAML data** | `web/public/campaign/**/*.yaml` | Designers/modders edit data, not code. Loaded at runtime by the worker; no rebuild needed. |
 | Presentation, map canvas, panels, guide, walkthrough, audio settings, input | **TypeScript / React** | `web/src/**` | View state only. Reads the campaign projection; submits commands through the worker channel. |
 | **Map forces** (the twelve playable powers' armies, unit counters, deployment coordinates, move/attack/defend/hold orders with deterministic integer routes, ETA and day-stepped progress, army/commander commands) | **Rust simulation** (C3a, issue #1) | `crates/redline-campaign/src/mapforces.rs` (state version 2), projection `campaign.map` | Deterministic integer stepping in the daily campaign step; orders, armies and units live in the sealed `RLC1` snapshot; attack orders push the real front posture through `GameSession` (`SetFrontPosture`); the UI keeps only selection/hover/mode view state. |
-| **Remaining POC map campaign layer** (operational plans drawn on the map, construction queue, illustrated event toasts/decisions, cabinet appointments, portraits) | **TypeScript POC layer** (known compromise, C3b) | `web/src/campaign/*` (outside `systems/`) | Built before the campaign-systems decision as a fast prototype over the map. It never edits simulation world state: actions that map to a real command submit it (`addTreasury`, `spreadInfluence`, `setFrontPosture`); the rest is persisted in `localStorage` next to saves. This is deliberately **not** the pattern for new systems and is scheduled for migration (C3b, issue #2). |
+| **Campaign interaction layer** (operational plans drawn on the map, construction queue, illustrated dispatches + modifiers, cabinet appointments, trait effects) | **Rust simulation** (C3b, issue #2) | `crates/redline-campaign/src/{plans,constructions,dispatches,appointments,legacy}.rs` (state version 3), projection `campaign.{operations,constructions,constructionCatalog,dispatches,appointments,modifiers}` | Operational plans commit army orders and daily progress; construction cost/duration include finance-minister traits and the national modifier, and cost is paid through the real engine `AddTreasury` command; dispatches resolve to national modifiers and archive read/resolved state; appointments drive construction pricing and army readiness in Rust. `CampaignStore` is a thin mirror + view state only; no campaign data is written to localStorage. |
 
 ### Hard boundaries enforced by the code
 
@@ -43,6 +43,12 @@ It exists because the boundary is a design decision, not an accident.
 - Income and budget ledger; agency running costs; research progress (one day per campaign day).
 - Map forces: daily step of move/attack orders (route progress, arrival, queued-order start),
   front-supply blending for units of belligerent powers (from `WorldFacts.front_supply`).
+- Operational plans: active plans progress (30 days offensive / 24 otherwise) and complete.
+- Construction queue: building projects track elapsed days and complete; the cost is enqueued as
+  the engine's real `AddTreasury` deduction by `GameSession::submit`.
+- Dispatches: dated campaign dispatches are generated for the active player country on their due
+  days; accepted attack orders / activated plans push the real `SetFrontPosture` posture
+  (`1` push/attack, `0` defensive plans).
 - Weekly production lines (every 7th day from line start), paying unit cost when affordable.
 - Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile).
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
@@ -66,14 +72,15 @@ It exists because the boundary is a design decision, not an accident.
   **surplus equipment** (including AI-produced units) as dynamic offers (issue #9, `dynamic_offers`
   in campaign state) which the same market, reservation, escrow and interruption rules govern.
 - **Research has no points economy beyond one day per day** (no minister/speed modifiers yet).
-- **The remaining TS campaign slice is still a second persistence surface** (localStorage) for
-  operational plans, construction queue, illustrated dispatches and cabinet appointments.
-  Armies, units and map orders are already Rust-owned (C3a) and never written to localStorage;
-  migrating the rest is C3b (issue #2).
+- **No campaign state in localStorage.** Armies/units/orders (C3a), plans, construction,
+  dispatches and appointments (C3b) all live in the sealed `RLC1` snapshot. Legacy
+  `redline.campaign.v3.*` localStorage data is imported into Rust once by the UI adapter on
+  first load and then deleted; only UI preferences stay in localStorage. Landing **Continue**
+  resumes the latest IndexedDB save (or starts a fresh session when there is none).
 - **Roster traits ride with the campaign pack envelope.** The YAML pack files stay unchanged;
   the loader adds a top-level `characters` array (`id, tag, role, traits`) so Rust can resolve
-  commander trait multipliers deterministically for movement speed (appointments in C3b). Old
-  packs/saves without it fall back to untraited defaults.
+  commander/minister trait multipliers deterministically for movement speed, construction
+  cost/duration and army readiness. Old packs/saves without it fall back to untraited defaults.
 
 ## Migration plan
 
@@ -82,7 +89,7 @@ It exists because the boundary is a design decision, not an accident.
 | C1 | Introduce `redline-campaign` + `RLC1` snapshot wrapper; legacy saves load engine world and attach fresh campaign pack | Backward compatible; round-trip tests in `redline-wasm` | **Done (this increment)** |
 | C2 | Move campaign content to YAML + validator + worker loader; runtime edits without rebuild | None (data only) | **Done** |
 | C3a | Map forces (units, armies, move/attack/defend/hold orders, routes, ETA, progress, army commands) into `redline-campaign::mapforces`; worker commands `issue_order`, `immediate_order`, `cancel_orders`, `assign_commander`, `create_army`, `assign_units_to_army`, `rename_army`; projection `campaign.map`; attack orders enqueue real `SetFrontPosture`; snapshot carries map forces | `state.version` 1 → 2 with migration (v1 states attach the deterministic default deployment); units/armies/orders no longer written to localStorage | **Done (#1)** |
-| C3b | Operational plans, construction queue, illustrated dispatches, cabinet appointments into `redline-campaign`; retire the TS campaign store and localStorage import | State version 2 → 3 with migration; one-time import of legacy `redline.campaign.v3.*` data | Planned (#2) |
+| C3b | Operational plans (`plans`), construction queue (`constructions`, cost/duration + `AddTreasury`), illustrated dispatches with modifiers/archive (`dispatches`), appointments with trait effects (`appointments`, army readiness) into `redline-campaign`; worker commands `create_plan`, `activate_plan`, `cancel_plan`, `delete_plan`, `start_construction`, `cancel_construction`, `appoint_minister`, `ingest_news`, `mark_dispatch_read`, `resolve_dispatch`, `import_legacy`; TS `CampaignStore` reduced to a projection mirror + view state; localStorage retired | `state.version` 2 → 3 with migration (v1/v2 states attach defaults); one-time legacy `redline.campaign.v3.*` import then key removal | **Done (#2)** |
 | C4 | Per-revision equipment model ids, designer export market, more country/year packs, AI evaluation of exports/embargoes | State version bump with migration | Planned |
 | C5 | Historical year starts (`2000` baseline first; later years as overlays) | Pack version bump; save records pack id | Planned |
 

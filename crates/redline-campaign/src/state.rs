@@ -7,7 +7,7 @@ use crate::defs::{ComponentDef, Definitions, EquipmentPolicy};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const STATE_VERSION: u32 = 2;
+pub const STATE_VERSION: u32 = 3;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -220,6 +220,20 @@ pub struct LogEntry {
     pub vars: BTreeMap<String, String>,
 }
 
+/// National campaign modifiers granted by resolved illustrated dispatches.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CampaignModifiers {
+    #[serde(default)]
+    pub readiness_bonus: i64,
+    #[serde(default)]
+    pub construction_speed_bonus: i64,
+    #[serde(default)]
+    pub diplomacy_bonus: i64,
+    #[serde(default)]
+    pub influence_bonus: i64,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct CampaignState {
@@ -241,6 +255,21 @@ pub struct CampaignState {
     /// Map forces: playable powers' armies, unit counters and map orders (migration C3a).
     #[serde(default)]
     pub map: crate::mapforces::MapForcesState,
+    /// Cabinet appointments per country: role -> character id (migration C3b).
+    #[serde(default)]
+    pub appointments: BTreeMap<String, crate::appointments::AppointmentRec>,
+    /// Operational plans drawn on the map (migration C3b).
+    #[serde(default)]
+    pub operations: BTreeMap<String, crate::plans::OperationRec>,
+    /// Map construction queue (migration C3b).
+    #[serde(default)]
+    pub constructions: BTreeMap<String, crate::constructions::ConstructionRec>,
+    /// Illustrated dispatch archive: campaign dispatches and simulated-news events (C3b).
+    #[serde(default)]
+    pub dispatches: crate::dispatches::DispatchState,
+    /// National modifiers from resolved dispatches (C3b).
+    #[serde(default)]
+    pub modifiers: CampaignModifiers,
 }
 
 impl CampaignState {
@@ -250,6 +279,8 @@ impl CampaignState {
             version: STATE_VERSION,
             seed,
             map: crate::mapforces::default_map_forces(defs),
+            appointments: crate::appointments::default_appointments(defs),
+            operations: crate::plans::default_operations(),
             ..Default::default()
         };
         for t in defs.templates.values() {

@@ -13,14 +13,19 @@
 //!    as the player, so an AI-only run is a plain native test.
 
 pub mod ai;
+pub mod appointments;
+pub mod constructions;
 pub mod defs;
 pub mod design;
+pub mod dispatches;
 pub mod engine;
 pub mod events;
 pub mod force;
 pub mod intel;
+pub mod legacy;
 pub mod mapforces;
 pub mod market;
+pub mod plans;
 pub mod projection;
 pub mod state;
 
@@ -81,18 +86,26 @@ impl Campaign {
         let defs = Definitions::from_pack_json(pack_json).map_err(|e| e.join("; "))?;
         let mut state: CampaignState =
             serde_json::from_str(state_json).map_err(|e| format!("campaign state: {e}"))?;
-        // Migration C3a: version 1 states predate the Rust-owned map forces; attach the
-        // deterministic default deployment and bump to version 2.
-        if state.version == 1 {
-            state.map = mapforces::default_map_forces(&defs);
-            state.version = state::STATE_VERSION;
-        }
-        if state.version != state::STATE_VERSION {
+        if state.version == 0 || state.version > state::STATE_VERSION {
             return Err(format!(
-                "campaign state version {} is not supported (expected {})",
+                "campaign state version {} is not supported (expected up to {})",
                 state.version,
                 state::STATE_VERSION
             ));
+        }
+        // Migration C3a/C3b: v1 states predate Rust-owned map forces; v1/v2 states predate the
+        // Rust-owned plans, construction queue, dispatches and appointments. Attach the
+        // deterministic defaults and bump to the current version.
+        if state.version < 3 {
+            if state.version == 1 {
+                state.map = mapforces::default_map_forces(&defs);
+            }
+            state.appointments = appointments::default_appointments(&defs);
+            state.operations = plans::default_operations();
+            state.constructions = Default::default();
+            state.dispatches = Default::default();
+            state.modifiers = Default::default();
+            state.version = state::STATE_VERSION;
         }
         Ok(Campaign {
             defs,
@@ -107,12 +120,21 @@ impl Campaign {
 
     /// Apply one command JSON object `{ "op": "...", ...args }` at the campaign's current tick.
     pub fn apply_json(&mut self, value: &serde_json::Value) -> Result<serde_json::Value, CmdError> {
+        self.apply_json_with_facts(value, None)
+    }
+
+    /// Apply one command with read-only world facts (engine treasury etc.) available to rules.
+    pub fn apply_json_with_facts(
+        &mut self,
+        value: &serde_json::Value,
+        facts: Option<&intel::WorldFacts>,
+    ) -> Result<serde_json::Value, CmdError> {
         let op = value
             .get("op")
             .and_then(|v| v.as_str())
             .ok_or_else(|| CmdError::new("reject.bad_args", "op"))?;
         let tick = self.state.last_tick;
-        engine::dispatch_value(&mut self.state, &self.defs, op, value, tick)
+        engine::dispatch_value_with_facts(&mut self.state, &self.defs, op, value, tick, facts)
     }
 
     /// Fresh public projection as JSON text.

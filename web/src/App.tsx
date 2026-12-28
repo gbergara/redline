@@ -135,7 +135,6 @@ function AppInner() {
       leaseRef.current?.release();
       leaseRef.current = null;
       store.client.terminate();
-      campaign.flushPersist();
     };
   }, [store, campaign]);
 
@@ -236,10 +235,9 @@ function AppInner() {
       const result = await putSave(options, snap.header, snap.bytes);
       setSavesVersion((v) => v + 1);
       if (!result.discarded) void ensurePersistence();
-      campaign.flushPersist();
       return result;
     },
-    [store, ensurePersistence, campaign],
+    [store, ensurePersistence],
   );
 
   useEffect(() => {

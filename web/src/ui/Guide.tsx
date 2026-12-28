@@ -8,6 +8,7 @@ import type { MirrorState, MirrorStore } from '../sim/mirror';
 import type { CampaignProjection, CountrySystemsView, OfferView } from '../campaign/systems/types';
 import { sound } from '../audio/sound';
 import { uiStore, useUi, type LeftSection } from './uiState';
+import { listSaves, readSave } from '../saves/db';
 import { Icon } from './icons';
 import { BrandMark } from './brandMark';
 import { SoundSettings } from './SoundSettings';
@@ -132,6 +133,7 @@ export function LandingScreen(props: { state: MirrorState; store: MirrorStore })
   const ui = useUi();
   const [seed, setSeed] = useState('42');
   const [busy, setBusy] = useState(false);
+  const [continuing, setContinuing] = useState(false);
   if (!ui.landingOpen) return null;
   const { state, store } = props;
   const ready = state.status === 'ready';
@@ -139,6 +141,27 @@ export function LandingScreen(props: { state: MirrorState; store: MirrorStore })
   const tag = state.projection?.countries.find((c) => c.slot === state.selected)?.tag ?? 'USA';
   const view = camp?.loaded ? camp.countries?.[tag] : undefined;
   const pack = state.projection ? { packId: camp?.packId ?? '', latest: camp?.latestHistoricalDate ?? '', today: camp?.today ?? '' } : null;
+  // Continue resumes the latest save (campaign state lives in the sealed snapshot; nothing
+  // campaign-related is stored in localStorage). Without saves it starts a fresh session.
+  const continueGame = async () => {
+    if (busy || continuing) return;
+    setContinuing(true);
+    try {
+      try {
+        const [latest] = await listSaves();
+        if (latest) {
+          const loaded = await readSave(latest.saveId);
+          await store.loadSnapshot(loaded.bytes);
+        }
+      } catch {
+        // no IndexedDB / no saves: continue with the fresh session
+      }
+      sound.play('click');
+      uiStore.dismissLanding();
+    } finally {
+      setContinuing(false);
+    }
+  };
   const newGame = async () => {
     if (busy) return;
     setBusy(true);
@@ -171,7 +194,7 @@ export function LandingScreen(props: { state: MirrorState; store: MirrorStore })
           </div>
         )}
         <div className="landing-actions">
-          <button type="button" className="btn primary landing-btn" data-testid="landing-continue" disabled={!ready} onClick={() => { sound.play('click'); uiStore.dismissLanding(); }}>
+          <button type="button" className="btn primary landing-btn" data-testid="landing-continue" disabled={!ready || continuing} onClick={() => void continueGame()}>
             <Icon name="play" size={16} /> {t('landing.continue')}
           </button>
           <div className="landing-new">
