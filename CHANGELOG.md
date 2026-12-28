@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.11.0](https://github.com/gbergara/redline/compare/v1.10.0...v1.11.0) (2026-12-28)
+
+### Features
+
+* **map:** add fullscreen map workspace and reliable mouse/keyboard navigation ([9f8b1d3](https://github.com/gbergara/redline/commit/9f8b1d393fcca669d5d3f472e946ae5ccd81e463))
+
 ## [1.10.0](https://github.com/gbergara/redline/compare/v1.9.0...v1.10.0) (2026-12-28)
 
 ### Features
