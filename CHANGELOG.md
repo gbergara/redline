@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.6.0](https://github.com/gbergara/redline/compare/v1.5.0...v1.6.0) (2026-12-28)
+
+### Features
+
+* **campaign:** add time-based formation training, supply and fuel dynamics ([c12bda1](https://github.com/gbergara/redline/commit/c12bda14ea11930639677d803d6479fb81c9967d)), closes [#4](https://github.com/gbergara/redline/issues/4)
+
 ## [1.5.0](https://github.com/gbergara/redline/compare/v1.4.0...v1.5.0) (2026-12-28)
 
 ### Features
