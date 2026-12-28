@@ -75,7 +75,7 @@ try {
       if (!smoke.ok) problems.push(`worker error: ${smoke.error}`);
       if (consoleErrors.length) problems.push(`console errors: ${consoleErrors.join(' | ')}`);
       if (smoke.ok) {
-        if (smoke.rulesVersion !== 9) problems.push(`rulesVersion ${smoke.rulesVersion}`);
+        if (smoke.rulesVersion !== 10) problems.push(`rulesVersion ${smoke.rulesVersion}`);
         if (smoke.phaseCount !== 8) problems.push(`phaseCount ${smoke.phaseCount}`);
         if (smoke.replay365 !== smoke.solo365) problems.push('replay_hash(365) != SoloSession(365)');
         if (smoke.soloHash !== smoke.solo365) problems.push('SoloSession.hash() != last advance');
