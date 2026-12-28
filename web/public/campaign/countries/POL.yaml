@@ -52,10 +52,14 @@ regions:
     industry: [finance, services, food, electronics, automotive, logistics]
     energy: [gas, coal, wind]
     resources: [agriculture]
+    agriculture: [wheat, potatoes, livestock, horticulture]
     ports: 0
     airports: 2
     rail_km: 3000
     supply_hubs: 5
+    army_bases: 5
+    air_bases: 3
+    naval_bases: 0
   - name_key: region.pol.silesia
     type_key: region.type.voivodeship
     population: 4700000
@@ -63,10 +67,14 @@ regions:
     industry: [coal, steel, automotive, machinery, chemicals, energy]
     energy: [coal, gas]
     resources: [coal, silver]
+    agriculture: [livestock, potatoes, wheat]
     ports: 0
     airports: 2
     rail_km: 3000
     supply_hubs: 4
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 0
   - name_key: region.pol.greater_poland
     type_key: region.type.voivodeship
     population: 3360000
@@ -74,10 +82,14 @@ regions:
     industry: [automotive, machinery, food, timber, agriculture]
     energy: [coal, gas, wind]
     resources: [agriculture, coal, timber]
+    agriculture: [wheat, potatoes, livestock]
     ports: 1
     airports: 2
     rail_km: 2700
     supply_hubs: 3
+    army_bases: 4
+    air_bases: 3
+    naval_bases: 0
   - name_key: region.pol.lesser_poland
     type_key: region.type.voivodeship
     population: 3250000
@@ -85,10 +97,14 @@ regions:
     industry: [machinery, services, tourism, food, chemicals]
     energy: [coal, hydro, gas]
     resources: [coal, agriculture, timber]
+    agriculture: [wheat, potatoes, livestock, timber]
     ports: 0
     airports: 2
     rail_km: 2000
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 0
   - name_key: region.pol.lower_silesia
     type_key: region.type.voivodeship
     population: 2980000
@@ -96,10 +112,14 @@ regions:
     industry: [automotive, electronics, machinery, mining, energy]
     energy: [coal, gas, hydro]
     resources: [copper, coal, timber, agriculture]
+    agriculture: [wheat, potatoes, livestock, timber]
     ports: 0
     airports: 2
     rail_km: 2200
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 0
 indicators:
   gdp_per_capita_usd: 4521
   inflation_annual_bps: 990

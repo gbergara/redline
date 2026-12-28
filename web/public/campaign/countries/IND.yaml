@@ -52,10 +52,14 @@ regions:
     industry: [agriculture, food, textiles, machinery, chemicals]
     energy: [coal, hydro, nuclear, solar]
     resources: [agriculture, coal]
+    agriculture: [wheat, rice, sugarcane, livestock]
     ports: 0
     airports: 6
     rail_km: 9000
     supply_hubs: 4
+    army_bases: 12
+    air_bases: 5
+    naval_bases: 0
   - name_key: region.ind.maharashtra
     type_key: region.type.state
     population: 96880000
@@ -63,10 +67,14 @@ regions:
     industry: [finance, services, automotive, chemicals, textiles, machinery]
     energy: [coal, gas, hydro, nuclear, wind]
     resources: [coal, agriculture, oil, gas]
+    agriculture: [cotton, sugarcane, horticulture, fisheries]
     ports: 4
     airports: 6
     rail_km: 5500
     supply_hubs: 5
+    army_bases: 10
+    air_bases: 6
+    naval_bases: 6
   - name_key: region.ind.west_bengal
     type_key: region.type.state
     population: 80180000
@@ -74,10 +82,14 @@ regions:
     industry: [steel, textiles, agriculture, shipping, chemicals]
     energy: [coal, hydro, gas]
     resources: [coal, agriculture, fisheries]
+    agriculture: [rice, tea, fisheries, horticulture]
     ports: 3
     airports: 3
     rail_km: 4000
     supply_hubs: 3
+    army_bases: 6
+    air_bases: 4
+    naval_bases: 3
   - name_key: region.ind.tamil_nadu
     type_key: region.type.state
     population: 62410000
@@ -85,10 +97,14 @@ regions:
     industry: [automotive, electronics, textiles, machinery, services]
     energy: [coal, nuclear, wind, hydro]
     resources: [agriculture, fisheries, timber]
+    agriculture: [rice, sugarcane, tea, fisheries]
     ports: 4
     airports: 4
     rail_km: 4000
     supply_hubs: 4
+    army_bases: 7
+    air_bases: 5
+    naval_bases: 5
   - name_key: region.ind.gujarat
     type_key: region.type.state
     population: 50670000
@@ -96,10 +112,14 @@ regions:
     industry: [chemicals, pharma, textiles, shipping, machinery]
     energy: [coal, gas, nuclear, solar, wind]
     resources: [oil, gas, agriculture]
+    agriculture: [cotton, wheat, livestock, fisheries]
     ports: 6
     airports: 4
     rail_km: 4000
     supply_hubs: 4
+    army_bases: 6
+    air_bases: 4
+    naval_bases: 5
 indicators:
   gdp_per_capita_usd: 443
   inflation_annual_bps: 401

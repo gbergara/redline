@@ -121,6 +121,8 @@ try {
   check((await page.locator('[data-testid="national-nav-economy"]').getAttribute('aria-pressed')) === 'true', '4 · National Command opens on the Economy screen');
   const econHist = await page.locator('[data-testid="econ-history"]').innerText();
   check(econHist.includes('World Bank') && /trade openness/i.test(econHist), '4 · Economy screen exposes the historical World Bank baseline');
+  const econRegions = await page.locator('[data-testid="econ-regional-base"]').innerText();
+  check(econRegions.includes('estimated') && econRegions.includes('Automotive') && econRegions.includes('Horticulture') && econRegions.includes('Dairy'), '4 · Economy screen aggregates the estimated regional industry, energy, resource and agriculture profile');
   const setRange = async (id, v) => page.evaluate(({ id, v }) => {
     const el = document.querySelector(`[data-testid="${id}"]`);
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
@@ -141,6 +143,8 @@ try {
   await page.waitForSelector('[data-testid="regions-panel"]');
   const regText = await page.locator('[data-testid="regions-panel"]').innerText();
   check((await page.locator('[data-testid^="region-card-"]').count()) === 5 && regText.includes('Bavaria') && regText.includes('not verified'), '4 · Regions tab shows five estimated regional baselines with honest coverage note');
+  const bavariaCard = await page.locator('[data-testid="region-card-region.deu.bavaria"]').innerText();
+  check(bavariaCard.toLowerCase().includes('dairy') && bavariaCard.toLowerCase().includes('army bases') && bavariaCard.toLowerCase().includes('naval bases'), '4 · region cards show estimated agriculture profiles and army/air/naval installation counts');
   await page.click('[data-testid="compare-ind-internet_users_bps"]');
   check((await page.locator('[data-testid="compare-active-label"]').innerText()).toLowerCase().includes('internet') && (await page.locator('[data-testid^="compare-row-"]').count()) === 12, '4 · regional workspace ranks all 12 powers across World Bank indicators');
   const topCompare = await page.locator('[data-testid^="compare-row-"]').first().getAttribute('data-testid');

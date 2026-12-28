@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "Public census and statistical yearbook estimates (2000) plus rounded scenario allocations",
-  "note": "All regional values are estimates for gameplay baselines, not verified statistics. gdp_share_bps is the estimated share of national GDP (10000 = 100%); selected major regions are not exhaustive.",
+  "note": "All regional values are estimates for gameplay baselines, not verified statistics. gdp_share_bps is the estimated share of national GDP (10000 = 100%); selected major regions are not exhaustive. Agriculture profiles, military installation counts, infrastructure and industry tags are rounded estimates.",
   "year": 2000,
   "countries": {
     "USA": [
@@ -33,7 +33,17 @@
         "ports": 11,
         "airports": 27,
         "rail_km": 10000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "horticulture",
+          "dairy",
+          "wine",
+          "livestock",
+          "citrus"
+        ],
+        "army_bases": 14,
+        "air_bases": 10,
+        "naval_bases": 8
       },
       {
         "name_key": "region.usa.texas",
@@ -61,7 +71,17 @@
         "ports": 10,
         "airports": 24,
         "rail_km": 16000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "livestock",
+          "cotton",
+          "wheat",
+          "maize",
+          "citrus"
+        ],
+        "army_bases": 10,
+        "air_bases": 8,
+        "naval_bases": 2
       },
       {
         "name_key": "region.usa.new_york",
@@ -87,7 +107,15 @@
         "ports": 3,
         "airports": 16,
         "rail_km": 6400,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "dairy",
+          "horticulture",
+          "livestock"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 1
       },
       {
         "name_key": "region.usa.florida",
@@ -113,7 +141,16 @@
         "ports": 15,
         "airports": 22,
         "rail_km": 4000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "citrus",
+          "sugarcane",
+          "horticulture",
+          "livestock"
+        ],
+        "army_bases": 5,
+        "air_bases": 7,
+        "naval_bases": 5
       },
       {
         "name_key": "region.usa.illinois",
@@ -140,7 +177,16 @@
         "ports": 2,
         "airports": 12,
         "rail_km": 13000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "maize",
+          "soy",
+          "livestock",
+          "wheat"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 0
       }
     ],
     "RUS": [
@@ -166,7 +212,15 @@
         "ports": 0,
         "airports": 4,
         "rail_km": 1200,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "dairy",
+          "potatoes",
+          "horticulture"
+        ],
+        "army_bases": 8,
+        "air_bases": 4,
+        "naval_bases": 0
       },
       {
         "name_key": "region.rus.saint_petersburg",
@@ -190,7 +244,14 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 650,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "potatoes",
+          "dairy"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 4
       },
       {
         "name_key": "region.rus.moscow_oblast",
@@ -215,7 +276,15 @@
         "ports": 0,
         "airports": 3,
         "rail_km": 2300,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "dairy",
+          "potatoes",
+          "wheat"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 0
       },
       {
         "name_key": "region.rus.sverdlovsk_oblast",
@@ -242,7 +311,15 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 3500,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "livestock",
+          "wheat",
+          "potatoes"
+        ],
+        "army_bases": 4,
+        "air_bases": 2,
+        "naval_bases": 0
       },
       {
         "name_key": "region.rus.krasnodar_krai",
@@ -270,7 +347,16 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 2200,
-        "supply_hubs": 2
+        "supply_hubs": 2,
+        "agriculture": [
+          "wheat",
+          "maize",
+          "wine",
+          "livestock"
+        ],
+        "army_bases": 5,
+        "air_bases": 4,
+        "naval_bases": 3
       }
     ],
     "CHN": [
@@ -299,7 +385,16 @@
         "ports": 8,
         "airports": 10,
         "rail_km": 3500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "rice",
+          "sugarcane",
+          "fisheries",
+          "horticulture"
+        ],
+        "army_bases": 7,
+        "air_bases": 6,
+        "naval_bases": 10
       },
       {
         "name_key": "region.chn.jiangsu",
@@ -324,7 +419,16 @@
         "ports": 6,
         "airports": 9,
         "rail_km": 2500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "rice",
+          "wheat",
+          "fisheries",
+          "livestock"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 4
       },
       {
         "name_key": "region.chn.shandong",
@@ -352,7 +456,16 @@
         "ports": 7,
         "airports": 10,
         "rail_km": 3500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "wheat",
+          "maize",
+          "fisheries",
+          "livestock"
+        ],
+        "army_bases": 8,
+        "air_bases": 5,
+        "naval_bases": 6
       },
       {
         "name_key": "region.chn.henan",
@@ -378,7 +491,16 @@
         "ports": 0,
         "airports": 5,
         "rail_km": 4000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wheat",
+          "maize",
+          "cotton",
+          "livestock"
+        ],
+        "army_bases": 6,
+        "air_bases": 3,
+        "naval_bases": 0
       },
       {
         "name_key": "region.chn.sichuan",
@@ -406,7 +528,16 @@
         "ports": 1,
         "airports": 8,
         "rail_km": 3000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "rice",
+          "maize",
+          "livestock",
+          "citrus"
+        ],
+        "army_bases": 8,
+        "air_bases": 4,
+        "naval_bases": 0
       }
     ],
     "DEU": [
@@ -434,7 +565,16 @@
         "ports": 4,
         "airports": 6,
         "rail_km": 5000,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "livestock",
+          "dairy",
+          "wheat",
+          "horticulture"
+        ],
+        "army_bases": 6,
+        "air_bases": 3,
+        "naval_bases": 1
       },
       {
         "name_key": "region.deu.bavaria",
@@ -461,7 +601,16 @@
         "ports": 0,
         "airports": 5,
         "rail_km": 6500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "dairy",
+          "livestock",
+          "wheat",
+          "timber"
+        ],
+        "army_bases": 7,
+        "air_bases": 4,
+        "naval_bases": 0
       },
       {
         "name_key": "region.deu.baden_wurttemberg",
@@ -486,7 +635,16 @@
         "ports": 0,
         "airports": 4,
         "rail_km": 4000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "wine",
+          "livestock",
+          "dairy",
+          "timber"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 0
       },
       {
         "name_key": "region.deu.lower_saxony",
@@ -513,7 +671,16 @@
         "ports": 5,
         "airports": 4,
         "rail_km": 4500,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "livestock",
+          "dairy",
+          "wheat",
+          "potatoes"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 2
       },
       {
         "name_key": "region.deu.hesse",
@@ -539,7 +706,16 @@
         "ports": 0,
         "airports": 3,
         "rail_km": 3000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "dairy",
+          "wine",
+          "horticulture",
+          "timber"
+        ],
+        "army_bases": 5,
+        "air_bases": 2,
+        "naval_bases": 0
       }
     ],
     "JPN": [
@@ -565,7 +741,14 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 1000,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 3
       },
       {
         "name_key": "region.jpn.osaka",
@@ -589,7 +772,14 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 1200,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 4,
+        "air_bases": 2,
+        "naval_bases": 2
       },
       {
         "name_key": "region.jpn.aichi",
@@ -613,7 +803,15 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 1800,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "horticulture",
+          "fisheries",
+          "livestock"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 2
       },
       {
         "name_key": "region.jpn.kanagawa",
@@ -637,7 +835,14 @@
         "ports": 2,
         "airports": 1,
         "rail_km": 1200,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 3
       },
       {
         "name_key": "region.jpn.hokkaido",
@@ -665,7 +870,16 @@
         "ports": 5,
         "airports": 4,
         "rail_km": 2500,
-        "supply_hubs": 2
+        "supply_hubs": 2,
+        "agriculture": [
+          "dairy",
+          "potatoes",
+          "wheat",
+          "fisheries"
+        ],
+        "army_bases": 5,
+        "air_bases": 4,
+        "naval_bases": 3
       }
     ],
     "GBR": [
@@ -690,7 +904,14 @@
         "ports": 1,
         "airports": 3,
         "rail_km": 1500,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "horticulture",
+          "livestock"
+        ],
+        "army_bases": 4,
+        "air_bases": 2,
+        "naval_bases": 1
       },
       {
         "name_key": "region.gbr.south_east_england",
@@ -715,7 +936,16 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 3500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "wheat",
+          "livestock",
+          "horticulture",
+          "wine"
+        ],
+        "army_bases": 7,
+        "air_bases": 5,
+        "naval_bases": 4
       },
       {
         "name_key": "region.gbr.north_west_england",
@@ -740,7 +970,15 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 3000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "dairy",
+          "livestock",
+          "potatoes"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 2
       },
       {
         "name_key": "region.gbr.scotland",
@@ -770,7 +1008,16 @@
         "ports": 8,
         "airports": 5,
         "rail_km": 2600,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "livestock",
+          "fisheries",
+          "potatoes",
+          "timber"
+        ],
+        "army_bases": 5,
+        "air_bases": 4,
+        "naval_bases": 6
       },
       {
         "name_key": "region.gbr.west_midlands",
@@ -794,7 +1041,16 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 2400,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "livestock",
+          "wheat",
+          "horticulture",
+          "potatoes"
+        ],
+        "army_bases": 4,
+        "air_bases": 2,
+        "naval_bases": 0
       }
     ],
     "FRA": [
@@ -821,7 +1077,15 @@
         "ports": 1,
         "airports": 3,
         "rail_km": 2500,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "wheat",
+          "livestock",
+          "horticulture"
+        ],
+        "army_bases": 6,
+        "air_bases": 5,
+        "naval_bases": 0
       },
       {
         "name_key": "region.fra.rhone_alpes",
@@ -848,7 +1112,16 @@
         "ports": 0,
         "airports": 3,
         "rail_km": 3200,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "dairy",
+          "wine",
+          "livestock",
+          "timber"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 1
       },
       {
         "name_key": "region.fra.provence_alpes_cote_azur",
@@ -874,7 +1147,16 @@
         "ports": 3,
         "airports": 4,
         "rail_km": 2000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wine",
+          "olives",
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 4,
+        "air_bases": 4,
+        "naval_bases": 5
       },
       {
         "name_key": "region.fra.nord_pas_de_calais",
@@ -900,7 +1182,16 @@
         "ports": 4,
         "airports": 1,
         "rail_km": 1800,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wheat",
+          "potatoes",
+          "livestock",
+          "horticulture"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 3
       },
       {
         "name_key": "region.fra.aquitaine",
@@ -928,7 +1219,16 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 1800,
-        "supply_hubs": 2
+        "supply_hubs": 2,
+        "agriculture": [
+          "wine",
+          "maize",
+          "livestock",
+          "fisheries"
+        ],
+        "army_bases": 3,
+        "air_bases": 3,
+        "naval_bases": 2
       }
     ],
     "IND": [
@@ -957,7 +1257,16 @@
         "ports": 0,
         "airports": 6,
         "rail_km": 9000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "wheat",
+          "rice",
+          "sugarcane",
+          "livestock"
+        ],
+        "army_bases": 12,
+        "air_bases": 5,
+        "naval_bases": 0
       },
       {
         "name_key": "region.ind.maharashtra",
@@ -988,7 +1297,16 @@
         "ports": 4,
         "airports": 6,
         "rail_km": 5500,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "cotton",
+          "sugarcane",
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 10,
+        "air_bases": 6,
+        "naval_bases": 6
       },
       {
         "name_key": "region.ind.west_bengal",
@@ -1015,7 +1333,16 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 4000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "rice",
+          "tea",
+          "fisheries",
+          "horticulture"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 3
       },
       {
         "name_key": "region.ind.tamil_nadu",
@@ -1043,7 +1370,16 @@
         "ports": 4,
         "airports": 4,
         "rail_km": 4000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "rice",
+          "sugarcane",
+          "tea",
+          "fisheries"
+        ],
+        "army_bases": 7,
+        "air_bases": 5,
+        "naval_bases": 5
       },
       {
         "name_key": "region.ind.gujarat",
@@ -1072,7 +1408,16 @@
         "ports": 6,
         "airports": 4,
         "rail_km": 4000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "cotton",
+          "wheat",
+          "livestock",
+          "fisheries"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 5
       }
     ],
     "BRA": [
@@ -1102,7 +1447,16 @@
         "ports": 2,
         "airports": 7,
         "rail_km": 5000,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "sugarcane",
+          "coffee",
+          "soy",
+          "livestock"
+        ],
+        "army_bases": 8,
+        "air_bases": 6,
+        "naval_bases": 4
       },
       {
         "name_key": "region.bra.rio_de_janeiro",
@@ -1130,7 +1484,15 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 1500,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "sugarcane",
+          "fisheries",
+          "horticulture"
+        ],
+        "army_bases": 6,
+        "air_bases": 4,
+        "naval_bases": 6
       },
       {
         "name_key": "region.bra.minas_gerais",
@@ -1158,7 +1520,16 @@
         "ports": 0,
         "airports": 5,
         "rail_km": 4000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "coffee",
+          "maize",
+          "livestock",
+          "soy"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 0
       },
       {
         "name_key": "region.bra.bahia",
@@ -1186,7 +1557,16 @@
         "ports": 5,
         "airports": 4,
         "rail_km": 2000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "cocoa",
+          "sugarcane",
+          "soy",
+          "livestock"
+        ],
+        "army_bases": 3,
+        "air_bases": 3,
+        "naval_bases": 3
       },
       {
         "name_key": "region.bra.rio_grande_do_sul",
@@ -1214,7 +1594,16 @@
         "ports": 3,
         "airports": 4,
         "rail_km": 2500,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "soy",
+          "rice",
+          "wheat",
+          "livestock"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 2
       }
     ],
     "TUR": [
@@ -1241,7 +1630,14 @@
         "ports": 4,
         "airports": 3,
         "rail_km": 500,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "horticulture",
+          "fisheries"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 5
       },
       {
         "name_key": "region.tur.ankara",
@@ -1265,7 +1661,15 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 1200,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "wheat",
+          "livestock",
+          "horticulture"
+        ],
+        "army_bases": 8,
+        "air_bases": 5,
+        "naval_bases": 0
       },
       {
         "name_key": "region.tur.izmir",
@@ -1293,7 +1697,16 @@
         "ports": 4,
         "airports": 2,
         "rail_km": 900,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "olives",
+          "citrus",
+          "fisheries",
+          "horticulture"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 5
       },
       {
         "name_key": "region.tur.bursa",
@@ -1319,7 +1732,15 @@
         "ports": 2,
         "airports": 1,
         "rail_km": 600,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "livestock",
+          "citrus",
+          "horticulture"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 1
       },
       {
         "name_key": "region.tur.kocaeli",
@@ -1344,7 +1765,14 @@
         "ports": 4,
         "airports": 1,
         "rail_km": 500,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "horticulture",
+          "livestock"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 2
       }
     ],
     "POL": [
@@ -1372,7 +1800,16 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 3000,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "wheat",
+          "potatoes",
+          "livestock",
+          "horticulture"
+        ],
+        "army_bases": 5,
+        "air_bases": 3,
+        "naval_bases": 0
       },
       {
         "name_key": "region.pol.silesia",
@@ -1398,7 +1835,15 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 3000,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "livestock",
+          "potatoes",
+          "wheat"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 0
       },
       {
         "name_key": "region.pol.greater_poland",
@@ -1425,7 +1870,15 @@
         "ports": 1,
         "airports": 2,
         "rail_km": 2700,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wheat",
+          "potatoes",
+          "livestock"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 0
       },
       {
         "name_key": "region.pol.lesser_poland",
@@ -1452,7 +1905,16 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 2000,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wheat",
+          "potatoes",
+          "livestock",
+          "timber"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 0
       },
       {
         "name_key": "region.pol.lower_silesia",
@@ -1480,7 +1942,16 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 2200,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wheat",
+          "potatoes",
+          "livestock",
+          "timber"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 0
       }
     ],
     "ZAF": [
@@ -1510,7 +1981,15 @@
         "ports": 0,
         "airports": 3,
         "rail_km": 2500,
-        "supply_hubs": 5
+        "supply_hubs": 5,
+        "agriculture": [
+          "maize",
+          "livestock",
+          "horticulture"
+        ],
+        "army_bases": 5,
+        "air_bases": 4,
+        "naval_bases": 0
       },
       {
         "name_key": "region.zaf.kwazulu_natal",
@@ -1539,7 +2018,16 @@
         "ports": 3,
         "airports": 3,
         "rail_km": 2800,
-        "supply_hubs": 4
+        "supply_hubs": 4,
+        "agriculture": [
+          "sugarcane",
+          "maize",
+          "timber",
+          "livestock"
+        ],
+        "army_bases": 4,
+        "air_bases": 3,
+        "naval_bases": 4
       },
       {
         "name_key": "region.zaf.western_cape",
@@ -1568,7 +2056,16 @@
         "ports": 3,
         "airports": 2,
         "rail_km": 1500,
-        "supply_hubs": 3
+        "supply_hubs": 3,
+        "agriculture": [
+          "wine",
+          "wheat",
+          "citrus",
+          "fisheries"
+        ],
+        "army_bases": 3,
+        "air_bases": 3,
+        "naval_bases": 4
       },
       {
         "name_key": "region.zaf.eastern_cape",
@@ -1596,7 +2093,16 @@
         "ports": 2,
         "airports": 2,
         "rail_km": 2000,
-        "supply_hubs": 2
+        "supply_hubs": 2,
+        "agriculture": [
+          "livestock",
+          "citrus",
+          "maize",
+          "fisheries"
+        ],
+        "army_bases": 3,
+        "air_bases": 2,
+        "naval_bases": 2
       },
       {
         "name_key": "region.zaf.limpopo",
@@ -1624,7 +2130,16 @@
         "ports": 0,
         "airports": 2,
         "rail_km": 1200,
-        "supply_hubs": 2
+        "supply_hubs": 2,
+        "agriculture": [
+          "maize",
+          "cotton",
+          "livestock",
+          "citrus"
+        ],
+        "army_bases": 2,
+        "air_bases": 2,
+        "naval_bases": 0
       }
     ]
   }

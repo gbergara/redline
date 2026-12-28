@@ -494,6 +494,8 @@ pub struct RegionDef {
     #[serde(default)]
     pub resources: Vec<String>,
     #[serde(default)]
+    pub agriculture: Vec<String>,
+    #[serde(default)]
     pub ports: i64,
     #[serde(default)]
     pub airports: i64,
@@ -501,6 +503,12 @@ pub struct RegionDef {
     pub rail_km: i64,
     #[serde(default)]
     pub supply_hubs: i64,
+    #[serde(default)]
+    pub army_bases: i64,
+    #[serde(default)]
+    pub air_bases: i64,
+    #[serde(default)]
+    pub naval_bases: i64,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

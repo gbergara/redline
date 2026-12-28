@@ -52,10 +52,14 @@ regions:
     industry: [finance, services, tech, machinery]
     energy: [gas, nuclear, oil]
     resources: [agriculture]
+    agriculture: [dairy, potatoes, horticulture]
     ports: 0
     airports: 4
     rail_km: 1200
     supply_hubs: 5
+    army_bases: 8
+    air_bases: 4
+    naval_bases: 0
   - name_key: region.rus.saint_petersburg
     type_key: region.type.region
     population: 4661219
@@ -63,10 +67,14 @@ regions:
     industry: [machinery, shipping, defense, services]
     energy: [gas, nuclear]
     resources: [timber, fisheries]
+    agriculture: [potatoes, dairy]
     ports: 2
     airports: 2
     rail_km: 650
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 4
   - name_key: region.rus.moscow_oblast
     type_key: region.type.oblast
     population: 6618538
@@ -74,10 +82,14 @@ regions:
     industry: [aerospace, machinery, chemicals, food, defense]
     energy: [gas, nuclear]
     resources: [agriculture, timber]
+    agriculture: [dairy, potatoes, wheat]
     ports: 0
     airports: 3
     rail_km: 2300
     supply_hubs: 3
+    army_bases: 6
+    air_bases: 4
+    naval_bases: 0
   - name_key: region.rus.sverdlovsk_oblast
     type_key: region.type.oblast
     population: 4486214
@@ -85,10 +97,14 @@ regions:
     industry: [steel, machinery, mining, defense, chemicals]
     energy: [gas, nuclear]
     resources: [iron, copper, gold, timber]
+    agriculture: [livestock, wheat, potatoes]
     ports: 0
     airports: 2
     rail_km: 3500
     supply_hubs: 3
+    army_bases: 4
+    air_bases: 2
+    naval_bases: 0
   - name_key: region.rus.krasnodar_krai
     type_key: region.type.region
     population: 5125000
@@ -96,10 +112,14 @@ regions:
     industry: [agriculture, food, tourism, shipping, energy]
     energy: [gas, oil, hydro]
     resources: [oil, gas, agriculture, timber]
+    agriculture: [wheat, maize, wine, livestock]
     ports: 3
     airports: 3
     rail_km: 2200
     supply_hubs: 2
+    army_bases: 5
+    air_bases: 4
+    naval_bases: 3
 indicators:
   gdp_per_capita_usd: 1772
   inflation_annual_bps: 2080

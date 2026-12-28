@@ -400,11 +400,11 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
           else if (seenRegions.has(rg.name_key)) report(c.entry, `${c.id}: duplicate region ${rg.name_key}`);
           else seenRegions.add(rg.name_key);
           if (!allowedTypes.has(rg.type_key)) report(c.entry, `${c.id}: regions[${i}].type_key is invalid`);
-          for (const k of ['population', 'gdp_share_bps', 'ports', 'airports', 'rail_km', 'supply_hubs']) {
+          for (const k of ['population', 'gdp_share_bps', 'ports', 'airports', 'rail_km', 'supply_hubs', 'army_bases', 'air_bases', 'naval_bases']) {
             if (!isInt(rg[k]) || rg[k] < 0) report(c.entry, `${c.id}: regions[${i}].${k} must be a non-negative integer`);
           }
           if (isInt(rg.gdp_share_bps) && rg.gdp_share_bps > 10000) report(c.entry, `${c.id}: regions[${i}].gdp_share_bps must be 0..10000`);
-          for (const listKey of ['industry', 'energy', 'resources']) {
+          for (const listKey of ['industry', 'energy', 'resources', 'agriculture']) {
             if (!Array.isArray(rg[listKey]) || rg[listKey].some((t) => typeof t !== 'string' || !t)) report(c.entry, `${c.id}: regions[${i}].${listKey} must be a list of tag strings`);
           }
         });

@@ -52,10 +52,14 @@ regions:
     industry: [finance, services, textiles, automotive, shipping, food]
     energy: [gas, wind]
     resources: [fisheries]
+    agriculture: [horticulture, fisheries]
     ports: 4
     airports: 3
     rail_km: 500
     supply_hubs: 5
+    army_bases: 5
+    air_bases: 3
+    naval_bases: 5
   - name_key: region.tur.ankara
     type_key: region.type.province
     population: 4010000
@@ -63,10 +67,14 @@ regions:
     industry: [services, defense, aerospace, machinery, electronics]
     energy: [gas, solar]
     resources: [agriculture]
+    agriculture: [wheat, livestock, horticulture]
     ports: 0
     airports: 2
     rail_km: 1200
     supply_hubs: 4
+    army_bases: 8
+    air_bases: 5
+    naval_bases: 0
   - name_key: region.tur.izmir
     type_key: region.type.province
     population: 3370000
@@ -74,10 +82,14 @@ regions:
     industry: [textiles, agriculture, food, tourism, shipping, machinery]
     energy: [gas, wind, solar, geothermal]
     resources: [agriculture, fisheries]
+    agriculture: [olives, citrus, fisheries, horticulture]
     ports: 4
     airports: 2
     rail_km: 900
     supply_hubs: 3
+    army_bases: 4
+    air_bases: 3
+    naval_bases: 5
   - name_key: region.tur.bursa
     type_key: region.type.province
     population: 2130000
@@ -85,10 +97,14 @@ regions:
     industry: [automotive, textiles, machinery, food, aerospace]
     energy: [gas, hydro, wind]
     resources: [agriculture, timber]
+    agriculture: [livestock, citrus, horticulture]
     ports: 2
     airports: 1
     rail_km: 600
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 1
   - name_key: region.tur.kocaeli
     type_key: region.type.province
     population: 1210000
@@ -96,10 +112,14 @@ regions:
     industry: [chemicals, automotive, steel, shipping, energy]
     energy: [gas, oil, hydro]
     resources: [agriculture]
+    agriculture: [horticulture, livestock]
     ports: 4
     airports: 1
     rail_km: 500
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 2
 indicators:
   gdp_per_capita_usd: 4199
   inflation_annual_bps: 5492

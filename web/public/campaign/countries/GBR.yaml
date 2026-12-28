@@ -52,10 +52,14 @@ regions:
     industry: [finance, services, tech, pharma]
     energy: [gas, wind]
     resources: [agriculture]
+    agriculture: [horticulture, livestock]
     ports: 1
     airports: 3
     rail_km: 1500
     supply_hubs: 5
+    army_bases: 4
+    air_bases: 2
+    naval_bases: 1
   - name_key: region.gbr.south_east_england
     type_key: region.type.region
     population: 8000000
@@ -63,10 +67,14 @@ regions:
     industry: [services, tech, aerospace, automotive, pharma]
     energy: [wind, gas, nuclear]
     resources: [agriculture]
+    agriculture: [wheat, livestock, horticulture, wine]
     ports: 3
     airports: 3
     rail_km: 3500
     supply_hubs: 4
+    army_bases: 7
+    air_bases: 5
+    naval_bases: 4
   - name_key: region.gbr.north_west_england
     type_key: region.type.region
     population: 6730000
@@ -74,10 +82,14 @@ regions:
     industry: [machinery, chemicals, services, aerospace, energy]
     energy: [wind, gas, nuclear]
     resources: [agriculture]
+    agriculture: [dairy, livestock, potatoes]
     ports: 3
     airports: 3
     rail_km: 3000
     supply_hubs: 3
+    army_bases: 5
+    air_bases: 3
+    naval_bases: 2
   - name_key: region.gbr.scotland
     type_key: region.type.region
     population: 5060000
@@ -85,10 +97,14 @@ regions:
     industry: [energy, finance, services, shipping, tech]
     energy: [oil, gas, wind, nuclear, hydro]
     resources: [oil, gas, fisheries, hydro]
+    agriculture: [livestock, fisheries, potatoes, timber]
     ports: 8
     airports: 5
     rail_km: 2600
     supply_hubs: 3
+    army_bases: 5
+    air_bases: 4
+    naval_bases: 6
   - name_key: region.gbr.west_midlands
     type_key: region.type.region
     population: 5270000
@@ -96,10 +112,14 @@ regions:
     industry: [automotive, aerospace, machinery, services, food]
     energy: [gas, wind]
     resources: [agriculture]
+    agriculture: [livestock, wheat, horticulture, potatoes]
     ports: 0
     airports: 2
     rail_km: 2400
     supply_hubs: 3
+    army_bases: 4
+    air_bases: 2
+    naval_bases: 0
 indicators:
   gdp_per_capita_usd: 28271
   inflation_annual_bps: 118

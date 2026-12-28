@@ -52,10 +52,14 @@ regions:
     industry: [finance, services, mining, automotive, electronics, defense]
     energy: [coal, nuclear, gas]
     resources: [gold, diamonds, coal]
+    agriculture: [maize, livestock, horticulture]
     ports: 0
     airports: 3
     rail_km: 2500
     supply_hubs: 5
+    army_bases: 5
+    air_bases: 4
+    naval_bases: 0
   - name_key: region.zaf.kwazulu_natal
     type_key: region.type.province
     population: 9430000
@@ -63,10 +67,14 @@ regions:
     industry: [agriculture, manufacturing, shipping, tourism, mining, textiles]
     energy: [coal, hydro, gas]
     resources: [coal, agriculture, timber, fisheries]
+    agriculture: [sugarcane, maize, timber, livestock]
     ports: 3
     airports: 3
     rail_km: 2800
     supply_hubs: 4
+    army_bases: 4
+    air_bases: 3
+    naval_bases: 4
   - name_key: region.zaf.western_cape
     type_key: region.type.province
     population: 4520000
@@ -74,10 +82,14 @@ regions:
     industry: [finance, tourism, agriculture, services, shipping, manufacturing]
     energy: [gas, wind, solar, hydro]
     resources: [agriculture, fisheries, hydro]
+    agriculture: [wine, wheat, citrus, fisheries]
     ports: 3
     airports: 2
     rail_km: 1500
     supply_hubs: 3
+    army_bases: 3
+    air_bases: 3
+    naval_bases: 4
   - name_key: region.zaf.eastern_cape
     type_key: region.type.province
     population: 6300000
@@ -85,10 +97,14 @@ regions:
     industry: [automotive, agriculture, textiles, manufacturing, services, logistics]
     energy: [coal, wind, hydro]
     resources: [agriculture, timber, fisheries]
+    agriculture: [livestock, citrus, maize, fisheries]
     ports: 2
     airports: 2
     rail_km: 2000
     supply_hubs: 2
+    army_bases: 3
+    air_bases: 2
+    naval_bases: 2
   - name_key: region.zaf.limpopo
     type_key: region.type.province
     population: 5270000
@@ -96,10 +112,14 @@ regions:
     industry: [mining, agriculture, tourism, energy, food]
     energy: [coal, solar, hydro]
     resources: [coal, diamonds, platinum, agriculture]
+    agriculture: [maize, cotton, livestock, citrus]
     ports: 0
     airports: 2
     rail_km: 1200
     supply_hubs: 2
+    army_bases: 2
+    air_bases: 2
+    naval_bases: 0
 indicators:
   gdp_per_capita_usd: 3218
   inflation_annual_bps: 534

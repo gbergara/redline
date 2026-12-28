@@ -52,10 +52,14 @@ regions:
     industry: [tech, finance, agriculture, aerospace, tourism]
     energy: [oil, gas, hydro, solar, nuclear]
     resources: [oil, gas, agriculture, timber]
+    agriculture: [horticulture, dairy, wine, livestock, citrus]
     ports: 11
     airports: 27
     rail_km: 10000
     supply_hubs: 4
+    army_bases: 14
+    air_bases: 10
+    naval_bases: 8
   - name_key: region.usa.texas
     type_key: region.type.state
     population: 20851820
@@ -63,10 +67,14 @@ regions:
     industry: [energy, aerospace, electronics, chemicals, agriculture]
     energy: [oil, gas, wind, nuclear]
     resources: [oil, gas, agriculture]
+    agriculture: [livestock, cotton, wheat, maize, citrus]
     ports: 10
     airports: 24
     rail_km: 16000
     supply_hubs: 4
+    army_bases: 10
+    air_bases: 8
+    naval_bases: 2
   - name_key: region.usa.new_york
     type_key: region.type.state
     population: 18976457
@@ -74,10 +82,14 @@ regions:
     industry: [finance, services, pharma, tech]
     energy: [gas, hydro, nuclear, wind]
     resources: [agriculture, timber]
+    agriculture: [dairy, horticulture, livestock]
     ports: 3
     airports: 16
     rail_km: 6400
     supply_hubs: 3
+    army_bases: 5
+    air_bases: 3
+    naval_bases: 1
   - name_key: region.usa.florida
     type_key: region.type.state
     population: 15982378
@@ -85,10 +97,14 @@ regions:
     industry: [tourism, aerospace, agriculture, services, shipping]
     energy: [gas, solar, nuclear]
     resources: [agriculture, phosphate]
+    agriculture: [citrus, sugarcane, horticulture, livestock]
     ports: 15
     airports: 22
     rail_km: 4000
     supply_hubs: 3
+    army_bases: 5
+    air_bases: 7
+    naval_bases: 5
   - name_key: region.usa.illinois
     type_key: region.type.state
     population: 12419293
@@ -96,10 +112,14 @@ regions:
     industry: [machinery, finance, food, chemicals, steel]
     energy: [coal, nuclear, gas, wind]
     resources: [coal, agriculture]
+    agriculture: [maize, soy, livestock, wheat]
     ports: 2
     airports: 12
     rail_km: 13000
     supply_hubs: 3
+    army_bases: 4
+    air_bases: 3
+    naval_bases: 0
 indicators:
   gdp_per_capita_usd: 36330
   inflation_annual_bps: 338

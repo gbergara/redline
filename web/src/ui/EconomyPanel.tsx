@@ -51,6 +51,11 @@ export function EconomyPanel(props: { wide?: boolean } = {}) {
   const wb = meta?.indicators ?? {};
   const hasHistory = Object.keys(wb).length > 0;
   const industrial = systems?.industrial;
+  const regionProfile = (field: 'industry' | 'energy' | 'resources' | 'agriculture') => {
+    const counts = new Map<string, number>();
+    for (const rg of meta?.regions ?? []) for (const tagKey of rg[field]) counts.set(tagKey, (counts.get(tagKey) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  };
   const gdpCents = Math.round(c.gdpMicro / 10_000);
   const taxRateDraft = corp + pop;
   const annualRevenue = Math.round((gdpCents * taxRateDraft) / 10_000);
@@ -258,6 +263,26 @@ export function EconomyPanel(props: { wide?: boolean } = {}) {
           </button>
         </div>
       </section>
+
+      {(meta?.regions?.length ?? 0) > 0 && (
+        <section className="econ-section" data-testid="econ-regional-base">
+          <div className="econ-industry-foot">
+            <h3 className="econ-section-title">{t('economy.regionalBase')}</h3>
+            <button type="button" className="btn small" data-testid="econ-open-regions" onClick={() => uiStore.openNational('regions')}>
+              <Icon name="globe" size={12} /> {t('economy.openRegions')}
+            </button>
+          </div>
+          <div className="econ-region-profile">
+            {(['industry', 'energy', 'resources', 'agriculture'] as const).map((field) => (
+              <div key={field} className="region-tag-row" data-testid={`econ-region-profile-${field}`}>
+                <small>{t(`regions.${field}`)}</small>
+                <div>{regionProfile(field).map(([k, n]) => <span key={k} className="region-tag">{t(`region.tag.${k}`)} ×{n}</span>)}</div>
+              </div>
+            ))}
+          </div>
+          <p className="econ-note"><Icon name="info" size={12} /> {t('regions.coverage')} · {t('regions.note')}</p>
+        </section>
+      )}
 
       {hasHistory && (
         <section className="econ-section" data-testid="econ-history">

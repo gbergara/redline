@@ -2752,7 +2752,7 @@ body { overflow: hidden; overscroll-behavior: none; }
 .regions-head { display: flex; align-items: center; gap: 10px; }
 .regions-head h3 { margin: 1px 0 0; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; color: #f4eddc; }
 .regions-head p { margin: 1px 0 0; }
-.regions-summary { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.regions-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .regions-summary > div { display: flex; flex-direction: column; gap: 1px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 3px; background: rgba(7, 12, 17, .58); min-width: 0; }
 .regions-summary small { font-family: var(--font-mono); font-size: 6.8px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .regions-summary b { font-family: var(--font-cond); font-size: 18px; color: #f3ead8; line-height: 1.05; }
@@ -2813,3 +2813,5 @@ body { overflow: hidden; overscroll-behavior: none; }
 .compare-spark svg { display: block; }
 .compare-spark-empty { font-family: var(--font-mono); font-size: 8px; color: var(--dim); }
 @media (max-width: 1050px) { .regions-compare-row { grid-template-columns: 16px 22px minmax(86px, 1.1fr) minmax(54px, 1fr) 58px 58px; } }
+
+.econ-region-profile { display: flex; flex-direction: column; gap: 5px; }

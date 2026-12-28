@@ -235,7 +235,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - **Playable scope:** 12 powers have authored campaign baselines. The other 181 polities in the
   Natural Earth world map are cartographic context only until they receive country packs.
 - **Subnational geography:** each playable power now carries five selected major regions with
-  populated/industrial/energy/resource estimates (`regions-2000.json`, `import-regions.mjs`),
+  population/industrial/energy/resource/agriculture estimates plus estimated military installation counts (`regions-2000.json`, `import-regions.mjs`),
   explicitly status `estimated` and not verified. They are not exhaustive; `content/world/core.world.toml`
   still contains 1,268 map states from the deterministic `dzygar_data::mapgen` fallback rather than
   a sourced state-by-state dataset.

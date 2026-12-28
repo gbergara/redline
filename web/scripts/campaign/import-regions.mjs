@@ -53,10 +53,14 @@ function regionBlock(regions) {
     `    industry: ${yamlList(r.industry)}`,
     `    energy: ${yamlList(r.energy)}`,
     `    resources: ${yamlList(r.resources)}`,
+    `    agriculture: ${yamlList(r.agriculture)}`,
     `    ports: ${r.ports}`,
     `    airports: ${r.airports}`,
     `    rail_km: ${r.rail_km}`,
     `    supply_hubs: ${r.supply_hubs}`,
+    `    army_bases: ${r.army_bases}`,
+    `    air_bases: ${r.air_bases}`,
+    `    naval_bases: ${r.naval_bases}`,
   ].join('\n')).join('\n')}\n`;
 }
 

@@ -740,6 +740,13 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
                 .iter()
                 .all(|r| r.population > 0 && r.gdp_share_bps > 0)
         );
+        assert!(
+            country.regions.iter().all(|r| !r.agriculture.is_empty()
+                && r.army_bases >= 0
+                && r.air_bases >= 0
+                && r.naval_bases >= 0),
+            "{tag}: regional agriculture and military installations"
+        );
         assert_eq!(
             Some(&country.parties[0].name_key),
             country.government.party_key.as_ref(),

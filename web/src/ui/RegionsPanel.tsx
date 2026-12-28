@@ -73,6 +73,9 @@ export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = 
   const totalAirports = regions.reduce((s, r) => s + r.airports, 0);
   const totalRail = regions.reduce((s, r) => s + r.railKm, 0);
   const totalHubs = regions.reduce((s, r) => s + r.supplyHubs, 0);
+  const totalArmyBases = regions.reduce((s, r) => s + r.armyBases, 0);
+  const totalAirBases = regions.reduce((s, r) => s + r.airBases, 0);
+  const totalNavalBases = regions.reduce((s, r) => s + r.navalBases, 0);
   const maxGdp = Math.max(1, ...regions.map((r) => r.gdpShareBps));
   const activeSeries = trends?.[tag]?.[indicator];
 
@@ -109,6 +112,9 @@ export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = 
             <div><small>{t('regions.summary.airports')}</small><b>{num(totalAirports)}</b></div>
             <div><small>{t('regions.summary.rail')}</small><b>{num(totalRail)}</b></div>
             <div><small>{t('regions.summary.hubs')}</small><b>{num(totalHubs)}</b></div>
+            <div><small>{t('regions.armyBases')}</small><b>{num(totalArmyBases)}</b></div>
+            <div><small>{t('regions.airBases')}</small><b>{num(totalAirBases)}</b></div>
+            <div><small>{t('regions.navalBases')}</small><b>{num(totalNavalBases)}</b></div>
           </div>
 
           <div className="regions-grid">
@@ -129,6 +135,9 @@ export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = 
                   <span><small>{t('regions.airports')}</small><b>{num(r.airports)}</b></span>
                   <span><small>{t('regions.rail')}</small><b>{num(r.railKm)}</b></span>
                   <span><small>{t('regions.hubs')}</small><b>{num(r.supplyHubs)}</b></span>
+                  <span><small>{t('regions.armyBases')}</small><b>{num(r.armyBases)}</b></span>
+                  <span><small>{t('regions.airBases')}</small><b>{num(r.airBases)}</b></span>
+                  <span><small>{t('regions.navalBases')}</small><b>{num(r.navalBases)}</b></span>
                 </div>
                 <div className="region-tag-row">
                   <small>{t('regions.industry')}</small><div>{tags(r.industry)}</div>
@@ -138,6 +147,9 @@ export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = 
                 </div>
                 <div className="region-tag-row">
                   <small>{t('regions.resources')}</small><div>{tags(r.resources)}</div>
+                </div>
+                <div className="region-tag-row">
+                  <small>{t('regions.agriculture')}</small><div>{tags(r.agriculture)}</div>
                 </div>
               </article>
             ))}
