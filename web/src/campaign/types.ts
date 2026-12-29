@@ -8,7 +8,8 @@ import type { WorldCountry } from '../map/types';
 export type Portfolio = 'leader' | 'deputy' | 'finance' | 'foreign' | 'defence' | 'general' | 'opposition';
 export type TraitId =
   | 'orator' | 'reformer' | 'pragmatic' | 'organizer' | 'diplomat' | 'intellect' | 'economist'
-  | 'technocrat' | 'defensive' | 'logistician' | 'veteran' | 'aggressive' | 'hardliner' | 'opportunist';
+  | 'technocrat' | 'administrator' | 'defensive' | 'logistician' | 'veteran' | 'aggressive' | 'hardliner'
+  | 'opportunist';
 
 export interface CharacterStats {
   econ: number;

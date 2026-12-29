@@ -113,6 +113,13 @@ try {
     return s.active === true && s.selectedTag === 'DEU' && !!s.saveId;
   }, null, { timeout: 8000 });
   check(true, '3 · starting a campaign creates an active session and initial save');
+  await page.waitForSelector('[data-testid="government-panel"]');
+  await page.click('[data-testid="government-panel"] .gov-deputy');
+  await page.waitForSelector('[data-testid="character-inspector"]');
+  const deputyDossier = await page.locator('[data-testid="character-inspector"]').innerText();
+  check(deputyDossier.toLowerCase().includes('lukas brenner') && deputyDossier.toLowerCase().includes('administrator'), '3 · deputy portrait opens the character dossier including the administrator trait');
+  await page.click('[data-testid="character-inspector-close"]');
+  await page.waitForSelector('[data-testid="character-inspector"]', { state: 'detached' });
 
   // ---- 4 · Economy workspace, authoritative commands and persistence ----------------------
   await page.click('[data-testid="open-national-center"]');

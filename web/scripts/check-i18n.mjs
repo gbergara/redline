@@ -182,6 +182,19 @@ if (!errors.length) {
       errors.push(`en-XA: key ${JSON.stringify(k)} is stale (expected ${JSON.stringify(expected)})`);
     }
   }
+  // Every trait used by a character must have both a name and a description in en/es.
+  const rosterDir = join(here, '..', 'src', 'campaign');
+  const traits = new Set();
+  for (const file of ['roster.json', 'world-leaders.json']) {
+    const data = JSON.parse(readFileSync(join(rosterDir, file), 'utf8'));
+    for (const c of data.characters ?? []) for (const tr of c.traits ?? []) traits.add(tr);
+  }
+  for (const tr of [...traits].sort()) {
+    for (const key of [`trait.${tr}`, `trait.${tr}.desc`]) {
+      if (!Object.hasOwn(base, key)) errors.push(`roster trait ${JSON.stringify(tr)} missing en key ${JSON.stringify(key)}`);
+      if (!Object.hasOwn(es.catalog, key)) errors.push(`roster trait ${JSON.stringify(tr)} missing es key ${JSON.stringify(key)}`);
+    }
+  }
 }
 
 if (errors.length) {

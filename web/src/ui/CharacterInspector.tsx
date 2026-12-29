@@ -37,6 +37,7 @@ export function TraitChips(props: { c: Character; state: CampaignSnapshot['state
       <span className="trait-chips compact">
         {props.c.traits.map((tr) => {
           const def = TRAIT_DEFS[tr];
+          if (!def) return null;
           return (
             <span key={tr} className="trait-chip" title={`${t(def.labelKey)} — ${t(def.descKey)}`}>
               <Icon name={def.icon} size={11} />
@@ -50,6 +51,7 @@ export function TraitChips(props: { c: Character; state: CampaignSnapshot['state
     <div className="trait-chips">
       {lines.map((l) => {
         const def = TRAIT_DEFS[l.trait];
+        if (!def) return null;
         return (
           <span key={l.trait} className="trait-chip" title={t(def.descKey)}>
             <Icon name={def.icon} size={12} />
@@ -133,12 +135,16 @@ export function CharacterInspectorOverlay(props: { ui?: UiState }) {
             <section>
               <h3>{t('dossier.traits')}</h3>
               <ul className="dossier-traits">
-                {character.traits.map((tr) => (
-                  <li key={tr}>
-                    <Icon name={TRAIT_DEFS[tr].icon} size={13} />
-                    <span><b>{t(TRAIT_DEFS[tr].labelKey)}</b> — {t(TRAIT_DEFS[tr].descKey)}</span>
-                  </li>
-                ))}
+                {character.traits.map((tr) => {
+                  const def = TRAIT_DEFS[tr];
+                  if (!def) return null;
+                  return (
+                    <li key={tr}>
+                      <Icon name={def.icon} size={13} />
+                      <span><b>{t(def.labelKey)}</b> — {t(def.descKey)}</span>
+                    </li>
+                  );
+                })}
               </ul>
               {character.role === 'general' && (
                 <p className="dossier-note">{t('dossier.generalNote')}</p>

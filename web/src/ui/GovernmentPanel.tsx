@@ -192,7 +192,7 @@ export function GovernmentPanel() {
             </div>
             {appt.finance && (
               <div className="modifier-note">
-                <Icon name={TRAIT_DEFS[appt.finance.traits[0]].icon} size={12} />
+                <Icon name={TRAIT_DEFS[appt.finance.traits[0]]?.icon ?? 'gauge'} size={12} />
                 <span>{t('modifier.financeNote', { name: appt.finance.name })}</span>
               </div>
             )}

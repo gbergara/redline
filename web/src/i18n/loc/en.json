@@ -2595,6 +2595,8 @@
   "tokenlab.unit.frigate": "Frigate — Guided-Missile Frigate",
   "tokenlab.unit.ifv": "IFV — Infantry Fighting Vehicle",
   "tokenlab.unit.mbt": "MBT — Main Battle Tank",
+  "trait.administrator": "Administrator",
+  "trait.administrator.desc": "Keeps the machinery of state running; reliable cabinet management.",
   "trait.aggressive": "Aggressive Commander",
   "trait.aggressive.desc": "Pushes the tempo: movement +10%, readiness +2.",
   "trait.defensive": "Defensive Specialist",

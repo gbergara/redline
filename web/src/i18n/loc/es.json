@@ -2595,6 +2595,8 @@
   "tokenlab.unit.frigate": "Fragata — Fragata lanzamisiles",
   "tokenlab.unit.ifv": "IFV — Vehículo de combate de infantería",
   "tokenlab.unit.mbt": "MBT — Carro de combate principal",
+  "trait.administrator": "Administrador",
+  "trait.administrator.desc": "Mantiene la maquinaria del Estado en marcha; gestión de gabinete fiable.",
   "trait.aggressive": "Comandante agresivo",
   "trait.aggressive.desc": "Acelera el ritmo: movimiento +10%, preparación +2.",
   "trait.defensive": "Especialista defensivo",

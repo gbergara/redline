@@ -2595,6 +2595,8 @@
   "tokenlab.unit.frigate": "Friigaatee — Guuiideed-Miissiilee Friigaatee",
   "tokenlab.unit.ifv": "IIFV — IInfaantry Fiightiing Veehiiclee",
   "tokenlab.unit.mbt": "MBT — Maaiin Baattlee Taank",
+  "trait.administrator": "AAdmiiniistraatoor",
+  "trait.administrator.desc": "Keeeeps thee maachiineery oof staatee ruunniing; reeliiaablee caabiineet maanaageemeent.",
   "trait.aggressive": "AAggreessiivee Coommaandeer",
   "trait.aggressive.desc": "Puushees thee teempoo: mooveemeent +10%, reeaadiineess +2.",
   "trait.defensive": "Deefeensiivee Speeciiaaliist",

@@ -48,6 +48,7 @@ export const TRAIT_DEFS: Record<TraitId, TraitDef> = {
   intellect: { labelKey: 'trait.intellect', descKey: 'trait.intellect.desc', icon: 'gauge' },
   economist: { labelKey: 'trait.economist', descKey: 'trait.economist.desc', icon: 'treasury' },
   technocrat: { labelKey: 'trait.technocrat', descKey: 'trait.technocrat.desc', icon: 'gauge' },
+  administrator: { labelKey: 'trait.administrator', descKey: 'trait.administrator.desc', icon: 'command' },
   defensive: { labelKey: 'trait.defensive', descKey: 'trait.defensive.desc', icon: 'war' },
   logistician: { labelKey: 'trait.logistician', descKey: 'trait.logistician.desc', icon: 'war' },
   veteran: { labelKey: 'trait.veteran', descKey: 'trait.veteran.desc', icon: 'war' },
