@@ -181,6 +181,9 @@ pub fn decision_block_reason(
     let Some(ledger) = state.ledger.get(tag) else {
         return Some(CmdError::new("country.unknown", tag));
     };
+    if !d.countries.is_empty() && !d.countries.iter().any(|t| t == tag) {
+        return Some(CmdError::new("decision.unavailable", decision_id));
+    }
     if date_at(defs, tick).as_str() < d.available_from.as_str() {
         return Some(CmdError::new("decision.not_available", decision_id));
     }

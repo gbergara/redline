@@ -63,8 +63,8 @@ gameplay-`estimated` values.
 | Templates | `templates/templates.yaml` + `synthetic_test.yaml` | 6 (5 playable + 1 fixture) | example/estimated | `template.training_mechanized` matches the brief's example (source `example.synthetic`); fixture `template.synthetic.ifv_company` requires exactly 30 IFVs |
 | Market offers | `markets/offers.yaml` | 8 | estimated | 4 original (RUS BMP-3 ×15, RUS AK-74M ×2000, USA Bradley ×15, USA HEMTT ×20) + 4 new surplus lots (CHN Type 99 ×4, DEU Leopard 2A5 ×4, GBR Challenger 2 ×3, FRA Rafale ×2). Seller stock is validated against country inventory |
 | Intelligence | `intelligence/agencies.yaml` | 12 agencies · 4 missions · 4 funding levels | estimated | One agency per playable power (USA CIA, RUS SVR, CHN MSS, DEU BND, JPN PSIA, GBR MI6, FRA DGSE, IND R&AW, BRA ABIN, TUR MİT, POL AW, ZAF SASS) |
-| Events | `events/2000.yaml` | 3 | example/projected | Dated windows Feb–Apr 2000; effects are gameplay values |
-| Decisions | `decisions/2000.yaml` | 3 | example/projected | |
+| Events | `events/2000.yaml`, `events/historical-2000.yaml` | 15 | projected | 3 generic 2000 windows plus 12 country-specific historical-context windows; effects are gameplay values |
+| Decisions | `decisions/2000.yaml`, `decisions/historical-2000.yaml` | 15 | projected | 3 universal plus 12 country-specific 2000 agenda decisions |
 | Countries | `countries/*.yaml` | 12 | verified/estimated/projected | All playable powers; USA 4 formations (1st Armored, 3rd Infantry, 4th Mech, Air Expeditionary), RUS 3 (2nd Guards, 27th Motor Rifle, Air Regiment), the other ten powers 2–3 each |
 | Formations | country YAML | 34 | projected | USA 4, RUS 3, CHN 3, DEU 3, JPN 3, GBR 3, FRA 3, IND 3, BRA 2, TUR 3, POL 2, ZAF 2. The ten new baselines start fully equipped and at training/supply/fuel 100; USA/RUS keep their deliberate campaign shortfalls |
 | Characters (leaders, ministers, generals) | `web/src/campaign/roster.json` | 84 fictional + 24 world leaders | fictional / real (officials) | Leaders reference the roster; real-world leader portraits for Spain/Ukraine are in `art/portraits/world-leaders.json` |

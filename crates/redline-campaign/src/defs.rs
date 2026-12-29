@@ -411,6 +411,8 @@ pub struct DecisionDef {
     #[serde(default)]
     pub description_key: String,
     #[serde(default)]
+    pub countries: Vec<String>,
+    #[serde(default)]
     pub available_from: String,
     #[serde(default)]
     pub cost_cents: i64,
@@ -1204,6 +1206,14 @@ impl Definitions {
             }
         }
         for d in self.decisions.values() {
+            for tag in &d.countries {
+                if !self.countries.contains_key(tag) {
+                    errors.push(format!(
+                        "{}: countries references unknown tag {}",
+                        d.id, tag
+                    ));
+                }
+            }
             if !is_date(&d.available_from) {
                 errors.push(format!("{}: available_from is not a valid date", d.id));
             }

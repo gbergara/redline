@@ -1,0 +1,116 @@
+# Country-specific national decisions for the 2000 campaign. Historical context is public record;
+# costs, cooldowns and gameplay effects are projected scenario values.
+schema_version: 1
+kind: decisions
+decisions:
+  - id: decision.2000.usa_missile_defence
+    name_key: decisions.2000.usa_missile_defence
+    description_key: decisions.2000.usa_missile_defence.desc
+    countries: [USA]
+    available_from: "2000-01-01"
+    cost_cents: 1800000000
+    cooldown_days: 150
+    effects:
+      - { type: research_progress, value: 8 }
+  - id: decision.2000.rus_military_reform
+    name_key: decisions.2000.rus_military_reform
+    description_key: decisions.2000.rus_military_reform.desc
+    countries: [RUS]
+    available_from: "2000-01-01"
+    cost_cents: 1500000000
+    cooldown_days: 180
+    effects:
+      - { type: modifier, key: training_bonus, value: 3, days: 90 }
+  - id: decision.2000.chn_go_west
+    name_key: decisions.2000.chn_go_west
+    description_key: decisions.2000.chn_go_west.desc
+    countries: [CHN]
+    available_from: "2000-01-01"
+    cost_cents: 2000000000
+    cooldown_days: 180
+    effects:
+      - { type: modifier, key: construction_pct, value: 4, days: 120 }
+  - id: decision.2000.deu_ecological_tax
+    name_key: decisions.2000.deu_ecological_tax
+    description_key: decisions.2000.deu_ecological_tax.desc
+    countries: [DEU]
+    available_from: "2000-01-01"
+    cost_cents: 1600000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: research_pct, value: 3, days: 120 }
+  - id: decision.2000.jpn_it_strategy
+    name_key: decisions.2000.jpn_it_strategy
+    description_key: decisions.2000.jpn_it_strategy.desc
+    countries: [JPN]
+    available_from: "2000-01-01"
+    cost_cents: 1400000000
+    cooldown_days: 150
+    effects:
+      - { type: research_progress, value: 8 }
+      - { type: modifier, key: research_pct, value: 3, days: 90 }
+  - id: decision.2000.gbr_spending_review
+    name_key: decisions.2000.gbr_spending_review
+    description_key: decisions.2000.gbr_spending_review.desc
+    countries: [GBR]
+    available_from: "2000-01-01"
+    cost_cents: 1600000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: construction_pct, value: 3, days: 120 }
+      - { type: modifier, key: research_pct, value: 3, days: 120 }
+  - id: decision.2000.fra_35_hour
+    name_key: decisions.2000.fra_35_hour
+    description_key: decisions.2000.fra_35_hour.desc
+    countries: [FRA]
+    available_from: "2000-01-01"
+    cost_cents: 1700000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: construction_pct, value: 4, days: 120 }
+  - id: decision.2000.ind_it_act
+    name_key: decisions.2000.ind_it_act
+    description_key: decisions.2000.ind_it_act.desc
+    countries: [IND]
+    available_from: "2000-01-01"
+    cost_cents: 1000000000
+    cooldown_days: 150
+    effects:
+      - { type: research_progress, value: 10 }
+  - id: decision.2000.bra_priority_plan
+    name_key: decisions.2000.bra_priority_plan
+    description_key: decisions.2000.bra_priority_plan.desc
+    countries: [BRA]
+    available_from: "2000-01-01"
+    cost_cents: 1400000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: construction_pct, value: 4, days: 120 }
+  - id: decision.2000.tur_imf_programme
+    name_key: decisions.2000.tur_imf_programme
+    description_key: decisions.2000.tur_imf_programme.desc
+    countries: [TUR]
+    available_from: "2000-01-01"
+    cost_cents: 1200000000
+    cooldown_days: 180
+    effects:
+      - { type: modifier, key: construction_pct, value: 3, days: 120 }
+      - { type: modifier, key: research_pct, value: 3, days: 120 }
+  - id: decision.2000.pol_eu_fund
+    name_key: decisions.2000.pol_eu_fund
+    description_key: decisions.2000.pol_eu_fund.desc
+    countries: [POL]
+    available_from: "2000-01-01"
+    cost_cents: 1100000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: construction_pct, value: 4, days: 120 }
+  - id: decision.2000.zaf_skills_fund
+    name_key: decisions.2000.zaf_skills_fund
+    description_key: decisions.2000.zaf_skills_fund.desc
+    countries: [ZAF]
+    available_from: "2000-01-01"
+    cost_cents: 900000000
+    cooldown_days: 150
+    effects:
+      - { type: modifier, key: training_bonus, value: 4, days: 120 }

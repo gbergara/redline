@@ -26,7 +26,9 @@ load_order:
   - markets/offers.yaml
   - intelligence/agencies.yaml
   - events/2000.yaml
+  - events/historical-2000.yaml
   - decisions/2000.yaml
+  - decisions/historical-2000.yaml
   - countries/USA.yaml
   - countries/RUS.yaml
   - countries/CHN.yaml

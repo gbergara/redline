@@ -152,7 +152,7 @@ export interface CampaignCatalog {
   missions: Array<{ id: string; nameKey: string; descriptionKey: string; domain: string; durationDays: number; costCents: number; exposureBps: number }>;
   funding: Array<{ level: number; nameKey: string; dailyCostCents: number; successBonusBps: number }>;
   agencies: Array<{ id: string; nameKey: string; country: string }>;
-  decisions: Array<{ id: string; nameKey: string; descriptionKey: string; availableFrom: string; costCents: number; cooldownDays: number }>;
+  decisions: Array<{ id: string; nameKey: string; descriptionKey: string; countries?: string[]; availableFrom: string; costCents: number; cooldownDays: number }>;
   events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
   countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; regions?: Array<{ nameKey: string; typeKey: string; population: number; gdpShareBps: number; industry: string[]; energy: string[]; resources: string[]; agriculture: string[]; ports: number; airports: number; railKm: number; supplyHubs: number; armyBases: number; airBases: number; navalBases: number }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
 }

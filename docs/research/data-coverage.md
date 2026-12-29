@@ -7,7 +7,7 @@ or roster and regenerate. Narrative coverage notes live in `docs/research/covera
 - Pack: `redline.core.2000` · schema 1
 - Scenario start: **2000-01-01** · latest supported historical date: **2000-06-30**
 - Projection policy: `scenario`
-- Counts: categories=13 · models=78 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=3 · decisions=3 · countries=12 · formations=34
+- Counts: categories=13 · models=78 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=15 · decisions=15 · countries=12 · formations=34
 
 ## 1 · Status matrix by playable power
 
@@ -84,6 +84,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/USA/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### RUS — country.RUS
 
@@ -96,6 +97,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/RUS/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### CHN — country.CHN
 
@@ -108,6 +110,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/CHN/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### DEU — country.DEU
 
@@ -120,6 +123,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/DEU/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### JPN — country.JPN
 
@@ -132,6 +136,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/JPN/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### GBR — country.GBR
 
@@ -144,6 +149,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/GBR/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### FRA — country.FRA
 
@@ -156,6 +162,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/FRA/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### IND — country.IND
 
@@ -168,6 +175,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/IND/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### BRA — country.BRA
 
@@ -180,6 +188,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/BRA/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### TUR — country.TUR
 
@@ -192,6 +201,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/TUR/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### POL — country.POL
 
@@ -204,6 +214,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/POL/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ### ZAF — country.ZAF
 
@@ -216,6 +227,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [verified] World Bank API v2 indicators SP.POP.TOTL, NY.GDP.MKTP.CD, NY.GDP.PCAP.CD, FP.CPI.TOTL.ZG, SL.UEM.TOTL.ZS, MS.MIL.XPND.GD.ZS, MS.MIL.TOTL.P1, NE.TRD.GNFS.ZS, EG.ELC.ACCS.ZS, EG.USE.PCAP.KG.OE, SP.URB.TOTL.IN.ZS, IT.NET.USER.ZS, SP.DYN.LE00.IN, EG.USE.ELEC.KH.PC (2000) — https://api.worldbank.org/v2/country/ZAF/indicator?date=2000
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
+  - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
 
 ## 4 · Coverage by domain
 
@@ -227,7 +239,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Unit types & templates | templates/*.yaml | 13 unit types · 6 templates | estimated / example |
 | Market offers | markets/offers.yaml | 8 | estimated |
 | Intelligence agencies & missions | intelligence/agencies.yaml | 12 agencies · 8 missions | estimated |
-| Historical events & decisions | events/ · decisions/ | 3 events · 3 decisions | example / projected |
+| Historical events & decisions | events/ · decisions/ | 15 events · 15 decisions | projected (2000 context; country-scoped agenda) |
 | Playable countries | countries/*.yaml | 12 | verified borders/government; mixed economic/military statuses |
 
 ## 5 · Explicit gaps and limitations

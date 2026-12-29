@@ -1,0 +1,258 @@
+# Country-specific 2000 historical context events. Dates and context are public record; costs,
+# modifiers and gameplay effects are projected scenario values, not verified outcomes.
+schema_version: 1
+kind: events
+events:
+  - id: event.2000.usa_election_campaign
+    name_key: events.2000.usa_election_campaign.title
+    body_key: events.2000.usa_election_campaign.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-09-01"
+      date_to: "2000-12-31"
+      countries: [USA]
+      flags_absent: [usa_election_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.usa_election_campaign.fund
+        effects:
+          - { type: budget_cents, value: -2000000000 }
+          - { type: modifier, key: construction_pct, value: 4, days: 60 }
+          - { type: flag, value: usa_election_2000_done }
+      - id: decline
+        label_key: events.2000.usa_election_campaign.decline
+        effects:
+          - { type: flag, value: usa_election_2000_done }
+  - id: event.2000.rus_reform_agenda
+    name_key: events.2000.rus_reform_agenda.title
+    body_key: events.2000.rus_reform_agenda.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-05-01"
+      date_to: "2000-12-31"
+      countries: [RUS]
+      flags_absent: [rus_reform_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.rus_reform_agenda.fund
+        effects:
+          - { type: budget_cents, value: -1800000000 }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 60 }
+          - { type: flag, value: rus_reform_2000_done }
+      - id: decline
+        label_key: events.2000.rus_reform_agenda.decline
+        effects:
+          - { type: flag, value: rus_reform_2000_done }
+  - id: event.2000.chn_wto_push
+    name_key: events.2000.chn_wto_push.title
+    body_key: events.2000.chn_wto_push.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-06-01"
+      date_to: "2000-12-31"
+      countries: [CHN]
+      flags_absent: [chn_wto_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.chn_wto_push.fund
+        effects:
+          - { type: budget_cents, value: -1600000000 }
+          - { type: modifier, key: research_pct, value: 4, days: 60 }
+          - { type: flag, value: chn_wto_2000_done }
+      - id: decline
+        label_key: events.2000.chn_wto_push.decline
+        effects:
+          - { type: flag, value: chn_wto_2000_done }
+  - id: event.2000.deu_tax_reform
+    name_key: events.2000.deu_tax_reform.title
+    body_key: events.2000.deu_tax_reform.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-07-01"
+      date_to: "2000-12-31"
+      countries: [DEU]
+      flags_absent: [deu_tax_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.deu_tax_reform.fund
+        effects:
+          - { type: budget_cents, value: -1500000000 }
+          - { type: modifier, key: construction_pct, value: 4, days: 60 }
+          - { type: flag, value: deu_tax_2000_done }
+      - id: decline
+        label_key: events.2000.deu_tax_reform.decline
+        effects:
+          - { type: flag, value: deu_tax_2000_done }
+  - id: event.2000.jpn_okinawa_summit
+    name_key: events.2000.jpn_okinawa_summit.title
+    body_key: events.2000.jpn_okinawa_summit.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: "2000-07-01"
+      date_to: "2000-08-31"
+      countries: [JPN]
+      flags_absent: [jpn_g8_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.jpn_okinawa_summit.fund
+        effects:
+          - { type: budget_cents, value: -1200000000 }
+          - { type: intel_security, value: 5 }
+          - { type: flag, value: jpn_g8_2000_done }
+      - id: decline
+        label_key: events.2000.jpn_okinawa_summit.decline
+        effects:
+          - { type: flag, value: jpn_g8_2000_done }
+  - id: event.2000.gbr_fuel_protests
+    name_key: events.2000.gbr_fuel_protests.title
+    body_key: events.2000.gbr_fuel_protests.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-09-01"
+      date_to: "2000-10-31"
+      countries: [GBR]
+      flags_absent: [gbr_fuel_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.gbr_fuel_protests.fund
+        effects:
+          - { type: budget_cents, value: -1000000000 }
+          - { type: modifier, key: readiness_bonus, value: 3, days: 45 }
+          - { type: flag, value: gbr_fuel_2000_done }
+      - id: decline
+        label_key: events.2000.gbr_fuel_protests.decline
+        effects:
+          - { type: flag, value: gbr_fuel_2000_done }
+  - id: event.2000.fra_eu_presidency
+    name_key: events.2000.fra_eu_presidency.title
+    body_key: events.2000.fra_eu_presidency.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: "2000-07-01"
+      date_to: "2000-12-31"
+      countries: [FRA]
+      flags_absent: [fra_eu_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.fra_eu_presidency.fund
+        effects:
+          - { type: budget_cents, value: -1400000000 }
+          - { type: modifier, key: research_pct, value: 4, days: 60 }
+          - { type: flag, value: fra_eu_2000_done }
+      - id: decline
+        label_key: events.2000.fra_eu_presidency.decline
+        effects:
+          - { type: flag, value: fra_eu_2000_done }
+  - id: event.2000.ind_technology_survey
+    name_key: events.2000.ind_technology_survey.title
+    body_key: events.2000.ind_technology_survey.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-04-01"
+      date_to: "2000-12-31"
+      countries: [IND]
+      flags_absent: [ind_tech_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.ind_technology_survey.fund
+        effects:
+          - { type: budget_cents, value: -800000000 }
+          - { type: research_progress, value: 6 }
+          - { type: modifier, key: research_pct, value: 3, days: 60 }
+          - { type: flag, value: ind_tech_2000_done }
+      - id: decline
+        label_key: events.2000.ind_technology_survey.decline
+        effects:
+          - { type: flag, value: ind_tech_2000_done }
+  - id: event.2000.bra_inflation_review
+    name_key: events.2000.bra_inflation_review.title
+    body_key: events.2000.bra_inflation_review.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-05-01"
+      date_to: "2000-12-31"
+      countries: [BRA]
+      flags_absent: [bra_targets_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.bra_inflation_review.fund
+        effects:
+          - { type: budget_cents, value: -1000000000 }
+          - { type: modifier, key: construction_pct, value: 4, days: 60 }
+          - { type: flag, value: bra_targets_2000_done }
+      - id: decline
+        label_key: events.2000.bra_inflation_review.decline
+        effects:
+          - { type: flag, value: bra_targets_2000_done }
+  - id: event.2000.tur_eu_reform
+    name_key: events.2000.tur_eu_reform.title
+    body_key: events.2000.tur_eu_reform.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: "2000-06-01"
+      date_to: "2000-12-31"
+      countries: [TUR]
+      flags_absent: [tur_eu_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.tur_eu_reform.fund
+        effects:
+          - { type: budget_cents, value: -1000000000 }
+          - { type: modifier, key: training_bonus, value: 4, days: 60 }
+          - { type: flag, value: tur_eu_2000_done }
+      - id: decline
+        label_key: events.2000.tur_eu_reform.decline
+        effects:
+          - { type: flag, value: tur_eu_2000_done }
+  - id: event.2000.pol_accession_drive
+    name_key: events.2000.pol_accession_drive.title
+    body_key: events.2000.pol_accession_drive.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: "2000-05-01"
+      date_to: "2000-12-31"
+      countries: [POL]
+      flags_absent: [pol_accession_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.pol_accession_drive.fund
+        effects:
+          - { type: budget_cents, value: -900000000 }
+          - { type: modifier, key: construction_pct, value: 4, days: 60 }
+          - { type: flag, value: pol_accession_2000_done }
+      - id: decline
+        label_key: events.2000.pol_accession_drive.decline
+        effects:
+          - { type: flag, value: pol_accession_2000_done }
+  - id: event.2000.zaf_local_elections
+    name_key: events.2000.zaf_local_elections.title
+    body_key: events.2000.zaf_local_elections.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-10-01"
+      date_to: "2000-12-31"
+      countries: [ZAF]
+      flags_absent: [zaf_muni_2000_done]
+    choices:
+      - id: fund
+        label_key: events.2000.zaf_local_elections.fund
+        effects:
+          - { type: budget_cents, value: -800000000 }
+          - { type: modifier, key: construction_pct, value: 4, days: 60 }
+          - { type: flag, value: zaf_muni_2000_done }
+      - id: decline
+        label_key: events.2000.zaf_local_elections.decline
+        effects:
+          - { type: flag, value: zaf_muni_2000_done }

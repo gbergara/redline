@@ -102,8 +102,8 @@ pub fn catalog_json(defs: &Definitions) -> Value {
         .map(|a| json!({ "id": a.id, "nameKey": a.name_key, "country": a.country }))
         .collect();
     let decisions: Vec<Value> = defs.decisions.values().map(|d| json!({
-        "id": d.id, "nameKey": d.name_key, "descriptionKey": d.description_key, "availableFrom": d.available_from,
-        "costCents": d.cost_cents, "cooldownDays": d.cooldown_days,
+        "id": d.id, "nameKey": d.name_key, "descriptionKey": d.description_key, "countries": d.countries,
+        "availableFrom": d.available_from, "costCents": d.cost_cents, "cooldownDays": d.cooldown_days,
     })).collect();
     let events: Vec<Value> = defs.events.values().map(|e| json!({
         "id": e.id, "nameKey": e.name_key, "bodyKey": e.body_key, "kind": e.kind,

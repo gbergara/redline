@@ -100,7 +100,7 @@ lines.push(`| Designers, platforms, modules | designers/*.yaml | ${lists.designe
 lines.push(`| Unit types & templates | templates/*.yaml | ${lists.unitTypes.length} unit types · ${lists.templates.length} templates | estimated / example |`);
 lines.push(`| Market offers | markets/offers.yaml | ${lists.offers.length} | estimated |`);
 lines.push(`| Intelligence agencies & missions | intelligence/agencies.yaml | ${lists.agencies.length} agencies · ${lists.missions.length} missions | estimated |`);
-lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | example / projected |`);
+lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | projected (2000 context; country-scoped agenda) |`);
 lines.push(`| Playable countries | countries/*.yaml | ${lists.countries.length} | verified borders/government; mixed economic/military statuses |`);
 lines.push('');
 lines.push('## 5 · Explicit gaps and limitations');

@@ -243,6 +243,9 @@ try {
   // ---- 4 · Templates: revise, preview, apply (surplus returns to stockpile) -------------------
   await page.click('[data-testid="left-tab-force"]');
   await page.waitForSelector('[data-testid="force-panel"]');
+  const decisionText = await page.locator('[data-testid="decisions-section"]').innerText();
+  check(decisionText.includes('Missile defence review') && !decisionText.includes('Western development programme'), '4 · national decisions list the active power’s country-specific 2000 agenda and hide other powers’ decisions');
+  check(decisionText.includes('Mobilization exercise') && decisionText.includes('Research grant'), '4 · universal campaign decisions remain available alongside country-specific ones');
   await page.click('[data-testid="template-revise-template.armored_battalion"]');
   await page.waitForSelector('[data-testid="template-editor"]');
   await page.click('[data-testid="template-edit-dec-unit.armor"]'); // 3 → 2 armor battalions

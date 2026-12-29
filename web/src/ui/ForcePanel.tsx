@@ -227,7 +227,7 @@ export function ForcePanel() {
       <section className="panel" data-testid="decisions-section">
         <div className="panel-head"><h2>{t('decision.title')}</h2><span className="muted small">{t('decision.subtitle')}</span></div>
         <div className="sys-list">
-          {cat.decisions.map((d) => {
+          {cat.decisions.filter((d) => !d.countries?.length || d.countries.includes(tag)).map((d) => {
             const st = view.decisions.find((x) => x.id === d.id);
             const blocked = st?.blocked;
             return (

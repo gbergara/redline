@@ -372,6 +372,10 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   }
   for (const d of lists.decisions) {
     if (!d.name_key || !d.description_key) report(d.entry, `${d.id}: name_key and description_key are required`);
+    if (d.countries !== undefined) {
+      if (!Array.isArray(d.countries) || d.countries.length === 0) report(d.entry, `${d.id}: countries must be a non-empty list when present`);
+      else for (const t of d.countries) if (!tags.has(t)) report(d.entry, `${d.id}: country "${t}" is not covered`);
+    }
     if (!isValidDate(d.available_from)) report(d.entry, `${d.id}: available_from is not a valid date`);
     if (!isInt(d.cost_cents) || d.cost_cents < 0) report(d.entry, `${d.id}: cost_cents must be a non-negative integer`);
     if (!isInt(d.cooldown_days) || d.cooldown_days < 0) report(d.entry, `${d.id}: cooldown_days must be a non-negative integer`);

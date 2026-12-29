@@ -2948,6 +2948,39 @@ fn events_and_decisions_apply_once_and_respect_cooldowns() {
     );
 }
 
+/// Country-specific historical decisions and events stay scoped to their intended power.
+#[test]
+fn country_specific_decisions_and_events_are_scoped() {
+    let mut c = new_campaign(9);
+    assert_eq!(c.defs.events.len(), 15);
+    assert_eq!(c.defs.decisions.len(), 15);
+    let now = c.state.last_tick;
+    // A US-only decision is rejected for Russia and available for the United States.
+    let wrong = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "use_decision",
+        &json!({ "tag": "RUS", "decision": "decision.2000.usa_missile_defence" }),
+        now,
+    )
+    .unwrap_err();
+    assert_eq!(wrong.code, "decision.unavailable");
+    let right = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "use_decision",
+        &json!({ "tag": "USA", "decision": "decision.2000.usa_missile_defence" }),
+        now,
+    );
+    assert!(right.is_ok(), "US decision usable by USA");
+    // The historical event catalogue carries the country-specific 2000 windows.
+    let us_ev = &c.defs.events["event.2000.usa_election_campaign"];
+    assert_eq!(us_ev.trigger.countries, vec!["USA".to_string()]);
+    assert_eq!(us_ev.trigger.date_from, "2000-09-01");
+    let chn_ev = &c.defs.events["event.2000.chn_wto_push"];
+    assert_eq!(chn_ev.trigger.countries, vec!["CHN".to_string()]);
+}
+
 /// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and
 /// date track deterministically.
 #[test]
