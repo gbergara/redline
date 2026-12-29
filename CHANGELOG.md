@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.24.1](https://github.com/gbergara/redline/compare/v1.24.0...v1.24.1) (2026-12-29)
+
+### Fixes
+
+* **ui:** define the administrator trait so deputy dossiers open ([269304d](https://github.com/gbergara/redline/commit/269304d25c732a3aaf2f02d56a205b0b6a704fdf))
+
 ## [1.24.0](https://github.com/gbergara/redline/compare/v1.23.0...v1.24.0) (2026-12-29)
 
 ### Features
