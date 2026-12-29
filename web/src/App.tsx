@@ -16,8 +16,6 @@ import { Icon, type IconName } from './ui/icons';
 import type { SaveRunner } from './ui/SavesPanel';
 import { CampaignStore } from './campaign/store';
 import { CampaignProvider } from './campaign/CampaignContext';
-import { GovernmentPanel } from './ui/GovernmentPanel';
-import { DiplomacyInspector } from './ui/DiplomacyInspector';
 import { MilitaryPanel } from './ui/MilitaryPanel';
 import { GuidancePanel } from './ui/GuidancePanel';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
@@ -81,6 +79,8 @@ const CrisisDeskModal = lazy(() => import('./ui/CrisisDeskModal').then((m) => ({
 const SoundSettings = lazy(() => import('./ui/SoundSettings').then((m) => ({ default: m.SoundSettings })));
 const EventCenter = lazy(() => import('./ui/EventCenter').then((m) => ({ default: m.EventCenter })));
 const CommandBar = lazy(() => import('./ui/CommandBar').then((m) => ({ default: m.CommandBar })));
+const GovernmentPanel = lazy(() => import('./ui/GovernmentPanel').then((m) => ({ default: m.GovernmentPanel })));
+const DiplomacyInspector = lazy(() => import('./ui/DiplomacyInspector').then((m) => ({ default: m.DiplomacyInspector })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
