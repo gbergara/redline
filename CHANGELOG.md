@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.30.0](https://github.com/gbergara/redline/compare/v1.29.0...v1.30.0) (2026-12-29)
+
+### Features
+
+* **paths:** add national focus-like paths and flag-gated dispatches ([a3065c7](https://github.com/gbergara/redline/commit/a3065c73ca470684cba542d12503b8d16c9a1e03))
+
 ## [1.29.0](https://github.com/gbergara/redline/compare/v1.28.0...v1.29.0) (2026-12-29)
 
 ### Features
