@@ -6,55 +6,63 @@ techs:
   - id: tech.fighter_3gen
     name_key: tech.fighter_3gen
     summary_key: tech.fighter_3gen.summary
+    year: 2000
     days: 18
     prerequisites: []
     effects:
-      unlocks: [designer.rus.sukhoi]
+      unlocks: [designer.rus.sukhoi, unit.fighter_squadron]
   - id: tech.fighter_4gen
     name_key: tech.fighter_4gen
     summary_key: tech.fighter_4gen.summary
+    year: 2000
     days: 30
     prerequisites: [tech.fighter_3gen]
     effects:
-      unlocks: [designer.usa.lockheed, module.fighter.engine.f100_pw229, module.fighter.radar.aesa_early]
+      unlocks: [designer.usa.lockheed, module.fighter.engine.f100_pw229, module.fighter.radar.aesa_early, equipment.eurofighter_typhoon, equipment.rafale, equipment.f2]
   - id: tech.heli_attack
     name_key: tech.heli_attack
     summary_key: tech.heli_attack.summary
+    year: 2000
     days: 24
     prerequisites: []
     effects:
-      unlocks: [designer.rus.mil]
+      unlocks: [designer.rus.mil, unit.helicopter_squadron]
   - id: tech.heli_modern
     name_key: tech.heli_modern
     summary_key: tech.heli_modern.summary
+    year: 2000
     days: 36
     prerequisites: [tech.heli_attack]
     effects:
-      unlocks: [designer.usa.boeing_heli, module.heli.weapons.hellfire_ii, module.heli.sensors.longbow]
+      unlocks: [designer.usa.boeing_heli, module.heli.weapons.hellfire_ii, module.heli.sensors.longbow, equipment.tiger]
   - id: tech.armor_3gen
     name_key: tech.armor_3gen
     summary_key: tech.armor_3gen.summary
+    year: 2000
     days: 28
     prerequisites: []
     effects:
-      unlocks: [designer.rus.uvz, designer.usa.gdls]
+      unlocks: [designer.rus.uvz, designer.usa.gdls, equipment.arjun, equipment.type99, equipment.t155_firtina, equipment.akash]
   - id: tech.armor_era
     name_key: tech.armor_era
     summary_key: tech.armor_era.summary
+    year: 2000
     days: 34
     prerequisites: [tech.armor_3gen]
     effects:
-      unlocks: [module.armor.protection.tusk, module.armor.sensors.hunter_killer]
+      unlocks: [module.armor.protection.tusk, module.armor.sensors.hunter_killer, equipment.bhim]
   - id: tech.naval_3gen
     name_key: tech.naval_3gen
     summary_key: tech.naval_3gen.summary
+    year: 2000
     days: 24
     prerequisites: []
     effects:
-      unlocks: [designer.rus.severnaya]
+      unlocks: [designer.rus.severnaya, unit.naval_group]
   - id: tech.naval_stealth
     name_key: tech.naval_stealth
     summary_key: tech.naval_stealth.summary
+    year: 2000
     days: 40
     prerequisites: [tech.naval_3gen]
     effects:

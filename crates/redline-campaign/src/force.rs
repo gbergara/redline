@@ -535,8 +535,19 @@ pub fn create_template(
 ) -> Result<String, CmdError> {
     let mut errors = validate_template(defs, &components, &policy);
     if let Some(t) = by_tag {
-        if !state.ledger.contains_key(t) {
-            errors.push(CmdError::new("country.unknown", t));
+        match state.ledger.get(t) {
+            None => errors.push(CmdError::new("country.unknown", t)),
+            Some(ledger) => {
+                for comp in &components {
+                    if let Some(ut) = defs.unit_types.get(&comp.r#type) {
+                        if let Some(tech) = &ut.requires_tech {
+                            if !ledger.techs.iter().any(|x| x == tech) {
+                                errors.push(CmdError::new("template.tech_locked", tech));
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     if let Some(e) = errors.into_iter().next() {
@@ -871,6 +882,16 @@ pub fn assign_equipment(
         .ok_or_else(|| CmdError::new("equipment.unknown", model_id))?;
     if qty <= 0 {
         return Err(CmdError::new("equipment.bad_quantity", ""));
+    }
+    if let Some(tech) = &model.requires_tech {
+        if !state
+            .ledger
+            .get(tag)
+            .map(|l| l.techs.iter().any(|t| t == tech))
+            .unwrap_or(false)
+        {
+            return Err(CmdError::new("equipment.tech_locked", tech));
+        }
     }
     let ledger = ledger_mut(state, tag)?;
     let have = ledger.stockpile.get(model_id).copied().unwrap_or(0);

@@ -144,7 +144,7 @@ export interface MapForcesView {
 export interface CampaignCatalog {
   equipment: Record<string, EquipmentView>;
   categories: Record<string, { id: string; nameKey: string; branch: string }>;
-  techs: Array<{ id: string; nameKey: string; summaryKey: string; days: number; prerequisites: string[]; unlocks: string[] }>;
+  techs: Array<{ id: string; nameKey: string; summaryKey: string; year: number; days: number; prerequisites: string[]; unlocks: string[] }>;
   designerCategories: Array<{ category: string; categoryNameKey: string; slots: string[]; modules: ModuleView[] }>;
   designers: Array<DesignerView>;
   unitTypes: Record<string, UnitTypeView>;
@@ -154,11 +154,11 @@ export interface CampaignCatalog {
   agencies: Array<{ id: string; nameKey: string; country: string }>;
   decisions: Array<{ id: string; nameKey: string; descriptionKey: string; countries?: string[]; availableFrom: string; costCents: number; cooldownDays: number }>;
   events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
-  countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; regions?: Array<{ nameKey: string; typeKey: string; population: number; gdpShareBps: number; industry: string[]; energy: string[]; resources: string[]; agriculture: string[]; ports: number; airports: number; railKm: number; supplyHubs: number; armyBases: number; airBases: number; navalBases: number }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
+  countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; researchSlots?: number; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; regions?: Array<{ nameKey: string; typeKey: string; population: number; gdpShareBps: number; industry: string[]; energy: string[]; resources: string[]; agriculture: string[]; ports: number; airports: number; railKm: number; supplyHubs: number; armyBases: number; airBases: number; navalBases: number }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
 }
 
 export interface EquipmentView {
-  id: string; nameKey: string; category: string; origin: string; introduced: string;
+  id: string; nameKey: string; category: string; origin: string; introduced: string; requiresTech?: string | null;
   costCents: number; buildDays: number; upkeepCentsPerDay: number; fuelLitresPerDay: number; crew: number;
   stats: Record<string, number>; source: { ref: string; status: string };
   /** Derived design-revision equipment model (`design:<id>`); dynamic entries are registered at runtime. */
@@ -179,7 +179,7 @@ export interface DesignerView {
 }
 
 export interface UnitTypeView {
-  id: string; nameKey: string; branch: string; personnel: number;
+  id: string; nameKey: string; branch: string; requiresTech?: string | null; personnel: number;
   equipment: Array<{ category: string; count: number }>;
   fuelLitresPerDay: number; supplyTonsPerDay: number; trainingDays: number; baseCostCents: number;
   mobility: { speedKmh: number; mode: string };
@@ -263,7 +263,7 @@ export interface CountrySystemsView {
   stockpile: Record<string, number>; techs: string[]; designers: string[]; agencyId: string | null;
   embargoes: string[]; flags: string[];
   modifiers: Array<{ key: string; value: number; untilTick: number }>;
-  research: { current: string | null; progress: Record<string, number> };
+  research: { current: string | null; progress: Record<string, number>; slots: string[]; capacity: number; fundingLevel: number; fundingCostCents: number; speedBps: number; forecastDays: Record<string, number> };
   formations: FormationView[];
   designs: DesignView[];
   lines: LineView[];

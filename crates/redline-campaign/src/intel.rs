@@ -69,11 +69,94 @@ impl WorldFacts {
 // Research
 // ---------------------------------------------------------------------------------------------
 
+/// Daily budget cost of boosted research funding (level 2): 50,000,000 cents = $500,000.
+pub const RESEARCH_BOOST_COST_CENTS: i64 = 50_000_000;
+pub const RESEARCH_SPEED_BASE_BPS: i64 = 10_000;
+pub const RESEARCH_LOW_FUNDING_BPS: i64 = -2_500;
+pub const RESEARCH_BOOST_FUNDING_BPS: i64 = 2_500;
+pub const RESEARCH_MINISTER_BPS: i64 = 1_000;
+pub const RESEARCH_INTELLECT_BPS: i64 = 500;
+
+/// Sync legacy `current` and ensure old saves have a slot list.
+fn ensure_research(ledger: &mut crate::state::CountryLedger) {
+    if ledger.research.slots.is_empty() {
+        if let Some(current) = ledger.research.current.clone() {
+            if !current.is_empty() {
+                ledger.research.slots.push(current);
+            }
+        }
+    }
+    ledger.research.current = ledger.research.slots.first().cloned();
+}
+
+fn research_slot_capacity(defs: &Definitions, tag: &str) -> usize {
+    defs.countries
+        .get(tag)
+        .map(|c| c.research_slots.clamp(1, 3) as usize)
+        .unwrap_or(1)
+}
+
+/// Current campaign year from the manifest start date and tick.
+pub fn campaign_year(defs: &Definitions, tick: i64) -> i64 {
+    let date = date_at(defs, tick);
+    date[0..4].parse().unwrap_or(2000)
+}
+
+/// Daily research speed in basis points (10,000 = 100%):
+/// base 100% + research_pct modifiers (events/decisions) + finance technocrat (+10%) +
+/// foreign intellect (+5%) + funding level (-25% / 0 / +25% while the daily cost is affordable).
+pub fn research_speed_bps(state: &CampaignState, defs: &Definitions, tag: &str, tick: i64) -> i64 {
+    let Some(ledger) = state.ledger.get(tag) else {
+        return RESEARCH_SPEED_BASE_BPS;
+    };
+    let mut speed = RESEARCH_SPEED_BASE_BPS;
+    speed = speed.saturating_add(
+        crate::events::modifier_total(state, tag, "research_pct", tick).saturating_mul(100),
+    );
+    if crate::appointments::has_trait(defs, state, tag, "finance", "technocrat") {
+        speed = speed.saturating_add(RESEARCH_MINISTER_BPS);
+    }
+    if crate::appointments::has_trait(defs, state, tag, "foreign", "intellect") {
+        speed = speed.saturating_add(RESEARCH_INTELLECT_BPS);
+    }
+    match ledger.research.funding_level {
+        0 => speed = speed.saturating_add(RESEARCH_LOW_FUNDING_BPS),
+        2 if ledger.budget_cents >= RESEARCH_BOOST_COST_CENTS => {
+            speed = speed.saturating_add(RESEARCH_BOOST_FUNDING_BPS)
+        }
+        _ => {}
+    }
+    speed.clamp(2_500, 20_000)
+}
+
+pub fn set_research_funding(
+    state: &mut CampaignState,
+    _defs: &Definitions,
+    tag: &str,
+    level: i64,
+) -> Result<serde_json::Value, CmdError> {
+    if !(0..=2).contains(&level) {
+        return Err(CmdError::new("research.bad_funding_level", tag));
+    }
+    let Some(ledger) = state.ledger.get_mut(tag) else {
+        return Err(CmdError::new("country.unknown", tag));
+    };
+    ledger.research.funding_level = level;
+    state.push_log(
+        state.last_tick,
+        Some(tag),
+        "research.funding",
+        &[("level", level.to_string())],
+    );
+    Ok(serde_json::json!({ "ok": true, "fundingLevel": level }))
+}
+
 pub fn start_research(
     state: &mut CampaignState,
     defs: &Definitions,
     tag: &str,
     tech_id: &str,
+    tick: i64,
 ) -> Result<(), CmdError> {
     let Some(tech) = defs.techs.get(tech_id) else {
         return Err(CmdError::new("research.unknown_tech", tech_id));
@@ -84,20 +167,37 @@ pub fn start_research(
     if ledger.techs.iter().any(|t| t == tech_id) {
         return Err(CmdError::new("research.already_completed", tech_id));
     }
+    if tech.year > campaign_year(defs, tick) {
+        return Err(CmdError::new("research.year_locked", tech_id));
+    }
     for p in &tech.prerequisites {
         if !ledger.techs.iter().any(|t| t == p) {
             return Err(CmdError::new("research.prerequisite_missing", p));
         }
     }
+    let cap = research_slot_capacity(defs, tag);
     let ledger = state.ledger.get_mut(tag).expect("checked");
-    ledger.research.current = Some(tech_id.to_string());
+    ensure_research(ledger);
+    if ledger.research.slots.iter().any(|t| t == tech_id) {
+        return Err(CmdError::new("research.already_active", tech_id));
+    }
+    if ledger.research.slots.len() >= cap {
+        return Err(CmdError::new("research.slots_full", tech_id));
+    }
+    ledger.research.slots.push(tech_id.to_string());
     ledger
         .research
         .progress
         .entry(tech_id.to_string())
         .or_insert(0);
+    ledger
+        .research
+        .credit_bps
+        .entry(tech_id.to_string())
+        .or_insert(0);
+    ledger.research.current = ledger.research.slots.first().cloned();
     state.push_log(
-        state.last_tick,
+        tick,
         Some(tag),
         "research.started",
         &[("tech", tech_id.to_string())],
@@ -125,6 +225,7 @@ pub fn research_progress(
     Ok(())
 }
 
+/// Apply `research_progress` effects (events/decisions) to the first active project.
 pub fn add_research_progress(
     state: &mut CampaignState,
     defs: &Definitions,
@@ -134,7 +235,8 @@ pub fn add_research_progress(
     let Some(ledger) = state.ledger.get_mut(tag) else {
         return;
     };
-    let Some(current) = ledger.research.current.clone() else {
+    ensure_research(ledger);
+    let Some(current) = ledger.research.slots.first().cloned() else {
         return;
     };
     let Some(tech) = defs.techs.get(&current) else {
@@ -143,37 +245,64 @@ pub fn add_research_progress(
     let entry = ledger.research.progress.entry(current.clone()).or_insert(0);
     *entry += bonus_days.max(0);
     if *entry >= tech.days {
-        finish_research(ledger, tech.id.clone());
+        finish_research(ledger, &current);
     }
 }
 
-fn finish_research(ledger: &mut crate::state::CountryLedger, tech_id: String) {
-    if !ledger.techs.iter().any(|t| t == &tech_id) {
-        ledger.techs.push(tech_id.clone());
+fn finish_research(ledger: &mut crate::state::CountryLedger, tech_id: &str) {
+    if !ledger.techs.iter().any(|t| t == tech_id) {
+        ledger.techs.push(tech_id.to_string());
     }
-    if ledger.research.current.as_deref() == Some(tech_id.as_str()) {
-        ledger.research.current = None;
-    }
+    ledger.research.slots.retain(|t| t != tech_id);
+    ledger.research.credit_bps.remove(tech_id);
+    ledger.research.current = ledger.research.slots.first().cloned();
 }
 
-/// Advance one day of research for every country (sorted by tag).
-pub fn step_research(state: &mut CampaignState, defs: &Definitions) {
+/// Advance one day of research in every active slot for every country (sorted by tag).
+pub fn step_research(state: &mut CampaignState, defs: &Definitions, tick: i64) {
     let tags: Vec<String> = state.ledger.keys().cloned().collect();
     for tag in tags {
+        let speed = research_speed_bps(state, defs, &tag, tick);
+        let pay_boost = state
+            .ledger
+            .get(&tag)
+            .map(|l| l.research.funding_level == 2 && l.budget_cents >= RESEARCH_BOOST_COST_CENTS)
+            .unwrap_or(false);
         let Some(ledger) = state.ledger.get_mut(&tag) else {
             continue;
         };
-        let Some(current) = ledger.research.current.clone() else {
-            continue;
-        };
-        let Some(tech) = defs.techs.get(&current) else {
-            continue;
-        };
-        let entry = ledger.research.progress.entry(current.clone()).or_insert(0);
-        *entry += 1;
-        if *entry >= tech.days {
-            finish_research(ledger, current);
+        if pay_boost {
+            ledger.budget_cents = ledger
+                .budget_cents
+                .saturating_sub(RESEARCH_BOOST_COST_CENTS);
         }
+        ensure_research(ledger);
+        let slots = ledger.research.slots.clone();
+        let mut completed: Vec<String> = Vec::new();
+        for tech_id in slots {
+            let Some(tech) = defs.techs.get(&tech_id) else {
+                completed.push(tech_id);
+                continue;
+            };
+            let credit = ledger
+                .research
+                .credit_bps
+                .entry(tech_id.clone())
+                .or_insert(0);
+            *credit = credit.saturating_add(speed);
+            let progress = ledger.research.progress.entry(tech_id.clone()).or_insert(0);
+            while *credit >= 10_000 && *progress < tech.days {
+                *credit -= 10_000;
+                *progress += 1;
+            }
+            if *progress >= tech.days {
+                completed.push(tech_id);
+            }
+        }
+        for tech_id in completed {
+            finish_research(ledger, &tech_id);
+        }
+        ledger.research.current = ledger.research.slots.first().cloned();
     }
 }
 

@@ -116,12 +116,16 @@ pub fn dispatch_value_with_facts(
     match op {
         "set_research" => {
             let tag = arg_s(args, "tag")?;
-            intel::start_research(state, defs, tag, arg_s(args, "tech")?)?;
+            intel::start_research(state, defs, tag, arg_s(args, "tech")?, tick)?;
             Ok(json!({ "ok": true }))
         }
         "hold_rally" => {
             let tag = arg_s(args, "tag")?;
             crate::politics::hold_rally(state, defs, tag, tick)
+        }
+        "set_research_funding" => {
+            let tag = arg_s(args, "tag")?;
+            intel::set_research_funding(state, defs, tag, arg_i(args, "level")?)
         }
         "create_template" => {
             let by = opt_s(args, "byTag");
@@ -447,7 +451,7 @@ pub fn step_day(
         ledger.budget_cents = ledger.budget_cents.saturating_add(ledger.income_per_day);
     }
     prune_modifiers(state, tick);
-    intel::step_research(state, defs);
+    intel::step_research(state, defs, tick);
     design::step_production(state, defs, tick);
     market::step_market(state, tick);
     force::step_formations(state, tick, facts);

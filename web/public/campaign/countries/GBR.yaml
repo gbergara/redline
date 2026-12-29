@@ -6,6 +6,7 @@ id: country.gbr
 tag: GBR
 name_key: country.GBR
 start_date: "2000-01-01"
+research_slots: 3
 data_status:
   borders: verified
   population: verified

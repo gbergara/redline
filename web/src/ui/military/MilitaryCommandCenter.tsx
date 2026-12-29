@@ -513,9 +513,12 @@ function DoctrineSection({ env }: { env: MilEnv }) {
   const { t } = useI18n();
   const country = env.projection.countries.find((c) => c.tag === env.tag);
   const research = env.view.research.current;
+  const slots = env.view.research.slots ?? (research ? [research] : []);
+  const capacity = env.view.research.capacity ?? 1;
+  const currentYear = Number.parseInt((env.camp?.today ?? '2000-01-01').slice(0, 4), 10) || 2000;
   const techs = env.cat.techs.slice().sort((a, b) => a.days - b.days || a.id.localeCompare(b.id));
   const done = new Set(env.view.techs);
-  const available = techs.filter((t) => !done.has(t.id) && t.prerequisites.every((p) => done.has(p)));
+  const available = techs.filter((t) => !done.has(t.id) && t.year <= currentYear && t.prerequisites.every((p) => done.has(p)));
   const start = async (id: string) => { await env.store.systemCommand('set_research', { tag: env.tag, tech: id }); };
   return (
     <div className="mil-doctrine" data-testid="mil-section-doctrine">
@@ -524,15 +527,22 @@ function DoctrineSection({ env }: { env: MilEnv }) {
       </MilSectionTitle>
       <div className="mil-doctrine-layout">
         <section className="mil-panel-block">
-          <div className="mil-panel-head-row"><h3>{t('mil.doctrine.current')}</h3><span className="muted small">{env.view.techs.length}/{env.cat.techs.length}</span></div>
-          {research ? (
-            (() => { const def = env.cat.techs.find((x) => x.id === research); if (!def) return null; const p = env.view.research.progress[research] ?? 0; return (
-              <div className="mil-research-current" data-testid="mil-doctrine-active">
-                <div className="row-between"><strong>{t(def.nameKey)}</strong><span className="mono small">{p} / {def.days} {t('research.days')}</span></div>
-                <StatBar value={(p / Math.max(1, def.days)) * 100} />
-                <p className="muted small">{t(def.summaryKey)}</p>
-              </div>
-            ); })()
+          <div className="mil-panel-head-row"><h3>{t('mil.doctrine.current')}</h3><span className="muted small">{env.view.techs.length}/{env.cat.techs.length} · {t('research.slotsLabel', { used: slots.length, capacity })}</span></div>
+          {slots.length > 0 ? (
+            <div data-testid="mil-doctrine-active">
+              {slots.map((rid) => {
+                const def = env.cat.techs.find((x) => x.id === rid);
+                if (!def) return null;
+                const p = env.view.research.progress[rid] ?? 0;
+                return (
+                  <div key={rid} className="mil-research-current" data-testid={`mil-doctrine-slot-${rid}`}>
+                    <div className="row-between"><strong>{t(def.nameKey)}</strong><span className="mono small">{p} / {def.days} {t('research.days')}</span></div>
+                    <StatBar value={(p / Math.max(1, def.days)) * 100} />
+                    <p className="muted small">{t(def.summaryKey)}</p>
+                  </div>
+                );
+              })}
+            </div>
           ) : <p className="muted small">{t('research.none')}</p>}
           <div className="mil-panel-head-row"><h3>{t('mil.doctrine.available')}</h3><span className="badge partial">{available.length}</span></div>
           <div className="mil-tech-list">
@@ -540,7 +550,7 @@ function DoctrineSection({ env }: { env: MilEnv }) {
               <div key={tech.id} className="mil-tech-card" data-testid={`mil-tech-${tech.id}`}>
                 <div className="mil-tech-icon"><BranchEmblem branch="air" size={32} /></div>
                 <div className="mil-tech-copy"><strong>{t(tech.nameKey)}</strong><span className="muted small">{t(tech.summaryKey)}</span><span className="mono muted small">{tech.days} {t('research.days')} · {t('mil.doctrine.unlocks')}: {tech.unlocks.length}</span></div>
-                <button type="button" className="btn small primary" disabled={research === tech.id} onClick={() => void start(tech.id)}>{research === tech.id ? t('research.active') : t('research.start')}</button>
+                <button type="button" className="btn small primary" disabled={slots.includes(tech.id) || slots.length >= capacity} onClick={() => void start(tech.id)}>{slots.includes(tech.id) ? t('research.active') : slots.length >= capacity ? t('research.slotsFull') : t('research.start')}</button>
               </div>
             ))}
             {available.length === 0 && <p className="muted small">{t('mil.doctrine.allResearched')}</p>}

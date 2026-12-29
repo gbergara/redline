@@ -6,6 +6,7 @@ id: country.bra
 tag: BRA
 name_key: country.BRA
 start_date: "2000-01-01"
+research_slots: 1
 data_status:
   borders: verified
   population: verified

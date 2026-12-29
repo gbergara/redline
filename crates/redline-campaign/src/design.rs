@@ -115,6 +115,13 @@ pub fn validate_design(
     if platform.designer_id != designer.id {
         errors.push(CmdError::new("platform.not_owned", &platform.id));
     }
+    if let Some(base) = defs.models.get(&platform.base_model) {
+        if let Some(t) = &base.requires_tech {
+            if !ledger.techs.contains(t) {
+                errors.push(CmdError::new("equipment.tech_locked", t));
+            }
+        }
+    }
     let today = date_at(defs, tick);
     let mut weight = 0i64;
     for (slot, mid) in modules {
@@ -914,6 +921,7 @@ pub fn resolve_equipment(
         category: d.category.clone(),
         origin: d.tag.clone(),
         introduced: base.introduced.clone(),
+        requires_tech: None,
         cost_cents: d.stats.cost_cents,
         build_days: d.stats.build_days,
         upkeep_cents_per_day: d.stats.upkeep_cents_per_day,

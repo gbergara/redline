@@ -14,7 +14,7 @@ import { useSystems } from './useSystems';
 import { HelpButton } from './HelpButton';
 
 export function ForcePanel() {
-  const { t, money, num } = useI18n();
+  const { t, money, num, pct } = useI18n();
   const { store } = useCampaign();
   const ui = useUi();
   const { camp, view, tag } = useSystems();
@@ -28,9 +28,12 @@ export function ForcePanel() {
   const cat = camp.catalog!;
   const templates = Object.values(camp.templates ?? {}).filter((x) => !x.tags.includes('fixture')).sort((a, b) => a.id.localeCompare(b.id));
   const unitTypes = Object.values(cat.unitTypes).filter((u) => !u.tags.includes('fixture')).sort((a, b) => a.id.localeCompare(b.id));
-  const research = view.research.current;
-  const techDef = research ? cat.techs.find((x) => x.id === research) : undefined;
-  const availableTechs = cat.techs.filter((x) => !view.techs.includes(x.id) && x.prerequisites.every((p) => view.techs.includes(p)));
+  const research = view.research;
+  const activeSlots = research.slots ?? (research.current ? [research.current] : []);
+  const slotsFull = activeSlots.length >= research.capacity;
+  const currentYear = Number.parseInt((camp.today ?? '2000-01-01').slice(0, 4), 10) || 2000;
+  const availableTechs = cat.techs.filter((x) => !view.techs.includes(x.id) && x.prerequisites.every((p) => view.techs.includes(p)) && x.year <= currentYear);
+  const fundingLabels: Record<number, string> = { 0: 'research.funding.0', 1: 'research.funding.1', 2: 'research.funding.2' };
   const run = async (op: string, args: Record<string, unknown>) => store.systemCommand(op, args);
   const startEdit = (tpl: TemplateView | 'new') => {
     if (tpl === 'new') {
@@ -78,32 +81,61 @@ export function ForcePanel() {
       </section>
 
       <section className="panel" data-testid="research-section">
-        <div className="panel-head"><h2>{t('research.title')}</h2><span className="muted small">{t('research.completedCount', { count: view.techs.length, total: cat.techs.length })}</span></div>
-        {research && techDef ? (
+        <div className="panel-head">
+          <h2>{t('research.title')}</h2>
+          <span className="muted small">{t('research.completedCount', { count: view.techs.length, total: cat.techs.length })}</span>
+          <span className="muted small" data-testid="research-slots">{t('research.slotsLabel', { used: activeSlots.length, capacity: research.capacity })}</span>
+          <span className="muted small" data-testid="research-speed">{t('research.speedLabel', { value: pct(research.speedBps) })}</span>
+        </div>
+        <div className="segmented" data-testid="research-funding">
+          {[0, 1, 2].map((level) => (
+            <button key={level} type="button" className={`chip ${research.fundingLevel === level ? 'active' : ''}`} aria-pressed={research.fundingLevel === level}
+              data-testid={`research-funding-${level}`} onClick={() => void run('set_research_funding', { tag, level })}>
+              {t(fundingLabels[level])}
+            </button>
+          ))}
+          {research.fundingLevel === 2 && <span className="muted small">{t('research.boostCost', { cost: money(research.fundingCostCents, true) })}</span>}
+        </div>
+        {activeSlots.length > 0 ? (
           <div className="research-current" data-testid="research-current">
-            <div className="row-between">
-              <strong>{t(techDef.nameKey)}</strong>
-              <span className="mono small">{view.research.progress[research] ?? 0} / {techDef.days} {t('research.days')}</span>
-            </div>
-            <div className="bar-track"><i style={{ width: `${Math.min(100, Math.round(((view.research.progress[research] ?? 0) / Math.max(1, techDef.days)) * 100))}%` }} /></div>
-            <span className="muted small">{t(techDef.summaryKey)}</span>
+            {activeSlots.map((rid) => {
+              const def = cat.techs.find((x) => x.id === rid);
+              if (!def) return null;
+              const progress = research.progress[rid] ?? 0;
+              const forecast = research.forecastDays?.[rid];
+              return (
+                <div key={rid} className="research-slot" data-testid={`research-slot-${rid}`}>
+                  <div className="row-between">
+                    <strong>{t(def.nameKey)}</strong>
+                    <span className="mono small">{progress} / {def.days} {t('research.days')}</span>
+                  </div>
+                  <div className="bar-track"><i style={{ width: `${Math.min(100, Math.round((progress / Math.max(1, def.days)) * 100))}%` }} /></div>
+                  <span className="muted small">{t(def.summaryKey)}{forecast !== undefined ? ` · ${t('research.forecast', { days: forecast })}` : ''}</span>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <p className="muted small" data-testid="research-none">{t('research.none')}</p>
         )}
         <div className="sys-list">
-          {availableTechs.map((tech) => (
-            <div key={tech.id} className="sys-row">
-              <div className="sys-row-main">
-                <strong>{t(tech.nameKey)}</strong>
-                <span className="muted small">{t(tech.summaryKey)} · {t('research.daysCount', { days: tech.days })}</span>
+          {availableTechs.map((tech) => {
+            const active = activeSlots.includes(tech.id);
+            const disabled = active || slotsFull;
+            return (
+              <div key={tech.id} className="sys-row">
+                <div className="sys-row-main">
+                  <strong>{t(tech.nameKey)}</strong>
+                  <span className="muted small">{t(tech.summaryKey)} · {t('research.daysCount', { days: tech.days })}</span>
+                </div>
+                <button type="button" className="btn small" data-testid={`research-start-${tech.id}`} disabled={disabled}
+                  title={slotsFull && !active ? t('research.slotsFull') : undefined}
+                  onClick={() => void run('set_research', { tag, tech: tech.id })}>
+                  {active ? t('research.active') : slotsFull ? t('research.slotsFull') : t('research.start')}
+                </button>
               </div>
-              <button type="button" className="btn small" data-testid={`research-start-${tech.id}`} disabled={research === tech.id}
-                onClick={() => void run('set_research', { tag, tech: tech.id })}>
-                {research === tech.id ? t('research.active') : t('research.start')}
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

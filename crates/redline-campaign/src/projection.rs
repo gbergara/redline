@@ -16,7 +16,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
     for m in defs.models.values() {
         equipment.insert(m.id.clone(), json!({
             "id": m.id, "nameKey": m.name_key, "category": m.category, "origin": m.origin,
-            "introduced": m.introduced, "costCents": m.cost_cents, "buildDays": m.build_days,
+            "introduced": m.introduced, "requiresTech": m.requires_tech, "costCents": m.cost_cents, "buildDays": m.build_days,
             "upkeepCentsPerDay": m.upkeep_cents_per_day, "fuelLitresPerDay": m.fuel_litres_per_day,
             "crew": m.crew, "stats": m.stats, "source": { "ref": m.source.r#ref, "status": m.source.status },
         }));
@@ -33,7 +33,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
         .values()
         .map(|t| {
             json!({
-                "id": t.id, "nameKey": t.name_key, "summaryKey": t.summary_key, "days": t.days,
+                "id": t.id, "nameKey": t.name_key, "summaryKey": t.summary_key, "year": t.year, "days": t.days,
                 "prerequisites": t.prerequisites, "unlocks": t.effects.unlocks,
             })
         })
@@ -74,7 +74,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
     let mut unit_types = Map::new();
     for u in defs.unit_types.values() {
         unit_types.insert(u.id.clone(), json!({
-            "id": u.id, "nameKey": u.name_key, "branch": u.branch, "personnel": u.personnel,
+            "id": u.id, "nameKey": u.name_key, "branch": u.branch, "requiresTech": u.requires_tech, "personnel": u.personnel,
             "equipment": u.equipment.iter().map(|e| json!({ "category": e.category, "count": e.count })).collect::<Vec<_>>(),
             "fuelLitresPerDay": u.fuel_litres_per_day, "supplyTonsPerDay": u.supply_tons_per_day,
             "trainingDays": u.training_days, "baseCostCents": u.base_cost_cents,
@@ -115,7 +115,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
         .values()
         .map(|c| {
             json!({
-                "tag": c.tag, "nameKey": c.name_key, "startDate": c.start_date,
+                "tag": c.tag, "nameKey": c.name_key, "startDate": c.start_date, "researchSlots": c.research_slots,
                 "start": { "population": c.start.population, "gdpMusd": c.start.gdp_musd },
                 "government": { "leader": c.government.leader, "partyKey": c.government.party_key, "ideologyKey": c.government.ideology_key, "termEnd": c.government.term_end },
                 "indicators": c.indicators,
@@ -256,7 +256,24 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             "stockpile": ledger.stockpile, "techs": ledger.techs, "designers": ledger.designers,
             "agencyId": ledger.agency_id, "embargoes": ledger.embargoes, "flags": ledger.flags,
             "modifiers": ledger.modifiers.iter().map(|m| json!({ "key": m.key, "value": m.value, "untilTick": m.until_tick })).collect::<Vec<_>>(),
-            "research": { "current": ledger.research.current, "progress": ledger.research.progress },
+            "research": {
+                "current": ledger.research.current,
+                "progress": ledger.research.progress,
+                "slots": ledger.research.slots,
+                "capacity": defs.countries.get(tag).map(|c| c.research_slots.clamp(1, 3)).unwrap_or(1),
+                "fundingLevel": ledger.research.funding_level,
+                "fundingCostCents": crate::intel::RESEARCH_BOOST_COST_CENTS,
+                "speedBps": crate::intel::research_speed_bps(st, defs, tag, st.last_tick),
+                "forecastDays": ledger.research.slots.iter().filter_map(|tech_id| {
+                    let tech = defs.techs.get(tech_id)?;
+                    let progress = ledger.research.progress.get(tech_id).copied().unwrap_or(0);
+                    let remaining_bps = (tech.days - progress).max(0).saturating_mul(10_000)
+                        - ledger.research.credit_bps.get(tech_id).copied().unwrap_or(0);
+                    let speed = crate::intel::research_speed_bps(st, defs, tag, st.last_tick).max(1);
+                    let days = if remaining_bps <= 0 { 0 } else { (remaining_bps + speed - 1) / speed };
+                    Some((tech_id.clone(), serde_json::json!(days)))
+                }).collect::<serde_json::Map<String, Value>>(),
+            },
             "formations": formations, "designs": designs, "lines": lines, "contracts": contracts,
             "industrial": {
                 "baseCapacity": industrial.base_capacity,

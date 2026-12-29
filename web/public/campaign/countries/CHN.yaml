@@ -6,6 +6,7 @@ id: country.chn
 tag: CHN
 name_key: country.CHN
 start_date: "2000-01-01"
+research_slots: 2
 data_status:
   borders: verified
   population: verified

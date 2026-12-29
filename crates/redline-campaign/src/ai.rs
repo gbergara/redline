@@ -10,7 +10,7 @@ use crate::design::{
 use crate::engine::dispatch_value;
 use crate::events::{decision_block_reason, eligible_events, resolve_event};
 use crate::force::{formation_readiness, pending_deliveries};
-use crate::intel::{WorldFacts, recruit_agent, start_mission, start_research};
+use crate::intel::{WorldFacts, campaign_year, recruit_agent, start_mission, start_research};
 use crate::market::{all_offers, is_embargoed, offer_committed, offer_remaining};
 use crate::state::{CampaignState, CountryLedger, apply_bps, roll_text};
 use serde_json::{Value, json};
@@ -48,7 +48,7 @@ pub fn ai_step(
         if !state.ledger.contains_key(tag) {
             continue;
         }
-        ai_research(state, defs, tag);
+        ai_research(state, defs, tag, tick);
         ai_intelligence(state, defs, tag, tick);
         ai_events(state, defs, tag, tick);
         ai_designers(state, defs, tag, tick);
@@ -61,16 +61,27 @@ pub fn ai_step(
     }
 }
 
-fn ai_research(state: &mut CampaignState, defs: &Definitions, tag: &str) {
-    let Some(ledger) = state.ledger.get(tag) else {
-        return;
-    };
-    if ledger.research.current.is_some() {
-        return;
-    }
-    for tech in defs.techs.values() {
-        // BTreeMap order = sorted tech id, deterministic.
-        if ledger.techs.iter().any(|t| t == &tech.id) {
+fn ai_research(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: i64) {
+    let capacity = defs
+        .countries
+        .get(tag)
+        .map(|c| c.research_slots.clamp(1, 3) as usize)
+        .unwrap_or(1);
+    let candidates: Vec<String> = defs.techs.keys().cloned().collect();
+    for tech_id in candidates {
+        let Some(ledger) = state.ledger.get(tag) else {
+            return;
+        };
+        if ledger.research.slots.len() >= capacity {
+            return;
+        }
+        if ledger.techs.iter().any(|t| t == &tech_id) {
+            continue;
+        }
+        let Some(tech) = defs.techs.get(&tech_id) else {
+            continue;
+        };
+        if tech.year > campaign_year(defs, tick) {
             continue;
         }
         if tech
@@ -78,8 +89,7 @@ fn ai_research(state: &mut CampaignState, defs: &Definitions, tag: &str) {
             .iter()
             .all(|p| ledger.techs.iter().any(|t| t == p))
         {
-            let _ = start_research(state, defs, tag, &tech.id);
-            return;
+            let _ = start_research(state, defs, tag, &tech_id, tick);
         }
     }
 }

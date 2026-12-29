@@ -160,6 +160,7 @@ models:
     stats: { firepower: 6, protection: 18, mobility: 52, reliability: 64 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.type99
+    requires_tech: tech.armor_3gen
     name_key: equipment.type99
     category: equipment.mbt
     origin: CHN
@@ -364,6 +365,7 @@ models:
     stats: { firepower: 64, protection: 26, mobility: 48, reliability: 68 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.arjun
+    requires_tech: tech.armor_3gen
     name_key: equipment.arjun
     category: equipment.mbt
     origin: IND
@@ -376,6 +378,7 @@ models:
     stats: { firepower: 78, protection: 74, mobility: 62, reliability: 62 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.bhim
+    requires_tech: tech.armor_era
     name_key: equipment.bhim
     category: equipment.spg
     origin: IND
@@ -400,6 +403,7 @@ models:
     stats: { firepower: 6, protection: 19, mobility: 52, reliability: 66 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.akash
+    requires_tech: tech.armor_3gen
     name_key: equipment.akash
     category: equipment.sam
     origin: IND
@@ -436,6 +440,7 @@ models:
     stats: { firepower: 70, protection: 60, mobility: 64, reliability: 66 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.t155_firtina
+    requires_tech: tech.armor_3gen
     name_key: equipment.t155_firtina
     category: equipment.spg
     origin: TUR

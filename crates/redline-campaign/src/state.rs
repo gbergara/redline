@@ -240,11 +240,27 @@ pub struct PoliticsRec {
     pub elections: Vec<ElectionRec>,
 }
 
+fn default_funding_level() -> i64 {
+    1
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ResearchRec {
+    /// Legacy/UI mirror of the first active slot (kept in sync by the research helpers).
+    #[serde(default)]
     pub current: Option<String>,
+    #[serde(default)]
     pub progress: BTreeMap<String, i64>,
+    /// Active research queue, at most the country's research slots (1–3).
+    #[serde(default)]
+    pub slots: Vec<String>,
+    /// Fractional day credit in basis points per tech (10 000 bps = one full day).
+    #[serde(default)]
+    pub credit_bps: BTreeMap<String, i64>,
+    /// Funding level: 0 low (-25% speed), 1 standard, 2 boosted (+25%, daily budget cost).
+    #[serde(default = "default_funding_level")]
+    pub funding_level: i64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -413,6 +429,9 @@ impl CampaignState {
                 research: ResearchRec {
                     current: None,
                     progress: BTreeMap::new(),
+                    slots: Vec::new(),
+                    credit_bps: BTreeMap::new(),
+                    funding_level: 1,
                 },
                 decisions_used: BTreeMap::new(),
             };

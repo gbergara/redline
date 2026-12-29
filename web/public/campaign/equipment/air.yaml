@@ -76,6 +76,7 @@ models:
     stats: { speed: 54, range: 40, detection: 40, payload: 36, maintenance: 44, lift: 14 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.eurofighter_typhoon
+    requires_tech: tech.fighter_4gen
     name_key: equipment.eurofighter_typhoon
     category: equipment.fighter
     origin: DEU
@@ -88,6 +89,7 @@ models:
     stats: { speed: 87, range: 64, detection: 68, payload: 66, maintenance: 68, lift: 0 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.tiger
+    requires_tech: tech.heli_modern
     name_key: equipment.tiger
     category: equipment.helicopter
     origin: DEU
@@ -100,6 +102,7 @@ models:
     stats: { speed: 62, range: 46, detection: 64, payload: 70, maintenance: 60, lift: 8 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.f2
+    requires_tech: tech.fighter_4gen
     name_key: equipment.f2
     category: equipment.fighter
     origin: JPN
@@ -124,6 +127,7 @@ models:
     stats: { speed: 48, range: 38, detection: 32, payload: 24, maintenance: 40, lift: 14 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
   - id: equipment.rafale
+    requires_tech: tech.fighter_4gen
     name_key: equipment.rafale
     category: equipment.fighter
     origin: FRA

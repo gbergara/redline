@@ -243,6 +243,8 @@ try {
   // ---- 4 · Templates: revise, preview, apply (surplus returns to stockpile) -------------------
   await page.click('[data-testid="left-tab-force"]');
   await page.waitForSelector('[data-testid="force-panel"]');
+  const researchUi = await page.locator('[data-testid="research-section"]').innerText();
+  check((await page.locator('[data-testid="research-funding-0"]').count()) === 1 && (await page.locator('[data-testid="research-funding-2"]').count()) === 1 && researchUi.includes('/'), '4 · research screen exposes slot capacity, speed and funding controls');
   const decisionText = await page.locator('[data-testid="decisions-section"]').innerText();
   check(decisionText.includes('Missile defence review') && !decisionText.includes('Western development programme'), '4 · national decisions list the active power’s country-specific 2000 agenda and hide other powers’ decisions');
   check(decisionText.includes('Mobilization exercise') && decisionText.includes('Research grant'), '4 · universal campaign decisions remain available alongside country-specific ones');

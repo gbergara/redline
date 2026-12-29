@@ -335,7 +335,8 @@ export function First30Days(props: { state: MirrorState; store: MirrorStore }) {
   const skip = () => { sound.play('click'); uiStore.closeWalkthrough(); };
 
   const startResearch = async () => {
-    const avail = camp?.catalog?.techs.find((x) => !view?.techs.includes(x.id) && x.prerequisites.every((p) => view?.techs.includes(p)));
+    const year = Number.parseInt((camp?.today ?? '2000-01-01').slice(0, 4), 10) || 2000;
+    const avail = camp?.catalog?.techs.find((x) => !view?.techs.includes(x.id) && x.year <= year && x.prerequisites.every((p) => view?.techs.includes(p)));
     if (avail) await command('set_research', { tag, tech: avail.id });
   };
 

@@ -270,7 +270,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Domain | Files | Entries | Status |
 |---|---|---|---|
 | Equipment models | equipment/*.yaml | 90 | estimated (abstract 0–100 stats and costs) |
-| Technology projects | research/techs.yaml | 8 | estimated / gameplay |
+| Technology projects | research/techs.yaml | 8 | estimated / gameplay · year gates, slots and explicit unlocks |
 | Designers, platforms, modules | designers/*.yaml | 19 designers · 19 platforms · 46 modules | estimated |
 | Unit types & templates | templates/*.yaml | 13 unit types · 6 templates | estimated / example |
 | Market offers | markets/offers.yaml | 8 | estimated |
@@ -301,6 +301,12 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   public 2000 term-end dates and do not reallocate engine party seats.
 - **Economy depth:** taxes, policy rate and spending envelope are interactive authoritative inputs;
   trade, employment, energy and resource flows are not yet simulated at country/state level.
+- **Research economy:** each power runs 1–3 parallel research slots (USA/DEU/JPN/GBR/FRA 3,
+  RUS/CHN/IND 2, BRA/TUR/POL/ZAF 1). Speed combines research_pct decisions/events, a
+  finance technocrat (+10%), a foreign intellect (+5%) and low/standard/boosted funding
+  (boosted costs $500k/day). Tech years gate future projects; unlocks cover designers,
+  modules, unit types and equipment models. Slots, speed, funding costs and tech years are
+  projected gameplay mechanics.
 - **Military depth:** formations, inventories, designers and readiness are modelled at formation
   level. Formation designations follow public 2000 order-of-battle records (`formations-2000.json`,
   `import-oob.mjs`, estimated confidence), and formation/reserve models prefer platforms recorded

@@ -49,6 +49,8 @@ pub struct EquipmentDef {
     #[serde(default)]
     pub introduced: String,
     #[serde(default)]
+    pub requires_tech: Option<String>,
+    #[serde(default)]
     pub cost_cents: i64,
     #[serde(default)]
     pub build_days: i64,
@@ -79,12 +81,22 @@ pub struct TechDef {
     pub name_key: String,
     #[serde(default)]
     pub summary_key: String,
+    #[serde(default = "default_tech_year")]
+    pub year: i64,
     #[serde(default)]
     pub days: i64,
     #[serde(default)]
     pub prerequisites: Vec<String>,
     #[serde(default)]
     pub effects: TechEffects,
+}
+
+fn default_tech_year() -> i64 {
+    2000
+}
+
+fn default_research_slots() -> i64 {
+    1
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -184,6 +196,8 @@ pub struct UnitTypeDef {
     pub name_key: String,
     #[serde(default)]
     pub branch: String,
+    #[serde(default)]
+    pub requires_tech: Option<String>,
     #[serde(default)]
     pub personnel: i64,
     #[serde(default)]
@@ -532,6 +546,8 @@ pub struct CountryDef {
     pub name_key: String,
     #[serde(default)]
     pub start_date: String,
+    #[serde(default = "default_research_slots")]
+    pub research_slots: i64,
     #[serde(default)]
     pub data_status: BTreeMap<String, String>,
     #[serde(default)]
@@ -912,10 +928,21 @@ impl Definitions {
                     m.id, m.source.status
                 ));
             }
+            if let Some(t) = &m.requires_tech {
+                if !self.techs.contains_key(t) {
+                    errors.push(format!(
+                        "{}: requires_tech references unknown tech {}",
+                        m.id, t
+                    ));
+                }
+            }
         }
         for t in self.techs.values() {
             if t.days < 1 || t.days > 365 {
                 errors.push(format!("{}: days must be 1..365", t.id));
+            }
+            if !(1900..=2200).contains(&t.year) {
+                errors.push(format!("{}: year must be 1900..2200", t.id));
             }
             for p in &t.prerequisites {
                 if !self.techs.contains_key(p) {
@@ -928,7 +955,11 @@ impl Definitions {
         }
         for dc in self.techs.values() {
             for u in &dc.effects.unlocks {
-                if !self.designers.contains_key(u) && !self.modules.contains_key(u) {
+                if !self.designers.contains_key(u)
+                    && !self.modules.contains_key(u)
+                    && !self.models.contains_key(u)
+                    && !self.unit_types.contains_key(u)
+                {
                     errors.push(format!(
                         "{}: effects.unlocks references unknown id {}",
                         dc.id, u
@@ -1023,6 +1054,14 @@ impl Definitions {
             }
         }
         for u in self.unit_types.values() {
+            if let Some(t) = &u.requires_tech {
+                if !self.techs.contains_key(t) {
+                    errors.push(format!(
+                        "{}: requires_tech references unknown tech {}",
+                        u.id, t
+                    ));
+                }
+            }
             if u.personnel < 0
                 || u.fuel_litres_per_day < 0
                 || u.supply_tons_per_day < 0
@@ -1225,6 +1264,9 @@ impl Definitions {
         for c in self.countries.values() {
             if c.tag.len() != 3 || !c.tag.chars().all(|ch| ch.is_ascii_uppercase()) {
                 errors.push(format!("{}: tag must be three uppercase letters", c.id));
+            }
+            if !(1..=3).contains(&c.research_slots) {
+                errors.push(format!("{}: research_slots must be 1..3", c.id));
             }
             if c.start.population < 0
                 || c.start.gdp_musd < 0

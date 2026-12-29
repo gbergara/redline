@@ -187,6 +187,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     if (!requireRef(m.entry, owner, 'category', m.category, 'equipment_category')) continue;
     if (CATEGORY_STATS[m.category] && !isNum(m.cost_cents)) {}
     if (!isValidDate(m.introduced)) report(m.entry, `${owner}: introduced "${m.introduced}" is not a valid YYYY-MM-DD date`);
+    if (m.requires_tech !== undefined) requireRef(m.entry, owner, 'requires_tech', m.requires_tech, 'tech');
     if (!isInt(m.cost_cents) || m.cost_cents < 0) report(m.entry, `${owner}: cost_cents must be a non-negative integer`);
     if (!isInt(m.build_days) || m.build_days < 1) report(m.entry, `${owner}: build_days must be a positive integer`);
     if (!isInt(m.upkeep_cents_per_day) || m.upkeep_cents_per_day < 0) report(m.entry, `${owner}: upkeep_cents_per_day must be a non-negative integer`);
@@ -199,6 +200,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   const techMap = new Map(lists.techs.map((t) => [t.id, t]));
   for (const t of lists.techs) {
     if (!isInt(t.days) || t.days < 1 || t.days > 365) report(t.entry, `${t.id}: days must be an integer 1..365`);
+    if (t.year !== undefined && (!isInt(t.year) || t.year < 1900 || t.year > 2200)) report(t.entry, `${t.id}: year must be an integer 1900..2200`);
     if (!t.name_key) report(t.entry, `${t.id}: missing name_key`);
     for (const p of t.prerequisites ?? []) requireRef(t.entry, t.id, 'prerequisites', p, 'tech');
   }
@@ -269,6 +271,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   // Unit types
   for (const u of lists.unitTypes) {
     if (!BRANCHES.has(u.branch)) report(u.entry, `${u.id}: branch must be one of ${[...BRANCHES].join(', ')}`);
+    if (u.requires_tech !== undefined) requireRef(u.entry, u.id, 'requires_tech', u.requires_tech, 'tech');
     for (const k of ['personnel', 'fuel_litres_per_day', 'supply_tons_per_day', 'training_days', 'base_cost_cents']) {
       if (!isInt(u[k]) || u[k] < 0) report(u.entry, `${u.id}: ${k} must be a non-negative integer`);
     }
@@ -389,6 +392,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     seenTags.add(c.tag);
     if (!c.name_key) report(c.entry, `${c.id}: missing name_key`);
     if (c.start_date && !isValidDate(c.start_date)) report(c.entry, `${c.id}: start_date is not a valid date`);
+    if (!isInt(c.research_slots) || c.research_slots < 1 || c.research_slots > 3) report(c.entry, `${c.id}: research_slots must be an integer 1..3`);
     for (const k of ['population', 'gdp_musd', 'budget_cents', 'budget_income_cents_per_day']) {
       if (!isInt(c.start?.[k]) || c.start[k] < 0) report(c.entry, `${c.id}: start.${k} must be a non-negative integer`);
     }

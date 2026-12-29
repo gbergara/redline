@@ -3101,6 +3101,191 @@ fn approval_rallies_and_term_end_elections_are_consequential() {
     assert_eq!(politics["rallyCostCents"].as_i64(), Some(1_000_000_000));
 }
 
+/// Research economy: country slots run in parallel, speed modifiers (ministers, decisions and
+/// funding) accelerate progress, year gates block future techs, and unlocks gate templates and
+/// equipment models.
+#[test]
+fn research_economy_slots_speed_years_and_explicit_unlocks() {
+    let mut c = new_campaign(41);
+    let ai = no_ai();
+    assert_eq!(c.defs.countries["USA"].research_slots, 3);
+    assert_eq!(c.defs.countries["BRA"].research_slots, 1);
+
+    // Year gate: a 2001 tech is rejected in 2000 and accepted once its year is 2000/current.
+    c.defs.techs.get_mut("tech.armor_era").unwrap().year = 2001;
+    let early = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "USA", "tech": "tech.armor_era" }),
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(early.code, "research.year_locked");
+    c.defs.techs.get_mut("tech.armor_era").unwrap().year = 2000;
+
+    // Two projects progress in parallel in two slots.
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "USA", "tech": "tech.armor_era" }),
+        0,
+    )
+    .unwrap();
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "USA", "tech": "tech.heli_modern" }),
+        0,
+    )
+    .unwrap();
+    let p = campaign_projection(&c, None);
+    assert_eq!(
+        p["countries"]["USA"]["research"]["slots"]
+            .as_array()
+            .map(Vec::len),
+        Some(2)
+    );
+    assert_eq!(
+        p["countries"]["USA"]["research"]["capacity"].as_i64(),
+        Some(3)
+    );
+    tick_day(&mut c, 5, &ai);
+    let led = &c.state.ledger["USA"];
+    assert!(led.research.progress["tech.armor_era"] > 0);
+    assert!(led.research.progress["tech.heli_modern"] > 0);
+
+    // Decision/event research_pct modifiers increase speed.
+    let base_speed =
+        redline_campaign::intel::research_speed_bps(&c.state, &c.defs, "USA", c.state.last_tick);
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .modifiers
+        .push(redline_campaign::state::ModifierRec {
+            key: "research_pct".into(),
+            value: 20,
+            until_tick: 100,
+        });
+    let boosted_speed =
+        redline_campaign::intel::research_speed_bps(&c.state, &c.defs, "USA", c.state.last_tick);
+    assert_eq!(boosted_speed, base_speed + 2_000);
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .modifiers
+        .retain(|m| m.key != "research_pct");
+
+    // Funding levels: low slows; boosted costs budget per day and speeds up while affordable.
+    let t = c.state.last_tick;
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research_funding",
+        &json!({ "tag": "USA", "level": 2 }),
+        t,
+    )
+    .unwrap();
+    assert!(
+        redline_campaign::intel::research_speed_bps(&c.state, &c.defs, "USA", c.state.last_tick)
+            > base_speed
+    );
+    let b0 = budget(&c, "USA");
+    tick_day(&mut c, 1, &ai);
+    let income = c.state.ledger["USA"].income_per_day;
+    assert!(
+        budget(&c, "USA") <= b0 + income - redline_campaign::intel::RESEARCH_BOOST_COST_CENTS,
+        "boosted research charges its daily budget cost"
+    );
+    let t = c.state.last_tick;
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research_funding",
+        &json!({ "tag": "USA", "level": 0 }),
+        t,
+    )
+    .unwrap();
+    assert!(
+        redline_campaign::intel::research_speed_bps(&c.state, &c.defs, "USA", c.state.last_tick)
+            < base_speed
+    );
+    let t = c.state.last_tick;
+    let bad_level = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research_funding",
+        &json!({ "tag": "USA", "level": 3 }),
+        t,
+    )
+    .unwrap_err();
+    assert_eq!(bad_level.code, "research.bad_funding_level");
+
+    // research_progress effects apply to the first active project.
+    let first = c.state.ledger["USA"].research.slots[0].clone();
+    let before = c.state.ledger["USA"].research.progress[&first];
+    redline_campaign::intel::add_research_progress(&mut c.state, &c.defs, "USA", 3);
+    assert_eq!(c.state.ledger["USA"].research.progress[&first], before + 3);
+
+    // A one-slot country rejects a second concurrent project.
+    let t = c.state.last_tick;
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "BRA", "tech": "tech.fighter_3gen" }),
+        t,
+    )
+    .unwrap();
+    let full = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "set_research",
+        &json!({ "tag": "BRA", "tech": "tech.heli_modern" }),
+        t,
+    )
+    .unwrap_err();
+    assert_eq!(full.code, "research.slots_full");
+
+    // Explicit unlocks: a unit type and equipment model requiring a missing tech are rejected.
+    let tmpl = redline_campaign::force::create_template(
+        &mut c.state,
+        &c.defs,
+        Some("BRA"),
+        vec![redline_campaign::defs::ComponentDef {
+            r#type: "unit.fighter_squadron".into(),
+            count: 1,
+        }],
+        redline_campaign::defs::EquipmentPolicy {
+            category: "equipment.fighter".into(),
+            allow_older_models: true,
+        },
+        None,
+    )
+    .unwrap_err();
+    assert_eq!(tmpl.code, "template.tech_locked");
+    c.state
+        .ledger
+        .get_mut("RUS")
+        .unwrap()
+        .stockpile
+        .insert("equipment.eurofighter_typhoon".into(), 1);
+    let eq = redline_campaign::force::assign_equipment(
+        &mut c.state,
+        &c.defs,
+        "RUS",
+        "formation.rus.air_regiment",
+        "equipment.eurofighter_typhoon",
+        1,
+    )
+    .unwrap_err();
+    assert_eq!(eq.code, "equipment.tech_locked");
+}
+
 /// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and
 /// date track deterministically.
 #[test]
