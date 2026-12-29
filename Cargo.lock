@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "redline-ai"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "dzygar-ai",
  "dzygar-core",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "redline-bench"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "dzygar-core",
  "dzygar-flow",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "redline-campaign"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "redline-data"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "blake3",
  "dzygar-core",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "redline-rules"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "dzygar-core",
  "dzygar-events",
@@ -337,7 +337,7 @@ dependencies = [
 
 [[package]]
 name = "redline-tools"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "redline-data",
  "serde_json",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "redline-wasm"
-version = "1.30.0"
+version = "1.31.0"
 dependencies = [
  "dzygar-bridge",
  "dzygar-core",

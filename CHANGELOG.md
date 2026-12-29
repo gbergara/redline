@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.31.0](https://github.com/gbergara/redline/compare/v1.30.0...v1.31.0) (2026-12-29)
+
+### Features
+
+* **pwa:** add offline service worker, installable manifest and cached campaign pack ([124745c](https://github.com/gbergara/redline/commit/124745c71100cdde7b4d7b18bfe0de257dbf958c))
+
 ## [1.30.0](https://github.com/gbergara/redline/compare/v1.29.0...v1.30.0) (2026-12-29)
 
 ### Features
