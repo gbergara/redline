@@ -37,7 +37,7 @@ npm run shader:audit --workspace web     # JSON shader uniform/sampler inventory
 with a pan sweep, captures a non-blank visual check screenshot per tier, verifies auto detection
 and manual override persistence/reload, and writes a report to `bench/reports/`.
 
-Recorded hardware report: **`bench/reports/2026-12-29-web-gpu-profile.json`** — headless
+Recorded hardware report: **`bench/reports/gpu/2026-12-29-web-gpu-profile.json`** — headless
 Chromium (SwiftShader software baseline) and headed Chromium on Apple M1 (ANGLE Metal hardware),
 viewport 1600×1000 dpr 1. Results: **42/42 checks passed**. On the M1 hardware run, desktop
 auto/high tiers measured p95 **17.6–17.7 ms** (60 Hz vsync + scheduling jitter; target 16.7 ms

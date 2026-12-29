@@ -54,7 +54,7 @@ const MIME = {
 function parseArgs(argv) {
   const now = new Date().toISOString().slice(0, 10);
   const opts = {
-    out: join(repoRoot, 'bench', 'reports', `${now}-web-gpu-profile.json`),
+    out: join(repoRoot, 'bench', 'reports', 'gpu', `${now}-web-gpu-profile.json`),
     browsers: ['chromium'],
     modes: ['headless'],
     duration: 700,
