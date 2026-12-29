@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.27.0](https://github.com/gbergara/redline/compare/v1.26.0...v1.27.0) (2026-12-29)
+
+### Features
+
+* **politics:** add approval ratings, campaign rallies and term-end elections ([d008065](https://github.com/gbergara/redline/commit/d0080654e1a895b87822e06e768cf3eb09009422))
+
 ## [1.26.0](https://github.com/gbergara/redline/compare/v1.25.0...v1.26.0) (2026-12-29)
 
 ### Features
