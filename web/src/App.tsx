@@ -7,6 +7,7 @@ import { requestSaveLease, type SaveLease } from './saves/lease';
 import { currentPersistState, requestPersistentStorage, type PersistState } from './saves/persistence';
 import { MirrorStore } from './sim/mirror';
 import { Controls } from './ui/Controls';
+import { EventToasts } from './ui/EventCenter';
 import { CountrySelector } from './ui/CountrySelector';
 import { Hud } from './ui/Hud';
 import { NewsTicker } from './ui/NewsTicker';
@@ -18,9 +19,7 @@ import { CampaignProvider } from './campaign/CampaignContext';
 import { GovernmentPanel } from './ui/GovernmentPanel';
 import { DiplomacyInspector } from './ui/DiplomacyInspector';
 import { MilitaryPanel } from './ui/MilitaryPanel';
-import { CommandBar } from './ui/CommandBar';
 import { GuidancePanel } from './ui/GuidancePanel';
-import { EventCenter, EventToasts } from './ui/EventCenter';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
 import { EventDispatchBlock } from './ui/DispatchBlock';
 import { sound } from './audio/sound';
@@ -80,6 +79,8 @@ const CharacterInspectorOverlay = lazy(() => import('./ui/CharacterInspector').t
 const BattleInspector = lazy(() => import('./ui/BattleInspector').then((m) => ({ default: m.BattleInspector })));
 const CrisisDeskModal = lazy(() => import('./ui/CrisisDeskModal').then((m) => ({ default: m.CrisisDeskModal })));
 const SoundSettings = lazy(() => import('./ui/SoundSettings').then((m) => ({ default: m.SoundSettings })));
+const EventCenter = lazy(() => import('./ui/EventCenter').then((m) => ({ default: m.EventCenter })));
+const CommandBar = lazy(() => import('./ui/CommandBar').then((m) => ({ default: m.CommandBar })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
@@ -827,9 +828,9 @@ function AppInner() {
                 {leftDock}
                 {rightDock}
               </div>
-              {state.projection && <CommandBar />}
+              {state.projection && <Suspense fallback={null}><CommandBar /></Suspense>}
             </main>
-            <EventCenter />
+            <Suspense fallback={null}><EventCenter /></Suspense>
             <Suspense fallback={null}><CharacterInspectorOverlay ui={ui} /></Suspense>
             <Suspense fallback={null}><BattleInspector /></Suspense>
           </>
