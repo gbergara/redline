@@ -12,13 +12,13 @@ default = []
 parallel = ["dzygar-flow/parallel"]
 
 [dependencies]
-dzygar-core = { path = "../dzygar-core" }
-dzygar-world = { path = "../dzygar-world" }
-dzygar-flow = { path = "../dzygar-flow" }
-dzygar-events = { path = "../dzygar-events" }
+dzygar-core = { workspace = true }
+dzygar-world = { workspace = true }
+dzygar-flow = { workspace = true }
+dzygar-events = { workspace = true }
 redline-data = { path = "../redline-data", default-features = false }
-dzygar-proto = { path = "../dzygar-proto" }
-dzygar-snapshot = { path = "../dzygar-snapshot" }
+dzygar-proto = { workspace = true }
+dzygar-snapshot = { workspace = true }
 redline-ai = { path = "../redline-ai" }
 
 [build-dependencies]

@@ -11,8 +11,8 @@ default = []
 parallel = ["dzygar-flow/parallel"]
 
 [dependencies]
-dzygar-core = { path = "../dzygar-core" }
-dzygar-world = { path = "../dzygar-world" }
-dzygar-flow = { path = "../dzygar-flow" }
+dzygar-core = { workspace = true }
+dzygar-world = { workspace = true }
+dzygar-flow = { workspace = true }
 redline-rules = { path = "../redline-rules" }
-dzygar-snapshot = { path = "../dzygar-snapshot", features = ["zstd"] }
+dzygar-snapshot = { workspace = true, features = ["zstd"] }

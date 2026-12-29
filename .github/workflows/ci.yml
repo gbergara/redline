@@ -65,14 +65,24 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Clippy (native parallel feature)
         run: cargo clippy -p redline-bench --features parallel --all-targets -- -D warnings
-      - name: Engine boundary — Dzygar library crates never depend on Redline
+      - name: Engine boundary — Dzygar is consumed from its own repository tag
         run: |
           set -euo pipefail
-          lib_crates="crates/dzygar-core crates/dzygar-world crates/dzygar-flow crates/dzygar-events crates/dzygar-ai crates/dzygar-proto crates/dzygar-snapshot crates/dzygar-bridge crates/dzygar-demo"
-          if grep -R -n --include=Cargo.toml -E '^\s*"?redline-[a-z-]+' $lib_crates; then
-            echo "::error::A Dzygar crate depends on redline-*; the engine boundary is broken"; exit 1
+          if find crates -maxdepth 1 -type d -name 'dzygar-*' | grep -q .; then
+            echo "::error::Dzygar crates live in github.com/gbergara/dzygar, not in this repository"; exit 1
           fi
-          echo "engine boundary ok (redline-bench is the dev-only harness that links a game RuleSet)"
+          for dep in dzygar-core dzygar-world dzygar-flow dzygar-events dzygar-ai dzygar-proto dzygar-snapshot dzygar-bridge; do
+            if ! grep -Fq "$dep = { git = \"https://github.com/gbergara/dzygar.git\", tag = \"v" Cargo.toml; then
+              echo "::error::$dep must pin a Dzygar git release tag in Cargo.toml"; exit 1
+            fi
+            if grep -Eq "^${dep} = .*(branch|rev) =" Cargo.toml; then
+              echo "::error::$dep must pin a release tag, not a moving branch or raw rev"; exit 1
+            fi
+          done
+          if grep -R -n --include=Cargo.toml -F 'path = "../dzygar-' crates; then
+            echo "::error::Redline crates must not depend on local Dzygar paths"; exit 1
+          fi
+          echo "engine boundary ok: Dzygar is pinned from github.com/gbergara/dzygar"
       - name: Tests
         run: cargo test --workspace
       - name: i18n parity (Rust catalogues and JS web workspace)

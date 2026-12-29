@@ -14,7 +14,7 @@ compiler = ["dep:serde", "dep:serde_json", "dep:toml"]
 
 [dependencies]
 blake3.workspace = true
-dzygar-core = { path = "../dzygar-core" }
+dzygar-core = { workspace = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 toml = { workspace = true, optional = true }

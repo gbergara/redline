@@ -17,9 +17,11 @@ implementation, solo-first, English + Spanish from day one. Long-form rationale 
 5. Bilingual by default — English + Spanish ship together; the simulation never sees language.
 
 ## 3. Runtime
-- Rust 2024, stable pinned. Crates dzygar-core, redline-data, dzygar-world, redline-rules, redline-ai, dzygar-proto, dzygar-snapshot, redline-wasm compile to
-  wasm32-unknown-unknown (wasm-pack --target web) and run in one module Web Worker. redline-bench (native, tokio + rayon)
-  is dev-only. dzygar-server is deferred and not built in v1.
+- Rust 2024, stable pinned. Engine crates (`dzygar-core`, `dzygar-world`, `dzygar-flow`, `dzygar-events`, `dzygar-ai`,
+  `dzygar-proto`, `dzygar-snapshot`, `dzygar-bridge`) live in [github.com/gbergara/dzygar](https://github.com/gbergara/dzygar)
+  and are pinned by release tag in `Cargo.toml`; game crates `redline-rules`, `redline-ai`, `redline-campaign`,
+  `redline-data`, `redline-wasm` compile to wasm32-unknown-unknown (wasm-pack --target web) and run in one module Web
+  Worker. `redline-bench` (native, tokio + rayon) is dev-only. `dzygar-server` is deferred and not built in v1.
 - UI: TypeScript + React + Vite, base './', single page, PixiJS v8 map canvas + inline SVG counters.
   The UI holds a mirror (snapshot + deltas) and view state; the worker owns World.
 - Hosting: GitHub Pages (production), Vercel (previews). No COOP/COEP dependency: single-threaded WASM baseline.

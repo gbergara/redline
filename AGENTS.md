@@ -27,14 +27,16 @@ Read DESIGN.md first. Long-form rationale: docs/initial-design/index.html (§01�
    and dates via Intl. e2e runs in en, es and the pseudo-locale en-XA. The simulation never sees language.
 10. Budgets are gates. p95 tick ≤ 12 ms at 193 nations / year 20 in the worker; hot world ≤ 2 MB; snapshot ≤ 250 KB
     Zstd; first load ≤ 5 MB gz; cold start ≤ 1.5 s. A breach fails CI: redesign the phase, do not average it away.
-11. Engine boundary. Dzygar (dzygar-*) never imports redline-* or knows game concepts; Redline (redline-*, web/,
-    content/) depends on Dzygar, never the reverse. Engine changes ship with redline-bench numbers and the dzygar-demo
-    RuleSet test still passing. Huge-N benchmark reports go to bench/reports/ and the ledger is published into the paper (Appendix C).
+11. Engine boundary. Dzygar lives at github.com/gbergara/dzygar (crates/dzygar-*); it never imports redline-* or knows
+    game concepts. Redline (redline-*, web/, content/) depends on Dzygar through a pinned release tag, never the reverse.
+    Engine changes ship with redline-bench numbers and the Dzygar demo RuleSet test still passing. Huge-N benchmark reports
+    go to bench/reports/ and the ledger is published into the paper (Appendix C).
 
 ## Repository layout (target)
-engine/  crates/dzygar-core redline-data dzygar-world dzygar-flow dzygar-events dzygar-ai dzygar-proto dzygar-snapshot dzygar-bridge  (Dzygar: never imports redline-*)
-         crates/redline-bench (dev only: tokio + rayon)  crates/dzygar-map (geodata pipeline)  crates/dzygar-server (deferred)
-game/    crates/redline-rules redline-ai redline-wasm redline-tools   content/ (TOML)   packs/ (built, hashed)
+engine/  github.com/gbergara/dzygar — crates/dzygar-core dzygar-world dzygar-flow dzygar-events dzygar-ai dzygar-proto
+         dzygar-snapshot dzygar-bridge dzygar-demo (own CI + semantic-release; pinned by tag in Cargo.toml; never imports redline-*)
+game/    crates/redline-rules redline-ai redline-campaign redline-data redline-bench redline-wasm redline-tools
+         content/ (TOML)   packs/ (built, hashed)
          web/ src/workers src/i18n (loc/en.json, loc/es.json) src/tokens (TOKENS) src/map (PixiJS) src/ui src/saves
          loc/  brand/ (mark, wordmark, tokens.css, BRAND.md)  docs/provenance.md  docs/parity.md  skills/
 

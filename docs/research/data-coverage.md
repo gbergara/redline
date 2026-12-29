@@ -249,7 +249,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - **Subnational geography:** each playable power now carries five selected major regions with
   population/industrial/energy/resource/agriculture estimates plus estimated military installation counts (`regions-2000.json`, `import-regions.mjs`),
   explicitly status `estimated` and not verified. They are not exhaustive; `content/world/core.world.toml`
-  still contains 1,268 map states from the deterministic `dzygar_data::mapgen` fallback rather than
+  still contains 1,268 map states from the deterministic `redline_data::mapgen` fallback rather than
   a sourced state-by-state dataset.
 - **Macro-to-base-engine bridge:** the campaign systems ledger consumes country pack start values
   (budget, procurement, formations, research, industry capacity). The base world simulation keeps

@@ -17,10 +17,10 @@ zstd = ["dzygar-bridge/zstd", "dzygar-snapshot/zstd"]
 [dependencies]
 wasm-bindgen.workspace = true
 serde_json.workspace = true
-dzygar-core = { path = "../dzygar-core" }
-dzygar-flow = { path = "../dzygar-flow" }
-dzygar-bridge = { path = "../dzygar-bridge" }
-dzygar-proto = { path = "../dzygar-proto" }
-dzygar-snapshot = { path = "../dzygar-snapshot" }
+dzygar-core = { workspace = true }
+dzygar-flow = { workspace = true }
+dzygar-bridge = { workspace = true }
+dzygar-proto = { workspace = true }
+dzygar-snapshot = { workspace = true }
 redline-rules = { path = "../redline-rules" }
 redline-campaign = { path = "../redline-campaign" }

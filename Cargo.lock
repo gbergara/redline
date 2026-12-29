@@ -90,14 +90,16 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "dzygar-ai"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
 ]
 
 [[package]]
 name = "dzygar-bridge"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
  "dzygar-flow",
@@ -107,30 +109,24 @@ dependencies = [
 
 [[package]]
 name = "dzygar-core"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "xxhash-rust",
 ]
 
 [[package]]
-name = "dzygar-demo"
-version = "1.24.0"
-dependencies = [
- "dzygar-core",
- "dzygar-flow",
- "dzygar-world",
-]
-
-[[package]]
 name = "dzygar-events"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
 ]
 
 [[package]]
 name = "dzygar-flow"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
  "dzygar-world",
@@ -139,7 +135,8 @@ dependencies = [
 
 [[package]]
 name = "dzygar-proto"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
  "dzygar-world",
@@ -147,7 +144,8 @@ dependencies = [
 
 [[package]]
 name = "dzygar-snapshot"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "blake3",
  "dzygar-core",
@@ -156,7 +154,8 @@ dependencies = [
 
 [[package]]
 name = "dzygar-world"
-version = "1.24.0"
+version = "0.1.0"
+source = "git+https://github.com/gbergara/dzygar.git?tag=v0.1.0#edeff2a68876c578bec53036070f612c72d6a93d"
 dependencies = [
  "dzygar-core",
 ]
