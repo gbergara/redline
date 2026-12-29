@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.26.0](https://github.com/gbergara/redline/compare/v1.25.0...v1.26.0) (2026-12-29)
+
+### Features
+
+* **campaign:** ground 2000 equipment and reserve inventory baselines ([87e77ab](https://github.com/gbergara/redline/commit/87e77ab5bc83124f7f55e1f459ae996af2e91c91))
+
 ## [1.25.0](https://github.com/gbergara/redline/compare/v1.24.1...v1.25.0) (2026-12-29)
 
 ### Features
