@@ -2,6 +2,16 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.32.0](https://github.com/gbergara/redline/compare/v1.31.1...v1.32.0) (2026-12-29)
+
+### Features
+
+* **map:** add auto GPU quality tiers and performance profile harness ([6dd05b0](https://github.com/gbergara/redline/commit/6dd05b0ec9482ab39fccee862e1f58ac758e98bb))
+
+### Fixes
+
+* **gpu:** keep GPU profile report outside bench ledger scan ([80329df](https://github.com/gbergara/redline/commit/80329dfa3bb4c5b695fc8f342bf25a093c31ccd7))
+
 ## [1.31.1](https://github.com/gbergara/redline/compare/v1.31.0...v1.31.1) (2026-12-29)
 
 ### Fixes
