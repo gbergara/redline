@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.31.1](https://github.com/gbergara/redline/compare/v1.31.0...v1.31.1) (2026-12-29)
+
+### Fixes
+
+* **campaign:** retire legacy TypeScript state and localStorage import ([22c6743](https://github.com/gbergara/redline/commit/22c6743b430de3ea3ae946eee9894d13a15b02c1))
+
 ## [1.31.0](https://github.com/gbergara/redline/compare/v1.30.0...v1.31.0) (2026-12-29)
 
 ### Features
