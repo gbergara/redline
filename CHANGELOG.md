@@ -2,6 +2,16 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.28.0](https://github.com/gbergara/redline/compare/v1.27.0...v1.28.0) (2026-12-29)
+
+### Features
+
+* **research:** add slots, speed modifiers, year gates and explicit unlocks ([7f2a641](https://github.com/gbergara/redline/commit/7f2a64139b693a5879ff523f55ab6befc4cf1601))
+
+### Performance
+
+* **web:** lazy-load event center and command bar for shell headroom ([827c4c9](https://github.com/gbergara/redline/commit/827c4c916f61fa00ab3b022ed89e114208e2c89a))
+
 ## [1.27.0](https://github.com/gbergara/redline/compare/v1.26.0...v1.27.0) (2026-12-29)
 
 ### Features
