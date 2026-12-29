@@ -775,7 +775,48 @@ fn all_twelve_playable_powers_have_full_campaign_baselines() {
             "{tag}: projection formations"
         );
         assert!(!view["agencyId"].is_null(), "{tag}: projected agency");
+        for (model, qty) in &country.inventory.stockpile {
+            let def = c
+                .defs
+                .models
+                .get(model)
+                .unwrap_or_else(|| panic!("{tag}: stockpile model {model} is unknown"));
+            assert!(
+                def.introduced.as_str() <= country.start_date.as_str(),
+                "{tag}: stockpile model {model} introduced {} after start {}",
+                def.introduced,
+                country.start_date
+            );
+            assert!(
+                *qty >= 0,
+                "{tag}: stockpile model {model} has negative quantity"
+            );
+        }
         for formation in &country.formations {
+            for (category, models) in &formation.equipment {
+                for (model, qty) in models {
+                    let def = c.defs.models.get(model).unwrap_or_else(|| {
+                        panic!("{tag}/{}: model {model} is unknown", formation.id)
+                    });
+                    assert_eq!(
+                        &def.category, category,
+                        "{tag}/{}: {model} is not in {category}",
+                        formation.id
+                    );
+                    assert!(
+                        def.introduced.as_str() <= country.start_date.as_str(),
+                        "{tag}/{}: {model} introduced {} after start {}",
+                        formation.id,
+                        def.introduced,
+                        country.start_date
+                    );
+                    assert!(
+                        *qty >= 0,
+                        "{tag}/{}: negative quantity for {model}",
+                        formation.id
+                    );
+                }
+            }
             let f = ledger
                 .formations
                 .get(&formation.id)
@@ -1980,7 +2021,7 @@ fn ai_design_export_buyer_evaluation_and_seller_surplus_rule() {
     let mut c = new_campaign(23);
     // Isolate design-export evaluation: remove the static fighter offer so AI procurement does
     // not satisfy RUS's fighter shortage with a YAML equipment offer first.
-    c.defs.offers.remove("offer.fra.rafale_surplus");
+    c.defs.offers.remove("offer.fra.mirage2000_surplus");
     let design_id = dispatch_value(
         &mut c.state,
         &c.defs,

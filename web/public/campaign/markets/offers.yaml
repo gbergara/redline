@@ -65,13 +65,13 @@ offers:
     lot_size: 500
     lot_interval_days: 3
     source: { ref: "gameplay-estimated", status: estimated }
-  - id: offer.chn.type99_surplus
-    name_key: offer.chn.type99_surplus
+  - id: offer.chn.type96_surplus
+    name_key: offer.chn.type96_surplus
     seller: CHN
-    model: equipment.type99
+    model: equipment.type96
     quantity: 4
     condition: new
-    unit_price_cents: 560000000
+    unit_price_cents: 480000000
     currency: USD
     available_from: "2000-01-01"
     export:
@@ -110,13 +110,13 @@ offers:
     lot_size: 1
     lot_interval_days: 4
     source: { ref: "gameplay-estimated", status: estimated }
-  - id: offer.fra.rafale_surplus
-    name_key: offer.fra.rafale_surplus
+  - id: offer.fra.mirage2000_surplus
+    name_key: offer.fra.mirage2000_surplus
     seller: FRA
-    model: equipment.rafale
+    model: equipment.mirage_2000
     quantity: 2
     condition: new
-    unit_price_cents: 3250000000
+    unit_price_cents: 2900000000
     currency: USD
     available_from: "2000-01-01"
     export:

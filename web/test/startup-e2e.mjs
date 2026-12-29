@@ -95,7 +95,8 @@ try {
   check(partiesText.includes('Alliance 90/The Greens') && partiesText.includes('Christian Democratic Union'), '2 · dossier lists the 2000 party landscape');
   check(await page.locator('[data-testid="landing-data-government"]').getAttribute('data-status') === 'verified', '2 · dossier labels verified government provenance');
   await page.click('[data-testid="landing-sources-toggle"]');
-  check(await page.locator('[data-testid="landing-sources"] li').count() >= 3, '2 · dossier lists source references with confidence labels');
+  const sourcesText = await page.locator('[data-testid="landing-sources"]').innerText();
+  check((await page.locator('[data-testid="landing-sources"] li').count()) >= 3 && sourcesText.includes('2000 equipment baseline') && sourcesText.includes('2000 order of battle'), '2 · dossier lists source references with confidence labels including equipment and order-of-battle baselines');
   // Select via world-map marker, then choose DEU again for the campaign.
   await page.click('[data-testid="landing-marker-FRA"]');
   check((await page.getAttribute('[data-testid="landing-country-detail"]', 'data-tag')) === 'FRA', '2 · clicking a world-map marker selects that power');

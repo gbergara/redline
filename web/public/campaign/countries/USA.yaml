@@ -206,6 +206,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

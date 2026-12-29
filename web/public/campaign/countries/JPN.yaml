@@ -151,7 +151,7 @@ inventory:
     equipment.type90: 6
     equipment.type99_spg: 8
     equipment.type73_truck: 80
-    equipment.f2: 4
+    equipment.f15j: 4
     equipment.uh1j: 6
     equipment.patriot: 4
 formations:
@@ -180,7 +180,7 @@ formations:
     name_key: formation.jpn.3rd_air
     template: template.air_wing
     equipment:
-      equipment.fighter: { equipment.f2: 24 }
+      equipment.fighter: { equipment.f15j: 24 }
       equipment.helicopter: { equipment.uh1j: 12 }
     training: 100
     supply: 100
@@ -196,6 +196,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

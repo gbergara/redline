@@ -154,7 +154,7 @@ inventory:
     equipment.amx30_auf1: 10
     equipment.renault_trm: 80
     equipment.crotale: 6
-    equipment.rafale: 3
+    equipment.mirage_2000: 3
     equipment.gazelle: 5
 formations:
   - id: formation.fra.1st_armored
@@ -182,7 +182,7 @@ formations:
     name_key: formation.fra.3rd_air
     template: template.air_wing
     equipment:
-      equipment.fighter: { equipment.rafale: 24 }
+      equipment.fighter: { equipment.mirage_2000: 24 }
       equipment.helicopter: { equipment.gazelle: 12 }
     training: 100
     supply: 100
@@ -198,6 +198,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

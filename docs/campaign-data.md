@@ -41,6 +41,8 @@ node web/scripts/campaign/import-regions.mjs              # write estimated regi
 node web/scripts/campaign/import-regions.mjs --check      # verify regional baselines match snapshot
 node web/scripts/campaign/import-oob.mjs                  # write 2000 formation designations from snapshot
 node web/scripts/campaign/import-oob.mjs --check          # verify designations and source lines match snapshot
+node web/scripts/campaign/import-equipment.mjs            # write 2000 formation equipment/reserve stockpiles
+node web/scripts/campaign/import-equipment.mjs --check    # verify equipment baseline matches snapshot
 
 # convert the YAML pack to the JSON payload consumed by the engine (used by tests/tooling)
 node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json

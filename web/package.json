@@ -28,7 +28,9 @@
     "campaign:regions": "node scripts/campaign/import-regions.mjs",
     "campaign:regions:check": "node scripts/campaign/import-regions.mjs --check",
     "campaign:oob": "node scripts/campaign/import-oob.mjs",
-    "campaign:oob:check": "node scripts/campaign/import-oob.mjs --check"
+    "campaign:oob:check": "node scripts/campaign/import-oob.mjs --check",
+    "campaign:equipment": "node scripts/campaign/import-equipment.mjs",
+    "campaign:equipment:check": "node scripts/campaign/import-equipment.mjs --check"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

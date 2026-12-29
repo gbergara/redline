@@ -1,0 +1,1155 @@
+{
+  "schema": 1,
+  "year": 2000,
+  "as_of": "2000-01-01",
+  "source": "Public 2000 service-entry dates and unit equipment inventories (estimated); abstract stats, costs and counts are gameplay projections",
+  "confidence": "estimated",
+  "note": "Formation and reserve holdings prefer platform models recorded in service on or before 1 January 2000. Counts, readiness, abstract 0–100 stats and costs are scenario projections; later-service platforms remain in the catalogue as future/prototype designs rather than 2000 formation equipment.",
+  "countries": {
+    "BRA": {
+      "stockpile": {
+        "equipment.m964": 5000,
+        "equipment.m109a3": 4,
+        "equipment.engesa_ee15": 60,
+        "equipment.m113a3": 30,
+        "equipment.niteroi": 2
+      },
+      "formations": {
+        "formation.bra.1st_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.m964",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.m109a3",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.engesa_ee15",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.bra.2nd_naval": [
+          [
+            "equipment.frigate",
+            [
+              [
+                "equipment.niteroi",
+                2
+              ]
+            ]
+          ],
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.m964",
+                160
+              ]
+            ]
+          ],
+          [
+            "equipment.apc",
+            [
+              [
+                "equipment.m113a3",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "CHN": {
+      "stockpile": {
+        "equipment.qbz95": 6000,
+        "equipment.type96": 8,
+        "equipment.hq9": 4,
+        "equipment.eq2102": 120,
+        "equipment.plz89": 12,
+        "equipment.j8ii": 4,
+        "equipment.z9": 4
+      },
+      "formations": {
+        "formation.chn.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.qbz95",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.type96",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.hq9",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.eq2102",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.chn.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.qbz95",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.plz89",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.eq2102",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.chn.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.j8ii",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.z9",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "DEU": {
+      "stockpile": {
+        "equipment.g36": 4000,
+        "equipment.leopard2a5": 8,
+        "equipment.man_hx": 80,
+        "equipment.pzh2000": 10,
+        "equipment.tornado_ids": 3,
+        "equipment.bo105": 4,
+        "equipment.patriot": 4
+      },
+      "formations": {
+        "formation.deu.1st_panzer": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.g36",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.leopard2a5",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.patriot",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.man_hx",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.deu.2nd_panzergrenadier": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.g36",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.pzh2000",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.man_hx",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.deu.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.tornado_ids",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.bo105",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "FRA": {
+      "stockpile": {
+        "equipment.famas": 5000,
+        "equipment.leclerc": 8,
+        "equipment.amx30_auf1": 10,
+        "equipment.renault_trm": 80,
+        "equipment.crotale": 6,
+        "equipment.mirage_2000": 3,
+        "equipment.gazelle": 5
+      },
+      "formations": {
+        "formation.fra.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.famas",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.leclerc",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.crotale",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.renault_trm",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.fra.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.famas",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.amx30_auf1",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.renault_trm",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.fra.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.mirage_2000",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.gazelle",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "GBR": {
+      "stockpile": {
+        "equipment.sa80": 5000,
+        "equipment.challenger2": 6,
+        "equipment.as90": 10,
+        "equipment.rapier": 6,
+        "equipment.man_hx": 60,
+        "equipment.tornado_f3": 3,
+        "equipment.lynx_ah7": 4
+      },
+      "formations": {
+        "formation.gbr.1st_armoured": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.sa80",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.challenger2",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.rapier",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.man_hx",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.gbr.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.sa80",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.as90",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.man_hx",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.gbr.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.tornado_f3",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.lynx_ah7",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "IND": {
+      "stockpile": {
+        "equipment.insas": 6000,
+        "equipment.t72m1": 6,
+        "equipment.catapult": 8,
+        "equipment.tata_6x6": 100,
+        "equipment.s125": 6,
+        "equipment.su27": 3,
+        "equipment.mi24p": 3
+      },
+      "formations": {
+        "formation.ind.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.insas",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.t72m1",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.s125",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.tata_6x6",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.ind.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.insas",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.catapult",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.tata_6x6",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.ind.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.su27",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.mi24p",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "JPN": {
+      "stockpile": {
+        "equipment.type89_rifle": 4000,
+        "equipment.type90": 6,
+        "equipment.type99_spg": 8,
+        "equipment.type73_truck": 80,
+        "equipment.f15j": 4,
+        "equipment.uh1j": 6,
+        "equipment.patriot": 4
+      },
+      "formations": {
+        "formation.jpn.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.type89_rifle",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.type90",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.patriot",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.type73_truck",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.jpn.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.type89_rifle",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.type99_spg",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.type73_truck",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.jpn.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.f15j",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.uh1j",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "POL": {
+      "stockpile": {
+        "equipment.tantal": 6000,
+        "equipment.pt91": 10,
+        "equipment.2s1_gvozdika": 8,
+        "equipment.newa": 4,
+        "equipment.jelcz_442": 100
+      },
+      "formations": {
+        "formation.pol.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.tantal",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.pt91",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.newa",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.jelcz_442",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.pol.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.tantal",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.2s1_gvozdika",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.jelcz_442",
+                230
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "RUS": {
+      "stockpile": {
+        "equipment.ak74m": 2000,
+        "equipment.bmp3": 15
+      },
+      "formations": {
+        "formation.rus.2nd_guards": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.ak74m",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.t90",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.s300",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.kamaz",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.rus.27th_motor_rifle": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.ak74m",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.kamaz",
+                190
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.2s19_msta",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.rus.air_regiment": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.su27",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.mi24p",
+                6
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "TUR": {
+      "stockpile": {
+        "equipment.mkek_g3": 6000,
+        "equipment.leopard1a5": 10,
+        "equipment.m109a3": 6,
+        "equipment.bmc_235": 100,
+        "equipment.rapier": 4,
+        "equipment.f16c": 3,
+        "equipment.ah64a": 3
+      },
+      "formations": {
+        "formation.tur.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.mkek_g3",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.leopard1a5",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.rapier",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.bmc_235",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.tur.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.mkek_g3",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.m109a3",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.bmc_235",
+                230
+              ]
+            ]
+          ]
+        ],
+        "formation.tur.3rd_air": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.f16c",
+                24
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.ah64a",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "USA": {
+      "stockpile": {
+        "equipment.m4_carbine": 400,
+        "equipment.hemtt": 20,
+        "equipment.bradley": 15
+      },
+      "formations": {
+        "formation.usa.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.m4_carbine",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.m1a2",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.patriot",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.hemtt",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.usa.3rd_infantry": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.m4_carbine",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.hemtt",
+                200
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.m109a6",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.usa.air_expeditionary": [
+          [
+            "equipment.fighter",
+            [
+              [
+                "equipment.f16c",
+                12
+              ]
+            ]
+          ],
+          [
+            "equipment.helicopter",
+            [
+              [
+                "equipment.ah64d",
+                12
+              ]
+            ]
+          ]
+        ],
+        "formation.usa.4th_mech": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.m4_carbine",
+                1680
+              ]
+            ]
+          ],
+          [
+            "equipment.ifv",
+            [
+              [
+                "equipment.bradley",
+                92
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.hemtt",
+                12
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "ZAF": {
+      "stockpile": {
+        "equipment.r4": 4000,
+        "equipment.olifant": 8,
+        "equipment.g6": 6,
+        "equipment.cactus": 4,
+        "equipment.samil_50": 80
+      },
+      "formations": {
+        "formation.zaf.1st_armored": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.r4",
+                480
+              ]
+            ]
+          ],
+          [
+            "equipment.mbt",
+            [
+              [
+                "equipment.olifant",
+                93
+              ]
+            ]
+          ],
+          [
+            "equipment.sam",
+            [
+              [
+                "equipment.cactus",
+                6
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.samil_50",
+                18
+              ]
+            ]
+          ]
+        ],
+        "formation.zaf.2nd_motor": [
+          [
+            "equipment.rifle",
+            [
+              [
+                "equipment.r4",
+                1470
+              ]
+            ]
+          ],
+          [
+            "equipment.spg",
+            [
+              [
+                "equipment.g6",
+                18
+              ]
+            ]
+          ],
+          [
+            "equipment.truck",
+            [
+              [
+                "equipment.samil_50",
+                230
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

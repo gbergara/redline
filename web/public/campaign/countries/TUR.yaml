@@ -148,11 +148,11 @@ inventory:
   stockpile:
     equipment.mkek_g3: 6000
     equipment.leopard1a5: 10
-    equipment.t155_firtina: 6
+    equipment.m109a3: 6
     equipment.bmc_235: 100
     equipment.rapier: 4
     equipment.f16c: 3
-    equipment.ah64d: 3
+    equipment.ah64a: 3
 formations:
   - id: formation.tur.1st_armored
     name_key: formation.tur.1st_armored
@@ -170,7 +170,7 @@ formations:
     template: template.motor_rifle_brigade
     equipment:
       equipment.rifle: { equipment.mkek_g3: 1470 }
-      equipment.spg: { equipment.t155_firtina: 18 }
+      equipment.spg: { equipment.m109a3: 18 }
       equipment.truck: { equipment.bmc_235: 230 }
     training: 100
     supply: 100
@@ -180,7 +180,7 @@ formations:
     template: template.air_wing
     equipment:
       equipment.fighter: { equipment.f16c: 24 }
-      equipment.helicopter: { equipment.ah64d: 12 }
+      equipment.helicopter: { equipment.ah64a: 12 }
     training: 100
     supply: 100
     fuel: 100
@@ -195,6 +195,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

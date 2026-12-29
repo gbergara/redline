@@ -147,7 +147,7 @@ agency: agency.chn.mss
 inventory:
   stockpile:
     equipment.qbz95: 6000
-    equipment.type99: 8
+    equipment.type96: 8
     equipment.hq9: 4
     equipment.eq2102: 120
     equipment.plz89: 12
@@ -159,7 +159,7 @@ formations:
     template: template.armored_battalion
     equipment:
       equipment.rifle: { equipment.qbz95: 480 }
-      equipment.mbt: { equipment.type99: 93 }
+      equipment.mbt: { equipment.type96: 93 }
       equipment.sam: { equipment.hq9: 6 }
       equipment.truck: { equipment.eq2102: 18 }
     training: 100
@@ -195,6 +195,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

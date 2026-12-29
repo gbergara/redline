@@ -153,8 +153,8 @@ inventory:
     equipment.leopard2a5: 8
     equipment.man_hx: 80
     equipment.pzh2000: 10
-    equipment.eurofighter_typhoon: 3
-    equipment.tiger: 4
+    equipment.tornado_ids: 3
+    equipment.bo105: 4
     equipment.patriot: 4
 formations:
   - id: formation.deu.1st_panzer
@@ -182,8 +182,8 @@ formations:
     name_key: formation.deu.3rd_air
     template: template.air_wing
     equipment:
-      equipment.fighter: { equipment.eurofighter_typhoon: 24 }
-      equipment.helicopter: { equipment.tiger: 12 }
+      equipment.fighter: { equipment.tornado_ids: 24 }
+      equipment.helicopter: { equipment.bo105: 12 }
     training: 100
     supply: 100
     fuel: 100
@@ -198,6 +198,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

@@ -155,8 +155,8 @@ inventory:
     equipment.as90: 10
     equipment.rapier: 6
     equipment.man_hx: 60
-    equipment.eurofighter_typhoon: 3
-    equipment.ah64d: 4
+    equipment.tornado_f3: 3
+    equipment.lynx_ah7: 4
 formations:
   - id: formation.gbr.1st_armoured
     name_key: formation.gbr.1st_armoured
@@ -183,8 +183,8 @@ formations:
     name_key: formation.gbr.3rd_air
     template: template.air_wing
     equipment:
-      equipment.fighter: { equipment.eurofighter_typhoon: 24 }
-      equipment.helicopter: { equipment.ah64d: 12 }
+      equipment.fighter: { equipment.tornado_f3: 24 }
+      equipment.helicopter: { equipment.lynx_ah7: 12 }
     training: 100
     supply: 100
     fuel: 100
@@ -199,6 +199,8 @@ sources:
     status: estimated
   - ref: "Gameplay ledger: procurement budget, stockpiles, formations, equipment indices"
     status: projected
+  - ref: "2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected"
+    status: estimated
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"

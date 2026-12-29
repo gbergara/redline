@@ -147,3 +147,76 @@ models:
     crew: 2
     stats: { speed: 56, range: 40, detection: 40, payload: 42, maintenance: 44, lift: 6 }
     source: { ref: "public specifications, gameplay-estimated", status: estimated }
+
+  - id: equipment.tornado_ids
+    name_key: equipment.tornado_ids
+    category: equipment.fighter
+    origin: DEU
+    introduced: "1980-07-01"
+    cost_cents: 2700000000
+    build_days: 130
+    upkeep_cents_per_day: 1000000
+    fuel_litres_per_day: 9000
+    crew: 2
+    stats: { speed: 82, range: 68, detection: 56, payload: 68, maintenance: 66, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.bo105
+    name_key: equipment.bo105
+    category: equipment.helicopter
+    origin: DEU
+    introduced: "1975-01-01"
+    cost_cents: 450000000
+    build_days: 35
+    upkeep_cents_per_day: 260000
+    fuel_litres_per_day: 900
+    crew: 2
+    stats: { speed: 52, range: 40, detection: 38, payload: 44, maintenance: 42, lift: 8 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.tornado_f3
+    name_key: equipment.tornado_f3
+    category: equipment.fighter
+    origin: GBR
+    introduced: "1986-01-01"
+    cost_cents: 3000000000
+    build_days: 135
+    upkeep_cents_per_day: 1050000
+    fuel_litres_per_day: 9200
+    crew: 2
+    stats: { speed: 83, range: 70, detection: 64, payload: 64, maintenance: 64, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.lynx_ah7
+    name_key: equipment.lynx_ah7
+    category: equipment.helicopter
+    origin: GBR
+    introduced: "1984-01-01"
+    cost_cents: 500000000
+    build_days: 38
+    upkeep_cents_per_day: 280000
+    fuel_litres_per_day: 1000
+    crew: 2
+    stats: { speed: 54, range: 42, detection: 40, payload: 50, maintenance: 44, lift: 10 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.mirage_2000
+    name_key: equipment.mirage_2000
+    category: equipment.fighter
+    origin: FRA
+    introduced: "1984-07-01"
+    cost_cents: 2800000000
+    build_days: 130
+    upkeep_cents_per_day: 1000000
+    fuel_litres_per_day: 8500
+    crew: 1
+    stats: { speed: 86, range: 62, detection: 62, payload: 62, maintenance: 56, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
+  - id: equipment.f15j
+    name_key: equipment.f15j
+    category: equipment.fighter
+    origin: JPN
+    introduced: "1981-01-01"
+    cost_cents: 3200000000
+    build_days: 150
+    upkeep_cents_per_day: 1150000
+    fuel_litres_per_day: 10500
+    crew: 1
+    stats: { speed: 86, range: 72, detection: 64, payload: 64, maintenance: 64, lift: 0 }
+    source: { ref: "public specifications, gameplay-estimated", status: estimated }
