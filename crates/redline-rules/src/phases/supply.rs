@@ -9,6 +9,7 @@
 //! (`crate::occupation`). The occupied set is sparse and sorted, so cost scales with active
 //! occupation, never all states.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::Bps;
 use dzygar_flow::{MergeOutcome, TickCtx};
 

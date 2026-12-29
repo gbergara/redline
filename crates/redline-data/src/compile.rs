@@ -9,7 +9,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use dzygar_core::Tick;
 use dzygar_core::calendar::days_in_month;
 
 use crate::compiled::{
@@ -23,6 +22,7 @@ use crate::compiled::{
 use crate::cond::{Cond, TagId, validate_predicate};
 use crate::effect::{Effect, TaxKind};
 use crate::pack::{LocKey, PackId, PackSet};
+use crate::profile::REDLINE_CALENDAR;
 use crate::raw::{RawAlt, RawCond, RawEffect, RawFile, SUPPORTED_SCHEMA};
 
 const MAX_CHARS_PER_LOC_VALUE: usize = 400;
@@ -680,7 +680,8 @@ fn parse_date(text: &str, ctx: &str, errors: &mut Vec<String>) -> u64 {
             return 0;
         }
     };
-    if !(2000..=2200).contains(&year) || !(1..=12).contains(&month) || day == 0 {
+    let epoch_year = REDLINE_CALENDAR.epoch_year();
+    if !(epoch_year..=epoch_year + 200).contains(&year) || !(1..=12).contains(&month) || day == 0 {
         errors.push(bad());
         return 0;
     }
@@ -688,7 +689,7 @@ fn parse_date(text: &str, ctx: &str, errors: &mut Vec<String>) -> u64 {
         errors.push(bad());
         return 0;
     }
-    Tick::from_ymd(year, month, day).0
+    REDLINE_CALENDAR.from_ymd(year, month, day).0
 }
 
 fn loc_key(

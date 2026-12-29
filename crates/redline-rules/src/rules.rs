@@ -1,6 +1,7 @@
 //! Redline's [`RuleSet`]: the eight phases, cadence table, shard planning, deterministic merge
 //! and tick-boundary command intake.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::{Bps, Cents};
 use dzygar_flow::{Cadence, Command, MergeOutcome, RejectCode, RuleSet, SimError, TickCtx};
 
@@ -557,7 +558,7 @@ impl RuleSet for RedlineRules {
         delta.push_rows(dzygar_proto::KIND_STATES, &world.states.dirty);
         delta.push_rows(dzygar_proto::KIND_FRONTS, &world.fronts.dirty);
         delta.push_rows(dzygar_proto::KIND_EDGES, &world.influence.dirty);
-        out.extend_from_slice(&delta.encode());
+        out.extend_from_slice(&delta.encode(&crate::REDLINE_PROFILE));
     }
 
     fn encode_snapshot(world: &Self::World) -> Vec<u8> {

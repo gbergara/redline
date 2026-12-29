@@ -88,8 +88,8 @@ mod tests {
         // Locked regression vectors (xxh3-128, little-endian). Any change breaks every replay.
         assert_eq!(hex(&hash_128(b"")), "7f498d4624c30160d8984701d306aa99");
         assert_eq!(
-            hex(&hash_128(b"redline")),
-            "bd221aaf4ff6bb80c5d1c8ad830624cb"
+            hex(&hash_128(b"dzygar")),
+            "da9eb7c5c4d209e8741523350b8da497"
         );
     }
 
@@ -98,12 +98,12 @@ mod tests {
         let mut h = CanonicalHasher::new();
         h.write_u64(42);
         h.write_u32(7);
-        h.write_bytes(b"redline");
+        h.write_bytes(b"dzygar");
         let mut raw = Vec::new();
         raw.extend_from_slice(&42u64.to_le_bytes());
         raw.extend_from_slice(&7u32.to_le_bytes());
-        raw.extend_from_slice(&7u64.to_le_bytes());
-        raw.extend_from_slice(b"redline");
+        raw.extend_from_slice(&6u64.to_le_bytes());
+        raw.extend_from_slice(b"dzygar");
         assert_eq!(h.finish(), hash_128(&raw));
     }
 

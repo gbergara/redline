@@ -2,6 +2,7 @@
 //! Tech v1.0 rows; provenance `INDUSTRY.*`, `TECH.*`). Compiled definitions come from the
 //! `core.tech` pack through `build.rs`; all arithmetic is integer fixed point.
 
+use crate::calendar::RedlineTick;
 use std::sync::LazyLock;
 
 use dzygar_core::{Bps, Tick, div_round};
@@ -17,10 +18,10 @@ mod generated {
 pub use generated::LAW_KEYS;
 
 pub struct TechCatalog {
-    pub techs: Vec<dzygar_data::TechDef>,
-    pub equipment: Vec<dzygar_data::EquipmentDef>,
-    pub doctrines: Vec<dzygar_data::DoctrineDef>,
-    pub training: Vec<dzygar_data::TrainingDef>,
+    pub techs: Vec<redline_data::TechDef>,
+    pub equipment: Vec<redline_data::EquipmentDef>,
+    pub doctrines: Vec<redline_data::DoctrineDef>,
+    pub training: Vec<redline_data::TrainingDef>,
 }
 
 static CATALOG: LazyLock<TechCatalog> = LazyLock::new(|| TechCatalog {
@@ -48,7 +49,7 @@ pub const TRAINING_LEVEL_PP_COST: i32 = 20;
 pub const DOCTRINE_XP_MAX: i32 = 1_000;
 
 impl TechCatalog {
-    pub fn tech(&self, id: u16) -> Option<&dzygar_data::TechDef> {
+    pub fn tech(&self, id: u16) -> Option<&redline_data::TechDef> {
         self.techs.iter().find(|t| t.id == id)
     }
 
@@ -59,20 +60,20 @@ impl TechCatalog {
             .map(|i| i + 1)
     }
 
-    pub fn equipment(&self, id: u16) -> Option<&dzygar_data::EquipmentDef> {
+    pub fn equipment(&self, id: u16) -> Option<&redline_data::EquipmentDef> {
         if id == 0 {
             return None;
         }
         self.equipment.get((id - 1) as usize)
     }
 
-    pub fn doctrine(&self, axis: u8, option: u8) -> Option<&dzygar_data::DoctrineDef> {
+    pub fn doctrine(&self, axis: u8, option: u8) -> Option<&redline_data::DoctrineDef> {
         self.doctrines
             .iter()
             .find(|d| d.axis == axis && d.option == option)
     }
 
-    pub fn training_level(&self, level: u8) -> Option<&dzygar_data::TrainingDef> {
+    pub fn training_level(&self, level: u8) -> Option<&redline_data::TrainingDef> {
         self.training.iter().find(|t| t.level == level)
     }
 }
@@ -108,7 +109,7 @@ pub fn law_unlocked(world: &World, slot: usize, law_index: usize) -> bool {
 
 /// Daily research gain in bps of one slot (`slot_days` at 100% speed): round(10 000 / days).
 #[inline]
-pub fn research_daily_gain_bps(tech: &dzygar_data::TechDef) -> u16 {
+pub fn research_daily_gain_bps(tech: &redline_data::TechDef) -> u16 {
     let gain = div_round(10_000, i64::from(tech.slot_days.max(1)));
     gain.clamp(1, 10_000) as u16
 }

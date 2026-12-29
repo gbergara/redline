@@ -16,8 +16,8 @@ mod econ_generated {
 }
 
 pub struct EconCatalog {
-    pub commodities: Vec<dzygar_data::CommodityDef>,
-    pub buildings: Vec<dzygar_data::BuildingDef>,
+    pub commodities: Vec<redline_data::CommodityDef>,
+    pub buildings: Vec<redline_data::BuildingDef>,
 }
 
 static ECON: LazyLock<EconCatalog> = LazyLock::new(|| EconCatalog {

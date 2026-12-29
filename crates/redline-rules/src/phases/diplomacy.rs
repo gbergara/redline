@@ -2,6 +2,7 @@
 //! pending-application processing (30-day gate) and the weekly UN vote/step + subject-tier
 //! refresh. Bloc and UN structures live in `crate::diplomacy` / `crate::un`.
 
+use crate::calendar::RedlineTick;
 use dzygar_flow::{MergeOutcome, TickCtx};
 
 use crate::world::World;

@@ -6,7 +6,6 @@ pub mod delta;
 pub mod protocol;
 
 pub use delta::{
-    DELTA_MAGIC, DeltaError, DeltaSection, KIND_COUNTRIES, KIND_EDGES, KIND_FRONTS, KIND_STATES,
-    WorldDelta,
+    DeltaError, DeltaSection, KIND_COUNTRIES, KIND_EDGES, KIND_FRONTS, KIND_STATES, WorldDelta,
 };
 pub use protocol::{CommandEnvelope, TickSummary, WorldHeader};

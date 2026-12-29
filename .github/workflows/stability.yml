@@ -142,11 +142,11 @@ jobs:
       - name: Clippy (workspace)
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Clippy (native parallel feature)
-        run: cargo clippy -p dzygar-bench --features parallel --all-targets -- -D warnings
+        run: cargo clippy -p redline-bench --features parallel --all-targets -- -D warnings
       - name: Engine boundary — Dzygar library crates never depend on Redline
         run: |
           set -euo pipefail
-          lib_crates="crates/dzygar-core crates/dzygar-data crates/dzygar-world crates/dzygar-flow crates/dzygar-events crates/dzygar-ai crates/dzygar-proto crates/dzygar-snapshot crates/dzygar-bridge crates/dzygar-demo"
+          lib_crates="crates/dzygar-core crates/dzygar-world crates/dzygar-flow crates/dzygar-events crates/dzygar-ai crates/dzygar-proto crates/dzygar-snapshot crates/dzygar-bridge crates/dzygar-demo"
           if grep -R -n --include=Cargo.toml -E '^\s*"?redline-[a-z-]+' $lib_crates; then
             echo "::error::A Dzygar crate depends on redline-*; the engine boundary is broken"; exit 1
           fi
@@ -172,13 +172,13 @@ jobs:
       - name: Determinism — sequential hash equals native 1/4/8-thread parallel hash
         run: |
           set -euo pipefail
-          cargo build --release -q -p dzygar-bench
-          seq=$(./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
-          h365=$(./target/release/dzygar-bench replay --seed 42 --years 1 | sed 's/.*hash=//')
+          cargo build --release -q -p redline-bench
+          seq=$(./target/release/redline-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+          h365=$(./target/release/redline-bench replay --seed 42 --years 1 | sed 's/.*hash=//')
           echo "sequential hash=$seq (365d=$h365)"
-          cargo build --release -q -p dzygar-bench --features parallel
+          cargo build --release -q -p redline-bench --features parallel
           for t in 1 4 8; do
-            par=$(RAYON_NUM_THREADS=$t ./target/release/dzygar-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
+            par=$(RAYON_NUM_THREADS=$t ./target/release/redline-bench replay --seed 42 --years 10 | sed 's/.*hash=//')
             echo "threads=$t hash=$par"
             test "$par" = "$seq" || { echo "::error::parallel hash differs with $t threads"; exit 1; }
           done
@@ -209,7 +209,7 @@ jobs:
       - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate
         run: npm run e2e:audit --workspace web
       - name: Benchmark smoke — S rung, 1 year
-        run: ./target/release/dzygar-bench bench 1y --rung S --seed 42
+        run: ./target/release/redline-bench bench 1y --rung S --seed 42
       - name: Bench ledger in the paper is up to date
         run: |
           cargo run -q -p redline-tools -- bench publish --reports bench/reports --paper docs/initial-design/index.html
@@ -232,11 +232,11 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       - name: Build release bench
-        run: cargo build --release -q -p dzygar-bench
+        run: cargo build --release -q -p redline-bench
       - name: Soak seed ${{ matrix.seed }} — invariants, p95 budget and late-game flatness
         run: |
           set -euo pipefail
-          ./target/release/dzygar-bench soak \
+          ./target/release/redline-bench soak \
             --seed "${{ matrix.seed }}" \
             --years "${{ inputs.years }}" \
             --budget-ms "${{ inputs.budget_ms }}" \
@@ -296,14 +296,14 @@ jobs:
           SEEDS_JSON: ${{ needs.resolve.outputs.seeds_json }}
         run: |
           set -euo pipefail
-          cargo build --release -q -p dzygar-bench
+          cargo build --release -q -p redline-bench
           python3 -c 'import json, os; print("\n".join(str(s) for s in json.loads(os.environ["SEEDS_JSON"])))' > replay-seeds.txt
           : > native-hashes.txt
           first_hash=""
           first_365=""
           while IFS= read -r seed; do
-            seq=$(./target/release/dzygar-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
-            h365=$(./target/release/dzygar-bench replay --seed "$seed" --years 1 | sed 's/.*hash=//')
+            seq=$(./target/release/redline-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
+            h365=$(./target/release/redline-bench replay --seed "$seed" --years 1 | sed 's/.*hash=//')
             echo "seed=$seed sequential 10y=$seq 365d=$h365"
             if [ -z "$first_hash" ]; then
               first_hash="$seq"
@@ -318,10 +318,10 @@ jobs:
       - name: Native replay — 1/4/8-thread parallel equals sequential for every seed
         run: |
           set -euo pipefail
-          cargo build --release -q -p dzygar-bench --features parallel
+          cargo build --release -q -p redline-bench --features parallel
           while read -r seed seq h365; do
             for t in 1 4 8; do
-              par=$(RAYON_NUM_THREADS=$t ./target/release/dzygar-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
+              par=$(RAYON_NUM_THREADS=$t ./target/release/redline-bench replay --seed "$seed" --years 10 | sed 's/.*hash=//')
               echo "seed=$seed threads=$t hash=$par expected=$seq"
               test "$par" = "$seq" || {
                 echo "::error::parallel hash differs for seed $seed with $t threads"; exit 1; }

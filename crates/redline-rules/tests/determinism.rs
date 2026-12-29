@@ -1,6 +1,7 @@
 //! Determinism contract tests (paper §05, D1–D10) on Redline's RuleSet.
+use redline_rules::calendar::from_ymd;
 
-use dzygar_core::{Bps, Cents, Tick};
+use dzygar_core::{Bps, Cents};
 use dzygar_flow::{
     Command, CommandQueue, RejectCode, RuleSet, Scheduler, TickConfig, advance_tick,
     advance_tick_with_delta,
@@ -129,7 +130,7 @@ fn quiet_sunday_skips_weekly_monthly_and_staggered_work() {
     // 2000-01-30 is tick 29: a Sunday with day-of-month 30 (no monthly window).
     let cfg = synthetic_config(42);
     let mut world = World::synthetic(Rung::S.counts().unwrap(), 42);
-    let mut sched = Scheduler::new(Tick::from_ymd(2000, 1, 30).0);
+    let mut sched = Scheduler::new(from_ymd(2000, 1, 30).0);
     let mut cmds = CommandQueue::<Cmd>::new();
     let r = advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
     assert_eq!(r.phases[0].units, 193, "daily economy still runs");
@@ -302,7 +303,8 @@ fn tick_deltas_are_compact_decodable_frames() {
             advance_tick_with_delta::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg)
                 .unwrap();
         assert_eq!(report.delta_bytes as usize, delta.len());
-        let frame = WorldDelta::decode(&delta).expect("delta decodes");
+        let frame =
+            WorldDelta::decode(&delta, &redline_rules::REDLINE_PROFILE).expect("delta decodes");
         assert_eq!(frame.rev_before, report.rev);
         assert_eq!(frame.rev_after, report.rev + 1);
         assert_eq!(frame.tick, report.tick);
@@ -360,10 +362,10 @@ fn snapshot_restore_mid_run_continues_to_the_same_hash() {
         ),
         Err(dzygar_snapshot::SnapshotError::Mismatch("pack_hash"))
     );
-    let bundle = encode_bundle(&manifest, &chunks).unwrap();
+    let bundle = encode_bundle(&manifest, &chunks, &redline_rules::REDLINE_PROFILE).unwrap();
 
     // "Reload": decode the bundle into a fresh session and continue both worlds 600 days.
-    let (m2, c2) = decode_bundle(&bundle).unwrap();
+    let (m2, c2) = decode_bundle(&bundle, &redline_rules::REDLINE_PROFILE).unwrap();
     let raw2 = decode_snapshot(&m2, &c2).unwrap();
     let mut restored = decode_world(&raw2).unwrap();
     assert_eq!(write_hash(&restored), write_hash(&world));

@@ -1,6 +1,7 @@
 //! Phase 3 runtime integration fixtures: L2 front commander (weekly + signal wake + manual
 //! override), L3 crisis/due-row responder, air/naval mission pool + nuclear deterrence state
 //! updates, crisis signal-index wake-ups, and S-rung column movement through real ticks.
+use redline_rules::calendar::{RedlineTick, from_ymd};
 
 use dzygar_core::{Bps, Tick};
 use dzygar_flow::{Command, CommandQueue, Scheduler, TickBudget, TickCtx, advance_tick};
@@ -27,13 +28,14 @@ fn cx(tick: u64) -> TickCtx {
         pack_hash: SYNTHETIC_PACK_HASH,
         rule_version: RULE_VERSION,
         budget: TickBudget::unlimited(),
+        calendar: redline_rules::REDLINE_CALENDAR,
     }
 }
 
 #[test]
 fn parity_integration_l2_front_commander_weekly_and_manual_override() {
     // 2024-01-08 is a Monday inside the authored scenario's first week.
-    let monday = Tick::from_ymd(2024, 1, 8).0;
+    let monday = from_ymd(2024, 1, 8).0;
     assert!(Tick(monday).is_weekly());
     let cfg = synthetic_config(42);
 
@@ -69,7 +71,7 @@ fn parity_integration_front_signal_cut_wakes_commander_then_restore() {
     let mut w = World::scenario_s12();
     // Clear RUS's only depot: its front anchor loses network supply.
     w.states.depot_bps[14] = Bps(0);
-    let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 3).0); // Wednesday
+    let mut sched = Scheduler::new(from_ymd(2024, 1, 3).0); // Wednesday
     let mut q = CommandQueue::<Cmd>::new();
     advance_tick::<RedlineRules>(&mut w, &mut sched, &mut q, &cfg).unwrap();
     assert!(w.fronts.wake.contains(0), "cut publishes front wake");
@@ -103,7 +105,7 @@ fn parity_integration_front_signal_cut_wakes_commander_then_restore() {
 
 #[test]
 fn parity_integration_l3_crisis_responder_chooses_main_or_containment() {
-    let tick = Tick::from_ymd(2002, 1, 7).0; // Monday inside all windows
+    let tick = from_ymd(2002, 1, 7).0; // Monday inside all windows
 
     // High stability + low war support: containment/alt response (stability -80 not -200).
     let mut w = World::scenario_s12();
@@ -139,7 +141,7 @@ fn parity_integration_l3_crisis_responder_chooses_main_or_containment() {
 #[test]
 fn parity_integration_l3_due_row_responder_runs_from_tick() {
     // Tiny world with a single due row on a quiet Sunday (day 30: no templates, no cabinet).
-    let start = Tick::from_ymd(2024, 1, 30).0;
+    let start = from_ymd(2024, 1, 30).0;
     let mut w = World::synthetic(
         Counts {
             nations: 2,
@@ -179,7 +181,7 @@ fn parity_integration_airnav_nuclear_phase_updates_and_combat_attrition() {
     w.countries.power_rank[2] = 1;
     w.countries.warheads[2] = 300;
     w.countries.survivable_fraction_bps[2] = Bps(4_500);
-    let c = cx(Tick::from_ymd(2024, 1, 3).0);
+    let c = cx(from_ymd(2024, 1, 3).0);
     let patch = ai_phase::eval(&w, 2, &c);
     ai_phase::merge(&mut w, vec![patch], &c);
     assert_eq!(
@@ -197,7 +199,7 @@ fn parity_integration_airnav_nuclear_phase_updates_and_combat_attrition() {
 
     // A full Wednesday tick updates RUS's stagger-day pools and keeps deterrence consistent.
     let mut w2 = World::scenario_s12();
-    let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 3).0);
+    let mut sched = Scheduler::new(from_ymd(2024, 1, 3).0);
     let mut q = CommandQueue::<Cmd>::new();
     advance_tick::<RedlineRules>(&mut w2, &mut sched, &mut q, &synthetic_config(42)).unwrap();
     assert!(w2.countries.air_pool_bps[2].0 > 0);
@@ -219,7 +221,7 @@ fn parity_integration_airnav_nuclear_phase_updates_and_combat_attrition() {
     w3.countries.air_pool_bps[10] = Bps(5_000);
     w3.countries.naval_pool_bps[2] = Bps(5_000);
     w3.countries.naval_pool_bps[10] = Bps(5_000);
-    let mut sched3 = Scheduler::new(Tick::from_ymd(2024, 1, 4).0); // Thursday day 4
+    let mut sched3 = Scheduler::new(from_ymd(2024, 1, 4).0); // Thursday day 4
     let mut q3 = CommandQueue::<Cmd>::new();
     advance_tick::<RedlineRules>(&mut w3, &mut sched3, &mut q3, &synthetic_config(42)).unwrap();
     let air_loss = air_attrition_loss_bps(5_000, 5_000).0;
@@ -257,7 +259,7 @@ fn parity_integration_signal_index_wakes_only_subscribed_crisis_card() {
 
     // Cross the stability bucket (< 4800) before a Monday tick inside the 2001+ window.
     w.countries.stability[0] = Bps(4_000);
-    let monday = Tick::from_ymd(2001, 1, 8).0; // Monday, day 8: slot 0 has no template shock
+    let monday = from_ymd(2001, 1, 8).0; // Monday, day 8: slot 0 has no template shock
     assert!(Tick(monday).is_weekly());
     let mut sched = Scheduler::new(monday);
     let mut q = CommandQueue::<Cmd>::new();
@@ -278,7 +280,7 @@ fn parity_integration_s_rung_war_columns_move_and_replay_identically() {
     let run = || {
         let mut w = World::synthetic(counts, 42);
         let mut hash = write_hash(&w);
-        let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 1).0); // Monday
+        let mut sched = Scheduler::new(from_ymd(2024, 1, 1).0); // Monday
         let mut q = CommandQueue::<Cmd>::new();
         let cfg = synthetic_config(42);
         for _ in 0..35 {
@@ -322,7 +324,7 @@ fn parity_integration_broken_front_occupation_replays_deterministically() {
         w.fronts.supply_a[0] = Bps(10_000);
         w.fronts.supply_b[0] = Bps(10_000);
         w.fronts.posture[0] = 2; // Encircle
-        let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 3).0);
+        let mut sched = Scheduler::new(from_ymd(2024, 1, 3).0);
         let mut q = CommandQueue::<Cmd>::new();
         let cfg = synthetic_config(42);
         for _ in 0..30 {

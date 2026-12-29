@@ -1,5 +1,5 @@
 //! `redline-tools pack validate <dir>` / `pack build <dir> --out DIR` — the `rlpack` entry
-//! points over the `dzygar-data` TOML compiler. Validation is the real compile: schema,
+//! points over the `redline-data` TOML compiler. Validation is the real compile: schema,
 //! references, predicate depth ≤ 8, policy-DAG acyclicity + reachability, event windows/MTTH,
 //! termination caps, loc key parity (en/es) and original-text sanity. Nothing here can print a
 //! false green: zero TOML files is an explicit no-op, any TOML file goes through the compiler.
@@ -21,7 +21,7 @@ fn collect_toml(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
     Ok(())
 }
 
-fn summary(content: &dzygar_data::CompiledContent) -> String {
+fn summary(content: &redline_data::CompiledContent) -> String {
     let policies: usize = content.packs.iter().map(|p| p.policies.len()).sum();
     let events: usize = content.packs.iter().map(|p| p.events.len()).sum();
     let countries = content.world().map_or(0, |w| w.countries.len());
@@ -49,7 +49,7 @@ pub fn validate_dir(dir: &Path) -> Result<String, Vec<String>> {
             dir.display()
         ));
     }
-    let content = dzygar_data::compile_dir(dir)?;
+    let content = redline_data::compile_dir(dir)?;
     Ok(format!("pack validate ok: {}", summary(&content)))
 }
 
@@ -63,7 +63,7 @@ pub fn build_dir(dir: &Path, out: &Path) -> Result<String, Vec<String>> {
     if tomls.is_empty() {
         return Err(vec![format!("{}: no TOML packs to build", dir.display())]);
     }
-    let (content, files) = dzygar_data::build_dir(dir, out)?;
+    let (content, files) = redline_data::build_dir(dir, out)?;
     Ok(format!(
         "pack build ok: wrote {} file(s) to {} — {}",
         files.len(),

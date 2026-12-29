@@ -1,10 +1,10 @@
 # content/
 
-Authored Redline content packs (TOML) compiled by the `dzygar-data` content pipeline into
+Authored Redline content packs (TOML) compiled by the `redline-data` content pipeline into
 hash-pinned packs under `packs/`:
 
 - `world/core.world.toml` — 193-nation reference table (5 P5, NATO founders, flags, modifiers)
-  and 1,268 authored map states (deterministic fallback from `dzygar_data::mapgen`; swap for
+  and 1,268 authored map states (deterministic fallback from `redline_data::mapgen`; swap for
   Natural Earth + geoBoundaries rows keeping the same schema and pinned sources).
 - `econ/core.econ.toml` — 12 commodities and 8 building archetypes.
 - `politics/core.politics.toml` — 5 ideologies, 24 subideologies, 23 faction archetypes,

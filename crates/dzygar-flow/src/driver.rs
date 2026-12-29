@@ -87,7 +87,7 @@ pub fn advance_tick_with_delta<R: RuleSet>(
     report.rejected = intake.codes;
     sched.reset_costs();
 
-    let due = sched.plan::<R>();
+    let due = sched.plan::<R>(&cx.calendar);
     for phase in due.iter() {
         let writes = run_phase::<R>(world, phase, &cx)?;
         sched.set_cost(phase, writes.cost);

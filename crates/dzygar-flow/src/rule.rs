@@ -1,6 +1,7 @@
 //! The game-facing contract: [`RuleSet`] plus the tick context, report and diagnostic codes.
 
 use dzygar_core::hash::{CanonicalHasher, StateHash};
+use dzygar_core::{Calendar, DZYGAR_DEMO_PROFILE, GameProfile};
 use dzygar_world::CanonicalState;
 
 use crate::cadence::Cadence;
@@ -29,7 +30,7 @@ impl TickBudget {
 /// the kernel has no lifetime parameter and works identically on wasm32 and native.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TickCtx {
-    /// Days since 2000-01-01.
+    /// Days since the game calendar epoch.
     pub tick: u64,
     /// World revision before this tick commits.
     pub rev: u32,
@@ -41,6 +42,8 @@ pub struct TickCtx {
     pub rule_version: u16,
     /// Wall-clock guard, telemetry only.
     pub budget: TickBudget,
+    /// Game-supplied calendar for civil-date and cadence helpers.
+    pub calendar: Calendar,
 }
 
 impl TickCtx {
@@ -57,6 +60,8 @@ pub struct TickConfig {
     pub pack_hash: [u8; 32],
     pub rule_version: u16,
     pub budget: TickBudget,
+    /// Game-supplied engine profile: calendar epoch, markers and hash labels.
+    pub profile: GameProfile,
 }
 
 impl TickConfig {
@@ -66,11 +71,17 @@ impl TickConfig {
             pack_hash: [0u8; 32],
             rule_version,
             budget: TickBudget::unlimited(),
+            profile: DZYGAR_DEMO_PROFILE,
         }
     }
 
     pub const fn with_pack_hash(mut self, pack_hash: [u8; 32]) -> Self {
         self.pack_hash = pack_hash;
+        self
+    }
+
+    pub const fn with_profile(mut self, profile: GameProfile) -> Self {
+        self.profile = profile;
         self
     }
 }
@@ -191,7 +202,7 @@ impl std::error::Error for SimError {}
 
 /// The one interface a game implements to run on Dzygar.
 ///
-/// `plan_phase` returns only active / dirty / due shards in ascending shard order (for Redline:
+/// `plan_phase` returns only active / dirty / due shards in ascending shard order (for example
 /// ascending entity slot). `eval_shard` sees an immutable world. `merge_phase` receives the
 /// patches in that same order and is the only writer.
 pub trait RuleSet {

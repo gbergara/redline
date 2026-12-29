@@ -28,12 +28,12 @@ Read DESIGN.md first. Long-form rationale: docs/initial-design/index.html (§01�
 10. Budgets are gates. p95 tick ≤ 12 ms at 193 nations / year 20 in the worker; hot world ≤ 2 MB; snapshot ≤ 250 KB
     Zstd; first load ≤ 5 MB gz; cold start ≤ 1.5 s. A breach fails CI: redesign the phase, do not average it away.
 11. Engine boundary. Dzygar (dzygar-*) never imports redline-* or knows game concepts; Redline (redline-*, web/,
-    content/) depends on Dzygar, never the reverse. Engine changes ship with dzygar-bench numbers and the dzygar-demo
+    content/) depends on Dzygar, never the reverse. Engine changes ship with redline-bench numbers and the dzygar-demo
     RuleSet test still passing. Huge-N benchmark reports go to bench/reports/ and the ledger is published into the paper (Appendix C).
 
 ## Repository layout (target)
-engine/  crates/dzygar-core dzygar-data dzygar-world dzygar-flow dzygar-events dzygar-ai dzygar-proto dzygar-snapshot dzygar-bridge  (Dzygar: never imports redline-*)
-         crates/dzygar-bench (dev only: tokio + rayon)  crates/dzygar-map (geodata pipeline)  crates/dzygar-server (deferred)
+engine/  crates/dzygar-core redline-data dzygar-world dzygar-flow dzygar-events dzygar-ai dzygar-proto dzygar-snapshot dzygar-bridge  (Dzygar: never imports redline-*)
+         crates/redline-bench (dev only: tokio + rayon)  crates/dzygar-map (geodata pipeline)  crates/dzygar-server (deferred)
 game/    crates/redline-rules redline-ai redline-wasm redline-tools   content/ (TOML)   packs/ (built, hashed)
          web/ src/workers src/i18n (loc/en.json, loc/es.json) src/tokens (TOKENS) src/map (PixiJS) src/ui src/saves
          loc/  brand/ (mark, wordmark, tokens.css, BRAND.md)  docs/provenance.md  docs/parity.md  skills/
@@ -42,13 +42,13 @@ game/    crates/redline-rules redline-ai redline-wasm redline-tools   content/ (
 - cargo test --workspace ; cargo clippy --workspace --all-targets -- -D warnings ; cargo fmt --check
 - wasm-pack build crates/redline-wasm --target web --release --out-dir web/src/pkg --out-name redline_wasm
 - npm ci ; npm run test --workspace web ; npm run e2e --workspace web ; npm run build --workspace web
-- cargo run -p dzygar-bench -- bench 20y ; cargo run -p dzygar-bench -- replay --seed 42 --years 10
+- cargo run -p redline-bench -- bench 20y ; cargo run -p redline-bench -- replay --seed 42 --years 10
 - cargo run -p redline-tools -- pack validate content/ ; cargo run -p redline-tools -- i18n check
 
 ## Definition of done (every change)
 - Smallest complete change; a regression test fails before and passes after.
 - Determinism: replay hash unchanged, or rule_version bumped with a migration note.
-- Performance: before/after mean and p95 from dzygar-bench (or the browser harness) for any hot-path change.
+- Performance: before/after mean and p95 from redline-bench (or the browser harness) for any hot-path change.
 - i18n: en + es keys present and reviewed; e2e green in en, es and en-XA; no hardcoded strings.
 - Saves: backward compatible, or schema bumped with migration and a round-trip test.
 - Content: packs compile and validate; parity fixtures green; no text copied from the audited mod.
@@ -69,7 +69,7 @@ crates · hardcoded user-facing strings · skipping or weakening a gate to land 
   stable/vX.Y.Z. Repo: github.com/gbergara/redline.
 
 ## Workflow
-- Profile first (dzygar-bench phase counters, cargo flamegraph, browser Performance panel). State the expected gain first.
+- Profile first (redline-bench phase counters, cargo flamegraph, browser Performance panel). State the expected gain first.
 - Reuse the skills in skills/ before a recurring job: redline-tick-perf, redline-event-card, redline-parity-fixture,
   redline-i18n, redline-token, redline-content-pack, redline-save-schema, redline-static-deploy.
 - Stop after two failed fixes on the same symptom; report what was tried and what you would change.

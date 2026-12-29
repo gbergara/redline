@@ -1,8 +1,9 @@
 //! Parity fixtures for diplomacy (Appendix B cards 6 & 8; provenance rows `DIPLOMACY.*`).
 //! UNSC/GA exact thresholds, voting window/early lock, cooldowns/costs, NATO program timings,
 //! subject ladder + satellite tribute columns, UN membership bonus and snapshot round-trip.
+use redline_rules::calendar::from_ymd;
 
-use dzygar_core::{Bps, Tick};
+use dzygar_core::Bps;
 use dzygar_flow::{CommandQueue, RejectCode, Scheduler, advance_tick};
 use redline_rules::diplomacy::{
     ASSOCIATED_SHARE_GATE_BPS, MAKE_SATELLITE_PP_COST, NATO_APPLY_PP_COST, NATO_ARTICLE5_DAYS,
@@ -43,7 +44,7 @@ fn deu() -> CountryId {
     CountryId::new(3, 0)
 }
 fn start_tick() -> u64 {
-    Tick::from_ymd(2024, 1, 3).0
+    from_ymd(2024, 1, 3).0
 }
 fn add_edge(world: &mut World, owner_raw: u32, target_raw: u32, share: Bps) {
     let id: EdgeId = world.edge_slots.alloc();
@@ -528,7 +529,7 @@ fn parity_diplomacy_un_membership_bonus_power_ranks_and_snapshot() {
     w.countries.pp[0] = 100;
     w.countries.pp[1] = 100;
     w.countries.un_member[1] = 0;
-    let monday = Tick::from_ymd(2024, 1, 8).0; // Monday
+    let monday = from_ymd(2024, 1, 8).0; // Monday
     let mut sched = Scheduler::new(monday);
     let mut q = CommandQueue::<Cmd>::new();
     let cfg = redline_rules::synthetic_config(42);

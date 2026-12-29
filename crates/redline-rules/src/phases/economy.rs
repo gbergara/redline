@@ -11,6 +11,7 @@
 //!
 //! All formulas live in [`crate::economy`] and are locked by `tests/parity_economy.rs`.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::rng::substream;
 use dzygar_core::{Bps, Cents, Micro, div_round, mul_bps};
 use dzygar_flow::{MergeOutcome, TickCtx};

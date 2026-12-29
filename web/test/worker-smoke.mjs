@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Headless browser smoke for the WASM worker (paper Phase 0 exit): the eight-phase skeleton runs
 // in a module Web Worker under Chromium, Firefox and WebKit, and the single-thread WASM hash
-// equals the native hash recorded by dzygar-bench.
+// equals the native hash recorded by redline-bench.
 //
 // Usage:
 //   REDLINE_EXPECTED_HASH_10Y=<hex> REDLINE_EXPECTED_HASH_365=<hex> node web/test/worker-smoke.mjs

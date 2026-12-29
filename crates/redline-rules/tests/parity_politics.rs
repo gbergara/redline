@@ -1,7 +1,8 @@
 //! Parity fixtures for the politics core (Appendix B card 5; provenance rows `POLITICS.*`).
 //! Every threshold boundary is asserted on both sides with exact integers.
+use redline_rules::calendar::from_ymd;
 
-use dzygar_core::{Bps, Tick};
+use dzygar_core::Bps;
 use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, advance_tick};
 use redline_rules::politics::{
     COALITION_MAJORITY_BPS, COALITION_REFUND_BPS, FACTION_ARCHETYPE_COUNT, FACTION_OPINION_NEUTRAL,
@@ -23,7 +24,7 @@ fn chn() -> CountryId {
 }
 fn start_tick() -> u64 {
     // Wednesday 2024-01-03: no weekly/monthly work for USA/China stagger slots.
-    Tick::from_ymd(2024, 1, 3).0
+    from_ymd(2024, 1, 3).0
 }
 fn drive_cmd(world: &mut World, sched: &mut Scheduler, cmd: Cmd) -> [RejectCode; 4] {
     let mut q = CommandQueue::<Cmd>::new();

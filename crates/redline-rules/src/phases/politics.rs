@@ -2,6 +2,7 @@
 //! stronger monthly correction on each country's staggered day. Seats, factions and laws land in
 //! Phase 2.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::Bps;
 use dzygar_flow::{MergeOutcome, TickCtx};
 

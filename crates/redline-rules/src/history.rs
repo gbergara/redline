@@ -1,5 +1,5 @@
 //! Compiled dynamic-history runtime (paper §07, §11): event definitions are baked from the
-//! `core.history` TOML pack by `build.rs` into closed `dzygar_data::CompiledEvent` values, and
+//! `core.history` TOML pack by `build.rs` into closed `redline_data::CompiledEvent` values, and
 //! the simulation evaluates them with signal-indexed subscriptions, a timing wheel, weekly or
 //! monthly MTTH hazard and the three `ModeProfile` campaign modes. No catalog scan runs per
 //! tick: only timing-wheel entries due now and dirty signal subscribers on cadence are shards.
@@ -7,16 +7,17 @@
 //! Provenance rows: `HISTORY.COMPILED`, `HISTORY.RUNTIME`, `HISTORY.MODE_CURVE` in
 //! `docs/provenance.md`; fixtures in `tests/parity_history.rs`.
 
+use crate::calendar::RedlineTick;
 use std::sync::LazyLock;
 
 use dzygar_core::rng::substream;
 use dzygar_core::{Bps, Tick, div_round};
-use dzygar_data::{
-    CompiledEvent, Cond, Effect, GateTier, HazardCurve, LocKey, ModeProfile, TagId, TaxKind,
-};
 use dzygar_events::{
     HAZARD_CAP_BPS, HazardCadence, SignalIndex, TickWindow, damp_factor, effective_mtth_days,
     hazard_bps, roll_fires,
+};
+use redline_data::{
+    CompiledEvent, Cond, Effect, GateTier, HazardCurve, LocKey, ModeProfile, TagId, TaxKind,
 };
 
 use crate::ids::EdgeKind;

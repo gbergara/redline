@@ -4,6 +4,8 @@
 //! Write order on disk/IndexedDB is chunks first, manifest last (DESIGN.md §7); the envelope
 //! built here is host-agnostic — IndexedDB, OPFS, a `.redsave` file or a test buffer.
 
+use dzygar_core::GameProfile;
+
 use crate::SnapshotError;
 use crate::bytes::{ByteReader, ByteWriter};
 use crate::codec::{compress_snapshot, decompress_snapshot};
@@ -12,9 +14,6 @@ use crate::manifest::{ChunkRef, SNAPSHOT_SCHEMA, SaveManifest};
 /// Default chunk size for stored saves (64 KiB of encoded snapshot per chunk; typical S-rung
 /// snapshots fit in one chunk).
 pub const CHUNK_SIZE: usize = 64 * 1024;
-
-/// Magic bytes at the start of a single-file save bundle (manifest + chunks).
-pub const BUNDLE_MAGIC: [u8; 4] = *b"RLSB";
 
 /// Caller-supplied metadata for a new snapshot. Build pins are part of the contract (D10).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -168,12 +167,13 @@ pub fn decode_snapshot(
 pub fn encode_bundle(
     manifest: &SaveManifest,
     chunks: &[Vec<u8>],
+    profile: &GameProfile,
 ) -> Result<Vec<u8>, SnapshotError> {
-    let manifest_bytes = manifest.encode();
+    let manifest_bytes = manifest.encode(profile);
     let mut w = ByteWriter::with_capacity(
         16 + manifest_bytes.len() + chunks.iter().map(Vec::len).sum::<usize>(),
     );
-    w.write_raw(&BUNDLE_MAGIC);
+    w.write_raw(&profile.bundle_magic);
     w.write_blob(&manifest_bytes)?;
     let count = u32::try_from(chunks.len()).map_err(|_| SnapshotError::BadLength)?;
     w.write_u32(count);
@@ -184,13 +184,16 @@ pub fn encode_bundle(
 }
 
 /// Decode a single-file bundle produced by [`encode_bundle`].
-pub fn decode_bundle(bytes: &[u8]) -> Result<(SaveManifest, Vec<Vec<u8>>), SnapshotError> {
+pub fn decode_bundle(
+    bytes: &[u8],
+    profile: &GameProfile,
+) -> Result<(SaveManifest, Vec<Vec<u8>>), SnapshotError> {
     let mut r = ByteReader::new(bytes);
-    if r.read_raw(4)? != BUNDLE_MAGIC {
+    if r.read_raw(4)? != profile.bundle_magic {
         return Err(SnapshotError::BadMagic);
     }
     let manifest_bytes = r.read_blob()?;
-    let manifest = SaveManifest::decode(manifest_bytes)?;
+    let manifest = SaveManifest::decode(manifest_bytes, profile)?;
     let count = r.read_u32()? as usize;
     if count != manifest.chunks.len() {
         return Err(SnapshotError::Mismatch("chunk count"));
@@ -209,6 +212,7 @@ pub fn decode_bundle(bytes: &[u8]) -> Result<(SaveManifest, Vec<Vec<u8>>), Snaps
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dzygar_core::DZYGAR_DEMO_PROFILE;
 
     fn meta() -> SnapshotMeta {
         SnapshotMeta::synthetic(1, [9; 32], 42, 1_000, 999)
@@ -262,23 +266,26 @@ mod tests {
     fn bundle_round_trips_and_rejects_damage() {
         let raw = sample_raw(5_000);
         let (manifest, chunks) = encode_snapshot(&raw, &meta(), 0).unwrap();
-        let bundle = encode_bundle(&manifest, &chunks).unwrap();
-        let (m2, c2) = decode_bundle(&bundle).unwrap();
+        let bundle = encode_bundle(&manifest, &chunks, &DZYGAR_DEMO_PROFILE).unwrap();
+        let (m2, c2) = decode_bundle(&bundle, &DZYGAR_DEMO_PROFILE).unwrap();
         assert_eq!(m2, manifest);
         assert_eq!(c2, chunks);
         assert_eq!(decode_snapshot(&m2, &c2).unwrap(), raw);
 
         let mut bad = bundle.clone();
         bad[0] ^= 0xFF;
-        assert_eq!(decode_bundle(&bad).err(), Some(SnapshotError::BadMagic));
         assert_eq!(
-            decode_bundle(&bundle[..bundle.len() - 1]).err(),
+            decode_bundle(&bad, &DZYGAR_DEMO_PROFILE).err(),
+            Some(SnapshotError::BadMagic)
+        );
+        assert_eq!(
+            decode_bundle(&bundle[..bundle.len() - 1], &DZYGAR_DEMO_PROFILE).err(),
             Some(SnapshotError::Truncated)
         );
         let mut trailing = bundle.clone();
         trailing.push(0);
         assert_eq!(
-            decode_bundle(&trailing).err(),
+            decode_bundle(&trailing, &DZYGAR_DEMO_PROFILE).err(),
             Some(SnapshotError::Corrupt("trailing bytes"))
         );
     }

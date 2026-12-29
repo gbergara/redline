@@ -13,6 +13,7 @@ pub mod effect;
 pub mod mapgen;
 pub mod mode;
 pub mod pack;
+pub mod profile;
 #[cfg(feature = "compiler")]
 pub mod raw;
 
@@ -28,3 +29,4 @@ pub use cond::{Cond, MAX_PREDICATE_DEPTH, TagId, predicate_depth, validate_predi
 pub use effect::{Effect, TaxKind};
 pub use mode::{GateTier, HazardCurve, ModeProfile};
 pub use pack::{LocKey, ModuleRef, PackId, PackManifest, PackSet};
+pub use profile::{REDLINE_CALENDAR, REDLINE_PROFILE};

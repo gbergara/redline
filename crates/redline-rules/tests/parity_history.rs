@@ -3,12 +3,13 @@
 //! mode-padded windows / damped MTTH / hazard curves / relaxed gates, the 9/11-class security
 //! shock and Iraq-class disarmament crisis across Historical, Dynamic and Sandbox, alt-history
 //! fallback, signal-indexed waking and determinism.
+use redline_rules::calendar::{RedlineTick, from_ymd};
 
 use dzygar_core::rng::{PURP_EVENT_HAZARD, substream};
 use dzygar_core::{Bps, Tick};
-use dzygar_data::{Cond, ModeProfile};
 use dzygar_events::{HazardCadence, hazard_bps};
 use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
+use redline_data::{Cond, ModeProfile};
 use redline_rules::history::{
     self, DUE_GATE, HISTORY_ALT, HISTORY_ARCHIVED, HISTORY_ARMED, HISTORY_FIRED, MODE_DYNAMIC,
     MODE_HISTORICAL, MODE_SANDBOX, flag_set, flag_signal_key, posture_signal_key,
@@ -49,8 +50,8 @@ fn run_ticks(world: &mut World, start_tick: u64, seed: u64, ticks: u32) {
 
 #[test]
 fn parity_history_catalog_equals_compiled_history_pack() {
-    let dir = dzygar_data::repo_content_dir();
-    let content = dzygar_data::compile_dir(&dir).expect("content compiles");
+    let dir = redline_data::repo_content_dir();
+    let content = redline_data::compile_dir(&dir).expect("content compiles");
     let pack = content.history().expect("core.history");
     let cat = history::catalog();
     assert_eq!(cat.events, pack.events);
@@ -69,11 +70,11 @@ fn parity_history_catalog_equals_compiled_history_pack() {
     assert_eq!(iraq.id, 2);
     assert_eq!(liquidity.id, 3);
     // Exact authored windows / MTTH from content/history/core.history.toml.
-    assert_eq!(security.earliest_tick, Tick::from_ymd(2001, 4, 1).0);
-    assert_eq!(security.latest_tick, Tick::from_ymd(2003, 9, 30).0);
+    assert_eq!(security.earliest_tick, from_ymd(2001, 4, 1).0);
+    assert_eq!(security.latest_tick, from_ymd(2003, 9, 30).0);
     assert_eq!(security.base_mtth_days, 420);
-    assert_eq!(iraq.earliest_tick, Tick::from_ymd(2002, 9, 1).0);
-    assert_eq!(iraq.latest_tick, Tick::from_ymd(2004, 6, 30).0);
+    assert_eq!(iraq.earliest_tick, from_ymd(2002, 9, 1).0);
+    assert_eq!(iraq.latest_tick, from_ymd(2004, 6, 30).0);
     assert_eq!(iraq.base_mtth_days, 240);
     assert!(!liquidity.weekly);
     assert_eq!(liquidity.base_mtth_days, 360);
@@ -337,7 +338,7 @@ fn parity_history_signal_wake_alt_fallback_archive_and_effects() {
     // Compiled Effects apply exact typed deltas: AddStability, AddWarSupport, SetFlag,
     // AddTreasury shortfall -> debt, ChangeTax, ApplyModifier.
     let mut w_eff = World::scenario_s12();
-    let usa = dzygar_data::TagId(1);
+    let usa = redline_data::TagId(1);
     let stab0 = w_eff.countries.stability[0];
     let ws0 = w_eff.countries.war_support[0];
     let tax0 = w_eff.countries.tax_corp[0];
@@ -345,28 +346,28 @@ fn parity_history_signal_wake_alt_fallback_archive_and_effects() {
     history::apply_effects(
         &mut w_eff,
         &[
-            dzygar_data::Effect::AddStability {
+            redline_data::Effect::AddStability {
                 country: usa,
                 delta_bps: 125,
             },
-            dzygar_data::Effect::AddWarSupport {
+            redline_data::Effect::AddWarSupport {
                 country: usa,
                 delta_bps: -75,
             },
-            dzygar_data::Effect::SetFlag {
+            redline_data::Effect::SetFlag {
                 country: usa,
                 flag: 2,
             },
-            dzygar_data::Effect::ChangeTax {
+            redline_data::Effect::ChangeTax {
                 country: usa,
-                tax: dzygar_data::TaxKind::Corporate,
+                tax: redline_data::TaxKind::Corporate,
                 delta_bps: 40,
             },
-            dzygar_data::Effect::AddTreasury {
+            redline_data::Effect::AddTreasury {
                 country: usa,
                 cents: -400_000_000,
             },
-            dzygar_data::Effect::ApplyModifier {
+            redline_data::Effect::ApplyModifier {
                 country: usa,
                 modifier: mod_id,
                 days: 90,

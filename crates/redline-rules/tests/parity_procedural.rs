@@ -25,8 +25,8 @@ fn parity_procedural_library_is_120_templates() {
 
 #[test]
 fn parity_procedural_193_nations_generation_is_deterministic_and_bounded() {
-    let dir = dzygar_data::repo_content_dir();
-    let content = dzygar_data::compile_dir(&dir).expect("content compiles");
+    let dir = redline_data::repo_content_dir();
+    let content = redline_data::compile_dir(&dir).expect("content compiles");
     let world = content.world().expect("world pack");
     assert_eq!(world.countries.len(), 193);
     let mut majors = 0;

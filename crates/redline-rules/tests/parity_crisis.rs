@@ -1,6 +1,7 @@
 //! Parity fixtures for the six dynamic-history crisis cards (Phase 1 slice): hazard math
 //! through `dzygar-events`, weekly cadence, firing inside the window, never-eligible archive
 //! and armed-expiry alt-history fallback. Provenance rows `CRISIS.*` in `docs/provenance.md`.
+use redline_rules::calendar::{RedlineTick, from_ymd};
 
 use dzygar_core::{Bps, Cents, Micro, Tick};
 use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
@@ -45,7 +46,7 @@ fn tiny_world(stability: i32) -> World {
 }
 
 fn first_monday_on_or_after(y: i32, m: u32, d: u32) -> u64 {
-    let mut t = Tick::from_ymd(y, m, d).0;
+    let mut t = from_ymd(y, m, d).0;
     while !Tick(t).is_weekly() {
         t += 1;
     }

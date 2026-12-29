@@ -1,14 +1,13 @@
 //! What a save is: the manifest records schema, rule_version, pack/wasm hashes, seeds, counters,
 //! compression sizes, the raw blake3 and one `ChunkRef` per chunk ([`crate::CHUNK_SIZE`]).
 
+use dzygar_core::GameProfile;
+
 use crate::SnapshotError;
 use crate::bytes::{ByteReader, ByteWriter};
 
 /// Snapshot layout version stored in every save. Bump with a migration when the layout changes.
 pub const SNAPSHOT_SCHEMA: u16 = 1;
-
-/// Magic bytes at the start of a binary manifest.
-pub const MANIFEST_MAGIC: [u8; 4] = *b"RLSM";
 
 /// Reference to one stored chunk: its index, byte offset inside the encoded snapshot blob,
 /// length and blake3 hash.
@@ -49,10 +48,10 @@ pub struct SaveManifest {
 }
 
 impl SaveManifest {
-    /// Binary encoding (little-endian, magic-prefixed).
-    pub fn encode(&self) -> Vec<u8> {
+    /// Binary encoding (little-endian, magic-prefixed with the game profile's manifest marker).
+    pub fn encode(&self, profile: &GameProfile) -> Vec<u8> {
         let mut w = ByteWriter::with_capacity(256 + self.chunks.len() * 60);
-        w.write_raw(&MANIFEST_MAGIC);
+        w.write_raw(&profile.manifest_magic);
         w.write_u16(self.schema);
         w.write_u16(self.rule_version);
         w.write_raw(&self.wasm_hash);
@@ -86,9 +85,9 @@ impl SaveManifest {
     }
 
     /// Decode a manifest, rejecting bad magic, truncation and trailing bytes.
-    pub fn decode(bytes: &[u8]) -> Result<Self, SnapshotError> {
+    pub fn decode(bytes: &[u8], profile: &GameProfile) -> Result<Self, SnapshotError> {
         let mut r = ByteReader::new(bytes);
-        if r.read_raw(4)? != MANIFEST_MAGIC {
+        if r.read_raw(4)? != profile.manifest_magic {
             return Err(SnapshotError::BadMagic);
         }
         let schema = r.read_u16()?;
@@ -196,6 +195,7 @@ fn read_hash16(r: &mut ByteReader<'_>) -> Result<[u8; 16], SnapshotError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dzygar_core::DZYGAR_DEMO_PROFILE;
 
     fn sample() -> SaveManifest {
         SaveManifest {
@@ -236,33 +236,39 @@ mod tests {
     #[test]
     fn manifest_round_trips_and_rejects_bad_input() {
         let m = sample();
-        let bytes = m.encode();
-        assert_eq!(SaveManifest::decode(&bytes).unwrap(), m);
+        let bytes = m.encode(&DZYGAR_DEMO_PROFILE);
+        assert_eq!(
+            SaveManifest::decode(&bytes, &DZYGAR_DEMO_PROFILE).unwrap(),
+            m
+        );
         let mut no_parent = m.clone();
         no_parent.parent_rev = None;
-        let bytes = no_parent.encode();
-        assert_eq!(SaveManifest::decode(&bytes).unwrap(), no_parent);
+        let bytes = no_parent.encode(&DZYGAR_DEMO_PROFILE);
+        assert_eq!(
+            SaveManifest::decode(&bytes, &DZYGAR_DEMO_PROFILE).unwrap(),
+            no_parent
+        );
 
-        let mut bad_magic = m.encode();
+        let mut bad_magic = m.encode(&DZYGAR_DEMO_PROFILE);
         bad_magic[0] ^= 0xFF;
         assert_eq!(
-            SaveManifest::decode(&bad_magic),
+            SaveManifest::decode(&bad_magic, &DZYGAR_DEMO_PROFILE),
             Err(SnapshotError::BadMagic)
         );
         assert_eq!(
-            SaveManifest::decode(&bytes[..bytes.len() - 1]),
+            SaveManifest::decode(&bytes[..bytes.len() - 1], &DZYGAR_DEMO_PROFILE),
             Err(SnapshotError::Truncated)
         );
         let mut trailing = bytes.clone();
         trailing.push(0);
         assert_eq!(
-            SaveManifest::decode(&trailing),
+            SaveManifest::decode(&trailing, &DZYGAR_DEMO_PROFILE),
             Err(SnapshotError::Corrupt("trailing bytes"))
         );
         let mut newer = m.clone();
         newer.schema = SNAPSHOT_SCHEMA + 1;
         assert_eq!(
-            SaveManifest::decode(&newer.encode()),
+            SaveManifest::decode(&newer.encode(&DZYGAR_DEMO_PROFILE), &DZYGAR_DEMO_PROFILE),
             Err(SnapshotError::NewerSchema(SNAPSHOT_SCHEMA + 1))
         );
     }

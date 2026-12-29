@@ -1,8 +1,9 @@
 //! Parity fixtures for the eight authored policy programs (Phase 1 slice; provenance rows
 //! `POLICY.*`). Exact integers for cost, immediate effects, duration, slot cap and expiry.
+use redline_rules::calendar::from_ymd;
 
 use dzygar_core::rng::substream;
-use dzygar_core::{Bps, Cents, Tick};
+use dzygar_core::{Bps, Cents};
 use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, TickCtx, advance_tick};
 use redline_rules::economy::{
     GrowthInputs, InflationDrivers, quarter_growth_bps, quarterly_inflation_bps,
@@ -190,7 +191,7 @@ fn parity_policy_modifiers_sum_only_live_slots() {
 #[test]
 fn parity_enact_policy_command_runs_at_the_tick_boundary() {
     let mut w = World::scenario_s12();
-    let tick = Tick::from_ymd(2024, 1, 3).0; // Wednesday, day 3: no monthly/weekly economy for USA
+    let tick = from_ymd(2024, 1, 3).0; // Wednesday, day 3: no monthly/weekly economy for USA
     let mut sched = Scheduler::new(tick);
     let mut q = CommandQueue::<Cmd>::new();
     q.push(Command::new(
@@ -214,7 +215,7 @@ fn parity_enact_policy_command_runs_at_the_tick_boundary() {
 #[test]
 fn parity_policy_modifiers_feed_growth_and_inflation() {
     // USA on its quarterly slot day 2024-03-01 with clean inputs (debt 0, rate 4%, stab 6000).
-    let tick = Tick::from_ymd(2024, 3, 1).0;
+    let tick = from_ymd(2024, 3, 1).0;
     let cx = TickCtx {
         tick,
         rev: 0,
@@ -222,6 +223,7 @@ fn parity_policy_modifiers_feed_growth_and_inflation() {
         pack_hash: redline_rules::SYNTHETIC_PACK_HASH,
         rule_version: redline_rules::RULE_VERSION,
         budget: dzygar_flow::TickBudget::unlimited(),
+        calendar: redline_rules::REDLINE_CALENDAR,
     };
     let base_world = || {
         let mut w = World::scenario_s12();

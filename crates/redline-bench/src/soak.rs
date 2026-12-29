@@ -1,4 +1,4 @@
-//! `dzygar-bench soak` — long-horizon invariant and budget gate (paper §12 weeks 31–42,
+//! `redline-bench soak` — long-horizon invariant and budget gate (paper §12 weeks 31–42,
 //! §10 guardrails, Appendix C).
 //!
 //! Runs a world for `years` simulated years (365 ticks per year), checking the state

@@ -1,6 +1,6 @@
 [package]
-name = "dzygar-data"
-description = "Dzygar kernel content IR: closed Cond/Effect trees, ModeProfile, pack manifests and validation helpers."
+name = "redline-data"
+description = "Redline content IR and pack compiler: closed Cond/Effect trees, ModeProfile, country/policy/world pack schemas and validation."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

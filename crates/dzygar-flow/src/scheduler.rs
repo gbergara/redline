@@ -1,8 +1,8 @@
 //! Cadence scheduler: decides which phases are due on the next tick, collects per-phase
 //! telemetry and advances the world revision at commit.
 
-use dzygar_core::Tick;
 use dzygar_core::hash::StateHash;
+use dzygar_core::{Calendar, Tick};
 
 use crate::cadence::PhaseMask;
 use crate::rule::{MAX_PHASES, PhaseCost, RuleSet, TickCtx};
@@ -19,7 +19,7 @@ pub struct Scheduler {
 }
 
 impl Scheduler {
-    /// Start a campaign at `start_tick` (0 = 2000-01-01) with revision 0.
+    /// Start a campaign at `start_tick` (0 = the game calendar epoch) with revision 0.
     pub const fn new(start_tick: u64) -> Self {
         Self {
             tick: start_tick,
@@ -53,12 +53,12 @@ impl Scheduler {
     }
 
     /// Phases due on the current tick, in ascending order (cadence wheel for this day).
-    pub fn plan<R: RuleSet>(&self) -> PhaseMask {
+    pub fn plan<R: RuleSet>(&self, calendar: &Calendar) -> PhaseMask {
         debug_assert!(R::PHASES <= MAX_PHASES);
         let day = Tick(self.tick);
         let mut mask = PhaseMask::EMPTY;
         for phase in 0..R::PHASES.min(MAX_PHASES) {
-            if R::phase_cadence(phase).is_due(day) {
+            if R::phase_cadence(phase).is_due(day, calendar) {
                 mask.insert(phase);
             }
         }
@@ -96,6 +96,7 @@ impl Scheduler {
             pack_hash: cfg.pack_hash,
             rule_version: cfg.rule_version,
             budget: cfg.budget,
+            calendar: cfg.profile.calendar,
         }
     }
 }

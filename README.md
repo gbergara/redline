@@ -21,14 +21,14 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
 - **Engine (`dzygar-*`, never imports `redline-*`):**
   - `dzygar-core` — fixed point O1–O5 (`mul_bps`, `mul_micro`, `mul_q32`, `div_round`), generational handles, keyed RNG substreams, calendar math, canonical xxh3-128 hashing.
   - `dzygar-world` — `BitSet`, generational `Slots`, `CanonicalState` encoding.
-  - `dzygar-data` — closed `Cond` / `Effect` IR, `ModeProfile` (Historical / Dynamic / Sandbox), `PackManifest` / `PackSet` hashing, predicate-depth validation.
+  - `redline-data` — closed `Cond` / `Effect` IR, `ModeProfile` (Historical / Dynamic / Sandbox), `PackManifest` / `PackSet` hashing, predicate-depth validation.
   - `dzygar-flow` — cadence tiers (D/W/M/Q with monthly stagger), fork-join phase barrier, sequential + native `parallel` `run_phase`, deterministic merge, `CommandQueue`, `Scheduler`, `advance_tick` / `advance_tick_with_delta`.
   - `dzygar-events` — MTTH hazard math (Appendix B card 7), padded tick windows, event cursor, signal index.
   - `dzygar-ai` — fixed-point utility scorer and action tables.
   - `dzygar-proto` — `CommandEnvelope`, `WorldDelta` row-bitmap frames, `WorldHeader`, `TickSummary`.
   - `dzygar-snapshot` — Zstd/raw codec, 64 KiB chunking, `SaveManifest`, blake3 per chunk + raw snapshot, single-file bundles, build-pin checks, migration hooks.
   - `dzygar-bridge` — game-agnostic `Session` (advance slices with one union delta frame per slice, snapshot bundle, pinned restore).
-  - `dzygar-bench` — dev-only Scale-Lab harness (`bench` / `replay` / `report` / `soak` with per-tick invariants and p95/flatness gates, rungs S/M/L/XL/E).
+  - `redline-bench` — dev-only Scale-Lab harness (`bench` / `replay` / `report` / `soak` with per-tick invariants and p95/flatness gates, rungs S/M/L/XL/E).
   - `dzygar-demo` — engine-boundary proof game (one entity, two phases, a weekly event card).
 - **Game (`redline-*`):**
   - `redline-rules` — eight-phase pipeline with the economy core (`economy.rs`: Appendix B cards 1–3), influence (`influence.rs`, card 4), 8 policy programs, 6 crisis cards, 3 procedural templates, the land front model (`war.rs`), politics (`politics.rs`: coalitions, 23 factions, 12 laws, elections), diplomacy/UN/NATO/subjects (`diplomacy.rs`, `un.rs`), the state supply network + occupation (`supply.rs`, `occupation.rs`), air/naval budgets (`airnav.rs`), nuclear deterrence (`nuclear.rs`), the compiled history runtime (`history.rs`), tech/industry/production (`tech.rs`, `industry.rs`), corruption (`corruption.rs`), sanctions (`sanctions.rs`), decisions (`decisions.rs`), bilateral diplomacy/peace (`bilateral.rs`), procedural minors (`procedural.rs`), and the signal index (`signals.rs`); 12-nation / 60-state / 3-bloc scenario (`World::scenario_s12`), SoA arenas, synthetic S/M/L/XL worlds, commands, snapshot v9 (`RLW9`) and canonical hash (`RULE_VERSION = 10`). Formulae and FormulaIds live in [`docs/provenance.md`](docs/provenance.md); parity fixtures in `crates/redline-rules/tests/parity_*.rs` and `crates/redline-ai/tests/parity_ai.rs` (95 tests across 17 files).
@@ -47,9 +47,9 @@ What is in it: the clean-room parity matrix tagged **v1.0 / v1.x**, the 42-week 
 
 ```sh
 cargo test --workspace                            # 268 tests
-cargo run --release -p dzygar-bench -- bench 20y --rung S --seed 42
-cargo run --release -p dzygar-bench -- replay --seed 42 --years 10   # 71d2ff4ee6e3a0d183b992275dedba9e
-cargo run --release -p dzygar-bench -- soak --seed 42 --years 50     # invariants + p95 + flatness gate
+cargo run --release -p redline-bench -- bench 20y --rung S --seed 42
+cargo run --release -p redline-bench -- replay --seed 42 --years 10   # 71d2ff4ee6e3a0d183b992275dedba9e
+cargo run --release -p redline-bench -- soak --seed 42 --years 50     # invariants + p95 + flatness gate
 cargo run -q -p redline-tools -- pack validate content/
 cargo run -q -p redline-tools -- parity report
 cargo run -q -p redline-tools -- provenance check

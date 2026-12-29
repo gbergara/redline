@@ -9,11 +9,10 @@ use blake3::Hasher;
 use crate::cond::{Cond, TagId};
 use crate::effect::Effect;
 use crate::pack::{LocKey, PackId, PackManifest, PackSet};
+use crate::profile::REDLINE_PROFILE;
 
 /// Compiler-facing rule semantic version embedded in every manifest.
 pub const PACK_RULE_VERSION: u16 = 1;
-/// Canonical pack magic for compiled `.rlpack` files.
-pub const RLPACK_MAGIC: [u8; 4] = *b"RLPK";
 /// Hard caps enforced by the compiler (termination / cost budgets, paper §11).
 pub const MAX_EFFECTS_PER_LIST: usize = 16;
 pub const MAX_CHOICES_PER_EVENT: usize = 8;
@@ -335,7 +334,7 @@ impl CompiledPack {
     /// `packs/<id>.rlpack`.
     pub fn canonical_bytes(&self) -> Vec<u8> {
         let mut out = Vec::new();
-        out.extend_from_slice(&RLPACK_MAGIC);
+        out.extend_from_slice(&REDLINE_PROFILE.pack_magic);
         put_u16(&mut out, self.schema);
         put_u16(&mut out, self.version);
         out.push(self.kind as u8);
@@ -885,7 +884,7 @@ fn put_effects(out: &mut Vec<u8>, effects: &[Effect]) {
 /// Deterministic locale hash over both shipped locales (sorted keys).
 pub fn locale_hash(locales: &BTreeMap<String, BTreeMap<String, String>>) -> [u8; 32] {
     let mut h = Hasher::new();
-    h.update(b"redline.loc.v1");
+    h.update(REDLINE_PROFILE.loc_hash_label);
     h.update(&(locales.len() as u32).to_le_bytes());
     for (code, entries) in locales {
         h.update(&(code.len() as u32).to_le_bytes());

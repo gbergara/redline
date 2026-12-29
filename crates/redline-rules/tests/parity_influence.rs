@@ -1,5 +1,6 @@
 //! Parity fixtures for influence (Appendix B card 4; skill redline-parity-fixture): pool,
 //! slots, gates, manual spread, cooldowns and commands through the real tick driver.
+use redline_rules::calendar::{RedlineTick, from_ymd};
 
 use dzygar_core::Bps;
 use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, advance_tick};
@@ -17,7 +18,7 @@ use redline_rules::{Cmd, CountryId, EdgeId, RedlineRules, World};
 // 2024-01-03 is a Wednesday, day-of-month 3: neither USA (slot 0, stagger day 1) nor
 // China (slot 1, stagger day 2) runs monthly work and no weekly phase is due.
 fn start_tick() -> u64 {
-    dzygar_core::Tick::from_ymd(2024, 1, 3).0
+    from_ymd(2024, 1, 3).0
 }
 
 fn usa() -> CountryId {

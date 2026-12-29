@@ -12,10 +12,9 @@ pub mod save;
 
 pub use bytes::{ByteReader, ByteWriter};
 pub use codec::{CODEC_RAW, CODEC_ZSTD, compress_snapshot, decompress_snapshot};
-pub use manifest::{ChunkRef, MANIFEST_MAGIC, SNAPSHOT_SCHEMA, SaveManifest};
+pub use manifest::{ChunkRef, SNAPSHOT_SCHEMA, SaveManifest};
 pub use save::{
-    BUNDLE_MAGIC, CHUNK_SIZE, SnapshotMeta, decode_bundle, decode_snapshot, encode_bundle,
-    encode_snapshot,
+    CHUNK_SIZE, SnapshotMeta, decode_bundle, decode_snapshot, encode_bundle, encode_snapshot,
 };
 
 use core::fmt;

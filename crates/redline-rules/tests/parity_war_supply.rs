@@ -1,8 +1,9 @@
 //! Parity fixtures for the Phase 3 state-level supply network, front encirclement, reserves,
 //! and basic occupation/resistance (provenance rows `SUPPLY.*`, `OCC.*`, `WAR.*`).
+use redline_rules::calendar::from_ymd;
 
+use dzygar_core::Bps;
 use dzygar_core::rng::{PURP_FRONT_COMBAT, substream};
-use dzygar_core::{Bps, Tick};
 use dzygar_flow::{CommandQueue, Scheduler, TickBudget, TickCtx, advance_tick};
 use redline_rules::occupation::{
     OCC_CONTROL_GAIN_BPS, OCC_CONTROL_LOSS_BPS, OCC_GARRISON_SUPPRESS_THRESHOLD_BPS,
@@ -29,6 +30,7 @@ fn cx(tick: u64) -> TickCtx {
         pack_hash: SYNTHETIC_PACK_HASH,
         rule_version: redline_rules::RULE_VERSION,
         budget: TickBudget::unlimited(),
+        calendar: redline_rules::REDLINE_CALENDAR,
     }
 }
 
@@ -165,7 +167,7 @@ fn parity_encirclement_drains_defender_supply() {
     assert_eq!(enc.drain_b, 100);
 
     // Through the full tick: Encircle drains 100 bps from the defender after the supply phase.
-    let tick = Tick::from_ymd(2024, 1, 3).0;
+    let tick = from_ymd(2024, 1, 3).0;
     let cfg = synthetic_config(42);
     let mut w = World::scenario_s12();
     w.fronts.supply_a[0] = Bps(10_000);
@@ -188,7 +190,7 @@ fn parity_reinforce_reserves_boundaries_and_tick() {
     assert_eq!(reinforce_transfer(5_000, -10), (0, 0));
     assert_eq!(REINFORCE_STRENGTH_GAIN_PER_DAY, 100);
 
-    let tick = Tick::from_ymd(2024, 1, 3).0;
+    let tick = from_ymd(2024, 1, 3).0;
     let cfg = synthetic_config(42);
     let mut w = World::scenario_s12();
     w.fronts.posture[0] = POSTURE_REINFORCE;
@@ -231,7 +233,7 @@ fn parity_occupation_controller_flip_and_monthly_resistance_drift() {
     assert_eq!(resistance_drift_bps(false, 0, 0), -500);
 
     // Break the front on the scenario tick: RUS (2) takes POL's anchor state 54.
-    let tick = Tick::from_ymd(2024, 1, 3).0;
+    let tick = from_ymd(2024, 1, 3).0;
     let cfg = synthetic_config(42);
     let mut w = World::scenario_s12();
     w.fronts.strength_a[0] = 9_900;
@@ -249,7 +251,7 @@ fn parity_occupation_controller_flip_and_monthly_resistance_drift() {
     assert_eq!(w.occupied_states, vec![54]);
 
     // State slot 54 staggers on day 54 % 28 + 1 = 27. Advance through 2024-01-27.
-    let target = Tick::from_ymd(2024, 1, 27).0;
+    let target = from_ymd(2024, 1, 27).0;
     while sched.tick() <= target {
         let mut q = CommandQueue::<Cmd>::new();
         advance_tick::<RedlineRules>(&mut w, &mut sched, &mut q, &cfg).unwrap();

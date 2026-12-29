@@ -15,18 +15,18 @@ mod generated {
     include!(concat!(env!("OUT_DIR"), "/decision_catalog.rs"));
 }
 
-static DECISIONS: LazyLock<Vec<dzygar_data::CompiledDecision>> =
+static DECISIONS: LazyLock<Vec<redline_data::CompiledDecision>> =
     LazyLock::new(generated::builtin_decisions);
 
-pub fn catalog() -> &'static [dzygar_data::CompiledDecision] {
+pub fn catalog() -> &'static [redline_data::CompiledDecision] {
     &DECISIONS
 }
 
-pub fn decision(id: u16) -> Option<&'static dzygar_data::CompiledDecision> {
+pub fn decision(id: u16) -> Option<&'static redline_data::CompiledDecision> {
     catalog().iter().find(|d| d.id == id)
 }
 
-pub fn decision_by_key(key: &str) -> Option<&'static dzygar_data::CompiledDecision> {
+pub fn decision_by_key(key: &str) -> Option<&'static redline_data::CompiledDecision> {
     catalog().iter().find(|d| d.key.as_ref() == key)
 }
 

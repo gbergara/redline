@@ -6,6 +6,7 @@
 //! wasm_hash) and refuses a mismatched binary instead of silently continuing (D10).
 #![forbid(unsafe_code)]
 
+use dzygar_core::GameProfile;
 use dzygar_core::hash::StateHash;
 use dzygar_flow::{
     Command, CommandQueue, RuleSet, Scheduler, SimError, TickConfig, TickReport,
@@ -84,7 +85,7 @@ pub struct Session<R: RuleSet> {
 }
 
 impl<R: RuleSet> Session<R> {
-    /// Wrap an initialized world. `start_tick` is the first day to simulate (0 = 2000-01-01).
+    /// Wrap an initialized world. `start_tick` is the first day to simulate (0 = game epoch).
     pub fn new(world: R::World, cfg: TickConfig, wasm_hash: [u8; 32], start_tick: u64) -> Self {
         Self {
             world,
@@ -146,6 +147,7 @@ impl<R: RuleSet> Session<R> {
         if ticks == 0 {
             return Err(SimError::Unsupported("sim.zeroTicks").into());
         }
+        let profile = self.cfg.profile;
         let mut last: Option<TickReport> = None;
         let mut merged: Option<WorldDelta> = None;
         let mut last_frame = Vec::new();
@@ -159,7 +161,7 @@ impl<R: RuleSet> Session<R> {
             )?;
             delta_bytes_total = delta_bytes_total.saturating_add(report.delta_bytes);
             if !frame.is_empty() {
-                if let Ok(decoded) = WorldDelta::decode(&frame) {
+                if let Ok(decoded) = WorldDelta::decode(&frame, &profile) {
                     match &mut merged {
                         None => merged = Some(decoded),
                         Some(acc) => {
@@ -178,7 +180,7 @@ impl<R: RuleSet> Session<R> {
             last = Some(report);
             last_frame = frame;
         }
-        let delta = merged.map_or(last_frame, |d| d.encode());
+        let delta = merged.map_or(last_frame, |d| d.encode(&profile));
         Ok(AdvanceOutcome {
             report: last.expect("ticks >= 1"),
             delta,
@@ -202,6 +204,7 @@ impl<R: RuleSet> Session<R> {
             pack_hash: self.cfg.pack_hash,
             rule_version: self.cfg.rule_version,
             budget: self.cfg.budget,
+            calendar: self.cfg.profile.calendar,
         };
         R::canonical_hash(&self.world, &cx)
     }
@@ -229,7 +232,7 @@ impl<R: RuleSet> Session<R> {
             },
         };
         let (manifest, chunks) = encode_snapshot(&raw, &meta, zstd_level)?;
-        let bundle = encode_bundle(&manifest, &chunks)?;
+        let bundle = encode_bundle(&manifest, &chunks, &self.cfg.profile)?;
         Ok((bundle, manifest))
     }
 
@@ -241,7 +244,7 @@ impl<R: RuleSet> Session<R> {
         cfg: TickConfig,
         wasm_hash: [u8; 32],
     ) -> Result<Self, BridgeError> {
-        let (manifest, chunks) = decode_bundle(bytes)?;
+        let (manifest, chunks) = decode_bundle(bytes, &cfg.profile)?;
         manifest.check_compatible(
             SNAPSHOT_SCHEMA,
             cfg.rule_version,
@@ -263,7 +266,10 @@ impl<R: RuleSet> Session<R> {
     }
 
     /// Decode the delta frame attached to an [`AdvanceOutcome`] (for the UI mirror and tests).
-    pub fn decode_delta(outcome: &AdvanceOutcome) -> Result<WorldDelta, dzygar_proto::DeltaError> {
-        WorldDelta::decode(&outcome.delta)
+    pub fn decode_delta(
+        outcome: &AdvanceOutcome,
+        profile: &GameProfile,
+    ) -> Result<WorldDelta, dzygar_proto::DeltaError> {
+        WorldDelta::decode(&outcome.delta, profile)
     }
 }

@@ -9,6 +9,7 @@
 pub mod airnav;
 pub mod arenas;
 pub mod bilateral;
+pub mod calendar;
 pub mod corruption;
 pub mod crisis;
 pub mod decisions;
@@ -36,6 +37,7 @@ pub mod war;
 pub mod world;
 
 pub use arenas::{CountryArena, CountryInit, DueRow, FrontArena, InfluenceArena, StateArena};
+pub use calendar::{REDLINE_CALENDAR, REDLINE_PROFILE, RedlineTick, from_ymd};
 pub use ids::{CountryId, EdgeId, FrontId, StateId};
 pub use rules::{Cmd, PHASE_COUNT, PHASE_KEYS, RULE_VERSION, RedlineRules};
 pub use snapshot::{WORLD_SNAPSHOT_MAGIC, WORLD_SNAPSHOT_VERSION, decode_world, encode_world};
@@ -46,7 +48,9 @@ pub const SYNTHETIC_PACK_HASH: [u8; 32] = *b"redline.phase0.synthetic.pack.v1";
 
 /// The synthetic world's tick configuration for a seed.
 pub fn synthetic_config(seed: u64) -> dzygar_flow::TickConfig {
-    dzygar_flow::TickConfig::new(seed, RULE_VERSION).with_pack_hash(SYNTHETIC_PACK_HASH)
+    dzygar_flow::TickConfig::new(seed, RULE_VERSION)
+        .with_pack_hash(SYNTHETIC_PACK_HASH)
+        .with_profile(REDLINE_PROFILE)
 }
 
 /// Run `ticks` days of the synthetic world for `rung` and return the final canonical hash.

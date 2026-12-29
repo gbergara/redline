@@ -268,7 +268,7 @@ mod tests {
         w.write_u64(42);
         w.write_i32(-5);
         w.write_i64(-9_000_000_000);
-        w.write_blob(b"redline").unwrap();
+        w.write_blob(b"dzygar").unwrap();
         w.write_u32_slice(&[1, 2, 3]).unwrap();
 
         let bytes = w.into_vec();
@@ -279,7 +279,7 @@ mod tests {
         assert_eq!(r.read_u64().unwrap(), 42);
         assert_eq!(r.read_i32().unwrap(), -5);
         assert_eq!(r.read_i64().unwrap(), -9_000_000_000);
-        assert_eq!(r.read_blob().unwrap(), b"redline");
+        assert_eq!(r.read_blob().unwrap(), b"dzygar");
         assert_eq!(r.read_u32_vec().unwrap(), vec![1, 2, 3]);
         r.expect_end().unwrap();
     }

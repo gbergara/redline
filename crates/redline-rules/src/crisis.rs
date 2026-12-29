@@ -13,8 +13,9 @@
 //!   with `mtth_eff = base × Π(mod factors)`; hit → fire, miss → mark armed;
 //! * after `latest`: armed → alt-history fallback fires; never armed → archived with no effect.
 
+use crate::calendar::from_ymd;
 use dzygar_core::rng::{PURP_EVENT_HAZARD, substream};
-use dzygar_core::{Bps, Tick, div_round};
+use dzygar_core::{Bps, div_round};
 use dzygar_events::{HazardCadence, effective_mtth_days, hazard_bps};
 
 use crate::economy::CYCLE_RECESSION;
@@ -71,7 +72,7 @@ pub struct CrisisDef {
 }
 
 const fn ymd(y: i32, m: u32, d: u32) -> u64 {
-    Tick::from_ymd(y, m, d).0
+    from_ymd(y, m, d).0
 }
 
 const E: CrisisEffect = CrisisEffect {
@@ -388,7 +389,7 @@ mod tests {
             assert!(c.fire != E || c.alt != E, "card {i} has no effect");
         }
         // Windows are spread across the first decade of the slice.
-        assert_eq!(CRISES[0].earliest_tick, Tick::from_ymd(2001, 1, 1).0);
+        assert_eq!(CRISES[0].earliest_tick, from_ymd(2001, 1, 1).0);
         assert_ne!(CRISES[0].latest_tick, CRISES[1].latest_tick);
     }
 }

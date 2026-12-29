@@ -1,6 +1,8 @@
 //! Pack manifests and pinned pack sets (paper §11): the unit of shipping, versioning and
 //! modding. A save pins one 32-byte `pack_hash` over every loaded pack's content hash.
 
+use crate::profile::REDLINE_PROFILE;
+
 /// Numeric localisation key. Packs never carry prose; the UI resolves `LocKey` against the
 /// active locale catalogue.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -83,7 +85,7 @@ impl PackSet {
     /// Combined 32-byte pack hash pinned in the save manifest.
     pub fn pack_hash(&self) -> [u8; 32] {
         let mut h = blake3::Hasher::new();
-        h.update(b"redline.packs.v1");
+        h.update(REDLINE_PROFILE.pack_hash_label);
         h.update(&(self.manifests.len() as u32).to_le_bytes());
         for m in &self.manifests {
             let bytes = m.canonical_bytes();

@@ -1,10 +1,8 @@
 //! `WorldDelta`: the rows that changed during one committed tick, encoded as section-kind +
 //! bitset. The UI mirror applies it; nobody ever posts the world.
 
+use dzygar_core::GameProfile;
 use dzygar_world::BitSet;
-
-/// Magic bytes at the start of an encoded delta.
-pub const DELTA_MAGIC: [u8; 4] = *b"RLDL";
 
 pub const KIND_COUNTRIES: u16 = 1;
 pub const KIND_STATES: u16 = 2;
@@ -87,12 +85,12 @@ impl WorldDelta {
         self.sections.iter().map(|s| s.rows.count_ones()).sum()
     }
 
-    /// Binary encoding: magic, `rev_before` u32, `rev_after` u32, `tick` u64, section count u16,
+    /// Binary encoding: profile magic, `rev_before` u32, `rev_after` u32, `tick` u64, section count u16,
     /// then per section: kind u16, logical bit length u32, word count u32, words u64 LE.
-    pub fn encode(&self) -> Vec<u8> {
+    pub fn encode(&self, profile: &GameProfile) -> Vec<u8> {
         let words: usize = self.sections.iter().map(|s| s.rows.words().len()).sum();
         let mut out = Vec::with_capacity(22 + self.sections.len() * 10 + words * 8);
-        out.extend_from_slice(&DELTA_MAGIC);
+        out.extend_from_slice(&profile.delta_magic);
         out.extend_from_slice(&self.rev_before.to_le_bytes());
         out.extend_from_slice(&self.rev_after.to_le_bytes());
         out.extend_from_slice(&self.tick.to_le_bytes());
@@ -109,7 +107,7 @@ impl WorldDelta {
     }
 
     /// Decode a frame, rejecting bad magic, truncation and trailing garbage.
-    pub fn decode(bytes: &[u8]) -> Result<Self, DeltaError> {
+    pub fn decode(bytes: &[u8], profile: &GameProfile) -> Result<Self, DeltaError> {
         let mut pos = 0usize;
         let take = |pos: &mut usize, n: usize| -> Result<&[u8], DeltaError> {
             let end = pos.checked_add(n).ok_or(DeltaError::Truncated)?;
@@ -117,7 +115,7 @@ impl WorldDelta {
             *pos = end;
             Ok(s)
         };
-        if take(&mut pos, 4)? != DELTA_MAGIC {
+        if take(&mut pos, 4)? != profile.delta_magic {
             return Err(DeltaError::BadMagic);
         }
         let rev_before = u32::from_le_bytes(take(&mut pos, 4)?.try_into().unwrap());
@@ -159,6 +157,7 @@ impl WorldDelta {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use dzygar_core::DZYGAR_DEMO_PROFILE;
 
     #[test]
     fn round_trips_with_changed_rows() {
@@ -175,8 +174,8 @@ mod tests {
         assert_eq!(d.changed_rows(), 4);
         assert_eq!(d.section(KIND_COUNTRIES), Some(&countries));
 
-        let bytes = d.encode();
-        let back = WorldDelta::decode(&bytes).unwrap();
+        let bytes = d.encode(&DZYGAR_DEMO_PROFILE);
+        let back = WorldDelta::decode(&bytes, &DZYGAR_DEMO_PROFILE).unwrap();
         assert_eq!(back, d);
         assert_eq!(
             back.section(KIND_EDGES)
@@ -216,28 +215,34 @@ mod tests {
         // Worst case for S: every edge byte present (4,632 bits = 73 words = 584 bytes) plus
         // 193+1,268+96 bits (24 words = 192 bytes) plus ~60 bytes of framing.
         assert!(
-            d.encode().len() <= 4 * 1024,
+            d.encode(&DZYGAR_DEMO_PROFILE).len() <= 4 * 1024,
             "delta was {} bytes",
-            d.encode().len()
+            d.encode(&DZYGAR_DEMO_PROFILE).len()
         );
-        assert_eq!(WorldDelta::decode(&d.encode()).unwrap(), d);
+        assert_eq!(
+            WorldDelta::decode(&d.encode(&DZYGAR_DEMO_PROFILE), &DZYGAR_DEMO_PROFILE).unwrap(),
+            d
+        );
     }
 
     #[test]
     fn rejects_damaged_frames() {
         let mut d = WorldDelta::for_tick(0, 0);
         d.push_rows(KIND_FRONTS, &BitSet::new());
-        let mut bytes = d.encode();
+        let mut bytes = d.encode(&DZYGAR_DEMO_PROFILE);
         assert_eq!(
-            WorldDelta::decode(&bytes[..bytes.len() - 1]),
+            WorldDelta::decode(&bytes[..bytes.len() - 1], &DZYGAR_DEMO_PROFILE),
             Err(DeltaError::Truncated)
         );
         bytes[0] ^= 0xFF;
-        assert_eq!(WorldDelta::decode(&bytes), Err(DeltaError::BadMagic));
-        let mut trailing = d.encode();
+        assert_eq!(
+            WorldDelta::decode(&bytes, &DZYGAR_DEMO_PROFILE),
+            Err(DeltaError::BadMagic)
+        );
+        let mut trailing = d.encode(&DZYGAR_DEMO_PROFILE);
         trailing.push(1);
         assert_eq!(
-            WorldDelta::decode(&trailing),
+            WorldDelta::decode(&trailing, &DZYGAR_DEMO_PROFILE),
             Err(DeltaError::TrailingBytes)
         );
     }

@@ -7,12 +7,12 @@
 //! `StateDef`/`RawState` fields, pin the source hashes in `map/sources.lock.json`, and the
 //! compiler validation and runtime consumers do not change.
 
-use dzygar_core::Tick;
+use crate::profile::REDLINE_CALENDAR;
 
 /// Target authored map-pack size (paper §11): 193 nations / 1,268 states / 224 regions.
 pub const MAP_COUNTRY_COUNT: usize = 193;
 pub const MAP_STATE_COUNT: u16 = 1_268;
-/// Authoring calendar epoch used only for deterministic permission-free metadata (2000-01-01).
+/// Authoring calendar epoch used only for deterministic permission-free metadata (Redline epoch).
 pub const MAP_GENERATOR_SEED: u64 = 2000;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -73,5 +73,5 @@ pub const AUTHORED_WORLD_TENSION_BPS: i32 = 3_200;
 
 /// Helper used by the pipeline tests to confirm calendar metadata independence.
 pub fn epoch_tick() -> u64 {
-    Tick::from_ymd(2000, 1, 1).0
+    REDLINE_CALENDAR.from_ymd(2000, 1, 1).0
 }

@@ -1,6 +1,7 @@
 //! 04 Influence — Phase 0 stub: sparse influence edges drift by ±2 bps on their staggered day,
 //! read from the day's bucket so the daily cost is `edges / 28`, never the whole edge table.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::Bps;
 use dzygar_core::rng::substream;
 use dzygar_flow::{MergeOutcome, TickCtx};

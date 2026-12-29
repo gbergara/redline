@@ -1,4 +1,4 @@
-//! Event firing window: days since 2000-01-01, padded per campaign mode.
+//! Event firing window: days since the game calendar epoch, padded per campaign mode.
 
 /// Inclusive firing window `earliest..=latest` on the tick calendar.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]

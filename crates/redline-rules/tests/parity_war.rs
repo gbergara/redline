@@ -1,8 +1,9 @@
 //! Parity fixtures for the one land front model (Phase 1 slice; provenance rows `WAR.*`):
 //! posture table, combat-day resolution, posture command, supply recovery and breakthrough.
+use redline_rules::calendar::from_ymd;
 
+use dzygar_core::Bps;
 use dzygar_core::rng::{PURP_FRONT_COMBAT, substream};
-use dzygar_core::{Bps, Tick};
 use dzygar_flow::{Command, CommandQueue, RejectCode, Scheduler, advance_tick};
 use redline_rules::war::{
     ATTRITION_DIV_ATTACKER, ATTRITION_DIV_DEFENDER, COMBAT_READINESS_FULL_BPS, DEFENDER_BONUS_BPS,
@@ -13,7 +14,7 @@ use redline_rules::war::{
 use redline_rules::{Cmd, CountryId, FrontId, RedlineRules, World, synthetic_config};
 
 fn start_tick() -> u64 {
-    Tick::from_ymd(2024, 1, 3).0 // Wednesday day 3: no weekly/monthly economy work
+    from_ymd(2024, 1, 3).0 // Wednesday day 3: no weekly/monthly economy work
 }
 
 #[test]

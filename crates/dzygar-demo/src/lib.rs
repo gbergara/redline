@@ -1,17 +1,29 @@
 //! The engine-boundary proof (paper §04): a sample game that runs entirely on the Dzygar crates
-//! with zero Redline imports. One entity type (a reactor with an energy column), two phases
+//! with zero imports outside `dzygar-*`. One entity type (a reactor with an energy column), two phases
 //! (`produce` daily, `inspect` weekly) and one event card that drains energy every Monday.
 //!
 //! If a feature of this demo ever needs an engine change, the boundary is wrong.
 #![forbid(unsafe_code)]
 
 use dzygar_core::hash::CanonicalHasher;
-use dzygar_core::{Bps, EntityKind};
+use dzygar_core::{Bps, Calendar, EntityKind, GameProfile};
 use dzygar_flow::{
     Cadence, Command, CommandQueue, MergeOutcome, RejectCode, RuleSet, Scheduler, TickConfig,
     TickCtx, advance_tick,
 };
 use dzygar_world::{CanonicalState, Slots};
+
+/// The demo supplies its own engine profile: 2024-01-01 epoch and demo markers/labels.
+pub const DEMO_CALENDAR: Calendar = Calendar::new(2024, 1, 1);
+pub const DEMO_PROFILE: GameProfile = GameProfile::new(
+    DEMO_CALENDAR,
+    *b"DZDL",
+    *b"DZSM",
+    *b"DZSB",
+    *b"DZPK",
+    b"dzygar.demo.packs.v1",
+    b"dzygar.demo.loc.v1",
+);
 
 enum ReactorKind {}
 impl EntityKind for ReactorKind {}
@@ -114,7 +126,7 @@ pub fn replay(reactors: u32, ticks: u32) -> [u8; 16] {
     let mut world = DemoWorld::new(reactors);
     let mut sched = Scheduler::new(0);
     let mut cmds = CommandQueue::<DemoCmd>::new();
-    let cfg = TickConfig::new(1, 1);
+    let cfg = TickConfig::new(1, 1).with_profile(DEMO_PROFILE);
     let mut hash = dzygar_world::write_hash(&world);
     for _ in 0..ticks {
         hash = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg)
@@ -138,19 +150,19 @@ mod tests {
         let mut world = DemoWorld::new(3);
         let mut sched = Scheduler::new(0);
         let mut cmds = CommandQueue::<DemoCmd>::new();
-        let cfg = TickConfig::new(1, 1);
+        let cfg = TickConfig::new(1, 1).with_profile(DEMO_PROFILE);
         let mut report: dzygar_flow::TickReport =
             advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
-        // tick 0 = Saturday 2000-01-01: produce +1 only, weekly inspect not due.
-        assert_eq!(world.energy, vec![101, 102, 103]);
+        // tick 0 = Monday 2024-01-01: produce +1 and weekly inspect −2 both run.
+        assert_eq!(world.energy, vec![99, 100, 101]);
         assert_eq!(report.phases[0].units, 3);
-        assert_eq!(report.phases[1].units, 0);
-        // tick 1 = Sunday: still no weekly inspect; tick 2 = Monday: inspect drains 2.
-        report = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
-        assert_eq!(report.phases[1].units, 0);
-        report = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
         assert_eq!(report.phases[1].units, 3);
-        assert_eq!(world.energy, vec![101, 102, 103]); // +1 daily ×3, −2 weekly on day 3
+        // tick 1 = Tuesday: produce only; tick 2 = Wednesday: produce only.
+        report = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
+        assert_eq!(report.phases[1].units, 0);
+        report = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
+        assert_eq!(report.phases[1].units, 0);
+        assert_eq!(world.energy, vec![101, 102, 103]); // +1 daily ×3, −2 weekly on Monday
     }
 
     #[test]
@@ -169,11 +181,11 @@ mod tests {
                 cmds.push(b);
                 cmds.push(a);
             }
-            let cfg = TickConfig::new(1, 1);
+            let cfg = TickConfig::new(1, 1).with_profile(DEMO_PROFILE);
             let r = advance_tick::<DemoRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();
             (world.energy[0], r.hash)
         };
         assert_eq!(run(true), run(false));
-        assert_eq!(run(true).0, 101 + 15);
+        assert_eq!(run(true).0, 100 + 15 + 1 - 2); // command + daily produce − Monday inspect
     }
 }

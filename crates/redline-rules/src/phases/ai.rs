@@ -8,6 +8,7 @@
 //!   deterministic credit budget (`AiBudget::front_quota`) and the hard cap of 96 active
 //!   segments; manual player postures (`manual_order = 1`) are never overwritten.
 
+use crate::calendar::RedlineTick;
 use dzygar_core::rng::{PURP_AI_TIEBREAK, substream};
 use dzygar_flow::{MergeOutcome, TickCtx};
 use redline_ai::AiBudget;

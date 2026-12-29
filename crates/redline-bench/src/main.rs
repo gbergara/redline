@@ -1,4 +1,4 @@
-//! `dzygar-bench` — the only home of wall-clock timing and native dev tooling (paper Appendix C).
+//! `redline-bench` — the only home of wall-clock timing and native dev tooling (paper Appendix C).
 //!
 //! Reports are append-only JSON under `bench/reports/` and feed the ledger published into the
 //! paper by `redline-tools bench publish`.
@@ -23,7 +23,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {
-            eprintln!("dzygar-bench: {msg}");
+            eprintln!("redline-bench: {msg}");
             eprintln!("{USAGE}");
             ExitCode::from(2)
         }
@@ -32,10 +32,10 @@ fn main() -> ExitCode {
 
 const USAGE: &str = "\
 usage:
-  dzygar-bench bench [<N>y] [--rung S|M|L|XL|E] [--years N] [--seed N] [--rows N] [--passes N] [--out FILE]
-  dzygar-bench soak --seed N --years Y [--budget-ms 12] [--rung S] [--out FILE]
-  dzygar-bench replay --seed N --years N [--rung S|M|L|XL] [--start-tick N] [--ticks N]
-  dzygar-bench report --rung S|M|L|XL|E [--seed N] [--years N] [--rows N] [--passes N] --out FILE";
+  redline-bench bench [<N>y] [--rung S|M|L|XL|E] [--years N] [--seed N] [--rows N] [--passes N] [--out FILE]
+  redline-bench soak --seed N --years Y [--budget-ms 12] [--rung S] [--out FILE]
+  redline-bench replay --seed N --years N [--rung S|M|L|XL] [--start-tick N] [--ticks N]
+  redline-bench report --rung S|M|L|XL|E [--seed N] [--years N] [--rows N] [--passes N] --out FILE";
 
 fn run(args: &[String]) -> Result<(), String> {
     let Some(cmd) = args.first().map(String::as_str) else {

@@ -1,8 +1,8 @@
 //! Scale-Lab sanity for the Phase 3 war/supply tables: the 193-nation S rung and the XL stress
 //! rung build, hash, snapshot/restore and advance without panics; S stays inside the memory and
 //! tick budgets. No bench report is written here.
+use redline_rules::calendar::from_ymd;
 
-use dzygar_core::Tick;
 use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
 use dzygar_world::write_hash;
 use redline_rules::{Cmd, RedlineRules, Rung, World, decode_world, encode_world, synthetic_config};
@@ -27,7 +27,7 @@ fn parity_s_rung_supply_network_and_war_tables_stay_in_budget() {
 
     // A Monday + 30 days exercises supply network paths, encirclement/normal combat and any
     // monthly occupation drift without panicking.
-    let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 3).0);
+    let mut sched = Scheduler::new(from_ymd(2024, 1, 3).0);
     let mut cmds = CommandQueue::<Cmd>::new();
     let cfg = synthetic_config(42);
     let mut hash = write_hash(&world);
@@ -66,7 +66,7 @@ fn large_world_xl_rung_builds_and_ticks_without_panic() {
             .all(|&s| (s as usize) < world.states.len())
     );
 
-    let mut sched = Scheduler::new(Tick::from_ymd(2024, 1, 3).0);
+    let mut sched = Scheduler::new(from_ymd(2024, 1, 3).0);
     let mut cmds = CommandQueue::<Cmd>::new();
     let cfg = synthetic_config(7);
     let report = advance_tick::<RedlineRules>(&mut world, &mut sched, &mut cmds, &cfg).unwrap();

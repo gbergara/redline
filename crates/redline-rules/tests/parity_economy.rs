@@ -1,9 +1,10 @@
 //! Parity fixtures for the v1.0 economy core (paper §02, Appendix B cards 1–3; skill
 //! redline-parity-fixture). Every assertion is an exact integer; boundaries are tested on both
 //! sides. FormulaIds match `docs/provenance.md`.
+use redline_rules::calendar::from_ymd;
 
 use dzygar_core::rng::substream;
-use dzygar_core::{Bps, Cents, Micro, Tick};
+use dzygar_core::{Bps, Cents, Micro};
 use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
 use redline_rules::economy::{
     self, CYCLE_EXPANSION, CYCLE_RECESSION, CYCLE_RECOVERY, CYCLE_SLOWDOWN, GROWTH_Q_MAX_BPS,
@@ -34,7 +35,7 @@ fn tiny_world() -> World {
 }
 
 fn run_day(world: &mut World, ymd: (i32, u32, u32)) -> dzygar_flow::TickReport {
-    let mut sched = Scheduler::new(Tick::from_ymd(ymd.0, ymd.1, ymd.2).0);
+    let mut sched = Scheduler::new(from_ymd(ymd.0, ymd.1, ymd.2).0);
     let mut cmds = CommandQueue::<Cmd>::new();
     let cfg = synthetic_config(42);
     advance_tick::<RedlineRules>(world, &mut sched, &mut cmds, &cfg).unwrap()
@@ -405,7 +406,7 @@ fn parity_phase_quarterly_revision_pushes_inflation_ring() {
     w.countries.last_balance_bps[0] = Bps(1_000);
 
     let gdp_before = w.countries.gdp_micro[0].0;
-    let tick = Tick::from_ymd(2024, 3, 1).0;
+    let tick = from_ymd(2024, 3, 1).0;
     let shock = substream(42, tick, 0, PURP_ECONOMY_GROWTH).next_below(21) as i32 - 10;
     // Growth: potential 50 + stability term +30 (8000 − 5000 = 3000 × 1%) + Recovery +10 = 90.
     let growth = Bps((90 + shock).clamp(GROWTH_Q_MIN_BPS, GROWTH_Q_MAX_BPS));

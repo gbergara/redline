@@ -175,6 +175,7 @@ mod tests {
             pack_hash: cfg.pack_hash,
             rule_version: cfg.rule_version,
             budget: cfg.budget,
+            calendar: cfg.profile.calendar,
         }
     }
 

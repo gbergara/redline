@@ -6,6 +6,7 @@
 //! countries. Front wake-ups are a sparse per-front bitset: supply/combat merges set only the
 //! affected front slot; the AI phase reads that bitset directly.
 
+use crate::calendar::from_ymd;
 use dzygar_core::{Bps, div_round};
 use dzygar_events::SignalIndex;
 
@@ -41,7 +42,7 @@ pub const SIG_FX_BPS: i32 = 11_000;
 
 /// Earliest tick any built-in crisis card window opens (2001-01-01). Before it, signal
 /// publication and crisis evaluation are skipped entirely.
-pub const SIGNAL_EPOCH_TICK: u64 = dzygar_core::Tick::from_ymd(2001, 1, 1).0;
+pub const SIGNAL_EPOCH_TICK: u64 = from_ymd(2001, 1, 1).0;
 
 /// Front wake thresholds: crossing these publishes a front wake for daily L2 reaction.
 pub const FRONT_WAKE_SUPPLY_RISK_BPS: i32 = 3_000;

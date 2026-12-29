@@ -1,6 +1,6 @@
 [package]
-name = "dzygar-bench"
-description = "Dev-only Dzygar scale lab: huge-N world benchmarks, replays and JSON reports (Appendix C)."
+name = "redline-bench"
+description = "Dev-only Redline scale lab: huge-N world benchmarks, replays and JSON reports (Appendix C)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

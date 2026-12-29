@@ -18,7 +18,7 @@ use redline_campaign::ai::ai_tags;
 use redline_campaign::engine::advance_days;
 use redline_campaign::intel::WorldFacts;
 use redline_rules::{
-    Cmd, CountryId, FrontId, RedlineRules, Rung, World, hash_hex, synthetic_config,
+    Cmd, CountryId, FrontId, REDLINE_PROFILE, RedlineRules, Rung, World, hash_hex, synthetic_config,
 };
 use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::*;
@@ -27,7 +27,7 @@ use wasm_bindgen::prelude::*;
 const SOLO_WASM_HASH: [u8; 32] = [0u8; 32];
 
 /// Canonical replay hash of the S-rung synthetic world after `years` years at `seed`.
-/// Must equal `dzygar-bench replay --rung S --seed <seed> --years <years>`.
+/// Must equal `redline-bench replay --rung S --seed <seed> --years <years>`.
 #[wasm_bindgen]
 pub fn replay_hash(seed: u64, years: u32) -> String {
     let ticks = years.saturating_mul(365);
@@ -133,7 +133,7 @@ impl SoloSession {
 impl SoloSession {
     /// Native-testable restore path: typed [`BridgeError`] instead of the JS value.
     fn restore_from_bytes(bytes: &[u8]) -> Result<SoloSession, BridgeError> {
-        let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
+        let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes, &REDLINE_PROFILE)?;
         let cfg = synthetic_config(manifest.seed);
         let inner = Session::<RedlineRules>::restore_bundle(bytes, cfg, SOLO_WASM_HASH)?;
         Ok(SoloSession {
@@ -677,7 +677,7 @@ impl GameSession {
                 .inner
                 .advance(1)
                 .map_err(|e| JsValue::from_str(&e.to_string()))?;
-            if let Ok(decoded) = dzygar_proto::WorldDelta::decode(&out.delta) {
+            if let Ok(decoded) = dzygar_proto::WorldDelta::decode(&out.delta, &REDLINE_PROFILE) {
                 match &mut merged {
                     None => merged = Some(decoded),
                     Some(acc) => {
@@ -744,7 +744,7 @@ impl GameSession {
                 ));
             }
         }
-        let delta = merged.map_or(last_frame, |d| d.encode());
+        let delta = merged.map_or(last_frame, |d| d.encode(&REDLINE_PROFILE));
         let report = last_report.expect("ticks >= 1 validated above");
         Ok((report, delta, delta_bytes_total))
     }
@@ -825,7 +825,7 @@ impl GameSession {
             let state = String::from_utf8(bytes[state_start..bundle_start].to_vec())
                 .map_err(|_| corrupt())?;
             let bundle = &bytes[bundle_start..];
-            let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bundle)?;
+            let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bundle, &REDLINE_PROFILE)?;
             let cfg = synthetic_config(manifest.seed);
             let inner = Session::<RedlineRules>::restore_bundle(bundle, cfg, SOLO_WASM_HASH)?;
             // Campaign state restore errors surface as corrupt snapshots (typed error path).
@@ -841,7 +841,7 @@ impl GameSession {
                 readiness_sent: std::collections::BTreeMap::new(),
             });
         }
-        let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes)?;
+        let (manifest, _chunks) = dzygar_snapshot::decode_bundle(bytes, &REDLINE_PROFILE)?;
         let cfg = synthetic_config(manifest.seed);
         let inner = Session::<RedlineRules>::restore_bundle(bytes, cfg, SOLO_WASM_HASH)?;
         Ok(GameSession {
@@ -888,7 +888,7 @@ mod tests {
         assert!(s.delta_bytes() > 0);
         let delta = s.delta();
         assert_eq!(delta.len() as u32, s.delta_bytes());
-        let frame = dzygar_proto::WorldDelta::decode(&delta).unwrap();
+        let frame = dzygar_proto::WorldDelta::decode(&delta, &REDLINE_PROFILE).unwrap();
         assert_eq!(frame.rev_before, 364);
         assert_eq!(frame.rev_after, 365);
         assert_eq!(frame.tick, 364);
@@ -920,17 +920,17 @@ mod tests {
     fn snapshot_carries_the_build_pins() {
         let s = SoloSession::new(1);
         let bundle = s.snapshot().unwrap();
-        let (manifest, _) = dzygar_snapshot::decode_bundle(&bundle).unwrap();
+        let (manifest, _) = dzygar_snapshot::decode_bundle(&bundle, &REDLINE_PROFILE).unwrap();
         assert_eq!(manifest.rule_version, redline_rules::RULE_VERSION);
         assert_eq!(manifest.pack_hash, redline_rules::SYNTHETIC_PACK_HASH);
         assert_eq!(manifest.seed, 1);
         assert_eq!(manifest.tick, 0);
         // A bundle from another seed cannot be restored into this seed's config.
         let mut wrong = bundle;
-        let (m, c) = dzygar_snapshot::decode_bundle(&wrong).unwrap();
+        let (m, c) = dzygar_snapshot::decode_bundle(&wrong, &REDLINE_PROFILE).unwrap();
         let mut m2 = m.clone();
         m2.pack_hash[0] ^= 0xFF;
-        let tampered = dzygar_snapshot::encode_bundle(&m2, &c).unwrap();
+        let tampered = dzygar_snapshot::encode_bundle(&m2, &c, &REDLINE_PROFILE).unwrap();
         assert!(SoloSession::restore_from_bytes(&tampered).is_err());
         wrong.clear();
     }
@@ -980,7 +980,7 @@ mod game_tests {
         assert_eq!(p["countries"][0]["policies"][0]["id"], 2);
 
         // Delta frame covers the slice: rev_before 0 → rev_after 1, tick 0.
-        let frame = WorldDelta::decode(&g.delta()).unwrap();
+        let frame = WorldDelta::decode(&g.delta(), &REDLINE_PROFILE).unwrap();
         assert_eq!((frame.rev_before, frame.rev_after, frame.tick), (0, 1, 0));
         assert!(frame.changed_rows() > 0);
 
@@ -988,7 +988,7 @@ mod game_tests {
         let summary = parse(&g.advance(8).unwrap());
         assert_eq!(summary["tick"], 8);
         assert_eq!(summary["revAfter"], 9);
-        let frame = WorldDelta::decode(&g.delta()).unwrap();
+        let frame = WorldDelta::decode(&g.delta(), &REDLINE_PROFILE).unwrap();
         assert_eq!((frame.rev_before, frame.rev_after, frame.tick), (1, 9, 8));
         assert_eq!(g.tick(), 9);
 
@@ -1014,8 +1014,8 @@ mod game_tests {
     fn game_session_commands_spread_and_front_posture_surface_in_projection() {
         let mut g = GameSession::new(7);
         // Find a tick whose weekday/day is quiet for USA (day 3 Wednesday from 2024-01-03).
-        // Advance to tick = Tick::from_ymd(2024,1,3) so guard matches.
-        let target = dzygar_core::Tick::from_ymd(2024, 1, 3).0;
+        // Advance to tick = from_ymd(2024,1,3) so guard matches.
+        let target = redline_rules::calendar::from_ymd(2024, 1, 3).0;
         while g.tick() < target {
             g.advance(1).unwrap();
         }

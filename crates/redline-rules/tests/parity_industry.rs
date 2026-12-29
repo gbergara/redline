@@ -2,8 +2,9 @@
 //! `INDUSTRY.*`, `CORRUPTION.*`, `SANCTION.*`, `DECISION.*`): compiled tech/equipment/doctrine
 //! catalogs, research slots/year gates/unlocks, production lines + stockpiles + resource
 //! constraints, corruption leak/drift/anti-corruption drive, sanctions edges and decisions.
+use redline_rules::calendar::from_ymd;
 
-use dzygar_core::{Bps, Cents, Micro, Tick, div_round};
+use dzygar_core::{Bps, Cents, Micro, div_round};
 use dzygar_flow::{CommandQueue, Scheduler, advance_tick};
 use redline_rules::corruption::{
     ANTI_CORRUPTION_PP_COST, ANTI_CORRUPTION_REDUCTION_BPS, ANTI_CORRUPTION_STABILITY_BPS,
@@ -98,7 +99,7 @@ fn parity_tech_catalog_research_year_gate_slots_and_unlocks() {
     assert_eq!(research_daily_gain_bps(tech1), 56);
 
     let mut w = World::scenario_s12();
-    let tick2000 = Tick::from_ymd(2000, 1, 1).0;
+    let tick2000 = from_ymd(2000, 1, 1).0;
     assert_eq!(start_research(&mut w, usa(), 1, tick2000), Ok(()));
     assert_eq!(
         start_research(&mut w, usa(), 1, tick2000),
@@ -119,8 +120,8 @@ fn parity_tech_catalog_research_year_gate_slots_and_unlocks() {
     assert_eq!(w.countries.research_tech[0][0], 0);
 
     // Year gate and prerequisite gate: tech 2 = energy_1 year 2008 requires tech 1.
-    let y2007 = Tick::from_ymd(2007, 12, 31).0;
-    let y2008 = Tick::from_ymd(2008, 1, 1).0;
+    let y2007 = from_ymd(2007, 12, 31).0;
+    let y2008 = from_ymd(2008, 1, 1).0;
     let mut w2 = World::scenario_s12();
     assert_eq!(
         start_research(&mut w2, usa(), 2, y2008),
@@ -136,7 +137,7 @@ fn parity_tech_catalog_research_year_gate_slots_and_unlocks() {
     assert_eq!(start_research(&mut w2, usa(), 2, y2008), Ok(()));
     // Slots cap 3: fill with three roots, fourth refused.
     let mut w3 = World::scenario_s12();
-    let t = Tick::from_ymd(2008, 6, 1).0;
+    let t = from_ymd(2008, 6, 1).0;
     assert_eq!(start_research(&mut w3, usa(), 1, t), Ok(()));
     assert_eq!(start_research(&mut w3, usa(), 5, t), Ok(()));
     assert_eq!(start_research(&mut w3, usa(), 9, t), Ok(()));
@@ -167,7 +168,7 @@ fn parity_tech_catalog_research_year_gate_slots_and_unlocks() {
 #[test]
 fn parity_tech_sanctions_research_penalty_applies_exactly() {
     let mut w = World::scenario_s12();
-    let t = Tick::from_ymd(2000, 1, 1).0;
+    let t = from_ymd(2000, 1, 1).0;
     w.countries.pp[1] = 40;
     assert_eq!(
         impose_sanction(&mut w, chn(), usa(), SANCTION_KIND_RESEARCH, 30, t),
@@ -344,7 +345,7 @@ fn parity_corruption_collection_drift_and_anti_corruption_drive() {
         c.last_balance_bps[0] = Bps(1_000);
         c.last_spread_tick[0] = redline_rules::influence::NO_TICK;
         c.corruption_bps[0] = Bps(corruption);
-        let tick = Tick::from_ymd(2024, 2, 1).0; // Thursday day 1: slot 0 monthly close
+        let tick = from_ymd(2024, 2, 1).0; // Thursday day 1: slot 0 monthly close
         let mut sched = Scheduler::new(tick);
         let mut q = CommandQueue::<Cmd>::new();
         let cfg = synthetic_config(42);
@@ -516,7 +517,7 @@ fn parity_statecraft_snapshot_round_trip_includes_new_columns() {
     let mut w = World::scenario_s12();
     complete_tech(&mut w, 0, 1);
     assert_eq!(
-        start_research(&mut w, usa(), 2, Tick::from_ymd(2008, 1, 1).0),
+        start_research(&mut w, usa(), 2, from_ymd(2008, 1, 1).0),
         Ok(())
     );
     assert_eq!(set_production_line(&mut w, usa(), 0, 1, 10_000), Ok(()));

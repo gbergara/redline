@@ -1,22 +1,16 @@
 //! Calendar math on compiled day numbers — no timezone, no locale, no wall clock (contract D8).
 //!
-//! A [`Tick`] is one simulated day, counted from 2000-01-01 (tick 0). Conversion uses Howard
-//! Hinnant's civil-date algorithms, which are exact proleptic Gregorian integer math.
+//! A [`Tick`] is one simulated day counted from the game's chosen epoch. The epoch is supplied
+//! by the game as a [`Calendar`] value (see [`crate::profile::GameProfile`]); the kernel has no
+//! baked-in start date. Conversion uses Howard Hinnant's civil-date algorithms, which are exact
+//! proleptic Gregorian integer math.
 
-/// One simulated day; `Tick(0)` is 2000-01-01.
+/// One simulated day since the game's calendar epoch.
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 #[repr(transparent)]
 pub struct Tick(pub u64);
 
-/// Days from 1970-01-01 to the Redline epoch 2000-01-01 (30 years, 7 leap days).
-const UNIX_TO_EPOCH_DAYS: i64 = 10_957;
-
-/// Weekday of tick 0 (2000-01-01 was a Saturday). Monday = 0 ... Sunday = 6.
-const EPOCH_WEEKDAY_MON0: u64 = 5;
-
 impl Tick {
-    pub const EPOCH_YEAR: i32 = 2000;
-
     #[inline]
     pub const fn new(days: u64) -> Self {
         Self(days)
@@ -26,75 +20,112 @@ impl Tick {
     pub const fn days(self) -> u64 {
         self.0
     }
+}
 
-    /// Monday = 0 ... Sunday = 6.
+/// Civil calendar anchored at a game-supplied epoch date. Tick 0 is the epoch day and weekdays
+/// follow the proleptic Gregorian calendar (Monday = 0 ... Sunday = 6).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Calendar {
+    epoch_unix_day: i64,
+    epoch_weekday_mon0: u8,
+    epoch_year: i32,
+}
+
+impl Calendar {
+    /// Calendar whose tick 0 is the supplied civil date.
+    pub const fn new(year: i32, month: u32, day: u32) -> Self {
+        let unix_day = days_from_civil(year, month, day);
+        let weekday = weekday_from_unix_day(unix_day);
+        Self {
+            epoch_unix_day: unix_day,
+            epoch_weekday_mon0: weekday,
+            epoch_year: year,
+        }
+    }
+
+    /// Calendar anchored at Unix day 0 (1970-01-01).
+    pub const fn unix_epoch() -> Self {
+        Self::new(1970, 1, 1)
+    }
+
     #[inline]
-    pub const fn weekday(self) -> u8 {
-        ((self.0 + EPOCH_WEEKDAY_MON0) % 7) as u8
+    pub const fn epoch_year(&self) -> i32 {
+        self.epoch_year
+    }
+
+    #[inline]
+    pub const fn epoch_unix_day(&self) -> i64 {
+        self.epoch_unix_day
+    }
+
+    /// Monday = 0 ... Sunday = 6 for a tick.
+    #[inline]
+    pub const fn weekday(&self, tick: Tick) -> u8 {
+        ((self.epoch_weekday_mon0 as u64 + tick.0 % 7) % 7) as u8
     }
 
     /// True on Mondays (the weekly cadence tick).
     #[inline]
-    pub const fn is_weekly(self) -> bool {
-        self.weekday() == 0
+    pub const fn is_weekly(&self, tick: Tick) -> bool {
+        self.weekday(tick) == 0
     }
 
     /// Civil date `(year, month 1..=12, day 1..=31)`.
     #[inline]
-    pub const fn ymd(self) -> (i32, u32, u32) {
-        civil_from_days(self.0 as i64 + UNIX_TO_EPOCH_DAYS)
+    pub const fn ymd(&self, tick: Tick) -> (i32, u32, u32) {
+        civil_from_days(self.epoch_unix_day + tick.0 as i64)
     }
 
     #[inline]
-    pub const fn year(self) -> i32 {
-        self.ymd().0
+    pub const fn year(&self, tick: Tick) -> i32 {
+        self.ymd(tick).0
     }
 
     #[inline]
-    pub const fn month(self) -> u32 {
-        self.ymd().1
+    pub const fn month(&self, tick: Tick) -> u32 {
+        self.ymd(tick).1
     }
 
     #[inline]
-    pub const fn day(self) -> u32 {
-        self.ymd().2
+    pub const fn day(&self, tick: Tick) -> u32 {
+        self.ymd(tick).2
     }
 
     /// Quarter 1..=4.
     #[inline]
-    pub const fn quarter(self) -> u32 {
-        (self.month() - 1) / 3 + 1
+    pub const fn quarter(&self, tick: Tick) -> u32 {
+        (self.month(tick) - 1) / 3 + 1
     }
 
     /// First day of a quarter: 1 March, 1 June, 1 September or 1 December.
     #[inline]
-    pub const fn is_quarter_start(self) -> bool {
-        self.month() % 3 == 0 && self.day() == 1
+    pub const fn is_quarter_start(&self, tick: Tick) -> bool {
+        self.month(tick) % 3 == 0 && self.day(tick) == 1
     }
 
     /// True in the quarterly months (March, June, September, December).
     #[inline]
-    pub const fn is_quarter_month(self) -> bool {
-        self.month() % 3 == 0
+    pub const fn is_quarter_month(&self, tick: Tick) -> bool {
+        self.month(tick) % 3 == 0
     }
 
     /// Monthly work is staggered across days 1..=28: country slot `i` runs on day `(i mod 28) + 1`.
     #[inline]
-    pub const fn is_stagger_day(self, slot: u32) -> bool {
-        self.day() == (slot % 28) + 1
+    pub const fn is_stagger_day(&self, tick: Tick, slot: u32) -> bool {
+        self.day(tick) == (slot % 28) + 1
     }
 
     /// Quarterly work follows the same country stagger inside March / June / September / December.
     #[inline]
-    pub const fn is_quarter_slot_day(self, slot: u32) -> bool {
-        self.is_quarter_month() && self.is_stagger_day(slot)
+    pub const fn is_quarter_slot_day(&self, tick: Tick, slot: u32) -> bool {
+        self.is_quarter_month(tick) && self.is_stagger_day(tick, slot)
     }
 
-    /// Tick for a civil date at or after 2000-01-01.
+    /// Tick for a civil date at or after the epoch. Earlier dates clamp to tick 0.
     #[inline]
-    pub const fn from_ymd(year: i32, month: u32, day: u32) -> Self {
-        let days = days_from_civil(year, month, day) - UNIX_TO_EPOCH_DAYS;
-        Self(if days < 0 { 0 } else { days as u64 })
+    pub const fn from_ymd(&self, year: i32, month: u32, day: u32) -> Tick {
+        let days = days_from_civil(year, month, day) - self.epoch_unix_day;
+        Tick(if days < 0 { 0 } else { days as u64 })
     }
 }
 
@@ -124,6 +155,11 @@ pub const fn civil_from_days(z: i64) -> (i32, u32, u32) {
     (y as i32, m as u32, d as u32)
 }
 
+/// Monday = 0 ... Sunday = 6 for a day number since 1970-01-01 (1970-01-01 was a Thursday).
+const fn weekday_from_unix_day(unix_day: i64) -> u8 {
+    ((unix_day + 3).rem_euclid(7)) as u8
+}
+
 /// True for Gregorian leap years.
 pub const fn is_leap_year(year: i32) -> bool {
     (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
@@ -145,39 +181,43 @@ mod tests {
     use super::*;
 
     #[test]
-    fn epoch_is_saturday_2000_01_01() {
-        let t = Tick(0);
-        assert_eq!(t.ymd(), (2000, 1, 1));
-        assert_eq!(t.weekday(), 5); // Saturday, Monday = 0
-        assert!(!t.is_weekly());
-        assert!(Tick(2).is_weekly()); // 2000-01-03 was a Monday
+    fn calendar_epoch_comes_from_the_supplied_date() {
+        let y2024 = Calendar::new(2024, 1, 1);
+        assert_eq!(y2024.ymd(Tick(0)), (2024, 1, 1));
+        assert_eq!(y2024.weekday(Tick(0)), 0); // Monday
+        assert!(y2024.is_weekly(Tick(0)));
+        assert!(!y2024.is_weekly(Tick(1)));
+
+        let unix = Calendar::unix_epoch();
+        assert_eq!(unix.ymd(Tick(0)), (1970, 1, 1));
+        assert_eq!(unix.weekday(Tick(0)), 3); // Thursday
     }
 
     #[test]
-    fn known_dates_round_trip() {
+    fn known_dates_round_trip_in_supplied_calendar() {
+        let cal = Calendar::new(2024, 1, 1);
         for (y, m, d, tick) in [
-            (2000, 1, 1, 0u64),
-            (2000, 2, 29, 59),
-            (2000, 3, 1, 60),
-            (2001, 1, 1, 366),
-            (2024, 2, 29, 8_825),
-            (2024, 3, 1, 8_826),
-            (2026, 12, 27, 9_857),
-            (2100, 3, 1, 36_584),
-            (2400, 2, 29, 146_156),
+            (2024, 1, 1, 0u64),
+            (2024, 2, 29, 59),
+            (2024, 3, 1, 60),
+            (2025, 1, 1, 366),
+            (2026, 12, 27, 1_091),
+            (2100, 3, 1, 27_818),
+            (2400, 2, 29, 137_390),
         ] {
-            assert_eq!(Tick::from_ymd(y, m, d), Tick(tick), "{y}-{m}-{d}");
-            assert_eq!(Tick(tick).ymd(), (y, m, d), "tick {tick}");
+            assert_eq!(cal.from_ymd(y, m, d), Tick(tick), "{y}-{m}-{d}");
+            assert_eq!(cal.ymd(Tick(tick)), (y, m, d), "tick {tick}");
         }
     }
 
     #[test]
     fn every_day_of_two_centuries_round_trips() {
-        let mut day = Tick::from_ymd(2000, 1, 1).0;
-        let end = Tick::from_ymd(2200, 1, 1).0;
+        let cal = Calendar::new(2024, 1, 1);
+        let mut day = cal.from_ymd(2024, 1, 1).0;
+        let end = cal.from_ymd(2224, 1, 1).0;
         while day < end {
-            let (y, m, d) = Tick(day).ymd();
-            assert_eq!(Tick::from_ymd(y, m, d).0, day);
+            let (y, m, d) = cal.ymd(Tick(day));
+            assert_eq!(cal.from_ymd(y, m, d).0, day);
             assert!(d >= 1 && d <= days_in_month(y, m));
             day += 1;
         }
@@ -197,26 +237,27 @@ mod tests {
 
     #[test]
     fn quarters_and_stagger_days() {
-        assert_eq!(Tick::from_ymd(2024, 1, 15).quarter(), 1);
-        assert_eq!(Tick::from_ymd(2024, 6, 30).quarter(), 2);
-        assert_eq!(Tick::from_ymd(2024, 9, 1).quarter(), 3);
-        assert_eq!(Tick::from_ymd(2024, 12, 1).quarter(), 4);
-        assert!(Tick::from_ymd(2024, 3, 1).is_quarter_start());
-        assert!(Tick::from_ymd(2024, 6, 1).is_quarter_start());
-        assert!(!Tick::from_ymd(2024, 4, 1).is_quarter_start());
+        let cal = Calendar::new(2024, 1, 1);
+        assert_eq!(cal.quarter(cal.from_ymd(2024, 1, 15)), 1);
+        assert_eq!(cal.quarter(cal.from_ymd(2024, 6, 30)), 2);
+        assert_eq!(cal.quarter(cal.from_ymd(2024, 9, 1)), 3);
+        assert_eq!(cal.quarter(cal.from_ymd(2024, 12, 1)), 4);
+        assert!(cal.is_quarter_start(cal.from_ymd(2024, 3, 1)));
+        assert!(cal.is_quarter_start(cal.from_ymd(2024, 6, 1)));
+        assert!(!cal.is_quarter_start(cal.from_ymd(2024, 4, 1)));
 
-        let march5 = Tick::from_ymd(2024, 3, 5);
-        // slot 4 -> day (4 % 28) + 1 = 5
-        assert!(march5.is_stagger_day(4));
-        assert!(march5.is_quarter_slot_day(4));
-        assert!(!march5.is_stagger_day(5));
-        assert!(!Tick::from_ymd(2024, 4, 5).is_quarter_slot_day(4));
-        // Days 29..31 never run monthly stagger work.
-        for slot in 0..200u32 {
-            let day = Tick::from_ymd(2024, 1, 1).day();
-            assert_eq!(day, 1);
-            assert!(!Tick::from_ymd(2024, 1, 29).is_stagger_day(slot));
-            assert!(!Tick::from_ymd(2024, 1, 31).is_stagger_day(slot));
+        let march5 = cal.from_ymd(2024, 3, 5);
+        assert_eq!(cal.day(march5), 5);
+        assert!(cal.is_stagger_day(march5, 4));
+        assert!(cal.is_quarter_slot_day(march5, 4));
+        assert!(!cal.is_stagger_day(march5, 5));
+        assert!(!cal.is_quarter_slot_day(cal.from_ymd(2024, 4, 5), 4));
+
+        for slot in 0..28u32 {
+            let day = cal.day(cal.from_ymd(2024, 1, 1));
+            assert!(day >= 1);
+            assert!(!cal.is_stagger_day(cal.from_ymd(2024, 1, 29), slot));
+            assert!(!cal.is_stagger_day(cal.from_ymd(2024, 1, 31), slot));
         }
     }
 }

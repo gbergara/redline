@@ -3,7 +3,7 @@
 //! D daily · W weekly (Mon) · M monthly, staggered across days 1..=28 by entity slot ·
 //! Q quarterly (March / June / September / December, same stagger).
 
-use dzygar_core::Tick;
+use dzygar_core::{Calendar, Tick};
 
 /// Bit flags describing which cadence tiers wake a phase.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Hash)]
@@ -29,20 +29,20 @@ impl Cadence {
     /// Is a phase with this cadence due on `tick`?
     ///
     /// Monthly work is *staggered*: the phase is planned on every day 1..=28 and the game's
-    /// `plan_phase` selects the entity slots whose `Tick::is_stagger_day(slot)` is true, so about
+    /// `plan_phase` selects the entity slots whose calendar stagger day is true, so about
     /// 1/28 of the world runs each day and days 29–31 carry no monthly work.
     #[inline]
-    pub fn is_due(self, tick: Tick) -> bool {
+    pub fn is_due(self, tick: Tick, calendar: &Calendar) -> bool {
         if self.contains(Self::D) {
             return true;
         }
-        if self.contains(Self::W) && tick.is_weekly() {
+        if self.contains(Self::W) && calendar.is_weekly(tick) {
             return true;
         }
-        if self.contains(Self::M) && (1..=28).contains(&tick.day()) {
+        if self.contains(Self::M) && (1..=28).contains(&calendar.day(tick)) {
             return true;
         }
-        if self.contains(Self::Q) && tick.is_quarter_month() {
+        if self.contains(Self::Q) && calendar.is_quarter_month(tick) {
             return true;
         }
         false
@@ -84,36 +84,44 @@ mod tests {
 
     #[test]
     fn daily_runs_every_tick() {
+        let cal = Calendar::new(2024, 1, 1);
         for day in 0..400 {
-            assert!(Cadence::D.is_due(Tick(day)));
+            assert!(Cadence::D.is_due(Tick(day), &cal));
         }
     }
 
     #[test]
     fn weekly_runs_only_on_mondays() {
-        // 2000-01-01 was Saturday; Mondays are ticks 2, 9, 16 ...
+        // 2024-01-01 was a Monday; Mondays are ticks 0, 7, 14 ...
+        let cal = Calendar::new(2024, 1, 1);
         for day in 0..400 {
-            assert_eq!(Cadence::W.is_due(Tick(day)), day % 7 == 2, "day {day}");
+            assert_eq!(
+                Cadence::W.is_due(Tick(day), &cal),
+                day % 7 == 0,
+                "day {day}"
+            );
         }
     }
 
     #[test]
     fn monthly_runs_days_1_to_28_only() {
-        let jan = Tick::from_ymd(2024, 1, 1).0;
+        let cal = Calendar::new(2024, 1, 1);
+        let jan = cal.from_ymd(2024, 1, 1).0;
         for d in 0..40 {
-            let due = Cadence::M.is_due(Tick(jan + d));
-            let dom = Tick(jan + d).day();
+            let due = Cadence::M.is_due(Tick(jan + d), &cal);
+            let dom = cal.day(Tick(jan + d));
             assert_eq!(due, dom <= 28, "day-of-month {dom}");
         }
     }
 
     #[test]
     fn quarterly_runs_in_quarter_months() {
-        let start = Tick::from_ymd(2024, 1, 1).0;
+        let cal = Calendar::new(2024, 1, 1);
+        let start = cal.from_ymd(2024, 1, 1).0;
         for d in 0..366 {
             let t = Tick(start + d);
-            let expected = matches!(t.month(), 3 | 6 | 9 | 12);
-            assert_eq!(Cadence::Q.is_due(t), expected);
+            let expected = matches!(cal.month(t), 3 | 6 | 9 | 12);
+            assert_eq!(Cadence::Q.is_due(t, &cal), expected);
         }
     }
 

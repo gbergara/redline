@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use dzygar_data::{PackKind, compile_dir};
+use redline_data::{PackKind, compile_dir};
 
 fn content_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -107,7 +107,7 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
     assert_eq!(world.countries.iter().filter(|c| c.p5).count(), 5);
     assert_eq!(world.states.len(), 1268);
     let tags: Vec<[u8; 3]> = world.countries.iter().map(|c| c.tag).collect();
-    let generated = dzygar_data::mapgen::generate_states(&tags);
+    let generated = redline_data::mapgen::generate_states(&tags);
     assert_eq!(generated.len(), 1268);
     for (row, st) in generated.iter().zip(world.states.iter()) {
         assert_eq!(u32::from(row.id), u32::from(st.id));
@@ -228,9 +228,9 @@ fn parity_content_authored_packs_compile_validate_and_pin() {
 trait GateExt {
     fn gate_is_always(&self) -> bool;
 }
-impl GateExt for dzygar_data::CompiledPolicy {
+impl GateExt for redline_data::CompiledPolicy {
     fn gate_is_always(&self) -> bool {
-        matches!(self.gate, dzygar_data::Cond::Always)
+        matches!(self.gate, redline_data::Cond::Always)
     }
 }
 

@@ -9,6 +9,7 @@
 //! country stagger bucket for today's day-of-month. L3 event-responder decisions consume the
 //! caller's `AiBudget::responder_quota`.
 
+use crate::calendar::RedlineTick;
 use dzygar_flow::{MergeOutcome, TickCtx};
 use redline_ai::AiBudget;
 use redline_ai::responder::{choose_crisis_response, choose_due_event_response};

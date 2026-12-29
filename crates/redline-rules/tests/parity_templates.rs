@@ -1,6 +1,7 @@
 //! Parity fixtures for the three generic procedural shock templates (Phase 1 slice; provenance
 //! rows `TEMPLATE.*`): eligibility, monthly hazard, keyed magnitudes, merge application and
 //! staggered scheduling in the Events phase.
+use redline_rules::calendar::{RedlineTick, from_ymd};
 
 use dzygar_core::rng::substream;
 use dzygar_core::{Bps, Cents, Tick};
@@ -21,6 +22,7 @@ fn cx(tick: u64) -> TickCtx {
         pack_hash: SYNTHETIC_PACK_HASH,
         rule_version: redline_rules::RULE_VERSION,
         budget: TickBudget::unlimited(),
+        calendar: redline_rules::REDLINE_CALENDAR,
     }
 }
 
@@ -62,7 +64,7 @@ fn parity_templates_metadata_and_eligibility() {
 fn parity_templates_never_fire_for_ineligible_countries() {
     let w = World::scenario_s12();
     for year in 2024..2034 {
-        let tick = Tick::from_ymd(year, 1, 3).0;
+        let tick = from_ymd(year, 1, 3).0;
         assert_eq!(
             evaluate(&w, 0, 0, tick, 42),
             None,
@@ -80,7 +82,7 @@ fn parity_templates_fire_with_keyed_magnitude_on_monthly_staggered_slot() {
     let mut fired = None;
     for year in 2024..2040 {
         for month in 1..=12u32 {
-            let tick = Tick::from_ymd(year, month, 9).0;
+            let tick = from_ymd(year, month, 9).0;
             if let Some(effect) = evaluate(&w, 8, 0, tick, 42) {
                 fired = Some((tick, effect));
                 break;
@@ -115,7 +117,7 @@ fn parity_templates_fire_with_keyed_magnitude_on_monthly_staggered_slot() {
     assert_eq!(evaluate(&w, 8, 0, tick, 42), Some(effect));
     // At a tick where the roll misses (or another non-firing month) the result is None.
     let misses = (1..=12u32)
-        .filter(|m| evaluate(&w, 8, 0, Tick::from_ymd(2024, *m, 9).0, 42).is_none())
+        .filter(|m| evaluate(&w, 8, 0, from_ymd(2024, *m, 9).0, 42).is_none())
         .count();
     assert!(misses > 0, "hazard must not always fire");
 
@@ -144,7 +146,7 @@ fn parity_templates_are_scheduled_on_the_country_stagger_day() {
     // 2024-01-09 is a Tuesday, day-of-month 9 → only slot 8 (8 mod 28 + 1 = 9) is staggered,
     // and it is not a Monday, so the only Events shards are the 3 templates for slot 8.
     let mut w = World::scenario_s12();
-    let tick = Tick::from_ymd(2024, 1, 9).0;
+    let tick = from_ymd(2024, 1, 9).0;
     assert!(!Tick(tick).is_weekly());
     assert!(Tick(tick).is_stagger_day(8));
     let mut sched = Scheduler::new(tick);
