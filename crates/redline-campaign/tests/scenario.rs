@@ -1921,8 +1921,8 @@ fn design_export_sale_reservation_delivery_cancellation_and_embargo() {
     .expect_err("only 1 unit remains on the offer cap");
     assert_eq!(over.code, "contract.offer_exhausted");
 
-    // Delivery: default lead 7 days / lot 4 builds 4 models in the buyer's reserve.
-    tick_day(&mut c, 7, &ai);
+    // Delivery: default lead 7 + distance route 3 days / lot 4 builds 4 models in the buyer's reserve.
+    tick_day(&mut c, 10, &ai);
     let k = c.state.contracts[&cid].clone();
     assert!(k.design_export);
     assert_eq!(k.status, "completed");
@@ -2135,7 +2135,7 @@ fn ai_design_export_buyer_evaluation_and_seller_surplus_rule() {
     assert_eq!(k.qty, 4);
     assert_eq!(k.model_id, model);
     assert_eq!(k.total_cents, 4 * price);
-    tick_day(&mut c, 7, &ai_rus);
+    tick_day(&mut c, 10, &ai_rus);
     assert_eq!(stock(&c, "RUS", &model), 4);
 
     // No shortage: CHN has no fighter shortfall, so it refuses the same design offer.
@@ -2302,7 +2302,7 @@ fn ai_designers_produce_and_sell_surplus_offers() {
         .as_str()
         .unwrap()
         .to_string();
-    tick_day(&mut c, 6, &ai);
+    tick_day(&mut c, 7, &ai);
     let k = c.state.contracts.get(&cid).unwrap();
     assert_eq!(
         k.status, "completed",
@@ -2311,7 +2311,7 @@ fn ai_designers_produce_and_sell_surplus_offers() {
     assert_eq!(k.seller_received_cents, price);
     assert_eq!(k.unit_price_cents, price);
     // Budget: paid the offer price; any other AI activity over the 6 days only lowers it further.
-    assert!(budget(&c, "USA") <= buyer_budget - price + c.state.ledger["USA"].income_per_day * 6);
+    assert!(budget(&c, "USA") <= buyer_budget - price + c.state.ledger["USA"].income_per_day * 7);
     assert_eq!(k.paid_cents, price);
     assert_eq!(k.refunded_cents, 0);
     let buyer_holds = c.state.ledger["USA"]
@@ -3284,6 +3284,297 @@ fn research_economy_slots_speed_years_and_explicit_unlocks() {
     )
     .unwrap_err();
     assert_eq!(eq.code, "equipment.tech_locked");
+}
+
+/// Issue #14: transport capacity caps concurrent contracts per seller/buyer and delays extra
+/// contracts to the next free slot; offer projections expose route/capacity/risk fields.
+#[test]
+fn market_transport_capacity_delays_extra_contract_to_free_slot() {
+    let mut c = new_campaign(14);
+    let ai = no_ai();
+    let f = facts(&c);
+    assert_eq!(
+        redline_campaign::market::transport_capacity_for(&c.state, &c.defs, "POL", Some(&f)),
+        1
+    );
+    assert_eq!(
+        redline_campaign::market::transport_capacity_for(&c.state, &c.defs, "RUS", Some(&f)),
+        2
+    );
+    assert!(redline_campaign::market::route_distance_km("RUS", "POL") > 0);
+
+    let id1 = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "POL", "offer": "offer.rus.bmp3_surplus", "qty": 5 }),
+        0,
+        Some(&f),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let id2 = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "POL", "offer": "offer.rus.bmp3_surplus", "qty": 5 }),
+        0,
+        Some(&f),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let first = c.state.contracts.get(&id1).unwrap().clone();
+    let second = c.state.contracts.get(&id2).unwrap().clone();
+    assert_eq!(first.transport_delay_days, 0);
+    assert_eq!(first.shipments.len(), 1);
+    let first_due = first.shipments[0].due_tick;
+    assert_eq!(first_due, 5, "lead 4 + RUS-POL route 1 day");
+    assert_eq!(second.transport_delay_days, first_due + 1);
+    assert_eq!(second.transport_start_tick, first_due + 1);
+    assert_eq!(
+        second.shipments[0].due_tick,
+        first_due + second.transport_delay_days
+    );
+    assert_eq!(
+        redline_campaign::market::transport_used_at(&c.state, "POL", 0),
+        1
+    );
+    assert_eq!(
+        redline_campaign::market::transport_used_at(&c.state, "RUS", 0),
+        1,
+        "a delayed contract holds its slot from transport_start_tick, not at signing"
+    );
+    assert_eq!(
+        redline_campaign::market::transport_used_at(&c.state, "RUS", first_due + 1),
+        1
+    );
+    let offers = redline_campaign::market::offer_view(&c.state, &c.defs, "POL");
+    let view = offers
+        .iter()
+        .find(|o| o["id"] == "offer.rus.bmp3_surplus")
+        .unwrap();
+    assert!(view["distanceKm"].as_i64().unwrap() > 0);
+    assert_eq!(view["buyerCapacity"].as_i64(), Some(1));
+    assert_eq!(view["buyerUsed"].as_i64(), Some(1));
+
+    tick_day(&mut c, first_due, &ai);
+    let first = c.state.contracts.get(&id1).unwrap();
+    assert_eq!(first.status, "completed");
+    assert_eq!(stock(&c, "POL", "equipment.bmp3"), 5);
+    let second_pending = c.state.contracts.get(&id2).unwrap();
+    assert_eq!(second_pending.status, "active");
+    assert_eq!(second_pending.shipments[0].status, "pending");
+    tick_day(&mut c, 6, &ai); // tick 11: second slot shipment arrives
+    let second = c.state.contracts.get(&id2).unwrap();
+    assert_eq!(second.status, "completed");
+    assert_eq!(stock(&c, "POL", "equipment.bmp3"), 10);
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+}
+
+/// Issue #14: convoy risk is deterministic from seed/tick/contract/shipment; an insured lost
+/// shipment refunds its value through the interruption accounting, is not returned to the
+/// seller's stock, and leaves the remaining shipment on schedule. Uninsured losses are not
+/// refunded.
+#[test]
+fn market_convoy_loss_settlement_and_deterministic_roll() {
+    use redline_campaign::market::{climate_from_facts, convoy_risk_bps, insurance_premium_cents};
+    use redline_campaign::state::roll_text;
+
+    let make_facts = |c: &Campaign| {
+        let mut wf = facts(c);
+        wf.at_war = vec![("RUS".into(), "POL".into()), ("USA".into(), "DEU".into())];
+        wf.sanctioned = vec![("CHN".into(), "RUS".into())];
+        wf.tension_bps.insert("RUS".into(), 10_000);
+        wf.tension_bps.insert("USA".into(), 10_000);
+        wf.world_tension_bps = 10_000;
+        wf
+    };
+    let mut chosen = None;
+    for seed in 1..=500u64 {
+        let roll0 = roll_text(&format!("convoy:{seed}:contract.1:0"), 2);
+        let roll1 = roll_text(&format!("convoy:{seed}:contract.1:1"), 6);
+        if roll0 < 1_800 && roll1 >= 1_800 {
+            chosen = Some(seed);
+            break;
+        }
+    }
+    let seed = chosen.expect("a deterministic seed loses shipment 0 and delivers shipment 1");
+    let run = || -> (String, Value) {
+        let mut c = new_campaign(seed);
+        let wf = make_facts(&c);
+        let climate = climate_from_facts(&c.defs, &wf);
+        let risk = convoy_risk_bps(&climate, "RUS", "USA");
+        assert_eq!(risk, 1_800);
+        let price = c.defs.offers["offer.rus.bmp3_surplus"].unit_price_cents;
+        let total = 10 * price;
+        let premium = insurance_premium_cents(total, risk);
+        let id = dispatch_value_with_facts(
+            &mut c.state,
+            &c.defs,
+            "sign_contract",
+            &json!({
+                "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 10,
+                "schedule": [
+                    { "qty": 5, "afterDays": 2 },
+                    { "qty": 5, "afterDays": 6 }
+                ]
+            }),
+            0,
+            Some(&wf),
+        )
+        .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        let k0 = c.state.contracts.get(&id).unwrap().clone();
+        assert_eq!(k0.risk_bps, risk);
+        assert!(k0.insured);
+        assert_eq!(k0.insurance_cents, premium);
+        assert_eq!(k0.paid_cents, total + premium);
+        assert_eq!(k0.transport_delay_days, 0);
+        assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+
+        let from = c.state.last_tick;
+        advance_days(&mut c.state, &c.defs, from, 2, &wf, &no_ai());
+        let k1 = c.state.contracts.get(&id).unwrap().clone();
+        assert_eq!(k1.status, "active");
+        assert_eq!(k1.shipments[0].status, "lost");
+        assert_eq!(k1.shipments[1].status, "pending");
+        assert_eq!(k1.lost_qty, 5);
+        assert_eq!(k1.lost_value_cents, 5 * price);
+        assert_eq!(k1.refunded_cents, 5 * price);
+        assert_eq!(k1.reserved_qty, 5);
+        assert_eq!(
+            stock(&c, "RUS", "equipment.bmp3"),
+            5,
+            "intercepted goods are not returned to the seller"
+        );
+        assert_eq!(stock(&c, "USA", "equipment.bmp3"), 0);
+
+        let from = c.state.last_tick;
+        advance_days(&mut c.state, &c.defs, from, 6, &wf, &no_ai());
+        let k2 = c.state.contracts.get(&id).unwrap().clone();
+        assert_eq!(k2.shipments[1].status, "delivered");
+        assert_eq!(k2.status, "interrupted");
+        assert_eq!(k2.reserved_qty, 0);
+        assert_eq!(k2.seller_received_cents, 5 * price);
+        assert_eq!(k2.refunded_cents, 5 * price);
+        assert_eq!(k2.paid_cents - k2.refunded_cents, 5 * price + premium);
+        assert_eq!(stock(&c, "USA", "equipment.bmp3"), 5);
+        assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 5);
+        (c.state_json(), c.projection_value(None))
+    };
+    let (json_a, proj_a) = run();
+    let (json_b, proj_b) = run();
+    assert_eq!(json_a, json_b, "convoy rolls must replay byte-identically");
+    assert_eq!(proj_a, proj_b);
+
+    // Uninsured loss: zero premium, no refund, goods still removed from the seller reserve.
+    let mut pure_loss = None;
+    for seed in 1..=500u64 {
+        if roll_text(&format!("convoy:{seed}:contract.1:0"), 1) < 1_800 {
+            pure_loss = Some(seed);
+            break;
+        }
+    }
+    let seed = pure_loss.expect("a deterministic seed loses a day-1 shipment");
+    let mut c = new_campaign(seed);
+    let wf = make_facts(&c);
+    let price = c.defs.offers["offer.rus.bmp3_surplus"].unit_price_cents;
+    let id = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 1,
+            "insured": false,
+            "schedule": [ { "qty": 1, "afterDays": 1 } ]
+        }),
+        0,
+        Some(&wf),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let k0 = c.state.contracts.get(&id).unwrap().clone();
+    assert!(!k0.insured);
+    assert_eq!(k0.insurance_cents, 0);
+    assert_eq!(k0.paid_cents, price);
+    advance_days(&mut c.state, &c.defs, 0, 1, &wf, &no_ai());
+    let k1 = c.state.contracts.get(&id).unwrap().clone();
+    assert_eq!(k1.shipments[0].status, "lost");
+    assert_eq!(k1.status, "interrupted");
+    assert_eq!(k1.lost_qty, 1);
+    assert_eq!(k1.refunded_cents, 0);
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 14);
+}
+
+/// Issue #14: war and engine arms sanctions block new contracts and interrupt active ones;
+/// the projected offer reflects embargo/war state and route risk.
+#[test]
+fn market_war_and_sanctions_block_and_interrupt_contracts() {
+    let mut c = new_campaign(17);
+    let ai = no_ai();
+    let wf_peace = facts(&c);
+    let price = c.defs.offers["offer.rus.bmp3_surplus"].unit_price_cents;
+    let id = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({
+            "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 2,
+            "schedule": [ { "qty": 2, "afterDays": 2 } ]
+        }),
+        0,
+        Some(&wf_peace),
+    )
+    .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let mut wf = wf_peace.clone();
+    wf.at_war = vec![("RUS".into(), "USA".into())];
+    advance_days(&mut c.state, &c.defs, 0, 1, &wf, &ai);
+    let k = c.state.contracts.get(&id).unwrap().clone();
+    assert_eq!(k.status, "interrupted");
+    assert_eq!(k.refunded_cents, 2 * price);
+    assert_eq!(stock(&c, "RUS", "equipment.bmp3"), 15);
+    let war_err = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 1 }),
+        1,
+        Some(&wf),
+    )
+    .unwrap_err();
+    assert_eq!(war_err.code, "contract.at_war");
+
+    // Engine arms-sanction pair blocks new contracts and projects embargoed/risk fields.
+    wf.at_war.clear();
+    wf.sanctioned = vec![("RUS".into(), "USA".into())];
+    advance_days(&mut c.state, &c.defs, 1, 2, &wf, &ai);
+    let offers = redline_campaign::market::offer_view(&c.state, &c.defs, "USA");
+    let view = offers
+        .iter()
+        .find(|o| o["id"] == "offer.rus.bmp3_surplus")
+        .unwrap();
+    assert_eq!(view["embargoed"], true);
+    let sanction_err = dispatch_value_with_facts(
+        &mut c.state,
+        &c.defs,
+        "sign_contract",
+        &json!({ "buyer": "USA", "offer": "offer.rus.bmp3_surplus", "qty": 1 }),
+        2,
+        Some(&wf),
+    )
+    .unwrap_err();
+    assert_eq!(sanction_err.code, "contract.embargoed");
 }
 
 /// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and

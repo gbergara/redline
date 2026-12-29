@@ -99,6 +99,7 @@ lines.push(`| Technology projects | research/techs.yaml | ${lists.techs.length} 
 lines.push(`| Designers, platforms, modules | designers/*.yaml | ${lists.designers.length} designers · ${lists.platforms.length} platforms · ${lists.modules.length} modules | estimated |`);
 lines.push(`| Unit types & templates | templates/*.yaml | ${lists.unitTypes.length} unit types · ${lists.templates.length} templates | estimated / example |`);
 lines.push(`| Market offers | markets/offers.yaml | ${lists.offers.length} | estimated |`);
+lines.push('| Market transport & convoy risk | campaign market rules · countries/*.yaml ports/naval_bases | 12 powers | projected | route lead days, 1–6 convoy lanes coupled to theatre naval pool, deterministic conflict/sanction interception risk, 125% insurance premium, war/sanction interruptions |');
 lines.push(`| Intelligence agencies & missions | intelligence/agencies.yaml | ${lists.agencies.length} agencies · ${lists.missions.length} missions | estimated |`);
 lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | projected (2000 context; country-scoped agenda) |`);
 lines.push('| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |');
@@ -132,6 +133,13 @@ lines.push('  finance technocrat (+10%), a foreign intellect (+5%) and low/stand
 lines.push('  (boosted costs $500k/day). Tech years gate future projects; unlocks cover designers,');
 lines.push('  modules, unit types and equipment models. Slots, speed, funding costs and tech years are');
 lines.push('  projected gameplay mechanics.');
+lines.push('- **Market transport & convoy risk:** route distance adds `ceil(km / 4000)` days to the');
+lines.push('  default lead time; each power has 1–6 convoy lanes from ports, naval bases and the engine');
+lines.push('  theatre naval pool. Active contracts hold a lane per side and overflow is delayed to the');
+lines.push('  next free slot. Peacetime risk is 0; two-sided conflict exposure adds 500 bps per endpoint,');
+lines.push('  sanctions 300 bps and tension/20, capped at 30% per shipment. Insurance costs 125% of risk;');
+lines.push('  losses use the deterministic listed roll and refund insured value once without returning');
+lines.push('  intercepted goods. Distances, lanes, risk and premiums are projected gameplay values.');
 lines.push('- **Military depth:** formations, inventories, designers and readiness are modelled at formation');
 lines.push('  level. Formation designations follow public 2000 order-of-battle records (`formations-2000.json`,');
 lines.push('  `import-oob.mjs`, estimated confidence), and formation/reserve models prefer platforms recorded');

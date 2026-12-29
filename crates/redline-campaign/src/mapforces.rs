@@ -183,6 +183,14 @@ pub fn capital_mpx(tag: &str) -> Option<[i64; 2]> {
     POWERS.iter().find(|p| p.tag == tag).map(|p| p.capital)
 }
 
+/// Rounded design-space distance in whole pixels between two powers' capitals (0 if unknown).
+pub fn capital_distance_px(a: &str, b: &str) -> i64 {
+    let (Some([ax, ay]), Some([bx, by])) = (capital_mpx(a), capital_mpx(b)) else {
+        return 0;
+    };
+    div_round(hypot_round(bx - ax, by - ay), PX)
+}
+
 const ARMY_HOME_RUS_POL: [i64; 2] = [1_107_000, 176_400];
 
 /// Ground deployment grid offsets in tenths of a pixel (spread by 0.9 on the front or 0.72).

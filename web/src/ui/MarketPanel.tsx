@@ -20,11 +20,12 @@ function contractTone(status: string): string {
 }
 
 export function MarketPanel() {
-  const { t, money, date } = useI18n();
+  const { t, money, date, num, pct } = useI18n();
   const { store } = useCampaign();
   const { camp, view, tag } = useSystems();
   const [dest, setDest] = useState<Record<string, string>>({});
   const [qty, setQty] = useState<Record<string, number>>({});
+  const [insured, setInsured] = useState<Record<string, boolean>>({});
   const [exportDesign, setExportDesign] = useState('');
   const [exportBuyer, setExportBuyer] = useState('');
   const [exportPrice, setExportPrice] = useState('');
@@ -73,7 +74,11 @@ export function MarketPanel() {
             const formationId = defaultDest(o);
             const buyQty = defaultQty(o, formationId);
             const total = buyQty * o.unitPriceCents;
-            const blocked = o.embargoed || o.sellable <= 0;
+            const risk = o.riskBps ?? 0;
+            const insuredOn = risk > 0 && (insured[o.id] ?? true);
+            const insuranceCents = insuredOn ? Math.round((total * (o.insuranceRateBps ?? 0)) / 10000) : 0;
+            const payable = total + insuranceCents;
+            const blocked = o.embargoed || !!o.atWar || o.sellable <= 0;
             return (
               <div key={o.id} className="sys-card offer-card" data-testid={`offer-card-${o.id}`}>
                 <div className="row-between">
@@ -87,6 +92,13 @@ export function MarketPanel() {
                   {o.designExport && <span className="eq-pill">{t('market.designExport')} <b>{o.buyerTag ? t(`country.${o.buyerTag}`) : '—'}</b></span>}
                   <span className="eq-pill">{t('market.offerCap')} <b>{o.remaining}/{o.quantity}</b></span>
                   {o.embargoed && <span className="badge broken">{t('market.embargoed')}</span>}
+                  {o.atWar && <span className="badge broken" data-testid={`offer-atwar-${o.id}`}>{t('market.atWar')}</span>}
+                </div>
+                <div className="design-preview small" data-testid={`offer-risk-${o.id}`}>
+                  <span className="eq-pill">{t('market.routePill', { distance: num(o.distanceKm ?? 0), days: o.routeDays ?? 0 })}</span>
+                  <span className="eq-pill">{t('market.capacityPill', { seller: o.seller, used: o.sellerUsed ?? 0, cap: o.sellerCapacity ?? 1, buyer: tag, buyerUsed: o.buyerUsed ?? 0, buyerCap: o.buyerCapacity ?? 1 })}</span>
+                  {(o.transportWaitDays ?? 0) > 0 && <span className="eq-pill short">{t('market.waitPill', { days: o.transportWaitDays ?? 0 })}</span>}
+                  <span className={`eq-pill ${risk > 0 ? 'short' : ''}`}>{t('market.riskPill', { risk: pct(risk), premium: pct(o.insuranceRateBps ?? 0), cost: money(o.insuranceEstimateCents ?? 0, true) })}</span>
                 </div>
                 <div className="market-buy">
                   <label className="field inline small"><span>{t('market.destination')}</span>
@@ -98,10 +110,15 @@ export function MarketPanel() {
                   <label className="field inline small"><span>{t('market.qty')}</span>
                     <input type="number" min={1} max={Math.max(1, o.sellable)} value={buyQty} data-testid={`offer-qty-${o.id}`} onChange={(e) => setQty({ ...qty, [o.id]: Math.max(1, Math.trunc(Number(e.target.value) || 1)) })} />
                   </label>
-                  <button type="button" className="btn small primary" data-testid={`offer-buy-${o.id}`} disabled={blocked || buyQty <= 0 || view.budgetCents < total}
-                    title={o.embargoed ? t('market.embargoed') : !o.affordable ? t('market.cannotAfford') : ''}
-                    onClick={() => void run('sign_contract', { buyer: tag, offer: o.id, qty: buyQty, destination: formationId || null })}>
-                    {t('market.buy', { qty: buyQty, total: money(total, true) })}
+                  {risk > 0 && (
+                    <label className="field inline small"><span>{t('market.insure')}</span>
+                      <input type="checkbox" data-testid={`offer-insure-${o.id}`} checked={insuredOn} onChange={(e) => setInsured({ ...insured, [o.id]: e.target.checked })} />
+                    </label>
+                  )}
+                  <button type="button" className="btn small primary" data-testid={`offer-buy-${o.id}`} disabled={blocked || buyQty <= 0 || view.budgetCents < payable}
+                    title={o.embargoed ? t('market.embargoed') : o.atWar ? t('market.atWar') : !o.affordable ? t('market.cannotAfford') : ''}
+                    onClick={() => void run('sign_contract', { buyer: tag, offer: o.id, qty: buyQty, destination: formationId || null, insured: insuredOn })}>
+                    {t('market.buy', { qty: buyQty, total: money(payable, true) })}
                   </button>
                 </div>
               </div>
@@ -188,7 +205,7 @@ export function MarketPanel() {
 }
 
 function ContractCard(props: { c: ContractView; tag: string; equipment: Record<string, { nameKey: string }>; run: (op: string, args: Record<string, unknown>) => Promise<{ ok: boolean; code?: string }> }) {
-  const { t, money, date } = useI18n();
+  const { t, money, date, num, pct } = useI18n();
   const { c, tag, equipment, run } = props;
   const isBuyer = c.buyerTag === tag;
   const delivered = c.shipments.filter((s) => s.status === 'delivered').reduce((n, s) => n + s.qty, 0);
@@ -207,6 +224,13 @@ function ContractCard(props: { c: ContractView; tag: string; equipment: Record<s
         <span className="eq-pill">{t('market.sellerReceived')} <b>{money(c.sellerReceivedCents, true)}</b></span>
         <span className="eq-pill">{t('market.reserved')} <b>{c.reservedQty}</b></span>
         <span className="eq-pill">{t('market.delivered')} <b>{delivered}/{c.qty}</b></span>
+      </div>
+      <div className="design-preview small" data-testid={`contract-risk-${c.id}`}>
+        <span className="eq-pill">{t('market.contractRoute', { distance: num(c.distanceKm ?? 0), days: c.routeDays ?? 0 })}</span>
+        {(c.transportDelayDays ?? 0) > 0 && <span className="eq-pill short">{t('market.contractDelay', { days: c.transportDelayDays ?? 0 })}</span>}
+        <span className={`eq-pill ${(c.riskBps ?? 0) > 0 ? 'short' : ''}`}>{t('market.contractRisk', { risk: pct(c.riskBps ?? 0) })}</span>
+        <span className="eq-pill">{c.insured ? t('market.contractInsured', { cost: money(c.insuranceCents ?? 0, true) }) : t('market.contractUninsured')}</span>
+        {(c.lostQty ?? 0) > 0 && <span className="eq-pill short">{t('market.contractLost', { qty: c.lostQty ?? 0 })}</span>}
       </div>
       <ol className="shipment-list small" data-testid={`contract-shipments-${c.id}`}>
         {c.shipments.map((s) => (

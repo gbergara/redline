@@ -334,6 +334,10 @@ try {
   await page.waitForSelector('[data-testid="offer-card-offer.rus.bmp3_surplus"]');
   const offersBefore = (await snapOf(page)).countries.USA.offers.find((o) => o.id === 'offer.rus.bmp3_surplus');
   check(offersBefore.sellable === 0 && offersBefore.remaining === 0, `6 · reserved stock cannot be sold twice (sellable ${offersBefore.sellable}, offer remaining ${offersBefore.remaining} after the walkthrough contract reserved all 15)`);
+  check(offersBefore.distanceKm > 0 && offersBefore.routeDays >= 0 && offersBefore.sellerCapacity >= 1 && offersBefore.buyerCapacity >= 1 && offersBefore.riskBps >= 0 && offersBefore.insuranceRateBps >= 0,
+    `6 · offer projection exposes route distance, convoy lanes and convoy risk (${offersBefore.distanceKm} km, ${offersBefore.sellerCapacity}/${offersBefore.buyerCapacity} lanes, ${offersBefore.riskBps} bps)`);
+  const offerRiskLine = await page.locator('[data-testid="offer-risk-offer.rus.ak74m_surplus"]').innerText().catch(() => '');
+  check(/km/i.test(offerRiskLine) && offerRiskLine.length > 0, `6 · offer card shows a delivery risk line (${offerRiskLine.replace(/\n/g, ' | ').slice(0, 110)})`);
   const resell = await page.evaluate(() => window.__redlineCampaign.cmd('sign_contract', { buyer: 'USA', offer: 'offer.rus.bmp3_surplus', qty: 1 }));
   check(resell.ok === false && resell.code === 'contract.offer_exhausted', `6 · a second buyer is rejected by the engine (${resell.code})`);
   // Buy 3 AK-74M without a destination formation (reserve stockpile), then cancel before delivery.
@@ -342,6 +346,10 @@ try {
   await page.click('[data-testid="offer-buy-offer.rus.ak74m_surplus"]');
   await waitSnap(page, (s) => (s.countries?.USA?.contracts ?? []).some((c) => c.offerId === 'offer.rus.ak74m_surplus' && c.status === 'active'));
   const c2 = (await snapOf(page)).countries.USA.contracts.find((c) => c.offerId === 'offer.rus.ak74m_surplus' && c.status === 'active');
+  await page.waitForSelector(`[data-testid="contract-risk-${c2.id}"]`);
+  const c2RiskLine = await page.locator(`[data-testid="contract-risk-${c2.id}"]`).innerText();
+  check(c2.distanceKm > 0 && c2.routeDays >= 0 && c2.riskBps >= 0 && c2.insuranceCents >= 0 && /km/i.test(c2RiskLine),
+    `6 · contract card shows route distance, transport delay and convoy risk (${c2RiskLine.replace(/\n/g, ' | ').slice(0, 120)})`);
   await page.waitForSelector(`[data-testid="contract-cancel-${c2.id}"]`);
   await page.click(`[data-testid="contract-cancel-${c2.id}"]`);
   await waitSnap(page, (s, id) => { const c = (s.countries?.USA?.contracts ?? []).find((x) => x.id === id); return c?.status === 'cancelled' && c?.refundedCents === 3 * 42000; }, c2.id);
@@ -368,8 +376,12 @@ try {
   await waitSnap(page, (s, id) => (s.countries?.RUS?.contracts ?? []).some((c) => c.offerId === id && c.status === 'active'), exportOfferId);
   const exportContract = (await snapOf(page)).countries.RUS.contracts.find((c) => c.offerId === exportOfferId && c.status === 'active');
   check(exportContract?.designExport === true, '6 · buyer signs a design-export contract with escrow and shipments');
+  check(exportContract?.distanceKm > 0 && exportContract?.routeDays >= 0 && exportContract?.insuranceCents >= 0,
+    `6 · design-export contract carries route, lane and risk fields (${exportContract?.distanceKm} km, ${exportContract?.routeDays} route days, ${exportContract?.riskBps} bps)`);
   await selectCountry(page, 'USA');
-  await advance(page, 7);
+  const exportNow = await tickOf(page);
+  const exportLastDue = Math.max(...exportContract.shipments.map((s) => s.dueTick));
+  await advance(page, Math.max(1, exportLastDue - exportNow + 1));
   const rusAfterExport = await snapOf(page);
   check((rusAfterExport.countries.RUS.stockpile[rev2Model] ?? 0) >= 2, `6 · delivered design export builds ${rev2Model} in the buyer's reserve`);
   await shot(page, '06-market');

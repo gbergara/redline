@@ -228,7 +228,10 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             "sellerReceivedCents": k.seller_received_cents, "reservedQty": k.reserved_qty,
             "shipments": k.shipments.iter().map(|s| json!({ "index": s.index, "qty": s.qty, "dueTick": s.due_tick, "status": s.status, "deliveredTick": s.delivered_tick })).collect::<Vec<_>>(),
             "status": k.status, "createdTick": k.created_tick, "destinationFormationId": k.destination_formation_id,
-            "designExport": k.design_export,
+            "designExport": k.design_export, "distanceKm": k.distance_km, "routeDays": k.route_days,
+            "transportDelayDays": k.transport_delay_days, "transportStartTick": k.transport_start_tick,
+            "riskBps": k.risk_bps, "insured": k.insured, "insuranceCents": k.insurance_cents,
+            "lostQty": k.lost_qty, "lostValueCents": k.lost_value_cents,
         })).collect();
         let mission_power_by_cat: BTreeMap<String, i64> = [
             "equipment.fighter",

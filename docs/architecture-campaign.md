@@ -68,7 +68,7 @@ It exists because the boundary is a design decision, not an accident.
   and supply hubs) and scaled by line efficiency, which starts at 40% and ramps +20 points per
   weekly batch to 100%. `switch_line` retargets a line to another design for 25% of the new unit
   cost and resets efficiency to at most 60%.
-- Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile).
+- Market deliveries due that day (escrow → seller, reservation → buyer formation/stockpile), with route-based default lead times, seller/buyer convoy lanes from ports, naval bases and the engine naval pool, deterministic convoy interception risk during conflict/sanctions, optional insurance and war/sanction interruptions.
 - Intelligence mission resolution (keyed integer roll from seed, tick, task id), exposure and
   counterintelligence sweeps, report creation as an estimate band. Missions include gathering
   (economy/military/diplomacy), network building, infiltration (persistent network + moles),
@@ -108,6 +108,27 @@ It exists because the boundary is a design decision, not an accident.
   diplomatic climate, and embargoes; AI sellers only list surplus designs (produced revision
   model reserve ≥ 2 and no own shortage in that category). Designer tech/knowledge is not
   transferred by an export, and exported units do not change the buyer's designer roster.
+- **Market transport, convoy risk and insurance (issue #14).** Default contract lead time adds
+  `ceil(distance_km / 4 000)` route days to the offer's `lead_days`, where distance is capital
+  design-map pixels × 20 km. Each country has 1–6 convoy lanes derived from its ports, naval
+  bases and the engine theatre naval pool (`WorldFacts.naval_pool_bps`, with a pack fallback):
+  `clamp(1 + pool / 2 500 + ports / 20 + naval_bases / 10, 1, 6)`. Every active contract occupies
+  one lane on both seller and buyer from `transport_start_tick` through its last pending shipment;
+  if either side is full, a new contract is shifted to the earliest tick where both sides have a
+  free lane (`transportDelayDays`). War or engine/campaign arms-sanction pairs block new contracts
+  (`contract.at_war` / `contract.embargoed`) and interrupt active contracts with the existing
+  refund/stock-return settlement. Two-sided conflict exposure (both endpoints belligerent in active engine fronts whose posture
+  is not Hold) adds 500 bps per endpoint; one-sided trade with a neutral counterparty stays at
+  zero. A third-party sanction edge on either endpoint adds 300 bps, and conflict/sanction risk
+  adds `max(country/world tension) / 20`, capped at 3 000 bps; peacetime risk is zero. At signing the buyer may insure (default when risk > 0) for a
+  non-refundable premium of 125% of risk × contract value. Each due shipment rolls
+  `roll_text("convoy:{seed}:{contract_id}:{shipment_index}", tick) < risk_bps`; a lost shipment
+  is marked `lost`, releases its reserved quantity and, when insured, refunds its value once
+  through the same escrow accounting as an interruption. Intercepted goods are not returned to
+  the seller. Offer cards show route distance/days, lane use/wait, risk and insurance estimate;
+  contract cards show the same plus lane delay, premium and losses. State additions are additive
+  with serde defaults (`market_climate` and new contract fields), so no state version bump is
+  required and legacy saves load with zero risk/no delay.
 - **Production has capacity and a ramp (issue #10).** National industrial capacity is
   `clamp(5 + start GDP (million USD) / 300 000, 5, 14)` units/week from the economy plus +2 per
   completed industrial plant and +1 per completed supply hub in the map construction queue. Active

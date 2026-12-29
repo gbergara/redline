@@ -325,6 +325,7 @@ pub fn dispatch_value_with_facts(
         }
         "sign_contract" => {
             let schedule = parse_schedule(args, tick);
+            let insured = args.get("insured").and_then(Value::as_bool);
             let id = market::create_contract(
                 state,
                 defs,
@@ -333,7 +334,9 @@ pub fn dispatch_value_with_facts(
                 arg_i(args, "qty")?,
                 schedule,
                 opt_s(args, "destination"),
+                insured,
                 tick,
+                facts,
             )?;
             Ok(json!({ "id": id }))
         }
@@ -453,7 +456,7 @@ pub fn step_day(
     prune_modifiers(state, tick);
     intel::step_research(state, defs, tick);
     design::step_production(state, defs, tick);
-    market::step_market(state, tick);
+    market::step_market(state, defs, tick, facts);
     force::step_formations(state, tick, facts);
     intel::step_intel(state, defs, tick, facts);
     mapforces::step_day(state, defs, tick, facts);

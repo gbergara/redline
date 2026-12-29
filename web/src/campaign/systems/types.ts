@@ -230,12 +230,17 @@ export interface ContractView {
   shipments: Array<{ index: number; qty: number; dueTick: number; status: string; deliveredTick: number | null }>;
   status: string; createdTick: number; destinationFormationId: string | null;
   designExport?: boolean;
+  distanceKm?: number; routeDays?: number; transportDelayDays?: number; transportStartTick?: number;
+  riskBps?: number; insured?: boolean; insuranceCents?: number; lostQty?: number; lostValueCents?: number;
 }
 
 export interface OfferView {
   id: string; nameKey: string; seller: string; model: string; category: string; quantity: number; remaining: number;
   stockOnHand: number; sellable: number; condition: string; unitPriceCents: number; currency: string;
   leadDays: number; lotSize: number; lotIntervalDays: number; embargoed: boolean; affordable: boolean; availableFrom: string;
+  distanceKm?: number; routeDays?: number; effectiveLeadDays?: number; transportWaitDays?: number;
+  sellerCapacity?: number; sellerUsed?: number; buyerCapacity?: number; buyerUsed?: number;
+  riskBps?: number; insuranceRateBps?: number; insuranceEstimateCents?: number; atWar?: boolean;
   /** Design-export offer: targeted at one buyer, no seller stock reserved; delivery builds the derived model. */
   designExport?: boolean; designId?: string | null; buyerTag?: string | null;
 }

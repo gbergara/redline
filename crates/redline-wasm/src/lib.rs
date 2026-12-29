@@ -365,6 +365,12 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
             tag.clone(),
             i64::from(w.countries.annual_inflation_bps(s).0),
         );
+        facts
+            .naval_pool_bps
+            .insert(tag.clone(), i64::from(w.countries.naval_pool_bps[s].0));
+        facts
+            .tension_bps
+            .insert(tag.clone(), i64::from(w.countries.tension[s].0));
         if facts.economy.contains_key(&tag) {
             let gdp_musd =
                 dzygar_core::div_round(w.countries.gdp_micro[s].0, 1_000_000_000_000).max(0);
@@ -392,7 +398,9 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
             }
         }
     }
-    // Live front supply per belligerent tag (0..=100) for map unit supply refresh.
+    facts.world_tension_bps = i64::from(w.world_tension_bps.0);
+    // Live front supply per belligerent tag (0..=100) for map unit supply refresh. A front
+    // whose posture is not Hold (0) is an active conflict for convoy risk/embargo purposes.
     for slot in w.front_slots.iter_alive() {
         let s = slot as usize;
         let a = w.fronts.a[s] as usize;
@@ -401,13 +409,30 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
             let ta = projection::tag_string(&w.countries.tag[a]);
             let tb = projection::tag_string(&w.countries.tag[b]);
             facts.front_supply.insert(
-                ta,
+                ta.clone(),
                 dzygar_core::div_round(w.fronts.supply_a[s].0 as i64, 100),
             );
             facts.front_supply.insert(
-                tb,
+                tb.clone(),
                 dzygar_core::div_round(w.fronts.supply_b[s].0 as i64, 100),
             );
+            if w.fronts.posture[s] != 0 {
+                facts.at_war.push((ta, tb));
+            }
+        }
+    }
+    let now = inner.tick();
+    for edge in &w.sanctions {
+        if edge.kind == redline_rules::sanctions::SANCTION_KIND_ARMS_EMBARGO && edge.active_at(now)
+        {
+            let sender = edge.sender as usize;
+            let target = edge.target as usize;
+            if sender < w.countries.tag.len() && target < w.countries.tag.len() {
+                facts.sanctioned.push((
+                    projection::tag_string(&w.countries.tag[sender]),
+                    projection::tag_string(&w.countries.tag[target]),
+                ));
+            }
         }
     }
     facts

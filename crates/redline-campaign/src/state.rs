@@ -134,6 +134,51 @@ pub struct ContractRec {
     /// return; delivery builds the revision's model in the buyer's reserve).
     #[serde(default)]
     pub design_export: bool,
+    /// Great-circle/design-map route distance in projected km (issue #14).
+    #[serde(default)]
+    pub distance_km: i64,
+    /// Distance-derived route days added to the default lead time (issue #14).
+    #[serde(default)]
+    pub route_days: i64,
+    /// Days the contract waited for a free transport slot before shipping (issue #14).
+    #[serde(default)]
+    pub transport_delay_days: i64,
+    /// First tick at which this contract holds a transport slot (issue #14).
+    #[serde(default)]
+    pub transport_start_tick: i64,
+    /// Convoy interception risk in basis points at the latest daily sync (issue #14).
+    #[serde(default)]
+    pub risk_bps: i64,
+    /// Whether the buyer paid shipping insurance for this contract (issue #14).
+    #[serde(default)]
+    pub insured: bool,
+    /// Non-refundable insurance premium paid at signing in cents (issue #14).
+    #[serde(default)]
+    pub insurance_cents: i64,
+    /// Units lost to convoy interception (issue #14).
+    #[serde(default)]
+    pub lost_qty: i64,
+    /// Value in cents of units lost to convoy interception (issue #14).
+    #[serde(default)]
+    pub lost_value_cents: i64,
+}
+
+/// Last observed public world climate used by the equipment market (issue #14): belligerent
+/// pairs, arms-sanction pairs, theatre naval pool and country/world tension. Read-only facts
+/// derived from the engine world; never hidden truth.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MarketClimate {
+    #[serde(default)]
+    pub at_war: Vec<(String, String)>,
+    #[serde(default)]
+    pub sanctioned: Vec<(String, String)>,
+    #[serde(default)]
+    pub naval_pool_bps: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub tension_bps: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub world_tension_bps: i64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -359,6 +404,9 @@ pub struct CampaignState {
     /// Approval and election tracking per country tag (projected campaign politics).
     #[serde(default)]
     pub politics: BTreeMap<String, PoliticsRec>,
+    /// Last observed public world climate for market routes, capacity and risk (issue #14).
+    #[serde(default)]
+    pub market_climate: MarketClimate,
 }
 
 impl CampaignState {

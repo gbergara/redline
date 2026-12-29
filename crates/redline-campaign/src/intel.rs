@@ -30,6 +30,16 @@ pub struct WorldFacts {
     pub war_support_bps: BTreeMap<String, i64>,
     /// Engine annual inflation (bps) per country tag.
     pub inflation_bps: BTreeMap<String, i64>,
+    /// Engine theatre naval mission pool (bps, 0..=10 000) per country tag; drives transport capacity.
+    pub naval_pool_bps: BTreeMap<String, i64>,
+    /// Engine country tension (bps) per country tag, used as a risk surcharge during conflict.
+    pub tension_bps: BTreeMap<String, i64>,
+    /// Engine world tension (bps).
+    pub world_tension_bps: i64,
+    /// Belligerent pairs (sorted tag pairs, both directions) from active engine fronts.
+    pub at_war: Vec<(String, String)>,
+    /// Active engine arms-sanction pairs (seller, target).
+    pub sanctioned: Vec<(String, String)>,
 }
 
 impl WorldFacts {
@@ -51,6 +61,15 @@ impl WorldFacts {
             f.stability_bps.insert(c.tag.clone(), 5_000);
             f.war_support_bps.insert(c.tag.clone(), 4_000);
             f.inflation_bps.insert(c.tag.clone(), 250);
+            // Stable fallback pool derived from the pack's ports and naval bases; the engine
+            // updates this from the theatre naval pool during play.
+            let ports: i64 = c.regions.iter().map(|r| r.ports).sum();
+            let bases: i64 = c.regions.iter().map(|r| r.naval_bases).sum();
+            f.naval_pool_bps.insert(
+                c.tag.clone(),
+                (1_500 + ports * 60 + bases * 100).clamp(0, 10_000),
+            );
+            f.tension_bps.insert(c.tag.clone(), 0);
         }
         f
     }

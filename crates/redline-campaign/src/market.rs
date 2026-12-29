@@ -11,10 +11,37 @@
 //!    with the buyer and the seller keeps their payment. Settlement is idempotent (no double
 //!    refunds or deliveries on retries).
 //!  • An embargo blocks new contracts from that seller and interrupts its active contracts.
+//!  • Transport (issue #14): each seller and buyer has a convoy capacity derived from ports,
+//!    naval bases and the engine theatre naval pool. An active contract holds one slot on both
+//!    sides from its transport start through its last pending shipment; extra contracts wait for
+//!    the next free slot. Default lead times add a distance-based route allowance.
+//!  • Convoy risk: conflict belligerents and sanctions add deterministic interception risk;
+//!    insured shipments refund lost value through the same escrow/refund accounting as an
+//!    interruption, while intercepted goods are not returned to the seller. Rolls are keyed on
+//!    seed, tick, contract id and shipment index.
 
 use crate::defs::{Definitions, ExportPolicy, OfferDef, date_at};
-use crate::state::{CampaignState, CmdError, ContractRec, ShipmentRec};
+use crate::intel::WorldFacts;
+use crate::state::{
+    CampaignState, CmdError, ContractRec, MarketClimate, ShipmentRec, div_round, roll_text,
+};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// One map design pixel is projected as 20 km (integer route distance).
+pub const MARKET_KM_PER_PX: i64 = 20;
+/// Projected merchant convoy speed: 4 000 km per route day (ceil for the route allowance).
+pub const MARKET_KM_PER_DAY: i64 = 4_000;
+/// Transport slots per country (clamped convoy lanes).
+pub const MARKET_TRANSPORT_MIN: i64 = 1;
+pub const MARKET_TRANSPORT_MAX: i64 = 6;
+/// Convoy interception risk added per belligerent endpoint in an active conflict.
+pub const MARKET_CONFLICT_RISK_BPS: i64 = 500;
+/// Extra risk when either endpoint is involved in an active sanction edge.
+pub const MARKET_SANCTION_RISK_BPS: i64 = 300;
+/// Risk ceiling per shipment (30%).
+pub const MARKET_RISK_CAP_BPS: i64 = 3_000;
+/// Insurance premium loading over expected loss: 125% of risk bps.
+pub const MARKET_INSURANCE_LOADING_BPS: i64 = 12_500;
 
 #[derive(Clone, Debug)]
 pub struct ScheduleEntry {
@@ -87,17 +114,286 @@ pub fn offer_remaining(state: &CampaignState, offer: &OfferDef) -> i64 {
 }
 
 pub fn is_embargoed(state: &CampaignState, offer: &OfferDef, buyer_tag: &str) -> bool {
+    is_embargoed_with(state, offer, buyer_tag, &state.market_climate)
+}
+
+pub fn is_embargoed_with(
+    state: &CampaignState,
+    offer: &OfferDef,
+    buyer_tag: &str,
+    climate: &MarketClimate,
+) -> bool {
     offer.export.embargoed_to.iter().any(|t| t == buyer_tag)
         || state
             .ledger
             .get(&offer.seller)
             .map(|l| l.embargoes.iter().any(|t| t == buyer_tag))
             .unwrap_or(false)
+        || climate
+            .sanctioned
+            .iter()
+            .any(|(s, t)| s == &offer.seller && t == buyer_tag)
 }
 
-/// Default plan: split into lots of `lot_size`, first due after `lead_days`, then every
-/// `lot_interval_days`.
-pub fn default_schedule(offer: &OfferDef, qty: i64, tick: i64) -> Vec<ScheduleEntry> {
+fn pair_key(a: &str, b: &str) -> (String, String) {
+    if a <= b {
+        (a.to_string(), b.to_string())
+    } else {
+        (b.to_string(), a.to_string())
+    }
+}
+
+fn has_pair(pairs: &[(String, String)], a: &str, b: &str) -> bool {
+    let k = pair_key(a, b);
+    pairs
+        .iter()
+        .any(|(x, y)| (x == &k.0 && y == &k.1) || (x == &k.1 && y == &k.0))
+}
+
+/// Build the effective market climate from facts when available, otherwise use the last synced
+/// state climate. Sorting/deduplicating keeps save state deterministic.
+pub fn climate_from_facts(defs: &Definitions, facts: &WorldFacts) -> MarketClimate {
+    let mut c = MarketClimate {
+        naval_pool_bps: facts.naval_pool_bps.clone(),
+        tension_bps: facts.tension_bps.clone(),
+        world_tension_bps: facts.world_tension_bps,
+        ..Default::default()
+    };
+    for pair in &facts.at_war {
+        c.at_war.push(pair_key(&pair.0, &pair.1));
+    }
+    for (s, t) in &facts.sanctioned {
+        c.sanctioned.push((s.clone(), t.clone()));
+    }
+    c.at_war.sort();
+    c.at_war.dedup();
+    c.sanctioned.sort();
+    c.sanctioned.dedup();
+    fill_fallback_pools(defs, &mut c);
+    c
+}
+
+fn fill_fallback_pools(defs: &Definitions, climate: &mut MarketClimate) {
+    for country in defs.countries.values() {
+        let current = climate
+            .naval_pool_bps
+            .get(&country.tag)
+            .copied()
+            .unwrap_or(0);
+        if current <= 0 {
+            let ports: i64 = country.regions.iter().map(|r| r.ports).sum();
+            let bases: i64 = country.regions.iter().map(|r| r.naval_bases).sum();
+            climate.naval_pool_bps.insert(
+                country.tag.clone(),
+                (1_500 + ports * 60 + bases * 100).clamp(0, 10_000),
+            );
+        }
+    }
+}
+
+pub fn sync_climate(state: &mut CampaignState, defs: &Definitions, facts: &WorldFacts) {
+    state.market_climate = climate_from_facts(defs, facts);
+}
+
+fn effective_climate(
+    state: &CampaignState,
+    defs: &Definitions,
+    facts: Option<&WorldFacts>,
+) -> MarketClimate {
+    match facts {
+        Some(f) => climate_from_facts(defs, f),
+        None => {
+            let mut c = state.market_climate.clone();
+            fill_fallback_pools(defs, &mut c);
+            c
+        }
+    }
+}
+
+/// Transport capacity in convoy lanes: 1 + naval pool bps / 2 500 + ports / 20 + naval bases / 10,
+/// clamped to 1..=6. The naval pool comes from the engine theatre naval pool when available,
+/// otherwise a stable pack fallback derived from the same ports/bases.
+pub fn transport_capacity_for(
+    state: &CampaignState,
+    defs: &Definitions,
+    tag: &str,
+    facts: Option<&WorldFacts>,
+) -> i64 {
+    let climate = effective_climate(state, defs, facts);
+    transport_capacity_with(defs, tag, &climate)
+}
+
+pub fn transport_capacity_with(defs: &Definitions, tag: &str, climate: &MarketClimate) -> i64 {
+    let Some(country) = defs.countries.get(tag) else {
+        return MARKET_TRANSPORT_MIN;
+    };
+    let ports: i64 = country.regions.iter().map(|r| r.ports).sum();
+    let bases: i64 = country.regions.iter().map(|r| r.naval_bases).sum();
+    let pool = climate
+        .naval_pool_bps
+        .get(tag)
+        .copied()
+        .unwrap_or_else(|| (1_500 + ports * 60 + bases * 100).clamp(0, 10_000));
+    (1 + pool / 2_500 + ports / 20 + bases / 10).clamp(MARKET_TRANSPORT_MIN, MARKET_TRANSPORT_MAX)
+}
+
+pub fn route_distance_km(seller: &str, buyer: &str) -> i64 {
+    crate::mapforces::capital_distance_px(seller, buyer).saturating_mul(MARKET_KM_PER_PX)
+}
+
+pub fn route_days(distance_km: i64) -> i64 {
+    if distance_km <= 0 {
+        0
+    } else {
+        (distance_km + MARKET_KM_PER_DAY - 1) / MARKET_KM_PER_DAY
+    }
+}
+
+/// Convoy interception risk in basis points for a route under a climate snapshot.
+pub fn convoy_risk_bps(climate: &MarketClimate, seller: &str, buyer: &str) -> i64 {
+    if has_pair(&climate.at_war, seller, buyer) {
+        return MARKET_RISK_CAP_BPS;
+    }
+    let seller_belligerent = climate
+        .at_war
+        .iter()
+        .any(|(a, b)| a == seller || b == seller);
+    let buyer_belligerent = climate.at_war.iter().any(|(a, b)| a == buyer || b == buyer);
+    let sanctioned = climate
+        .sanctioned
+        .iter()
+        .any(|(s, t)| s == seller || t == seller || s == buyer || t == buyer);
+    // Two-sided conflict exposure: both endpoints are belligerents in active fronts. A neutral
+    // buyer trading with a belligerent seller (or vice versa) is treated as unblocked peacetime
+    // trade; a third-party sanction edge on either endpoint still adds risk.
+    let both_belligerent = seller_belligerent && buyer_belligerent;
+    if !both_belligerent && !sanctioned {
+        return 0;
+    }
+    let mut risk = 0i64;
+    if both_belligerent {
+        risk += MARKET_CONFLICT_RISK_BPS * 2;
+    }
+    if sanctioned {
+        risk += MARKET_SANCTION_RISK_BPS;
+    }
+    let tension = climate
+        .tension_bps
+        .get(seller)
+        .copied()
+        .unwrap_or(0)
+        .max(climate.tension_bps.get(buyer).copied().unwrap_or(0))
+        .max(climate.world_tension_bps);
+    risk += tension.max(0) / 20;
+    risk.clamp(0, MARKET_RISK_CAP_BPS)
+}
+
+/// Insurance premium rate in bps of contract value: 125% of the risk bps.
+pub fn insurance_premium_bps(risk_bps: i64) -> i64 {
+    div_round(
+        risk_bps.max(0).saturating_mul(MARKET_INSURANCE_LOADING_BPS),
+        10_000,
+    )
+}
+
+pub fn insurance_premium_cents(value_cents: i64, risk_bps: i64) -> i64 {
+    div_round(
+        value_cents
+            .max(0)
+            .saturating_mul(insurance_premium_bps(risk_bps)),
+        10_000,
+    )
+}
+
+/// Active-contract transport interval `(start_tick, end_tick)`. Legacy contracts without a
+/// transport start fall back to `created_tick`; the end is the last pending shipment due day
+/// (or any shipment when none remain pending).
+pub fn contract_transport_interval(c: &ContractRec) -> (i64, i64) {
+    let start = if c.transport_start_tick > 0 {
+        c.transport_start_tick
+    } else {
+        c.created_tick
+    };
+    let pending_end = c
+        .shipments
+        .iter()
+        .filter(|s| s.status == "pending")
+        .map(|s| s.due_tick)
+        .max();
+    let end = pending_end.unwrap_or_else(|| {
+        c.shipments
+            .iter()
+            .map(|s| s.due_tick)
+            .max()
+            .unwrap_or(start)
+    });
+    (start, end.max(start))
+}
+
+fn contract_uses_tag(c: &ContractRec, tag: &str) -> bool {
+    c.seller_tag == tag || c.buyer_tag == tag
+}
+
+/// Active transport slots occupied by `tag` at `tick` (contracts whose interval covers `tick`).
+pub fn transport_used_at(state: &CampaignState, tag: &str, tick: i64) -> i64 {
+    state
+        .contracts
+        .values()
+        .filter(|c| c.status == "active" && contract_uses_tag(c, tag))
+        .filter(|c| {
+            let (start, end) = contract_transport_interval(c);
+            start <= tick && tick <= end
+        })
+        .count() as i64
+}
+
+/// Earliest tick >= `tick` at which both seller and buyer have a free transport slot.
+pub fn next_transport_slot(
+    state: &CampaignState,
+    seller: &str,
+    buyer: &str,
+    tick: i64,
+    seller_capacity: i64,
+    buyer_capacity: i64,
+) -> i64 {
+    let mut candidates = BTreeSet::new();
+    candidates.insert(tick);
+    for c in state.contracts.values() {
+        if c.status != "active" || (!contract_uses_tag(c, seller) && !contract_uses_tag(c, buyer)) {
+            continue;
+        }
+        let (_, end) = contract_transport_interval(c);
+        if end.saturating_add(1) > tick {
+            candidates.insert(end.saturating_add(1));
+        }
+    }
+    for candidate in candidates {
+        let used = |tag: &str| -> i64 {
+            state
+                .contracts
+                .values()
+                .filter(|c| c.status == "active" && contract_uses_tag(c, tag))
+                .filter(|c| {
+                    let (start, end) = contract_transport_interval(c);
+                    start <= candidate && candidate <= end
+                })
+                .count() as i64
+        };
+        if used(seller) < seller_capacity.max(1) && used(buyer) < buyer_capacity.max(1) {
+            return candidate;
+        }
+    }
+    tick
+}
+
+/// Default plan: split into lots of `lot_size`, first due after `lead_days + route_days`,
+/// then every `lot_interval_days`.
+pub fn default_schedule_with_route(
+    offer: &OfferDef,
+    qty: i64,
+    tick: i64,
+    route_days: i64,
+) -> Vec<ScheduleEntry> {
     let mut out = Vec::new();
     let mut left = qty;
     let mut i = 0i64;
@@ -105,12 +401,17 @@ pub fn default_schedule(offer: &OfferDef, qty: i64, tick: i64) -> Vec<ScheduleEn
         let lot = left.min(offer.lot_size.max(1));
         out.push(ScheduleEntry {
             qty: lot,
-            due_tick: tick + offer.lead_days + i * offer.lot_interval_days,
+            due_tick: tick + offer.lead_days + route_days.max(0) + i * offer.lot_interval_days,
         });
         left -= lot;
         i += 1;
     }
     out
+}
+
+/// Default plan without a route allowance (kept for callers/tests that only need lot spacing).
+pub fn default_schedule(offer: &OfferDef, qty: i64, tick: i64) -> Vec<ScheduleEntry> {
+    default_schedule_with_route(offer, qty, tick, 0)
 }
 
 /// `list_design_offer` — list an exportable, non-retired design revision of `seller_tag` as a
@@ -258,7 +559,9 @@ pub fn create_contract(
     qty: i64,
     schedule: Option<Vec<ScheduleEntry>>,
     destination: Option<String>,
+    insured: Option<bool>,
     tick: i64,
+    facts: Option<&WorldFacts>,
 ) -> Result<String, CmdError> {
     let Some(offer) = find_offer(state, defs, offer_id) else {
         return Err(CmdError::new("offer.unknown", offer_id));
@@ -294,9 +597,16 @@ pub fn create_contract(
             &format!("{} from {}", offer.id, offer.available_from),
         ));
     }
-    if is_embargoed(state, &offer, buyer_tag) {
+    let climate = effective_climate(state, defs, facts);
+    if is_embargoed_with(state, &offer, buyer_tag, &climate) {
         return Err(CmdError::new(
             "contract.embargoed",
+            &format!("{} -> {}", offer.seller, buyer_tag),
+        ));
+    }
+    if has_pair(&climate.at_war, &offer.seller, buyer_tag) {
+        return Err(CmdError::new(
+            "contract.at_war",
             &format!("{} -> {}", offer.seller, buyer_tag),
         ));
     }
@@ -325,15 +635,25 @@ pub fn create_contract(
     let total = qty
         .checked_mul(offer.unit_price_cents)
         .ok_or_else(|| CmdError::new("contract.bad_quantity", "price overflow"))?;
+    let distance_km = route_distance_km(&offer.seller, buyer_tag);
+    let route = route_days(distance_km);
+    let risk_bps = convoy_risk_bps(&climate, &offer.seller, buyer_tag);
+    let insured_flag = insured.unwrap_or(true) && risk_bps > 0;
+    let insurance_cents = if insured_flag {
+        insurance_premium_cents(total, risk_bps)
+    } else {
+        0
+    };
+    let pay_total = total.saturating_add(insurance_cents);
     let buyer_budget = state
         .ledger
         .get(buyer_tag)
         .map(|l| l.budget_cents)
         .unwrap_or(0);
-    if buyer_budget < total {
+    if buyer_budget < pay_total {
         return Err(CmdError::new(
             "budget.insufficient",
-            &format!("need {total}, have {buyer_budget}"),
+            &format!("need {pay_total}, have {buyer_budget}"),
         ));
     }
     if let Some(dest) = &destination {
@@ -346,7 +666,7 @@ pub fn create_contract(
             return Err(CmdError::new("formation.unknown", dest));
         }
     }
-    let entries = schedule.unwrap_or_else(|| default_schedule(&offer, qty, tick));
+    let entries = schedule.unwrap_or_else(|| default_schedule_with_route(&offer, qty, tick, route));
     if entries.is_empty() || entries.len() > 24 {
         return Err(CmdError::new(
             "contract.bad_schedule",
@@ -369,6 +689,17 @@ pub fn create_contract(
             &format!("shipment quantities sum to {sum}, contract quantity is {qty}"),
         ));
     }
+    let seller_capacity = transport_capacity_with(defs, &offer.seller, &climate);
+    let buyer_capacity = transport_capacity_with(defs, buyer_tag, &climate);
+    let slot_start = next_transport_slot(
+        state,
+        &offer.seller,
+        buyer_tag,
+        tick,
+        seller_capacity,
+        buyer_capacity,
+    );
+    let wait_days = (slot_start - tick).max(0);
     let category = crate::design::resolve_equipment(state, defs, &offer.model)
         .map(|m| m.category)
         .unwrap_or_default();
@@ -384,11 +715,18 @@ pub fn create_contract(
         }
     }
     let buyer = state.ledger.get_mut(buyer_tag).expect("checked");
-    buyer.budget_cents -= total;
+    buyer.budget_cents -= pay_total;
     state.seq += 1;
     let id = format!("contract.{}", state.seq);
-    // Sort shipments by due day (stable by schedule order) and re-index.
-    let mut ordered: Vec<ScheduleEntry> = entries;
+    // Shift the requested schedule by the transport wait, then sort by due day (stable by
+    // schedule order) and re-index.
+    let mut ordered: Vec<ScheduleEntry> = entries
+        .into_iter()
+        .map(|e| ScheduleEntry {
+            qty: e.qty,
+            due_tick: e.due_tick + wait_days,
+        })
+        .collect();
     ordered.sort_by_key(|e| e.due_tick);
     let shipments: Vec<ShipmentRec> = ordered
         .into_iter()
@@ -413,7 +751,7 @@ pub fn create_contract(
             qty,
             unit_price_cents: offer.unit_price_cents,
             total_cents: total,
-            paid_cents: total,
+            paid_cents: pay_total,
             refunded_cents: 0,
             seller_received_cents: 0,
             reserved_qty: qty,
@@ -422,6 +760,15 @@ pub fn create_contract(
             created_tick: tick,
             destination_formation_id: destination,
             design_export,
+            distance_km,
+            route_days: route,
+            transport_delay_days: wait_days,
+            transport_start_tick: slot_start,
+            risk_bps,
+            insured: insured_flag,
+            insurance_cents,
+            lost_qty: 0,
+            lost_value_cents: 0,
         },
     );
     state.push_log(
@@ -433,6 +780,10 @@ pub fn create_contract(
             ("qty", qty.to_string()),
             ("total", total.to_string()),
             ("model", offer.model.clone()),
+            ("risk", risk_bps.to_string()),
+            ("insurance", insurance_cents.to_string()),
+            ("delay", wait_days.to_string()),
+            ("distance", distance_km.to_string()),
         ],
     );
     Ok(id)
@@ -501,8 +852,55 @@ fn deliver_shipment(
     );
 }
 
-/// Deliver every shipment whose due day has arrived; complete contracts with nothing pending.
-pub fn step_market(state: &mut CampaignState, tick: i64) {
+/// Settle one intercepted shipment: mark it lost, release its reserved quantity and refund its
+/// value when the contract is insured. Unlike a cancellation/interruption, intercepted goods are
+/// not returned to the seller's stockpile. Reuses the same escrow/refund accounting and is
+/// idempotent (only pending shipments can be lost).
+fn lose_shipment(state: &mut CampaignState, contract_id: &str, shipment_index: usize, tick: i64) {
+    let Some(c) = state.contracts.get(contract_id).cloned() else {
+        return;
+    };
+    let Some(ship) = c.shipments.get(shipment_index).cloned() else {
+        return;
+    };
+    if ship.status != "pending" {
+        return;
+    }
+    let value = ship.qty.saturating_mul(c.unit_price_cents);
+    let refund = if c.insured { value } else { 0 };
+    if refund > 0 {
+        if let Some(buyer) = state.ledger.get_mut(&c.buyer_tag) {
+            buyer.budget_cents = buyer.budget_cents.saturating_add(refund);
+        }
+    }
+    if let Some(contract) = state.contracts.get_mut(contract_id) {
+        if let Some(s) = contract.shipments.get_mut(shipment_index) {
+            s.status = "lost".into();
+        }
+        contract.reserved_qty = (contract.reserved_qty - ship.qty).max(0);
+        contract.refunded_cents = contract.refunded_cents.saturating_add(refund);
+        contract.lost_qty = contract.lost_qty.saturating_add(ship.qty);
+        contract.lost_value_cents = contract.lost_value_cents.saturating_add(value);
+    }
+    state.push_log(
+        tick,
+        Some(&c.buyer_tag),
+        "contract.convoy_lost",
+        &[
+            ("contract", contract_id.to_string()),
+            ("qty", ship.qty.to_string()),
+            ("value", value.to_string()),
+            ("refund", refund.to_string()),
+            ("insured", if c.insured { "1" } else { "0" }.to_string()),
+        ],
+    );
+}
+
+/// Sync the public market climate, interrupt contracts blocked by war/sanctions, update convoy
+/// risk, resolve due shipments (deterministic interception roll per shipment) and complete
+/// contracts with nothing pending.
+pub fn step_market(state: &mut CampaignState, defs: &Definitions, tick: i64, facts: &WorldFacts) {
+    sync_climate(state, defs, facts);
     let ids: Vec<String> = state.contracts.keys().cloned().collect();
     for id in ids {
         let Some(c) = state.contracts.get(&id).cloned() else {
@@ -511,6 +909,30 @@ pub fn step_market(state: &mut CampaignState, tick: i64) {
         if c.status != "active" {
             continue;
         }
+        // War or an engine/campaign arms embargo interrupts active contracts like apply_embargo.
+        let offer_blocked = state
+            .ledger
+            .get(&c.seller_tag)
+            .map(|l| l.embargoes.iter().any(|t| t == &c.buyer_tag))
+            .unwrap_or(false);
+        let climate = state.market_climate.clone();
+        if has_pair(&climate.at_war, &c.seller_tag, &c.buyer_tag)
+            || offer_blocked
+            || climate
+                .sanctioned
+                .iter()
+                .any(|(s, t)| s == &c.seller_tag && t == &c.buyer_tag)
+        {
+            let _ = settle_active_contract(state, &id, "interrupted", tick);
+            continue;
+        }
+        let risk = convoy_risk_bps(&climate, &c.seller_tag, &c.buyer_tag);
+        if let Some(contract) = state.contracts.get_mut(&id) {
+            contract.risk_bps = risk;
+        }
+        let Some(c) = state.contracts.get(&id).cloned() else {
+            continue;
+        };
         let mut due: Vec<(usize, i64, i64)> = c
             .shipments
             .iter()
@@ -519,8 +941,22 @@ pub fn step_market(state: &mut CampaignState, tick: i64) {
             .map(|(i, s)| (i, s.due_tick, s.index))
             .collect();
         due.sort_by_key(|(_, t, idx)| (*t, *idx));
-        for (i, _, _) in due {
-            deliver_shipment(state, &id, i, tick);
+        for (i, _, ship_index) in due {
+            let risk_now = state.contracts.get(&id).map(|c| c.risk_bps).unwrap_or(risk);
+            let lost = if risk_now > 0 {
+                let roll = roll_text(
+                    &format!("convoy:{}:{}:{}", state.seed, id, ship_index),
+                    tick,
+                );
+                roll < risk_now
+            } else {
+                false
+            };
+            if lost {
+                lose_shipment(state, &id, i, tick);
+            } else {
+                deliver_shipment(state, &id, i, tick);
+            }
         }
         let still_pending = state
             .contracts
@@ -530,7 +966,11 @@ pub fn step_market(state: &mut CampaignState, tick: i64) {
         if !still_pending {
             if let Some(c) = state.contracts.get_mut(&id) {
                 if c.status == "active" {
-                    c.status = "completed".into();
+                    c.status = if c.lost_qty > 0 {
+                        "interrupted".into()
+                    } else {
+                        "completed".into()
+                    };
                 }
             }
         }
@@ -651,6 +1091,7 @@ pub fn apply_embargo(
 }
 
 /// Public offer listing for the buyer (sellable = min(remaining offer, unreserved seller stock)).
+/// Includes the projected route, transport capacity/queue, risk and insurance estimate (issue #14).
 pub fn offer_view(
     state: &CampaignState,
     defs: &Definitions,
@@ -662,6 +1103,9 @@ pub fn offer_view(
         .get(buyer_tag)
         .map(|l| l.budget_cents)
         .unwrap_or(0);
+    let tick = state.last_tick;
+    let mut climate = state.market_climate.clone();
+    fill_fallback_pools(defs, &mut climate);
     for offer in all_offers(state, defs) {
         let is_design = offer.design_id.is_some();
         if is_design {
@@ -687,7 +1131,26 @@ pub fn offer_view(
         } else {
             remaining.min(stock)
         };
-        let embargoed = is_embargoed(state, &offer, buyer_tag);
+        let embargoed = is_embargoed_with(state, &offer, buyer_tag, &climate);
+        let at_war = has_pair(&climate.at_war, &offer.seller, buyer_tag);
+        let risk_bps = convoy_risk_bps(&climate, &offer.seller, buyer_tag);
+        let premium_bps = insurance_premium_bps(risk_bps);
+        let insurance_estimate = insurance_premium_cents(offer.unit_price_cents, risk_bps);
+        let distance_km = route_distance_km(&offer.seller, buyer_tag);
+        let route = route_days(distance_km);
+        let seller_capacity = transport_capacity_with(defs, &offer.seller, &climate);
+        let buyer_capacity = transport_capacity_with(defs, buyer_tag, &climate);
+        let seller_used = transport_used_at(state, &offer.seller, tick);
+        let buyer_used = transport_used_at(state, buyer_tag, tick);
+        let wait_days = (next_transport_slot(
+            state,
+            &offer.seller,
+            buyer_tag,
+            tick,
+            seller_capacity,
+            buyer_capacity,
+        ) - tick)
+            .max(0);
         out.push(serde_json::json!({
             "id": offer.id,
             "nameKey": offer.name_key,
@@ -704,7 +1167,19 @@ pub fn offer_view(
             "leadDays": offer.lead_days,
             "lotSize": offer.lot_size,
             "lotIntervalDays": offer.lot_interval_days,
+            "distanceKm": distance_km,
+            "routeDays": route,
+            "effectiveLeadDays": offer.lead_days + route,
+            "transportWaitDays": wait_days,
+            "sellerCapacity": seller_capacity,
+            "sellerUsed": seller_used,
+            "buyerCapacity": buyer_capacity,
+            "buyerUsed": buyer_used,
+            "riskBps": risk_bps,
+            "insuranceRateBps": premium_bps,
+            "insuranceEstimateCents": insurance_estimate,
             "embargoed": embargoed,
+            "atWar": at_war,
             "affordable": buyer_budget >= offer.unit_price_cents,
             "availableFrom": offer.available_from,
             "designExport": is_design,
@@ -720,7 +1195,6 @@ pub fn offer_view(
     });
     out
 }
-
 /// Number of distinct categories a seller currently lists (used by AI / summaries).
 pub fn seller_categories(defs: &Definitions, seller: &str) -> BTreeSet<String> {
     defs.offers
