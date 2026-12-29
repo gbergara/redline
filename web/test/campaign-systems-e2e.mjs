@@ -461,6 +461,34 @@ try {
   check(postPassive.intel['agency.usa.cia'].agents.some((a) => a.id === passiveTask.agentId && a.status !== 'assigned'), '7 · passive collection returns its agent and records an outcome');
   await shot(page, '07-intel');
 
+  // ---- 7b · National paths: start, progress, unlock dispatch flag, complete ---------------
+  await page.click('[data-testid="left-tab-government"]');
+  await page.waitForSelector('[data-testid="path-panel"]');
+  const pathId = 'path.usa.force_transformation';
+  const pathPanelText = await page.locator('[data-testid="path-panel"]').innerText();
+  check(pathPanelText.includes('Force Transformation') && pathPanelText.includes('Technological Edge'), '7b · Government path panel lists the country’s national paths');
+  const prePath = await snapOf(page);
+  check(prePath.countries.USA.paths.find((p) => p.id === pathId)?.status === 'available', '7b · national path starts available in the projection');
+  await page.click(`[data-testid="path-start-${pathId}"]`);
+  await waitSnap(page, (s, id) => s.countries?.USA?.paths?.find((p) => p.id === id)?.status === 'active', pathId);
+  const afterPathStart = await snapOf(page);
+  check(afterPathStart.countries.USA.budgetCents === prePath.countries.USA.budgetCents - 500000000, '7b · starting a path pays its step cost');
+  await advance(page, 5);
+  await waitSnap(page, (s, id) => s.countries?.USA?.paths?.find((p) => p.id === id)?.status === 'awaiting', pathId);
+  const afterPathStep = await snapOf(page);
+  check(afterPathStep.countries.USA.flags.includes('path_reform_ready'), '7b · completing a short path step sets its unlock flag');
+  check((afterPathStep.events?.eligible?.USA ?? []).includes('event.2000.usa.path_dividend'), '7b · path flag makes its gated dispatch eligible');
+  check(await page.locator('[data-testid="dispatch-event.2000.usa.path_dividend"]').count() === 1, '7b · gated dispatch appears in the government dock');
+  await page.waitForSelector(`[data-testid="path-next-${pathId}-${pathId}.deliver"]`);
+  await page.click(`[data-testid="path-next-${pathId}-${pathId}.deliver"]`);
+  await advance(page, 5);
+  await waitSnap(page, (s, id) => s.countries?.USA?.paths?.find((p) => p.id === id)?.status === 'completed', pathId);
+  const afterPathDone = await snapOf(page);
+  const donePath = afterPathDone.countries.USA.paths.find((p) => p.id === pathId);
+  check(donePath?.status === 'completed' && afterPathDone.countries.USA.flags.includes('path_reform_complete'), '7b · sequential path step completion finishes the path and sets its unlock flag');
+  check(afterPathDone.countries.USA.paths.find((p) => p.id === 'path.usa.technological_edge')?.status === 'available', '7b · completing a path frees the agenda for the next path');
+  await shot(page, '07b-paths');
+
   // ---- 8 · Save / reload through the sealed snapshot -------------------------------------------
   const preSave = await snapOf(page);
   const lineCountBefore = preSave.countries.USA.lines.length;
@@ -477,6 +505,7 @@ try {
   check(postLoad.loaded && postLoad.countries.USA.lines.length === lineCountBefore, '8 · production lines survive save/reload through the sealed snapshot');
   check(postLoad.templates['template.armored_battalion'].activeRev === 2 && postLoad.countries.USA.formations.find((f) => f.id === 'formation.usa.1st_armored').templateRev === 2, '8 · template revisions and formations survive save/reload');
   check(postLoad.countries.USA.research.current === preSave.countries.USA.research.current, '8 · research progress survives save/reload');
+  check(postLoad.countries.USA.paths.find((p) => p.id === 'path.usa.force_transformation')?.status === 'completed', '8 · completed national path survives save/reload');
   check(postLoad.countries.USA.budgetCents === preSave.countries.USA.budgetCents, '8 · campaign budget and escrow balances survive save/reload');
   check(pageErrors.length === 0, `8 · no page errors (${pageErrors.length})`);
   if (pageErrors.length) console.log(pageErrors.slice(0, 5).join('\n'));

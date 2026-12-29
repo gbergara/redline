@@ -57,6 +57,9 @@ It exists because the boundary is a design decision, not an accident.
   is pushed to the engine as `SetCountryReadiness` before each tick; the engine combat phase
   scales effective attacker/defender power by it (`WAR.READINESS`).
 - Operational plans: active plans progress (30 days offensive / 24 otherwise) and complete.
+- National paths: active steps advance one campaign day at a time; when `duration_days` elapses
+  the step's completion effects (flags, modifiers, budget, research, intel security) apply once and
+  the path waits for the next sequential or branching step choice (or completes).
 - Construction queue: building projects track elapsed days and complete; the cost is enqueued as
   the engine's real `AddTreasury` deduction by `GameSession::submit`.
 - Dispatches: dated campaign dispatches are generated for the active player country on their due
@@ -108,6 +111,23 @@ It exists because the boundary is a design decision, not an accident.
   diplomatic climate, and embargoes; AI sellers only list surplus designs (produced revision
   model reserve ≥ 2 and no own shortage in that category). Designer tech/knowledge is not
   transferred by an export, and exported units do not change the buyer's designer roster.
+- **National paths (issue #15).** `paths/*.yaml` defines focus-like programmes (two per
+  playable power, 24 paths / 60 steps in the baseline) with a `country`, `name_key`, `ai_weight`
+  and a step DAG. Each step declares `duration_days`, `cost_cents`, `prerequisites` (techs,
+  required/absent flags, minimum budget, available-from/date-to), `next` step ids, completion
+  `effects` (existing event/decision effect grammar: budget, flag, modifiers, research progress,
+  intel security) and a branch `weight`. `start_path` starts step one after checking prerequisites
+  and paying cost; `choose_path_step` starts a next sequential/branching step once the previous
+  step completed; only one path per country may be active. `step_paths` advances each active step
+  daily and applies completion effects exactly once, recording completed steps and final
+  completion tick; the state lives in the additive `paths` map (serde default, no state version
+  bump). Completion flags integrate with dispatches via `trigger.flags_required` (the 12
+  country-scoped `event.2000.<tag>.path_dividend` dispatches unlock from `path_reform_ready`) and
+  gate the alternative branch (`path_reform_complete`). AI chooses the highest-weight available
+  path and branch deterministically (id tie-break), using the same commands as the player.
+  Projection exposes `catalog.paths` and per-country `countries.<tag>.paths` with active step
+  progress, completed steps and available/blocked options; the Government panel renders a compact
+  national paths section and the guide/glossary document the layer.
 - **Market transport, convoy risk and insurance (issue #14).** Default contract lead time adds
   `ceil(distance_km / 4 000)` route days to the offer's `lead_days`, where distance is capital
   design-map pixels × 20 km. Each country has 1–6 convoy lanes derived from its ports, naval

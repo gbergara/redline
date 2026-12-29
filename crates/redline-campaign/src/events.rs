@@ -37,6 +37,14 @@ pub fn eligible_events(
         {
             continue;
         }
+        if ev
+            .trigger
+            .flags_required
+            .iter()
+            .any(|f| !ledger.flags.iter().any(|x| x == f))
+        {
+            continue;
+        }
         let mut ok = true;
         for cond in &ev.trigger.conditions {
             let pass = match cond.r#type.as_str() {

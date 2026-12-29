@@ -391,6 +391,17 @@ pub fn dispatch_value_with_facts(
             )?;
             Ok(json!({ "ok": true }))
         }
+        "start_path" => {
+            crate::paths::start_path(state, defs, arg_s(args, "tag")?, arg_s(args, "path")?, tick)
+        }
+        "choose_path_step" => crate::paths::choose_path_step(
+            state,
+            defs,
+            arg_s(args, "tag")?,
+            arg_s(args, "path")?,
+            arg_s(args, "step")?,
+            tick,
+        ),
         "resolve_event" => {
             resolve_event(
                 state,
@@ -464,6 +475,7 @@ pub fn step_day(
     crate::constructions::step_day(state, tick);
     crate::dispatches::step_day(state, defs, tick);
     crate::politics::step_politics(state, defs, tick, facts);
+    crate::paths::step_paths(state, defs, tick);
     ai_step(state, defs, tick, facts, ai_tags);
 }
 

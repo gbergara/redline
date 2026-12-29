@@ -72,3 +72,278 @@ events:
         label_key: events.2000.spring_levy.defer
         effects:
           - { type: flag, value: spring_levy_done }
+  - id: event.2000.usa.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [USA]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.rus.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [RUS]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.chn.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [CHN]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.deu.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [DEU]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.jpn.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [JPN]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.gbr.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [GBR]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.fra.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [FRA]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.ind.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [IND]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.bra.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [BRA]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.tur.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [TUR]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.pol.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [POL]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }
+
+  - id: event.2000.zaf.path_dividend
+    name_key: events.2000.path_dividend.title
+    body_key: events.2000.path_dividend.body
+    kind: national
+    once: true
+    trigger:
+      date_from: "2000-01-01"
+      date_to: "2000-12-31"
+      countries: [ZAF]
+      flags_required: [path_reform_ready]
+      flags_absent: [path_dividend_done]
+    choices:
+      - id: invest
+        label_key: events.2000.path_dividend.invest
+        effects:
+          - { type: budget_cents, value: -500000000 }
+          - { type: modifier, key: construction_pct, value: 2, days: 60 }
+          - { type: flag, value: path_dividend_done }
+      - id: decline
+        label_key: events.2000.path_dividend.decline
+        effects:
+          - { type: flag, value: path_dividend_done }

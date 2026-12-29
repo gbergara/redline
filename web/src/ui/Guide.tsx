@@ -18,6 +18,7 @@ export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'map', titleKey: 'guide.ch.map', bodyKeys: ['guide.map.p1', 'guide.map.p2', 'guide.map.p3', 'guide.map.p4'] },
   { id: 'budget', titleKey: 'guide.ch.budget', bodyKeys: ['guide.budget.p1', 'guide.budget.p2'], links: [{ section: 'economy', key: 'left.economy' }] },
   { id: 'force', titleKey: 'guide.ch.force', bodyKeys: ['guide.force.p1', 'guide.force.p2', 'guide.force.p3'], links: [{ section: 'force', key: 'left.force' }] },
+  { id: 'paths', titleKey: 'guide.ch.paths', bodyKeys: ['guide.paths.p1', 'guide.paths.p2'], links: [{ section: 'government', key: 'left.government' }] },
   { id: 'market', titleKey: 'guide.ch.market', bodyKeys: ['guide.market.p1', 'guide.market.p2', 'guide.market.p3', 'guide.market.p4'], links: [{ section: 'market', key: 'left.market' }] },
   { id: 'designers', titleKey: 'guide.ch.designers', bodyKeys: ['guide.designers.p1', 'guide.designers.p2', 'guide.designers.p3'], links: [{ section: 'designers', key: 'left.designers' }] },
   { id: 'military', titleKey: 'guide.ch.military', bodyKeys: ['guide.military.p1', 'guide.military.p2', 'guide.military.p3'] },
@@ -28,7 +29,7 @@ export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'glossary', titleKey: 'guide.ch.glossary', bodyKeys: ['guide.glossary.intro'] },
 ];
 
-const GLOSSARY_KEYS: string[] = ['template', 'formation', 'readiness', 'stockpile', 'reserve', 'contract', 'escrow', 'shipment', 'embargo', 'convoy', 'insurance', 'designer', 'module', 'prototype', 'production_line', 'network', 'confidence', 'reliability', 'research', 'decision', 'battle_advantage', 'posture', 'orders', 'supply', 'reinforcement', 'air_support'];
+const GLOSSARY_KEYS: string[] = ['template', 'formation', 'readiness', 'stockpile', 'reserve', 'contract', 'escrow', 'shipment', 'embargo', 'convoy', 'insurance', 'designer', 'module', 'prototype', 'production_line', 'network', 'confidence', 'reliability', 'research', 'decision', 'path', 'battle_advantage', 'posture', 'orders', 'supply', 'reinforcement', 'air_support'];
 export const GLOSSARY: Array<{ termKey: string; defKey: string }> = GLOSSARY_KEYS.map((k) => ({ termKey: `glossary.${k}`, defKey: `glossary.${k}.def` }));
 
 export function GameGuide() {

@@ -25,6 +25,7 @@ pub mod intel;
 pub mod legacy;
 pub mod mapforces;
 pub mod market;
+pub mod paths;
 pub mod plans;
 pub mod politics;
 pub mod projection;

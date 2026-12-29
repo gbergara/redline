@@ -140,7 +140,8 @@ pub fn catalog_json(defs: &Definitions) -> Value {
         "equipment": equipment, "categories": categories, "techs": techs,
         "designerCategories": designer_categories, "designers": designers, "unitTypes": unit_types,
         "offers": offers, "missions": missions, "funding": funding, "agencies": agencies,
-        "decisions": decisions, "events": events, "countries": countries,
+        "decisions": decisions, "events": events, "paths": crate::paths::catalog_json(defs),
+        "countries": countries,
     })
 }
 
@@ -289,6 +290,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
                 "capacityUseBps": if industrial.capacity > 0 { industrial.requested.saturating_mul(10_000) / industrial.capacity } else { 0 },
             },
             "decisions": decision_states, "missionPower": mission_power_by_cat,
+            "paths": crate::paths::projection(st, defs, tag, st.last_tick),
             "offers": market::offer_view(st, defs, tag),
             "designExports": market::design_offer_listings(st, defs, tag),
         }));

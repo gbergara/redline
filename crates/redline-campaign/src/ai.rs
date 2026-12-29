@@ -49,6 +49,7 @@ pub fn ai_step(
             continue;
         }
         ai_research(state, defs, tag, tick);
+        ai_paths(state, defs, tag, tick);
         ai_intelligence(state, defs, tag, tick);
         ai_events(state, defs, tag, tick);
         ai_designers(state, defs, tag, tick);
@@ -91,6 +92,59 @@ fn ai_research(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: i
         {
             let _ = start_research(state, defs, tag, &tech_id, tick);
         }
+    }
+}
+
+fn ai_paths(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: i64) {
+    let Some(active) = crate::paths::active_path(state, defs, tag) else {
+        let mut options: Vec<(String, i64)> = Vec::new();
+        for p in defs.paths.values().filter(|p| p.country == tag) {
+            if state
+                .paths
+                .get(&p.id)
+                .map(|r| r.started_tick.is_some())
+                .unwrap_or(false)
+            {
+                continue;
+            }
+            let Some(first) = p.steps.first() else {
+                continue;
+            };
+            if crate::paths::step_block_reason(state, defs, tag, first, tick).is_some() {
+                continue;
+            }
+            options.push((p.id.clone(), p.ai_weight.max(0)));
+        }
+        if let Some(path_id) = crate::paths::pick_weighted(&options) {
+            let _ = dispatch_value(
+                state,
+                defs,
+                "start_path",
+                &json!({ "tag": tag, "path": path_id }),
+                tick,
+            );
+        }
+        return;
+    };
+    let Some(progress) = state.paths.get(&active) else {
+        return;
+    };
+    if progress.current_step.is_some() || progress.completed_tick.is_some() {
+        return;
+    }
+    let options = crate::paths::available_next_steps(state, defs, tag, &active, tick);
+    if options.is_empty() {
+        return;
+    }
+    let weighted: Vec<(String, i64)> = options.into_iter().collect();
+    if let Some(step_id) = crate::paths::pick_weighted(&weighted) {
+        let _ = dispatch_value(
+            state,
+            defs,
+            "choose_path_step",
+            &json!({ "tag": tag, "path": active, "step": step_id }),
+            tick,
+        );
     }
 }
 

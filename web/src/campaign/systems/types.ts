@@ -154,6 +154,7 @@ export interface CampaignCatalog {
   agencies: Array<{ id: string; nameKey: string; country: string }>;
   decisions: Array<{ id: string; nameKey: string; descriptionKey: string; countries?: string[]; availableFrom: string; costCents: number; cooldownDays: number }>;
   events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
+  paths: PathCatalogView[];
   countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; researchSlots?: number; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; regions?: Array<{ nameKey: string; typeKey: string; population: number; gdpShareBps: number; industry: string[]; energy: string[]; resources: string[]; agriculture: string[]; ports: number; airports: number; railKm: number; supplyHubs: number; armyBases: number; airBases: number; navalBases: number }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
 }
 
@@ -184,6 +185,24 @@ export interface UnitTypeView {
   fuelLitresPerDay: number; supplyTonsPerDay: number; trainingDays: number; baseCostCents: number;
   mobility: { speedKmh: number; mode: string };
   combat: { attack: number; defense: number; breakthrough: number }; tags: string[];
+}
+
+export interface PathEffectView { type: string; value?: unknown; key?: string | null; days?: number | null }
+export interface PathPrereqView { techs: string[]; flags: string[]; flagsAbsent: string[]; budgetCents: number | null; availableFrom: string | null; dateTo: string | null }
+export interface PathStepCatalogView {
+  id: string; nameKey: string; durationDays: number; costCents: number;
+  prerequisites: PathPrereqView; next: string[]; effects: PathEffectView[]; weight: number;
+}
+export interface PathCatalogView { id: string; country: string; nameKey: string; aiWeight: number; steps: PathStepCatalogView[] }
+export interface PathActiveStepView {
+  id: string; nameKey: string; startedTick: number; elapsedDays: number; durationDays: number;
+  remainingDays: number; progressBps: number; costCents: number; effects: PathEffectView[];
+}
+export interface PathOptionView { id: string; nameKey: string; durationDays: number; costCents: number; effects: PathEffectView[]; blocked: string | null }
+export interface PathView {
+  id: string; nameKey: string; status: 'available' | 'active' | 'awaiting' | 'completed';
+  startedTick: number | null; completedTick: number | null; completedSteps: string[];
+  activeStep: PathActiveStepView | null; options: PathOptionView[];
 }
 
 export interface ReadinessCause { key: string; penalty: number; value?: number; outstanding?: number }
@@ -275,6 +294,7 @@ export interface CountrySystemsView {
   industrial: IndustrialView;
   contracts: ContractView[];
   decisions: Array<{ id: string; costCents: number; cooldownDays: number; lastUsedTick: number | null; blocked: string | null }>;
+  paths: PathView[];
   missionPower: Record<string, number>;
   offers: OfferView[];
   designExports: DesignExportView[];

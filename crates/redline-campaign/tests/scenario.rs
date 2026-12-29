@@ -2993,7 +2993,7 @@ fn events_and_decisions_apply_once_and_respect_cooldowns() {
 #[test]
 fn country_specific_decisions_and_events_are_scoped() {
     let mut c = new_campaign(9);
-    assert_eq!(c.defs.events.len(), 15);
+    assert_eq!(c.defs.events.len(), 27);
     assert_eq!(c.defs.decisions.len(), 15);
     let now = c.state.last_tick;
     // A US-only decision is rejected for Russia and available for the United States.
@@ -3575,6 +3575,446 @@ fn market_war_and_sanctions_block_and_interrupt_contracts() {
     )
     .unwrap_err();
     assert_eq!(sanction_err.code, "contract.embargoed");
+}
+
+/// Issue #15: national paths enforce tech/flag/budget/date prerequisites, sequential/branching
+/// steps, once-only completion effects and dispatch triggering through path flags.
+#[test]
+fn national_path_prerequisites_branching_once_only_and_dispatch_flags() {
+    use redline_campaign::events::eligible_events;
+    let mut c = new_campaign(15);
+    let ai = no_ai();
+    assert_eq!(c.defs.paths.len(), 24);
+    for tag in redline_campaign::mapforces::PLAYABLE_TAGS {
+        let count = c.defs.paths.values().filter(|p| p.country == tag).count();
+        assert_eq!(count, 2, "{tag} must have two national paths");
+    }
+    let p1 = "path.usa.force_transformation";
+    let p2 = "path.usa.technological_edge";
+    assert!(
+        !eligible_events(&c.state, &c.defs, "USA", 0)
+            .contains(&"event.2000.usa.path_dividend".to_string()),
+        "path-flag dispatch must not be eligible before its flag is unlocked"
+    );
+    let b0 = budget(&c, "USA");
+    let started = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_path",
+        &json!({ "tag": "USA", "path": p1 }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(started["step"], format!("{p1}.prepare"));
+    assert_eq!(budget(&c, "USA"), b0 - 500_000_000);
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_path",
+            &json!({ "tag": "USA", "path": p1 }),
+            0
+        )
+        .unwrap_err()
+        .code,
+        "path.already_started"
+    );
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_path",
+            &json!({ "tag": "USA", "path": p2 }),
+            0
+        )
+        .unwrap_err()
+        .code,
+        "path.active"
+    );
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_path",
+            &json!({ "tag": "RUS", "path": p1 }),
+            0
+        )
+        .unwrap_err()
+        .code,
+        "path.wrong_country"
+    );
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+            1
+        )
+        .unwrap_err()
+        .code,
+        "path.step_active"
+    );
+
+    tick_day(&mut c, 5, &ai);
+    let ledger = &c.state.ledger["USA"];
+    assert!(ledger.flags.iter().any(|f| f == "path_reform_ready"));
+    assert_eq!(
+        ledger
+            .modifiers
+            .iter()
+            .filter(|m| m.key == "research_pct" && m.value == 2)
+            .count(),
+        1
+    );
+    let progress = &c.state.paths[p1];
+    assert!(progress.current_step.is_none());
+    assert_eq!(progress.completed_steps, vec![format!("{p1}.prepare")]);
+    assert!(progress.completed_tick.is_none());
+    assert!(
+        eligible_events(&c.state, &c.defs, "USA", 5)
+            .contains(&"event.2000.usa.path_dividend".to_string()),
+        "dispatch with flags_required becomes eligible after the path step sets its flag"
+    );
+    // Resolve the flag-gated dispatch once; its flag prevents it from becoming eligible again.
+    let resolved = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "resolve_event",
+        &json!({ "tag": "USA", "event": "event.2000.usa.path_dividend", "choice": "decline" }),
+        5,
+    );
+    assert!(
+        resolved.is_ok(),
+        "path-unlocked dispatch resolves: {resolved:?}"
+    );
+    assert!(
+        c.state.ledger["USA"]
+            .flags
+            .iter()
+            .any(|f| f == "path_dividend_done")
+    );
+    assert!(
+        !eligible_events(&c.state, &c.defs, "USA", 5)
+            .contains(&"event.2000.usa.path_dividend".to_string())
+    );
+
+    // Invalid branch rejection.
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.bogus") }),
+            5
+        )
+        .unwrap_err()
+        .code,
+        "path.invalid_branch"
+    );
+    // Technology prerequisite.
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .techs
+        .retain(|t| t != "tech.armor_3gen");
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+            5
+        )
+        .unwrap_err()
+        .code,
+        "path.tech_missing"
+    );
+    c.state
+        .ledger
+        .get_mut("USA")
+        .unwrap()
+        .techs
+        .push("tech.armor_3gen".into());
+    // Budget prerequisite.
+    let saved_budget = budget(&c, "USA");
+    c.state.ledger.get_mut("USA").unwrap().budget_cents = 500_000_000;
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+            5
+        )
+        .unwrap_err()
+        .code,
+        "budget.insufficient"
+    );
+    c.state.ledger.get_mut("USA").unwrap().budget_cents = saved_budget;
+    // Date prerequisite.
+    let old_from = c
+        .defs
+        .paths
+        .get_mut(p1)
+        .unwrap()
+        .steps
+        .iter_mut()
+        .find(|s| s.id.ends_with(".deliver"))
+        .unwrap()
+        .prerequisites
+        .available_from
+        .clone();
+    c.defs
+        .paths
+        .get_mut(p1)
+        .unwrap()
+        .steps
+        .iter_mut()
+        .find(|s| s.id.ends_with(".deliver"))
+        .unwrap()
+        .prerequisites
+        .available_from = Some("2000-02-01".into());
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+            5
+        )
+        .unwrap_err()
+        .code,
+        "path.not_available"
+    );
+    c.defs
+        .paths
+        .get_mut(p1)
+        .unwrap()
+        .steps
+        .iter_mut()
+        .find(|s| s.id.ends_with(".deliver"))
+        .unwrap()
+        .prerequisites
+        .available_from = old_from;
+
+    let b1 = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "choose_path_step",
+        &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+        5,
+    )
+    .unwrap();
+    assert_eq!(budget(&c, "USA"), b1 - 750_000_000);
+    tick_day(&mut c, 5, &ai);
+    let ledger = &c.state.ledger["USA"];
+    assert!(ledger.flags.iter().any(|f| f == "path_reform_complete"));
+    assert_eq!(c.state.paths[p1].completed_tick, Some(10));
+    assert_eq!(
+        ledger
+            .modifiers
+            .iter()
+            .filter(|m| m.key == "construction_pct" && m.value == 3)
+            .count(),
+        1
+    );
+    // Once-only effects: advancing more days never re-applies completion effects.
+    tick_day(&mut c, 10, &ai);
+    let ledger = &c.state.ledger["USA"];
+    assert_eq!(
+        ledger
+            .modifiers
+            .iter()
+            .filter(|m| m.key == "construction_pct" && m.value == 3)
+            .count(),
+        1,
+        "completed step effects apply exactly once"
+    );
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p1, "step": format!("{p1}.deliver") }),
+            20
+        )
+        .unwrap_err()
+        .code,
+        "path.completed"
+    );
+    assert_eq!(
+        dispatch_value(
+            &mut c.state,
+            &c.defs,
+            "start_path",
+            &json!({ "tag": "USA", "path": p1 }),
+            20
+        )
+        .unwrap_err()
+        .code,
+        "path.completed"
+    );
+
+    // Branch gating: before path 1 completion the alt-history branch is locked; standard works.
+    let mut c2 = new_campaign(16);
+    dispatch_value(
+        &mut c2.state,
+        &c2.defs,
+        "start_path",
+        &json!({ "tag": "USA", "path": p2 }),
+        0,
+    )
+    .unwrap();
+    tick_day(&mut c2, 5, &no_ai());
+    let projection = c2.projection_value(None);
+    let paths = projection["countries"]["USA"]["paths"]
+        .as_array()
+        .expect("paths projected");
+    let path2_view = paths.iter().find(|p| p["id"] == p2).unwrap();
+    assert_eq!(path2_view["status"], "awaiting");
+    let alt = path2_view["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|o| o["id"].as_str().unwrap().ends_with(".alternative"))
+        .unwrap();
+    assert_eq!(alt["blocked"], "path.flag_missing");
+    assert_eq!(
+        dispatch_value(
+            &mut c2.state,
+            &c2.defs,
+            "choose_path_step",
+            &json!({ "tag": "USA", "path": p2, "step": format!("{p2}.alternative") }),
+            5
+        )
+        .unwrap_err()
+        .code,
+        "path.flag_missing"
+    );
+    dispatch_value(
+        &mut c2.state,
+        &c2.defs,
+        "choose_path_step",
+        &json!({ "tag": "USA", "path": p2, "step": format!("{p2}.standard") }),
+        5,
+    )
+    .unwrap();
+    tick_day(&mut c2, 6, &no_ai());
+    assert_eq!(c2.state.paths[p2].completed_tick, Some(11));
+    assert!(
+        c2.state.ledger["USA"]
+            .flags
+            .iter()
+            .any(|f| f == "path_security_normal")
+    );
+    assert!(
+        !c2.state.ledger["USA"]
+            .flags
+            .iter()
+            .any(|f| f == "path_alt_course")
+    );
+
+    // In the first campaign path 1 is complete, so the alt-history branch is unlocked and chosen.
+    let b2 = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "start_path",
+        &json!({ "tag": "USA", "path": p2 }),
+        20,
+    )
+    .unwrap();
+    assert_eq!(
+        budget(&c, "USA"),
+        b2 - 500_000_000,
+        "path start pays its step cost"
+    );
+    tick_day(&mut c, 5, &ai);
+    assert_eq!(c.state.paths[p2].current_step, None);
+    let start_tick = c.state.last_tick;
+    let alt_budget = budget(&c, "USA");
+    dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "choose_path_step",
+        &json!({ "tag": "USA", "path": p2, "step": format!("{p2}.alternative") }),
+        start_tick,
+    )
+    .unwrap();
+    assert_eq!(
+        budget(&c, "USA"),
+        alt_budget - 900_000_000,
+        "chosen branch step pays its cost"
+    );
+    tick_day(&mut c, 6, &ai);
+    assert_eq!(c.state.paths[p2].completed_tick, Some(start_tick + 6));
+    assert!(
+        c.state.ledger["USA"]
+            .flags
+            .iter()
+            .any(|f| f == "path_alt_course")
+    );
+    // Save/restore over the additive paths state (no state version bump).
+    let state_json = c.state_json();
+    let restored = Campaign::from_snapshot(PACK, &state_json).expect("paths snapshot restores");
+    assert_eq!(restored.projection_value(None), c.projection_value(None));
+}
+
+/// Issue #15: AI countries follow weighted paths deterministically, preferring higher-weight
+/// paths and the higher-weight alt branch once unlocked.
+#[test]
+fn ai_follows_weighted_paths_deterministically() {
+    let run = || {
+        let mut c = new_campaign(21);
+        let ai = all_tags(&c);
+        tick_day(&mut c, 30, &ai);
+        (c.state_json(), c.projection_value(None))
+    };
+    let (json_a, proj_a) = run();
+    let (json_b, proj_b) = run();
+    assert_eq!(
+        json_a, json_b,
+        "AI path decisions must replay deterministically"
+    );
+    assert_eq!(proj_a, proj_b);
+    let mut c = new_campaign(21);
+    let ai = all_tags(&c);
+    tick_day(&mut c, 30, &ai);
+    assert_eq!(
+        c.state.paths.len(),
+        24,
+        "every AI country runs both national paths"
+    );
+    for tag in redline_campaign::mapforces::PLAYABLE_TAGS {
+        let ledger = &c.state.ledger[tag];
+        assert!(
+            ledger.flags.iter().any(|f| f == "path_reform_complete"),
+            "{tag} completed path 1"
+        );
+        assert!(
+            ledger.flags.iter().any(|f| f == "path_alt_course"),
+            "{tag} chose the higher-weight alt branch"
+        );
+        let mut paths: Vec<_> = c
+            .state
+            .paths
+            .values()
+            .filter(|p| c.defs.paths[&p.path_id].country == tag)
+            .collect();
+        assert_eq!(paths.len(), 2, "{tag} paths");
+        paths.sort_by_key(|p| p.started_tick);
+        assert!(
+            paths[0].started_tick.unwrap() < paths[1].started_tick.unwrap(),
+            "{tag} starts the higher-weight path first"
+        );
+        assert!(
+            paths.iter().all(|p| p.completed_tick.is_some()),
+            "{tag} completes both paths within 30 days"
+        );
+    }
 }
 
 /// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and

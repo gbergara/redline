@@ -102,6 +102,7 @@ lines.push(`| Market offers | markets/offers.yaml | ${lists.offers.length} | est
 lines.push('| Market transport & convoy risk | campaign market rules · countries/*.yaml ports/naval_bases | 12 powers | projected | route lead days, 1–6 convoy lanes coupled to theatre naval pool, deterministic conflict/sanction interception risk, 125% insurance premium, war/sanction interruptions |');
 lines.push(`| Intelligence agencies & missions | intelligence/agencies.yaml | ${lists.agencies.length} agencies · ${lists.missions.length} missions | estimated |`);
 lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | projected (2000 context; country-scoped agenda) |`);
+lines.push(`| National paths | paths/*.yaml | ${lists.paths.length} paths | projected (2 per major power; sequential/branching timed steps, prerequisites, once-only effects) |`);
 lines.push('| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |');
 lines.push('| Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |');
 lines.push('| Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |');
@@ -133,6 +134,12 @@ lines.push('  finance technocrat (+10%), a foreign intellect (+5%) and low/stand
 lines.push('  (boosted costs $500k/day). Tech years gate future projects; unlocks cover designers,');
 lines.push('  modules, unit types and equipment models. Slots, speed, funding costs and tech years are');
 lines.push('  projected gameplay mechanics.');
+lines.push('- **National paths:** each playable power has two projected focus-like paths (24 paths,');
+lines.push('  60 timed steps total) with tech/flag/budget/date prerequisites, sequential and branching');
+lines.push('  next steps, once-only completion effects and a single active path per country. Completion');
+lines.push('  flags unlock flag-gated dispatches (`event.2000.<tag>.path_dividend`) and the alternative');
+lines.push('  branch of the second path; AI follows path and branch weights deterministically. Durations,');
+lines.push('  costs, modifiers and branch names are gameplay projections, not historical claims.');
 lines.push('- **Market transport & convoy risk:** route distance adds `ceil(km / 4000)` days to the');
 lines.push('  default lead time; each power has 1–6 convoy lanes from ports, naval bases and the engine');
 lines.push('  theatre naval pool. Active contracts hold a lane per side and overflow is delayed to the');

@@ -7,7 +7,7 @@ or roster and regenerate. Narrative coverage notes live in `docs/research/covera
 - Pack: `redline.core.2000` · schema 1
 - Scenario start: **2000-01-01** · latest supported historical date: **2000-06-30**
 - Projection policy: `scenario`
-- Counts: categories=13 · models=90 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=15 · decisions=15 · countries=12 · formations=34
+- Counts: categories=13 · models=90 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=27 · decisions=15 · paths=24 · countries=12 · formations=34
 
 ## 1 · Status matrix by playable power
 
@@ -276,7 +276,8 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Market offers | markets/offers.yaml | 8 | estimated |
 | Market transport & convoy risk | campaign market rules · countries/*.yaml ports/naval_bases | 12 powers | projected | route lead days, 1–6 convoy lanes coupled to theatre naval pool, deterministic conflict/sanction interception risk, 125% insurance premium, war/sanction interruptions |
 | Intelligence agencies & missions | intelligence/agencies.yaml | 12 agencies · 8 missions | estimated |
-| Historical events & decisions | events/ · decisions/ | 15 events · 15 decisions | projected (2000 context; country-scoped agenda) |
+| Historical events & decisions | events/ · decisions/ | 27 events · 15 decisions | projected (2000 context; country-scoped agenda) |
+| National paths | paths/*.yaml | 24 paths | projected (2 per major power; sequential/branching timed steps, prerequisites, once-only effects) |
 | Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |
 | Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |
 | Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |
@@ -308,6 +309,12 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   (boosted costs $500k/day). Tech years gate future projects; unlocks cover designers,
   modules, unit types and equipment models. Slots, speed, funding costs and tech years are
   projected gameplay mechanics.
+- **National paths:** each playable power has two projected focus-like paths (24 paths,
+  60 timed steps total) with tech/flag/budget/date prerequisites, sequential and branching
+  next steps, once-only completion effects and a single active path per country. Completion
+  flags unlock flag-gated dispatches (`event.2000.<tag>.path_dividend`) and the alternative
+  branch of the second path; AI follows path and branch weights deterministically. Durations,
+  costs, modifiers and branch names are gameplay projections, not historical claims.
 - **Market transport & convoy risk:** route distance adds `ceil(km / 4000)` days to the
   default lead time; each power has 1–6 convoy lanes from ports, naval bases and the engine
   theatre naval pool. Active contracts hold a lane per side and overflow is delayed to the

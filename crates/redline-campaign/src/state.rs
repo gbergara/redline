@@ -256,6 +256,25 @@ pub struct PendingWorldEffect {
     pub stability_delta_bps: i64,
 }
 
+/// Progress of one national path: current step (in progress), completed step ids and timestamps.
+/// A started path with no current step and no completed tick is awaiting a branch/continue choice.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PathProgress {
+    #[serde(default)]
+    pub path_id: String,
+    #[serde(default)]
+    pub started_tick: Option<i64>,
+    #[serde(default)]
+    pub current_step: Option<String>,
+    #[serde(default)]
+    pub step_started_tick: Option<i64>,
+    #[serde(default)]
+    pub completed_steps: Vec<String>,
+    #[serde(default)]
+    pub completed_tick: Option<i64>,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ElectionRec {
@@ -407,6 +426,9 @@ pub struct CampaignState {
     /// Last observed public world climate for market routes, capacity and risk (issue #14).
     #[serde(default)]
     pub market_climate: MarketClimate,
+    /// National path progress keyed by path id (issue #15); additive (old saves load empty).
+    #[serde(default)]
+    pub paths: BTreeMap<String, PathProgress>,
 }
 
 impl CampaignState {

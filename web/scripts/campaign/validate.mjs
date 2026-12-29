@@ -75,7 +75,7 @@ export async function loadPack(root = DEFAULT_ROOT) {
   }
   // Warn about YAML files on disk that the manifest never loads.
   const loaded = new Set(manifest.load_order);
-  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'events', 'decisions', 'countries', 'research']) {
+  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'paths', 'events', 'decisions', 'countries', 'research']) {
     const full = join(root, dir);
     if (!existsSync(full)) continue;
     for (const f of await readdir(full)) {
@@ -111,7 +111,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   };
   const lists = {
     categories: [], models: [], techs: [], modules: [], designers: [], platforms: [], unitTypes: [], templates: [],
-    offers: [], agencies: [], missions: [], events: [], decisions: [], countries: [], formations: [], funding: [], designerFiles: [],
+    offers: [], agencies: [], missions: [], events: [], decisions: [], paths: [], countries: [], formations: [], funding: [], designerFiles: [],
   };
   for (const { entry, data } of files) {
     switch (data.kind) {
@@ -151,6 +151,9 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
         break;
       case 'decisions':
         for (const d of data.decisions ?? []) { if (claim(entry, d.id, 'decision')) lists.decisions.push({ entry, ...d }); }
+        break;
+      case 'paths':
+        for (const pth of data.paths ?? []) { if (claim(entry, pth.id, 'path')) lists.paths.push({ entry, ...pth }); }
         break;
       case 'country':
         if (claim(entry, data.id, 'country')) lists.countries.push({ entry, ...data });
@@ -358,6 +361,8 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     if (isValidDate(tr.date_from) && isValidDate(tr.date_to) && tr.date_to < tr.date_from) report(e.entry, `${e.id}: trigger.date_to is before date_from (impossible date window)`);
     if (!Array.isArray(tr.countries) || tr.countries.length === 0) report(e.entry, `${e.id}: trigger.countries must be a non-empty list`);
     else for (const t of tr.countries) if (!tags.has(t)) report(e.entry, `${e.id}: trigger country "${t}" is not covered`);
+    if (tr.flags_required !== undefined && (!Array.isArray(tr.flags_required) || tr.flags_required.some((f) => typeof f !== 'string'))) report(e.entry, `${e.id}: trigger.flags_required must be a list of flag strings`);
+    if (tr.flags_absent !== undefined && (!Array.isArray(tr.flags_absent) || tr.flags_absent.some((f) => typeof f !== 'string'))) report(e.entry, `${e.id}: trigger.flags_absent must be a list of flag strings`);
     for (const c of tr.conditions ?? []) {
       if (!['budget_above', 'has_designer', 'has_tech'].includes(c.type)) report(e.entry, `${e.id}: unknown trigger condition "${c.type}"`);
       if (c.type === 'has_designer') requireRef(e.entry, e.id, 'trigger.condition.designer', c.designer, 'designer');
@@ -383,6 +388,55 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
     if (!isInt(d.cost_cents) || d.cost_cents < 0) report(d.entry, `${d.id}: cost_cents must be a non-negative integer`);
     if (!isInt(d.cooldown_days) || d.cooldown_days < 0) report(d.entry, `${d.id}: cooldown_days must be a non-negative integer`);
     checkEffects(d.entry, d.id, d.effects);
+  }
+  // National paths: sequential/branching steps, prerequisites, reachability and acyclicity
+  for (const pth of lists.paths) {
+    if (!tags.has(pth.country)) report(pth.entry, `${pth.id}: country "${pth.country}" is not covered`);
+    if (!pth.name_key) report(pth.entry, `${pth.id}: missing name_key`);
+    if (pth.ai_weight !== undefined && (!isInt(pth.ai_weight) || pth.ai_weight < 0)) report(pth.entry, `${pth.id}: ai_weight must be a non-negative integer`);
+    if (!pth.source || !STATUSES.has(pth.source.status)) report(pth.entry, `${pth.id}: source.status must be one of ${[...STATUSES].join(', ')}`);
+    if (!Array.isArray(pth.steps) || pth.steps.length === 0) { report(pth.entry, `${pth.id}: steps must be a non-empty list`); continue; }
+    const stepIds = new Set();
+    for (const st of pth.steps) {
+      if (!st || typeof st.id !== 'string') { report(pth.entry, `${pth.id}: every step needs an id`); continue; }
+      if (stepIds.has(st.id)) report(pth.entry, `${pth.id}: duplicate step id "${st.id}"`);
+      stepIds.add(st.id);
+      if (!st.name_key) report(pth.entry, `${pth.id}[${st.id}]: missing name_key`);
+      if (!isInt(st.duration_days) || st.duration_days < 1 || st.duration_days > 365) report(pth.entry, `${pth.id}[${st.id}]: duration_days must be an integer 1..365`);
+      if (!isInt(st.cost_cents) || st.cost_cents < 0) report(pth.entry, `${pth.id}[${st.id}]: cost_cents must be a non-negative integer`);
+      if (st.weight !== undefined && (!isInt(st.weight) || st.weight < 0)) report(pth.entry, `${pth.id}[${st.id}]: weight must be a non-negative integer`);
+      const pr = st.prerequisites ?? {};
+      for (const t of pr.techs ?? []) requireRef(pth.entry, `${pth.id}[${st.id}]`, 'prerequisites.techs', t, 'tech');
+      for (const f of [...(pr.flags ?? []), ...(pr.flags_absent ?? [])]) if (typeof f !== 'string' || !f) report(pth.entry, `${pth.id}[${st.id}]: prerequisite flags must be non-empty strings`);
+      if (pr.budget_cents !== undefined && (!isInt(pr.budget_cents) || pr.budget_cents < 0)) report(pth.entry, `${pth.id}[${st.id}]: prerequisites.budget_cents must be a non-negative integer`);
+      if (pr.available_from !== undefined && !isValidDate(pr.available_from)) report(pth.entry, `${pth.id}[${st.id}]: prerequisites.available_from is not a valid date`);
+      if (pr.date_to !== undefined && !isValidDate(pr.date_to)) report(pth.entry, `${pth.id}[${st.id}]: prerequisites.date_to is not a valid date`);
+      if (isValidDate(pr.available_from) && isValidDate(pr.date_to) && pr.date_to < pr.available_from) report(pth.entry, `${pth.id}[${st.id}]: prerequisites.date_to is before available_from`);
+      checkEffects(pth.entry, `${pth.id}[${st.id}]`, st.effects ?? []);
+    }
+    for (const st of pth.steps) {
+      for (const n of st.next ?? []) if (!stepIds.has(n)) report(pth.entry, `${pth.id}[${st.id}]: next references unknown step "${n}"`);
+    }
+    const byId = new Map(pth.steps.map((st) => [st.id, st]));
+    const reached = new Set();
+    const stack = [pth.steps[0].id];
+    while (stack.length) {
+      const id = stack.pop();
+      if (reached.has(id)) continue;
+      reached.add(id);
+      for (const n of byId.get(id)?.next ?? []) if (stepIds.has(n)) stack.push(n);
+    }
+    if (reached.size !== pth.steps.length) report(pth.entry, `${pth.id}: unreachable path steps`);
+    const visiting = new Set();
+    const done = new Set();
+    const hasCycle = (id) => {
+      if (done.has(id)) return false;
+      if (visiting.has(id)) return true;
+      visiting.add(id);
+      for (const n of byId.get(id)?.next ?? []) if (stepIds.has(n) && hasCycle(n)) return true;
+      visiting.delete(id); done.add(id); return false;
+    };
+    if ([...stepIds].some((id) => hasCycle(id))) report(pth.entry, `${pth.id}: path steps contain a cycle`);
   }
   // Countries & formations
   const seenTags = new Set();
@@ -491,7 +545,7 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   }
 
   const coverage = opts.coverage ? buildCoverage({ lists, manifest, categories: lists.categories }) : null;
-  const counts = Object.fromEntries(['categories', 'models', 'techs', 'modules', 'designers', 'platforms', 'unitTypes', 'templates', 'offers', 'agencies', 'missions', 'events', 'decisions', 'countries', 'formations'].map((k) => [k, lists[k].length]));
+  const counts = Object.fromEntries(['categories', 'models', 'techs', 'modules', 'designers', 'platforms', 'unitTypes', 'templates', 'offers', 'agencies', 'missions', 'events', 'decisions', 'paths', 'countries', 'formations'].map((k) => [k, lists[k].length]));
   return { errors, coverage, counts, lists, manifest };
 }
 
@@ -556,6 +610,11 @@ async function selftest() {
       const src = await readFile(p, 'utf8');
       await writeFile(p, src.replace('          - module.armor.protection.tusk\n', '          - module.fighter.fuel.drop_tanks\n'));
     }, 'incompatible module "module.fighter.fuel.drop_tanks"', 'designers/armor.yaml'],
+    ['path unknown next', async (d) => {
+      const p = join(d, 'paths', 'paths.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('next: [path.usa.force_transformation.deliver]', 'next: [path.usa.force_transformation.bogus]'));
+    }, 'next references unknown step', 'paths/paths.yaml'],
     ['offer exceeds stock', async (d) => {
       const p = join(d, 'markets', 'offers.yaml');
       const src = await readFile(p, 'utf8');

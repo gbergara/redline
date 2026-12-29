@@ -1,0 +1,846 @@
+# National paths (focus-like programmes) for the 2000 campaign. Sequential and branching steps
+# declare tech/flag/budget/date prerequisites, timed progress and completion effects; flags set
+# by path steps unlock dispatches through trigger.flags_required and alt-history branches.
+schema_version: 1
+kind: paths
+paths:
+  - id: path.usa.force_transformation
+    country: USA
+    name_key: path.usa.force_transformation
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.usa.force_transformation.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.usa.force_transformation.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.usa.force_transformation.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.usa.technological_edge
+    country: USA
+    name_key: path.usa.technological_edge
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.usa.technological_edge.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.usa.technological_edge.standard, path.usa.technological_edge.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.usa.technological_edge.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.usa.technological_edge.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.rus.military_reform
+    country: RUS
+    name_key: path.rus.military_reform
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.rus.military_reform.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.rus.military_reform.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.rus.military_reform.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.rus.energy_leverage
+    country: RUS
+    name_key: path.rus.energy_leverage
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.rus.energy_leverage.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.rus.energy_leverage.standard, path.rus.energy_leverage.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.rus.energy_leverage.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.rus.energy_leverage.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.chn.market_opening
+    country: CHN
+    name_key: path.chn.market_opening
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.chn.market_opening.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.chn.market_opening.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.chn.market_opening.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.chn.industrial_upgrade
+    country: CHN
+    name_key: path.chn.industrial_upgrade
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.chn.industrial_upgrade.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.chn.industrial_upgrade.standard, path.chn.industrial_upgrade.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.chn.industrial_upgrade.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.chn.industrial_upgrade.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.deu.labour_tax_reform
+    country: DEU
+    name_key: path.deu.labour_tax_reform
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.deu.labour_tax_reform.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.deu.labour_tax_reform.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.deu.labour_tax_reform.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.deu.export_offensive
+    country: DEU
+    name_key: path.deu.export_offensive
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.deu.export_offensive.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.deu.export_offensive.standard, path.deu.export_offensive.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.deu.export_offensive.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.deu.export_offensive.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.jpn.science_it_drive
+    country: JPN
+    name_key: path.jpn.science_it_drive
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.jpn.science_it_drive.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.jpn.science_it_drive.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.jpn.science_it_drive.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.jpn.trade_realignment
+    country: JPN
+    name_key: path.jpn.trade_realignment
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.jpn.trade_realignment.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.jpn.trade_realignment.standard, path.jpn.trade_realignment.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.jpn.trade_realignment.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.jpn.trade_realignment.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.gbr.public_service_reform
+    country: GBR
+    name_key: path.gbr.public_service_reform
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.gbr.public_service_reform.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.gbr.public_service_reform.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.gbr.public_service_reform.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.gbr.transatlantic_pivot
+    country: GBR
+    name_key: path.gbr.transatlantic_pivot
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.gbr.transatlantic_pivot.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.gbr.transatlantic_pivot.standard, path.gbr.transatlantic_pivot.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.gbr.transatlantic_pivot.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.gbr.transatlantic_pivot.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.fra.european_leadership
+    country: FRA
+    name_key: path.fra.european_leadership
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.fra.european_leadership.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.fra.european_leadership.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.fra.european_leadership.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.fra.industrial_renewal
+    country: FRA
+    name_key: path.fra.industrial_renewal
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.fra.industrial_renewal.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.fra.industrial_renewal.standard, path.fra.industrial_renewal.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.fra.industrial_renewal.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.fra.industrial_renewal.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.ind.infrastructure_buildout
+    country: IND
+    name_key: path.ind.infrastructure_buildout
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.ind.infrastructure_buildout.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.ind.infrastructure_buildout.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.ind.infrastructure_buildout.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.ind.technology_mission
+    country: IND
+    name_key: path.ind.technology_mission
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.ind.technology_mission.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.ind.technology_mission.standard, path.ind.technology_mission.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.ind.technology_mission.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.ind.technology_mission.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.bra.fiscal_stabilisation
+    country: BRA
+    name_key: path.bra.fiscal_stabilisation
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.bra.fiscal_stabilisation.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.bra.fiscal_stabilisation.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.bra.fiscal_stabilisation.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.bra.regional_integration
+    country: BRA
+    name_key: path.bra.regional_integration
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.bra.regional_integration.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.bra.regional_integration.standard, path.bra.regional_integration.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.bra.regional_integration.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.bra.regional_integration.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.tur.eu_accession_track
+    country: TUR
+    name_key: path.tur.eu_accession_track
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.tur.eu_accession_track.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.tur.eu_accession_track.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.tur.eu_accession_track.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.tur.regional_security
+    country: TUR
+    name_key: path.tur.regional_security
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.tur.regional_security.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.tur.regional_security.standard, path.tur.regional_security.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.tur.regional_security.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.tur.regional_security.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.pol.western_integration
+    country: POL
+    name_key: path.pol.western_integration
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.pol.western_integration.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.pol.western_integration.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.pol.western_integration.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.pol.defence_modernisation
+    country: POL
+    name_key: path.pol.defence_modernisation
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.pol.defence_modernisation.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.pol.defence_modernisation.standard, path.pol.defence_modernisation.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.pol.defence_modernisation.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.pol.defence_modernisation.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }
+  - id: path.zaf.skills_investment
+    country: ZAF
+    name_key: path.zaf.skills_investment
+    ai_weight: 120
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.zaf.skills_investment.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.zaf.skills_investment.deliver]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: research_pct, value: 2, days: 60 }
+      - id: path.zaf.skills_investment.deliver
+        name_key: path.step.deliver
+        duration_days: 5
+        cost_cents: 750000000
+        prerequisites:
+          techs: [tech.armor_3gen]
+          budget_cents: 1000000000
+          available_from: "2000-01-01"
+        next: []
+        effects:
+          - { type: flag, value: path_reform_complete }
+          - { type: modifier, key: construction_pct, value: 3, days: 90 }
+          - { type: research_progress, value: 2 }
+  - id: path.zaf.continental_diplomacy
+    country: ZAF
+    name_key: path.zaf.continental_diplomacy
+    ai_weight: 80
+    source: { ref: "gameplay-estimated", status: estimated }
+    steps:
+      - id: path.zaf.continental_diplomacy.prepare
+        name_key: path.step.prepare
+        duration_days: 5
+        cost_cents: 500000000
+        prerequisites:
+          available_from: "2000-01-01"
+        next: [path.zaf.continental_diplomacy.standard, path.zaf.continental_diplomacy.alternative]
+        effects:
+          - { type: flag, value: path_reform_ready }
+          - { type: modifier, key: readiness_bonus, value: 2, days: 60 }
+      - id: path.zaf.continental_diplomacy.standard
+        name_key: path.step.standard
+        duration_days: 6
+        cost_cents: 800000000
+        weight: 100
+        prerequisites:
+          techs: [tech.naval_3gen]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_security_normal }
+          - { type: modifier, key: readiness_bonus, value: 4, days: 90 }
+      - id: path.zaf.continental_diplomacy.alternative
+        name_key: path.step.alternative
+        duration_days: 6
+        cost_cents: 900000000
+        weight: 120
+        prerequisites:
+          flags: [path_reform_complete]
+          budget_cents: 1000000000
+        next: []
+        effects:
+          - { type: flag, value: path_alt_course }
+          - { type: modifier, key: readiness_bonus, value: 5, days: 120 }
+          - { type: research_progress, value: 4 }

@@ -29,6 +29,89 @@ function Meter(props: { labelKey: string; valueBps: number; tone?: 'good' | 'war
   );
 }
 
+function EffectPills(props: { effects: Array<{ type: string; value?: unknown; key?: string | null; days?: number | null }> }) {
+  const { t, money, num } = useI18n();
+  return (
+    <>
+      {props.effects.map((ef, i) => {
+        let label = ef.type;
+        if (ef.type === 'flag') label = t('path.effect.flag', { value: String(ef.value ?? '') });
+        else if (ef.type === 'modifier') label = t('path.effect.modifier', { key: String(ef.key ?? ''), value: num(Number(ef.value ?? 0)), days: num(Number(ef.days ?? 0)) });
+        else if (ef.type === 'budget_cents') label = t('path.effect.budget_cents', { value: money(Number(ef.value ?? 0), true) });
+        else if (ef.type === 'research_progress') label = t('path.effect.research_progress', { value: num(Number(ef.value ?? 0)) });
+        else if (ef.type === 'intel_security') label = t('path.effect.intel_security', { value: num(Number(ef.value ?? 0)) });
+        return <span key={`${ef.type}-${i}`} className="eq-pill">{label}</span>;
+      })}
+    </>
+  );
+}
+
+function PathPanel() {
+  const { t, money, date, pct, num } = useI18n();
+  const { store, snap } = useCampaign();
+  const proj = snap.projection;
+  const tag = snap.state.activeTag;
+  const camp = proj?.campaign;
+  const view = camp?.countries?.[tag];
+  const paths = view?.paths ?? [];
+  if (paths.length === 0) return null;
+  return (
+    <section className="panel" data-testid="path-panel">
+      <div className="panel-head">
+        <h2>{t('path.title')}</h2>
+        <span className="muted small">{t('path.subtitle')}</span>
+      </div>
+      <div className="sys-list">
+        {paths.map((p) => {
+          const active = p.activeStep;
+          const statusKey = p.status === 'available' ? 'available' : p.status === 'active' ? 'active' : p.status === 'awaiting' ? 'awaiting' : 'completed';
+          const tone = p.status === 'completed' ? 'ok' : p.status === 'active' ? 'partial' : p.status === 'awaiting' ? 'warn' : '';
+          return (
+            <div key={p.id} className="sys-card" data-testid={`path-card-${p.id}`} data-status={p.status}>
+              <div className="row-between">
+                <strong>{t(p.nameKey)}</strong>
+                <span className={`badge ${tone}`} data-testid={`path-status-${p.id}`}>{t(`path.${statusKey}`)}</span>
+              </div>
+              {active && (
+                <div data-testid={`path-active-${p.id}`}>
+                  <div className="row-between small">
+                    <span>{t(active.nameKey)} · {t('path.progress', { done: num(active.elapsedDays), total: num(active.durationDays), remaining: num(active.remainingDays) })}</span>
+                    <span className="mono small">{pct(active.progressBps)}</span>
+                  </div>
+                  <div className="bar-track"><i style={{ width: `${Math.min(100, Math.round(active.progressBps / 100))}%` }} /></div>
+                  <div className="design-preview small"><EffectPills effects={active.effects} /></div>
+                </div>
+              )}
+              {(p.status === 'available' || p.status === 'awaiting') && p.options.map((opt) => (
+                <div key={opt.id} data-testid={`path-option-${p.id}-${opt.id}`}>
+                  <div className="row-between small">
+                    <span>{t(opt.nameKey)} · {t('path.cost', { cost: money(opt.costCents, true) })} · {t('path.progress', { done: 0, total: num(opt.durationDays), remaining: num(opt.durationDays) })}</span>
+                    <button
+                      type="button"
+                      className="btn small primary"
+                      data-testid={p.status === 'available' ? `path-start-${p.id}` : `path-next-${p.id}-${opt.id}`}
+                      disabled={!!opt.blocked}
+                      title={opt.blocked ? t('path.locked', { code: t(`sys.error.${opt.blocked}`) }) : ''}
+                      onClick={() => void store.systemCommand(p.status === 'available' ? 'start_path' : 'choose_path_step', p.status === 'available' ? { tag, path: p.id } : { tag, path: p.id, step: opt.id })}
+                    >
+                      {p.status === 'available' ? t('path.start') : t('path.continue')}
+                    </button>
+                  </div>
+                  <div className="design-preview small"><EffectPills effects={opt.effects} /></div>
+                  {opt.blocked && <span className="badge warn">{t(`sys.error.${opt.blocked}`)}</span>}
+                </div>
+              ))}
+              {p.status === 'completed' && (
+                <div className="muted small" data-testid={`path-completed-${p.id}`}>{t('path.completedOn')}{p.completedTick !== null ? ` ${date(p.completedTick)}` : ' —'}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function GovernmentPanel() {
   const { t, pct, date, money } = useI18n();
   const { store, snap } = useCampaign();
@@ -100,6 +183,8 @@ export function GovernmentPanel() {
           <span>{t('government.seats', { seats: pct(country.coalitionSeatsBps) })}</span>
         </div>
       </div>
+
+      <PathPanel />
 
       <div className="gov-section-head">
         <h3>{t('government.cabinet')}</h3>

@@ -396,6 +396,9 @@ pub struct EventTriggerDef {
     pub countries: Vec<String>,
     #[serde(default)]
     pub flags_absent: Vec<String>,
+    /// Flags set by resolved events/decisions or national paths that must all be present.
+    #[serde(default)]
+    pub flags_required: Vec<String>,
     #[serde(default)]
     pub conditions: Vec<EventConditionDef>,
 }
@@ -434,6 +437,60 @@ pub struct DecisionDef {
     pub cooldown_days: i64,
     #[serde(default)]
     pub effects: Vec<EventEffectDef>,
+}
+
+fn default_ai_weight() -> i64 {
+    100
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct PathPrereqDef {
+    #[serde(default)]
+    pub techs: Vec<String>,
+    #[serde(default)]
+    pub flags: Vec<String>,
+    #[serde(default)]
+    pub flags_absent: Vec<String>,
+    #[serde(default)]
+    pub budget_cents: Option<i64>,
+    #[serde(default)]
+    pub available_from: Option<String>,
+    #[serde(default)]
+    pub date_to: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct PathStepDef {
+    pub id: String,
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub duration_days: i64,
+    #[serde(default)]
+    pub cost_cents: i64,
+    #[serde(default)]
+    pub prerequisites: PathPrereqDef,
+    #[serde(default)]
+    pub next: Vec<String>,
+    #[serde(default)]
+    pub effects: Vec<EventEffectDef>,
+    #[serde(default = "default_ai_weight")]
+    pub weight: i64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct PathDef {
+    pub id: String,
+    #[serde(default)]
+    pub country: String,
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub steps: Vec<PathStepDef>,
+    #[serde(default = "default_ai_weight")]
+    pub ai_weight: i64,
+    #[serde(default)]
+    pub source: SourceRef,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -607,6 +664,7 @@ pub struct Definitions {
     pub funding: Vec<FundingLevelDef>,
     pub events: BTreeMap<String, EventDef>,
     pub decisions: BTreeMap<String, DecisionDef>,
+    pub paths: BTreeMap<String, PathDef>,
     pub countries: BTreeMap<String, CountryDef>,
     /// Roster characters (not part of the YAML pack files; carried in the pack JSON envelope).
     pub characters: BTreeMap<String, CharacterDef>,
@@ -869,6 +927,23 @@ impl Definitions {
                                 }
                             }
                             Err(e) => errors.push(format!("{entry}: bad decision: {e}")),
+                        }
+                    }
+                }
+                "paths" => {
+                    for item in data
+                        .get("paths")
+                        .and_then(Value::as_array)
+                        .cloned()
+                        .unwrap_or_default()
+                    {
+                        match serde_json::from_value::<PathDef>(item) {
+                            Ok(p) => {
+                                if defs.paths.insert(p.id.clone(), p).is_some() {
+                                    errors.push(format!("{entry}: duplicate path id"));
+                                }
+                            }
+                            Err(e) => errors.push(format!("{entry}: bad path: {e}")),
                         }
                     }
                 }
@@ -1261,6 +1336,123 @@ impl Definitions {
             }
             self.validate_effects(&d.id, &d.effects, errors);
         }
+        for p in self.paths.values() {
+            if !self.countries.contains_key(&p.country) {
+                errors.push(format!(
+                    "{}: country references unknown tag {}",
+                    p.id, p.country
+                ));
+            }
+            if p.name_key.is_empty() {
+                errors.push(format!("{}: missing name_key", p.id));
+            }
+            if p.ai_weight < 0 {
+                errors.push(format!("{}: ai_weight must be non-negative", p.id));
+            }
+            if p.steps.is_empty() {
+                errors.push(format!("{}: steps must not be empty", p.id));
+                continue;
+            }
+            let mut ids: BTreeSet<&str> = BTreeSet::new();
+            for st in &p.steps {
+                if !ids.insert(st.id.as_str()) {
+                    errors.push(format!("{}: duplicate step id {}", p.id, st.id));
+                }
+                if !(1..=365).contains(&st.duration_days) {
+                    errors.push(format!(
+                        "{}: step {} duration_days must be 1..=365",
+                        p.id, st.id
+                    ));
+                }
+                if st.cost_cents < 0 {
+                    errors.push(format!(
+                        "{}: step {} cost_cents must be non-negative",
+                        p.id, st.id
+                    ));
+                }
+                if st.prerequisites.budget_cents.unwrap_or(0) < 0 {
+                    errors.push(format!(
+                        "{}: step {} prerequisites.budget_cents must be non-negative",
+                        p.id, st.id
+                    ));
+                }
+                if st.weight < 0 {
+                    errors.push(format!(
+                        "{}: step {} weight must be non-negative",
+                        p.id, st.id
+                    ));
+                }
+                for t in &st.prerequisites.techs {
+                    if !self.techs.contains_key(t) {
+                        errors.push(format!(
+                            "{}: step {} prereq tech references unknown tech {}",
+                            p.id, st.id, t
+                        ));
+                    }
+                }
+                if let Some(from) = &st.prerequisites.available_from {
+                    if !is_date(from) {
+                        errors.push(format!(
+                            "{}: step {} available_from is not a valid date",
+                            p.id, st.id
+                        ));
+                    }
+                }
+                if let Some(to) = &st.prerequisites.date_to {
+                    if !is_date(to) {
+                        errors.push(format!(
+                            "{}: step {} date_to is not a valid date",
+                            p.id, st.id
+                        ));
+                    }
+                    if let Some(from) = &st.prerequisites.available_from {
+                        if is_date(from) && to.as_str() < from.as_str() {
+                            errors.push(format!(
+                                "{}: step {} date_to is before available_from",
+                                p.id, st.id
+                            ));
+                        }
+                    }
+                }
+                self.validate_effects(&format!("{}[{}]", p.id, st.id), &st.effects, errors);
+            }
+            for st in &p.steps {
+                for next in &st.next {
+                    if !ids.contains(next.as_str()) {
+                        errors.push(format!(
+                            "{}: step {} next references unknown step {}",
+                            p.id, st.id, next
+                        ));
+                    }
+                }
+            }
+            // Every step must be reachable from the first step.
+            let mut seen: BTreeSet<&str> = BTreeSet::new();
+            let mut stack: Vec<&str> = vec![p.steps[0].id.as_str()];
+            while let Some(id) = stack.pop() {
+                if !seen.insert(id) {
+                    continue;
+                }
+                if let Some(st) = p.steps.iter().find(|x| x.id == id) {
+                    for next in &st.next {
+                        if ids.contains(next.as_str()) {
+                            stack.push(next.as_str());
+                        }
+                    }
+                }
+            }
+            if seen.len() != p.steps.len() {
+                errors.push(format!("{}: unreachable path steps", p.id));
+            }
+            let mut visiting = BTreeSet::new();
+            let mut done = BTreeSet::new();
+            if p.steps
+                .iter()
+                .any(|st| path_step_cycle(p, &st.id, &mut visiting, &mut done))
+            {
+                errors.push(format!("{}: path steps contain a cycle", p.id));
+            }
+        }
         for c in self.countries.values() {
             if c.tag.len() != 3 || !c.tag.chars().all(|ch| ch.is_ascii_uppercase()) {
                 errors.push(format!("{}: tag must be three uppercase letters", c.id));
@@ -1443,6 +1635,30 @@ impl Definitions {
     pub fn total_offer_quantity(&self, offer_id: &str) -> i64 {
         self.offers.get(offer_id).map(|o| o.quantity).unwrap_or(0)
     }
+}
+
+fn path_step_cycle(
+    path: &PathDef,
+    id: &str,
+    visiting: &mut BTreeSet<String>,
+    done: &mut BTreeSet<String>,
+) -> bool {
+    if done.contains(id) {
+        return false;
+    }
+    if !visiting.insert(id.to_string()) {
+        return true;
+    }
+    if let Some(step) = path.steps.iter().find(|s| s.id == id) {
+        for next in &step.next {
+            if path_step_cycle(path, next, visiting, done) {
+                return true;
+            }
+        }
+    }
+    visiting.remove(id);
+    done.insert(id.to_string());
+    false
 }
 
 /// Allowed designer stat keys per equipment category (mirrors the YAML validator).
