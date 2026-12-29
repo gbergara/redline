@@ -2298,6 +2298,8 @@
   "powerRank.minor_power": "Minor power",
   "powerRank.regional_power": "Regional power",
   "powerRank.superpower": "Superpower",
+  "pwa.install": "Install app",
+  "pwa.offline": "Offline — cached app and campaign pack active",
   "readiness.cause.equipment": "Equipment shortage: −{penalty} ({outstanding} outstanding)",
   "readiness.cause.fuel": "Fuel at {value}%: −{penalty}",
   "readiness.cause.supply": "Supply at {value}%: −{penalty}",

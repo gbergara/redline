@@ -128,6 +128,8 @@ jobs:
         run: npm run e2e:map --workspace web
       - name: App smoke — built dist served under /redline/latest/ in three engines
         run: npm run e2e --workspace web
+      - name: Offline PWA e2e — load online, go offline, reload, play 7 days, save/restore
+        run: npm run e2e:offline --workspace web
       - name: Exit audit — budgets, cold start, 10-year cross-browser soak, auto-run rate
         run: npm run e2e:audit --workspace web
       - name: Benchmark smoke — S rung, 1 year

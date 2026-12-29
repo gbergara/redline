@@ -16,8 +16,6 @@ import { Icon, type IconName } from './ui/icons';
 import type { SaveRunner } from './ui/SavesPanel';
 import { CampaignStore } from './campaign/store';
 import { CampaignProvider } from './campaign/CampaignContext';
-import { MilitaryPanel } from './ui/MilitaryPanel';
-import { GuidancePanel } from './ui/GuidancePanel';
 import { uiStore, useUi, type LeftSection } from './ui/uiState';
 import { EventDispatchBlock } from './ui/DispatchBlock';
 import { sound } from './audio/sound';
@@ -81,6 +79,8 @@ const EventCenter = lazy(() => import('./ui/EventCenter').then((m) => ({ default
 const CommandBar = lazy(() => import('./ui/CommandBar').then((m) => ({ default: m.CommandBar })));
 const GovernmentPanel = lazy(() => import('./ui/GovernmentPanel').then((m) => ({ default: m.GovernmentPanel })));
 const DiplomacyInspector = lazy(() => import('./ui/DiplomacyInspector').then((m) => ({ default: m.DiplomacyInspector })));
+const GuidancePanel = lazy(() => import('./ui/GuidancePanel').then((m) => ({ default: m.GuidancePanel })));
+const MilitaryPanel = lazy(() => import('./ui/MilitaryPanel').then((m) => ({ default: m.MilitaryPanel })));
 
 const AUTOSAVE_INTERVAL = 30;
 const AUTO_TICK_MS = 250;
@@ -104,6 +104,11 @@ function validSlot(proj: { countries: Array<{ slot: number; tag: string }> } | n
   if (byTag) return byTag.slot;
   if (proj.countries.some((c) => c.slot === slot)) return slot;
   return 0;
+}
+
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
 function AppInner() {
@@ -133,6 +138,8 @@ function AppInner() {
   const [landingBusy, setLandingBusy] = useState<'new' | 'continue' | null>(null);
   const [landingSaves, setLandingSaves] = useState<SaveManifest[]>([]);
   const [initialCamera, setInitialCamera] = useState<SessionCamera | null>(null);
+  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const bootPhaseRef = useRef<BootPhase>('booting');
   bootPhaseRef.current = bootPhase;
   const tRef = useRef(t);
@@ -147,6 +154,31 @@ function AppInner() {
   const autosavingRef = useRef(false);
   const lastCrisisSeen = useRef(0);
   const lastPlayerTag = useRef<string | null>(null);
+
+  useEffect(() => {
+    const goOnline = () => setOnline(true);
+    const goOffline = () => setOnline(false);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onPrompt = (ev: Event) => {
+      ev.preventDefault();
+      setInstallPrompt(ev as InstallPromptEvent);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -576,8 +608,8 @@ function AppInner() {
       {ui.rightOpen && (
         <div className="dock-scroll">
           <EventToasts />
-          <GuidancePanel />
-          <MilitaryPanel />
+          <Suspense fallback={null}><GuidancePanel /></Suspense>
+          <Suspense fallback={null}><MilitaryPanel /></Suspense>
           <Controls state={state} store={store} autoRun={autoRun} onAutoRun={setAutoRun} />
           <NewsTicker state={state} />
           <Suspense fallback={null}>
@@ -743,6 +775,24 @@ function AppInner() {
                 {ui.soundMuted ? <path d="M17 9l4 6M21 9l-4 6" /> : <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a8 8 0 0 1 0 11" /></>}
               </svg>
             </button>
+            {installPrompt && !(typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches) && (
+              <button
+                type="button"
+                className="btn small"
+                data-testid="pwa-install"
+                aria-label={t('pwa.install')}
+                title={t('pwa.install')}
+                onClick={async () => {
+                  const ev = installPrompt;
+                  setInstallPrompt(null);
+                  await ev.prompt();
+                  await ev.userChoice;
+                  sound.play('click');
+                }}
+              >
+                {t('pwa.install')}
+              </button>
+            )}
             <button type="button" className="btn small national-center-button" data-testid="open-national-center" onClick={() => { uiStore.openNational('economy'); sound.play('click'); }}>
               <Icon name="treasury" size={14} /> {t('national.open')}
             </button>
@@ -780,6 +830,12 @@ function AppInner() {
         {readOnly && (
           <div className="banner readonly" role="status" data-testid="read-only-banner">
             {t('saves.readOnly')}
+          </div>
+        )}
+
+        {!online && (
+          <div className="banner offline-banner" role="status" data-testid="offline-badge">
+            {t('pwa.offline')}
           </div>
         )}
 

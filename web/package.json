@@ -6,7 +6,7 @@
   "description": "Redline web client: TypeScript + React + Vite UI over the deterministic WASM worker.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/pwa.mjs",
     "preview": "vite preview",
     "test": "node scripts/check-i18n.mjs",
     "e2e": "node test/app-smoke.mjs",
@@ -30,7 +30,9 @@
     "campaign:oob": "node scripts/campaign/import-oob.mjs",
     "campaign:oob:check": "node scripts/campaign/import-oob.mjs --check",
     "campaign:equipment": "node scripts/campaign/import-equipment.mjs",
-    "campaign:equipment:check": "node scripts/campaign/import-equipment.mjs --check"
+    "campaign:equipment:check": "node scripts/campaign/import-equipment.mjs --check",
+    "pwa:icons": "node scripts/pwa-icons.mjs",
+    "e2e:offline": "node test/offline-e2e.mjs"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

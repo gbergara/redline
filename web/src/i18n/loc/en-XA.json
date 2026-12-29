@@ -2298,6 +2298,8 @@
   "powerRank.minor_power": "Miinoor pooweer",
   "powerRank.regional_power": "Reegiioonaal pooweer",
   "powerRank.superpower": "Suupeerpooweer",
+  "pwa.install": "IInstaall aapp",
+  "pwa.offline": "OOffliinee — caacheed aapp aand caampaaiign paack aactiivee",
   "readiness.cause.equipment": "EEquuiipmeent shoortaagee: −{penalty} ({outstanding} oouutstaandiing)",
   "readiness.cause.fuel": "Fuueel aat {value}%: −{penalty}",
   "readiness.cause.supply": "Suupply aat {value}%: −{penalty}",

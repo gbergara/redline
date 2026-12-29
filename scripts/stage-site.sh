@@ -16,6 +16,12 @@ rm -rf "$out"
 mkdir -p "$out/initial-design" "$out/worklog" "$out/engine-report"
 
 if [ -f web/dist/index.html ]; then
+  for need in sw.js manifest.webmanifest pwa-precache.json; do
+    if [ ! -f "web/dist/$need" ]; then
+      echo "::error::missing web/dist/$need — run npm run build --workspace web (PWA post-build step)" >&2
+      exit 1
+    fi
+  done
   cp -R web/dist/. "$out/"
   cp -R docs/initial-design/. "$out/initial-design/"
   if [ -d docs/worklog ]; then

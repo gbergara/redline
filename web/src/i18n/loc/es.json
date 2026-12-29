@@ -2298,6 +2298,8 @@
   "powerRank.minor_power": "Potencia menor",
   "powerRank.regional_power": "Potencia regional",
   "powerRank.superpower": "Superpotencia",
+  "pwa.install": "Instalar app",
+  "pwa.offline": "Sin conexión — app y paquete de campaña en caché activos",
   "readiness.cause.equipment": "Escasez de equipo: −{penalty} ({outstanding} pendientes)",
   "readiness.cause.fuel": "Combustible al {value}%: −{penalty}",
   "readiness.cause.supply": "Suministro al {value}%: −{penalty}",
