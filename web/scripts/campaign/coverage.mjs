@@ -101,6 +101,7 @@ lines.push(`| Unit types & templates | templates/*.yaml | ${lists.unitTypes.leng
 lines.push(`| Market offers | markets/offers.yaml | ${lists.offers.length} | estimated |`);
 lines.push(`| Intelligence agencies & missions | intelligence/agencies.yaml | ${lists.agencies.length} agencies · ${lists.missions.length} missions | estimated |`);
 lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | projected (2000 context; country-scoped agenda) |`);
+lines.push('| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |');
 lines.push(`| Playable countries | countries/*.yaml | ${lists.countries.length} | verified borders/government; mixed economic/military statuses |`);
 lines.push('');
 lines.push('## 5 · Explicit gaps and limitations');
@@ -122,8 +123,9 @@ lines.push('  distribution remains a scenario projection and is labelled as such
 lines.push('- **Economy depth:** taxes, policy rate and spending envelope are interactive authoritative inputs;');
 lines.push('  trade, employment, energy and resource flows are not yet simulated at country/state level.');
 lines.push('- **Military depth:** formations, inventories, designers and readiness are modelled at formation');
-lines.push('  level; exact historical orders of battle and equipment holdings are scenario projections unless');
-lines.push('  explicitly marked estimated.');
+lines.push('  level. Formation designations follow public 2000 order-of-battle records (`formations-2000.json`,');
+lines.push('  `import-oob.mjs`, estimated confidence), while strengths, exact equipment holdings, readiness');
+lines.push('  and sub-unit composition remain projected scenario values; the full historical OOB is not modelled.');
 lines.push('');
 const text = `${lines.join('\n')}\n`;
 if (process.argv.includes('--check')) {

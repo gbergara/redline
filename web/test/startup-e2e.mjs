@@ -87,6 +87,8 @@ try {
   let detail = await page.locator('[data-testid="landing-country-detail"]').innerText();
   check((await page.getAttribute('[data-testid="landing-country-detail"]', 'data-tag')) === 'DEU', '2 · clicking a country selects it');
   check(detail.includes('Gerhard Schröder') && detail.includes('Social Democratic Party (SPD)'), '2 · dossier shows the historical leader and ruling party');
+  const oobText = await page.locator('[data-testid="landing-oob"]').innerText();
+  check(oobText.includes('1st Panzer Division') && oobText.includes('2nd Panzergrenadier Division') && oobText.toLowerCase().includes('order of battle'), '2 · dossier lists historical 2000 order-of-battle designations');
   const histText = await page.locator('[data-testid="landing-history"]').innerText();
   check(histText.includes('World Bank') && /unemployment/i.test(histText) && /\d/.test(histText), '2 · dossier shows verified World Bank 2000 historical indicators');
   const partiesText = await page.locator('[data-testid="landing-parties"]').innerText();

@@ -39,6 +39,8 @@ node web/scripts/campaign/import-worldbank.mjs --refresh  # fetch World Bank 200
 node web/scripts/campaign/import-worldbank.mjs --check    # verify YAML and both World Bank snapshots (2000 baseline, 1990–2000 trends)
 node web/scripts/campaign/import-regions.mjs              # write estimated regional baselines from snapshot
 node web/scripts/campaign/import-regions.mjs --check      # verify regional baselines match snapshot
+node web/scripts/campaign/import-oob.mjs                  # write 2000 formation designations from snapshot
+node web/scripts/campaign/import-oob.mjs --check          # verify designations and source lines match snapshot
 
 # convert the YAML pack to the JSON payload consumed by the engine (used by tests/tooling)
 node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json

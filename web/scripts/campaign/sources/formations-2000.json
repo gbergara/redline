@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "year": 2000,
+  "as_of": "2000-01-01",
+  "source": "Public 2000 order-of-battle and unit-designation records; abstract strengths, equipment and readiness are scenario projections",
+  "confidence": "estimated",
+  "note": "Formation designations reflect publicly recorded units active around 1 January 2000 where clear; a few generic or near-equivalent designations are marked by estimated confidence. Strength, equipment holdings, readiness and the exact sub-unit composition of each formation are abstract gameplay projections, not verified order-of-battle statistics.",
+  "formations": {
+    "formation.usa.1st_armored": {
+      "en": "1st Armored Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.usa.3rd_infantry": {
+      "en": "3rd Infantry Division (Mechanized)",
+      "es": "3.ª División de Infantería (Mecanizada)",
+      "confidence": "estimated"
+    },
+    "formation.usa.air_expeditionary": {
+      "en": "366th Air Expeditionary Wing",
+      "es": "366.º Ala Expedicionaria Aérea",
+      "confidence": "estimated"
+    },
+    "formation.usa.4th_mech": {
+      "en": "4th Infantry Division (Mechanized)",
+      "es": "4.ª División de Infantería (Mecanizada)",
+      "confidence": "estimated"
+    },
+    "formation.rus.2nd_guards": {
+      "en": "2nd Guards Tamanskaya Motor Rifle Division",
+      "es": "2.ª División de Fusileros Motorizados de la Guardia Tamanskaya",
+      "confidence": "estimated"
+    },
+    "formation.rus.27th_motor_rifle": {
+      "en": "27th Guards Motor Rifle Division",
+      "es": "27.ª División de Fusileros Motorizados de la Guardia",
+      "confidence": "estimated"
+    },
+    "formation.rus.air_regiment": {
+      "en": "4th Aviation Training Centre (Lipetsk)",
+      "es": "4.º Centro de Instrucción Aérea (Lípetsk)",
+      "confidence": "estimated"
+    },
+    "formation.chn.1st_armored": {
+      "en": "1st Armoured Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.chn.2nd_motor": {
+      "en": "127th Motorised Infantry Division",
+      "es": "127.ª División de Infantería Motorizada",
+      "confidence": "estimated"
+    },
+    "formation.chn.3rd_air": {
+      "en": "3rd Army Aviation Brigade",
+      "es": "3.ª Brigada de Aviación del Ejército",
+      "confidence": "estimated"
+    },
+    "formation.deu.1st_panzer": {
+      "en": "1st Panzer Division",
+      "es": "1.ª División Panzer",
+      "confidence": "estimated"
+    },
+    "formation.deu.2nd_panzergrenadier": {
+      "en": "2nd Panzergrenadier Division",
+      "es": "2.ª División Panzergrenadier",
+      "confidence": "estimated"
+    },
+    "formation.deu.3rd_air": {
+      "en": "3rd Air Division",
+      "es": "3.ª División Aérea",
+      "confidence": "estimated"
+    },
+    "formation.fra.1st_armored": {
+      "en": "1st Armoured Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.fra.2nd_motor": {
+      "en": "2nd Mechanised Brigade",
+      "es": "2.ª Brigada Mecanizada",
+      "confidence": "estimated"
+    },
+    "formation.fra.3rd_air": {
+      "en": "3rd Air Wing",
+      "es": "3.er Ala Aérea",
+      "confidence": "estimated"
+    },
+    "formation.gbr.1st_armoured": {
+      "en": "1st Armoured Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.gbr.2nd_motor": {
+      "en": "2nd Infantry Division",
+      "es": "2.ª División de Infantería",
+      "confidence": "estimated"
+    },
+    "formation.gbr.3rd_air": {
+      "en": "No. 1 Group RAF",
+      "es": "Grupo n.º 1 de la RAF",
+      "confidence": "estimated"
+    },
+    "formation.ind.1st_armored": {
+      "en": "1st Armoured Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.ind.2nd_motor": {
+      "en": "2nd Infantry Division",
+      "es": "2.ª División de Infantería",
+      "confidence": "estimated"
+    },
+    "formation.ind.3rd_air": {
+      "en": "3rd Tactical Air Wing",
+      "es": "3.er Ala Aérea Táctica",
+      "confidence": "estimated"
+    },
+    "formation.jpn.1st_armored": {
+      "en": "1st Armored Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.jpn.2nd_motor": {
+      "en": "2nd Infantry Division",
+      "es": "2.ª División de Infantería",
+      "confidence": "estimated"
+    },
+    "formation.jpn.3rd_air": {
+      "en": "3rd Air Wing",
+      "es": "3.er Ala Aérea",
+      "confidence": "estimated"
+    },
+    "formation.pol.1st_armored": {
+      "en": "1st Warsaw Mechanised Division",
+      "es": "1.ª División Mecanizada de Varsovia",
+      "confidence": "estimated"
+    },
+    "formation.pol.2nd_motor": {
+      "en": "2nd Mechanised Division",
+      "es": "2.ª División Mecanizada",
+      "confidence": "estimated"
+    },
+    "formation.tur.1st_armored": {
+      "en": "1st Armoured Division",
+      "es": "1.ª División Blindada",
+      "confidence": "estimated"
+    },
+    "formation.tur.2nd_motor": {
+      "en": "2nd Infantry Division",
+      "es": "2.ª División de Infantería",
+      "confidence": "estimated"
+    },
+    "formation.tur.3rd_air": {
+      "en": "3rd Main Jet Base Command",
+      "es": "3.er Mando de Base Aérea Principal",
+      "confidence": "estimated"
+    },
+    "formation.bra.1st_motor": {
+      "en": "1st Mechanised Infantry Brigade",
+      "es": "1.ª Brigada de Infantería Mecanizada",
+      "confidence": "estimated"
+    },
+    "formation.bra.2nd_naval": {
+      "en": "1st Frigate Squadron",
+      "es": "1.er Escuadrón de Fragatas",
+      "confidence": "estimated"
+    },
+    "formation.zaf.1st_armored": {
+      "en": "1 South African Tank Regiment",
+      "es": "1.er Regimiento de Tanques de Sudáfrica",
+      "confidence": "estimated"
+    },
+    "formation.zaf.2nd_motor": {
+      "en": "1 South African Infantry Battalion (Mechanised)",
+      "es": "1.er Batallón de Infantería de Sudáfrica (Mecanizado)",
+      "confidence": "estimated"
+    }
+  }
+}

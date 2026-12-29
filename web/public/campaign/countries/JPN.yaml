@@ -198,3 +198,5 @@ sources:
     status: projected
   - ref: "2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values"
     status: projected
+  - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"
+    status: estimated

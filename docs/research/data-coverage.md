@@ -85,6 +85,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### RUS — country.RUS
 
@@ -98,6 +99,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### CHN — country.CHN
 
@@ -111,6 +113,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### DEU — country.DEU
 
@@ -124,6 +127,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### JPN — country.JPN
 
@@ -137,6 +141,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### GBR — country.GBR
 
@@ -150,6 +155,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### FRA — country.FRA
 
@@ -163,6 +169,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### IND — country.IND
 
@@ -176,6 +183,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### BRA — country.BRA
 
@@ -189,6 +197,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### TUR — country.TUR
 
@@ -202,6 +211,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### POL — country.POL
 
@@ -215,6 +225,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ### ZAF — country.ZAF
 
@@ -228,6 +239,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] Regional baselines: public census/statistical yearbook estimates (2000) and rounded scenario allocations — estimated, not verified
   - [projected] Gameplay ledger: procurement budget, stockpiles, formations, equipment indices
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
+  - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
 
 ## 4 · Coverage by domain
 
@@ -240,6 +252,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Market offers | markets/offers.yaml | 8 | estimated |
 | Intelligence agencies & missions | intelligence/agencies.yaml | 12 agencies · 8 missions | estimated |
 | Historical events & decisions | events/ · decisions/ | 15 events · 15 decisions | projected (2000 context; country-scoped agenda) |
+| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |
 | Playable countries | countries/*.yaml | 12 | verified borders/government; mixed economic/military statuses |
 
 ## 5 · Explicit gaps and limitations
@@ -261,6 +274,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 - **Economy depth:** taxes, policy rate and spending envelope are interactive authoritative inputs;
   trade, employment, energy and resource flows are not yet simulated at country/state level.
 - **Military depth:** formations, inventories, designers and readiness are modelled at formation
-  level; exact historical orders of battle and equipment holdings are scenario projections unless
-  explicitly marked estimated.
+  level. Formation designations follow public 2000 order-of-battle records (`formations-2000.json`,
+  `import-oob.mjs`, estimated confidence), while strengths, exact equipment holdings, readiness
+  and sub-unit composition remain projected scenario values; the full historical OOB is not modelled.
 

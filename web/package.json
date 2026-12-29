@@ -26,7 +26,9 @@
     "campaign:worldbank:refresh": "node scripts/campaign/import-worldbank.mjs --refresh",
     "campaign:worldbank:check": "node scripts/campaign/import-worldbank.mjs --check",
     "campaign:regions": "node scripts/campaign/import-regions.mjs",
-    "campaign:regions:check": "node scripts/campaign/import-regions.mjs --check"
+    "campaign:regions:check": "node scripts/campaign/import-regions.mjs --check",
+    "campaign:oob": "node scripts/campaign/import-oob.mjs",
+    "campaign:oob:check": "node scripts/campaign/import-oob.mjs --check"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

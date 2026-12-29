@@ -344,6 +344,17 @@ export function LandingScreen(props: {
                   </div>
                 </div>
 
+                {formations.length > 0 && (
+                  <div className="landing-oob" data-testid="landing-oob">
+                    <span className="landing-card-label">{t('landing.oobLabel')}</span>
+                    <ul className="landing-oob-list">
+                      {formations.map((f) => (
+                        <li key={f.id} data-testid={`landing-oob-${f.id}`}>{f.customName || t(f.nameKey ?? f.id)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <div className="landing-data-status">
                   <div className="landing-data-head">
                     <span className="landing-card-label">{t('landing.dataLabel')}</span>
