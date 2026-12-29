@@ -2,6 +2,16 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.29.0](https://github.com/gbergara/redline/compare/v1.28.0...v1.29.0) (2026-12-29)
+
+### Features
+
+* **market:** add convoy capacity, route risk and insurance ([b238533](https://github.com/gbergara/redline/commit/b2385337905efa9bfa3472aa5953f723663ebddf))
+
+### Performance
+
+* **web:** lazy-load government and diplomacy panels for shell headroom ([4fc150a](https://github.com/gbergara/redline/commit/4fc150adcd2bf49dcb8c3636218c0d1c6e4ef6d6))
+
 ## [1.28.0](https://github.com/gbergara/redline/compare/v1.27.0...v1.28.0) (2026-12-29)
 
 ### Features
