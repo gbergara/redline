@@ -3022,6 +3022,85 @@ fn country_specific_decisions_and_events_are_scoped() {
     assert_eq!(chn_ev.trigger.countries, vec!["CHN".to_string()]);
 }
 
+/// Approval tracks stability/war support, campaign rallies spend budget on a cooldown, and
+/// term-end elections apply projected stability shocks and schedule the next four-year term.
+#[test]
+fn approval_rallies_and_term_end_elections_are_consequential() {
+    let mut c = new_campaign(31);
+    let ai = no_ai();
+    let initial = c.state.politics["USA"].clone();
+    assert_eq!(initial.approval_bps, 5_000);
+    assert_eq!(initial.next_election_tick, 385, "2000-01-01 to 2001-01-20");
+    let b0 = budget(&c, "USA");
+    let rally = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "hold_rally",
+        &json!({ "tag": "USA" }),
+        0,
+    )
+    .unwrap();
+    assert_eq!(rally["approvalBps"], 5_350);
+    assert_eq!(budget(&c, "USA"), b0 - 1_000_000_000);
+    let cooldown = dispatch_value(
+        &mut c.state,
+        &c.defs,
+        "hold_rally",
+        &json!({ "tag": "USA" }),
+        10,
+    )
+    .unwrap_err();
+    assert_eq!(cooldown.code, "politics.rally_cooldown");
+
+    // Incumbent re-election at term end: approval >= 5200 -> stability +400 and next term.
+    let tick = c.state.last_tick;
+    {
+        let p = c.state.politics.get_mut("USA").unwrap();
+        p.next_election_tick = tick + 1;
+        p.approval_bps = 6_000;
+    }
+    tick_day(&mut c, 1, &ai);
+    let p = &c.state.politics["USA"];
+    assert_eq!(p.last_election_tick, Some(tick + 1));
+    assert_eq!(p.last_election_outcome.as_deref(), Some("incumbent"));
+    assert_eq!(p.last_election_approval_bps, Some(p.approval_bps));
+    assert_eq!(p.next_election_tick, tick + 1 + 1_460);
+    assert_eq!(p.elections.len(), 1);
+    assert_eq!(p.elections[0].stability_delta_bps, 400);
+    assert!(
+        c.state
+            .pending_world_effects
+            .iter()
+            .any(|e| e.tag == "USA" && e.stability_delta_bps == 400),
+        "election shock queued for the engine world"
+    );
+
+    // Opposition surge: approval < 4500 -> stability -500, still scheduled four years ahead.
+    let tick2 = c.state.last_tick;
+    {
+        let p = c.state.politics.get_mut("USA").unwrap();
+        p.next_election_tick = tick2 + 1;
+        p.approval_bps = 4_000;
+    }
+    tick_day(&mut c, 1, &ai);
+    let p = &c.state.politics["USA"];
+    assert_eq!(p.last_election_outcome.as_deref(), Some("opposition"));
+    assert_eq!(p.next_election_tick, tick2 + 1 + 1_460);
+    assert_eq!(p.elections.len(), 2);
+    assert_eq!(p.elections[1].stability_delta_bps, -500);
+    assert!(
+        c.state
+            .pending_world_effects
+            .iter()
+            .any(|e| e.tag == "USA" && e.stability_delta_bps == -500)
+    );
+    let projection = campaign_projection(&c, None);
+    let politics = &projection["countries"]["USA"]["politics"];
+    assert_eq!(politics["approvalBps"].as_i64(), Some(p.approval_bps));
+    assert_eq!(politics["elections"].as_array().map(Vec::len), Some(2));
+    assert_eq!(politics["rallyCostCents"].as_i64(), Some(1_000_000_000));
+}
+
 /// Step invariants: budgets and stockpiles stay non-negative over a longer no-AI run, tick and
 /// date track deterministically.
 #[test]

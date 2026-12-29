@@ -46,9 +46,11 @@ export function GovernmentPanel() {
   const slot = country.slot;
   const term = 1460;
   const offset = (slot * 137) % term;
-  const daysToElection = term - ((snap.tick + offset) % term);
+  const politics = proj.campaign?.countries?.[tag]?.politics;
+  const daysToElection = politics ? Math.max(0, politics.nextElectionTick - snap.tick) : term - ((snap.tick + offset) % term);
+  const nextElectionTick = politics?.nextElectionTick ?? snap.tick + daysToElection;
   const legitimacy = Math.max(0, Math.min(10_000, Math.round(country.coalitionSeatsBps * 0.55 + country.stabilityBps * 0.45)));
-  const approval = Math.max(0, Math.min(10_000, Math.round(country.stabilityBps * 0.7 + country.warSupportBps * 0.3)));
+  const approval = politics?.approvalBps ?? Math.max(0, Math.min(10_000, Math.round(country.stabilityBps * 0.7 + country.warSupportBps * 0.3)));
   const govTitleKey = tag === 'DEU' ? 'role.leader' : 'role.leader';
 
   return (
@@ -93,7 +95,7 @@ export function GovernmentPanel() {
         </div>
         <div className="gov-election">
           <Icon name="calendar" size={12} />
-          <span>{t('government.nextElection', { date: date(snap.tick + daysToElection), days: daysToElection })}</span>
+          <span>{t('government.nextElection', { date: date(nextElectionTick), days: daysToElection })}</span>
           <span className="gov-sep" />
           <span>{t('government.seats', { seats: pct(country.coalitionSeatsBps) })}</span>
         </div>

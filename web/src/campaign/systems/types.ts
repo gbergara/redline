@@ -246,8 +246,20 @@ export interface DesignExportView {
   availableFrom: string; leadDays: number; lotSize: number; lotIntervalDays: number; activeContracts: number;
 }
 
+export interface ElectionView {
+  tick: number; date: string; approvalBps: number; outcome: string; stabilityDeltaBps: number;
+}
+
+export interface PoliticsView {
+  approvalBps: number; nextElectionTick: number; nextElectionDate: string;
+  lastElectionTick: number | null; lastElectionOutcome: string | null; lastElectionApprovalBps: number | null;
+  lastRallyTick: number | null; rallyCostCents: number; rallyCooldownDays: number;
+  rallyCooldownRemaining: number; rallyApprovalBps: number; elections: ElectionView[];
+}
+
 export interface CountrySystemsView {
   tag: string; budgetCents: number; incomePerDay: number;
+  politics: PoliticsView;
   stockpile: Record<string, number>; techs: string[]; designers: string[]; agencyId: string | null;
   embargoes: string[]; flags: string[];
   modifiers: Array<{ key: string; value: number; untilTick: number }>;

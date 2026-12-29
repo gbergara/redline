@@ -26,6 +26,7 @@ pub mod legacy;
 pub mod mapforces;
 pub mod market;
 pub mod plans;
+pub mod politics;
 pub mod projection;
 pub mod state;
 

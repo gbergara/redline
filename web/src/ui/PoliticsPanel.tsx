@@ -8,6 +8,7 @@ import { Flag } from './Flag';
 import { Portrait } from './Portrait';
 import { Icon } from './icons';
 import { uiStore } from './uiState';
+import { useCampaign } from '../campaign/CampaignContext';
 
 function signedPct(pct: (bps: number, digits?: number) => string, bps: number): string {
   const formatted = pct(Math.abs(bps), 2);
@@ -95,9 +96,12 @@ function LawRow(props: {
 }
 
 export function PoliticsPanel({ state, store, wide = false }: { state: MirrorState; store: MirrorStore; wide?: boolean }) {
-  const { t, num, pct } = useI18n();
+  const { t, num, pct, date, money } = useI18n();
+  const { store: campStore } = useCampaign();
   const projection = state.projection;
   const [archetype, setArchetype] = useState('1');
+  const [rallyBusy, setRallyBusy] = useState(false);
+  const [rallyMsg, setRallyMsg] = useState<{ key: string; ok: boolean; vars?: Record<string, string> } | null>(null);
   if (!projection) return null;
   const country = projection.countries.find((c) => c.slot === state.selected);
   if (!country) return null;
@@ -109,7 +113,19 @@ export function PoliticsPanel({ state, store, wide = false }: { state: MirrorSta
   const partyKey = meta?.government?.partyKey;
   const rulingPartyLabel = partyKey ? t(partyKey) : t(`politics.sub.${country.subideologyKey}`);
   const appointments = projection.campaign?.appointments?.[country.tag] ?? {};
+  const politics = projection.campaign?.countries?.[country.tag]?.politics;
+  const tick = projection.tick ?? 0;
   const cabinetRoles = ['finance', 'foreign', 'defence', 'general'] as const;
+  const holdRally = async () => {
+    if (rallyBusy) return;
+    setRallyBusy(true);
+    setRallyMsg(null);
+    const ack = await campStore.systemCommand('hold_rally', { tag: country.tag });
+    setRallyBusy(false);
+    setRallyMsg(ack.ok
+      ? { key: 'politics.rallyDone', ok: true, vars: { value: pct(politics?.rallyApprovalBps ?? 350) } }
+      : { key: `sys.error.${ack.code ?? 'reject.unknown'}`, ok: false });
+  };
 
   return (
     <section className={`panel politics-panel ${wide ? 'wide' : ''}`} data-testid="politics-panel">
@@ -162,8 +178,45 @@ export function PoliticsPanel({ state, store, wide = false }: { state: MirrorSta
         <div><small>{t('hud.pp')}</small><b>{num(country.pp)}</b></div>
         <div><small>{t('politics.corruption')}</small><b>{pct(country.corruptionBps)}</b><i><em className="corrupt" style={{ width: `${Math.min(100, country.corruptionBps / 100)}%` }} /></i></div>
         <div><small>{t('politics.coalitionSeats')}</small><b>{pct(country.coalitionSeatsBps)}</b></div>
-        <div><small>{t('politics.approvalProxy')}</small><b>{pct(country.stabilityBps)}</b></div>
+        <div data-testid="politics-approval"><small>{t('politics.approval')}</small><b>{pct(politics?.approvalBps ?? 0)}</b><i><em style={{ width: `${(politics?.approvalBps ?? 0) / 100}%` }} /></i></div>
       </div>
+
+      {politics && (
+        <>
+          <div className="politics-summary" data-testid="politics-election">
+            <div className="stat">
+              <span className="hud-label">{t('politics.nextElection')}</span>
+              <span className="stat-value">{date(politics.nextElectionTick)}</span>
+              <span className="muted small">{t('politics.electionDays', { days: Math.max(0, politics.nextElectionTick - tick) })}</span>
+            </div>
+            <div className="stat">
+              <span className="hud-label">{t('politics.lastElection')}</span>
+              <span className="stat-value">{politics.lastElectionOutcome ? t(`politics.electionOutcome.${politics.lastElectionOutcome}`) : t('politics.noElection')}</span>
+              {politics.lastElectionTick !== null && (
+                <span className="muted small">{date(politics.lastElectionTick)} · {pct(politics.lastElectionApprovalBps ?? 0)}</span>
+              )}
+            </div>
+            <div className="stat">
+              <span className="hud-label">{t('politics.holdRally', { cost: money(politics.rallyCostCents, true) })}</span>
+              <button
+                type="button"
+                className="btn small"
+                data-testid="politics-rally"
+                disabled={!ready || rallyBusy || politics.rallyCooldownRemaining > 0}
+                onClick={() => void holdRally()}
+              >
+                <Icon name="politics" size={12} /> {politics.rallyCooldownRemaining > 0 ? t('politics.rallyCooldown', { days: politics.rallyCooldownRemaining }) : t('politics.holdRally', { cost: money(politics.rallyCostCents, true) })}
+              </button>
+              {rallyMsg && (
+                <span className={`muted small ${rallyMsg.ok ? 'ok-text' : 'bad-text'}`} data-testid="politics-rally-feedback" role="status">
+                  {t(rallyMsg.key, rallyMsg.vars)}
+                </span>
+              )}
+            </div>
+          </div>
+          <p className="muted small politics-election-note" data-testid="politics-election-note">{t('politics.electionNote')}</p>
+        </>
+      )}
 
       <h3>{t('politics.cabinet')}</h3>
       <div className="politics-cabinet-grid" data-testid="politics-cabinet">

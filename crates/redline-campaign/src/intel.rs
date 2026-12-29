@@ -24,6 +24,12 @@ pub struct WorldFacts {
     pub state_supply: BTreeMap<String, i64>,
     /// Engine national training-ground level per country tag (0..=3).
     pub training_level: BTreeMap<String, i64>,
+    /// Engine stability (bps) per country tag, mirrored for campaign approval.
+    pub stability_bps: BTreeMap<String, i64>,
+    /// Engine war support (bps) per country tag.
+    pub war_support_bps: BTreeMap<String, i64>,
+    /// Engine annual inflation (bps) per country tag.
+    pub inflation_bps: BTreeMap<String, i64>,
 }
 
 impl WorldFacts {
@@ -42,6 +48,9 @@ impl WorldFacts {
             }
             f.military.insert(c.tag.clone(), mil);
             f.diplomacy.insert(c.tag.clone(), 50);
+            f.stability_bps.insert(c.tag.clone(), 5_000);
+            f.war_support_bps.insert(c.tag.clone(), 4_000);
+            f.inflation_bps.insert(c.tag.clone(), 250);
         }
         f
     }

@@ -213,6 +213,35 @@ pub struct PendingWorldEffect {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
+pub struct ElectionRec {
+    pub tick: i64,
+    pub approval_bps: i64,
+    pub outcome: String,
+    pub stability_delta_bps: i64,
+}
+
+/// Per-country approval and election tracking. Approval is a campaign-level projected
+/// mechanic driven by engine stability/war support and campaign events; election dates come
+/// from the historical 2000 government term-end dates.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PoliticsRec {
+    pub approval_bps: i64,
+    pub next_election_tick: i64,
+    #[serde(default)]
+    pub last_election_tick: Option<i64>,
+    #[serde(default)]
+    pub last_election_outcome: Option<String>,
+    #[serde(default)]
+    pub last_election_approval_bps: Option<i64>,
+    #[serde(default)]
+    pub last_rally_tick: Option<i64>,
+    #[serde(default)]
+    pub elections: Vec<ElectionRec>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct ResearchRec {
     pub current: Option<String>,
     pub progress: BTreeMap<String, i64>,
@@ -311,6 +340,9 @@ pub struct CampaignState {
     /// Intel effects queued for the engine world on the next tick (stability shocks).
     #[serde(default)]
     pub pending_world_effects: Vec<PendingWorldEffect>,
+    /// Approval and election tracking per country tag (projected campaign politics).
+    #[serde(default)]
+    pub politics: BTreeMap<String, PoliticsRec>,
 }
 
 impl CampaignState {
@@ -385,6 +417,20 @@ impl CampaignState {
                 decisions_used: BTreeMap::new(),
             };
             st.ledger.insert(c.tag.clone(), ledger);
+            let next_election_tick = c
+                .government
+                .term_end
+                .as_deref()
+                .and_then(|d| crate::defs::tick_at_date(defs, d))
+                .unwrap_or(1_460);
+            st.politics.insert(
+                c.tag.clone(),
+                PoliticsRec {
+                    approval_bps: 5_000,
+                    next_election_tick,
+                    ..PoliticsRec::default()
+                },
+            );
             if let Some(aid) = &c.agency {
                 st.intel.insert(
                     aid.clone(),

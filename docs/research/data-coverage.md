@@ -87,6 +87,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### RUS — country.RUS
 
@@ -102,6 +103,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### CHN — country.CHN
 
@@ -117,6 +119,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### DEU — country.DEU
 
@@ -132,6 +135,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### JPN — country.JPN
 
@@ -147,6 +151,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### GBR — country.GBR
 
@@ -162,6 +167,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### FRA — country.FRA
 
@@ -177,6 +183,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### IND — country.IND
 
@@ -192,6 +199,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### BRA — country.BRA
 
@@ -207,6 +215,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### TUR — country.TUR
 
@@ -222,6 +231,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### POL — country.POL
 
@@ -237,6 +247,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ### ZAF — country.ZAF
 
@@ -252,6 +263,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   - [estimated] 2000 equipment baseline: public service-entry dates and inventories (estimated); quantities, costs and stats are projected
   - [projected] 2000 national policy agenda: public-record historical context; event and decision dates, costs and gameplay effects are projected scenario values
   - [estimated] 2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values
+  - [projected] Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics
 
 ## 4 · Coverage by domain
 
@@ -266,6 +278,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Historical events & decisions | events/ · decisions/ | 15 events · 15 decisions | projected (2000 context; country-scoped agenda) |
 | Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |
 | Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |
+| Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |
 | Playable countries | countries/*.yaml | 12 | verified borders/government; mixed economic/military statuses |
 
 ## 5 · Explicit gaps and limitations
@@ -283,7 +296,9 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
   are bounded gameplay projections rather than exact historical GDP levels.
 - **Politics depth:** the base engine stores a ruling subideology and four party slots per country;
   the pack names the historical ruling party for the 12 powers, while the full multi-party seat
-  distribution remains a scenario projection and is labelled as such.
+  distribution remains a scenario projection and is labelled as such. Approval drift, campaign
+  rallies and term-end election shocks are projected campaign mechanics; election dates use
+  public 2000 term-end dates and do not reallocate engine party seats.
 - **Economy depth:** taxes, policy rate and spending envelope are interactive authoritative inputs;
   trade, employment, energy and resource flows are not yet simulated at country/state level.
 - **Military depth:** formations, inventories, designers and readiness are modelled at formation

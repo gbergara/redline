@@ -184,6 +184,13 @@ try {
   check(polText.includes('Alliance 90/The Greens') && polText.includes('Christian Democratic Union') && polText.includes('scenario mechanics'), '4 · Politics screen labels historical parties and scenario seat caveat');
   check(await page.locator('[data-testid="politics-cabinet"] [data-testid^="politics-minister-"]').count() === 4, '4 · Politics screen lists the cabinet posts');
   check(polText.toLowerCase().includes('stability') && polText.toLowerCase().includes('corruption'), '4 · Politics screen surfaces stability and corruption');
+  const electionPanel = await page.locator('[data-testid="politics-election"]').innerText();
+  check(electionPanel.toLowerCase().includes('next election') && electionPanel.toLowerCase().includes('last election'), '4 · Politics screen shows the term-end election clock and last election result');
+  const approvalBefore = await page.locator('[data-testid="politics-approval"]').innerText();
+  await page.click('[data-testid="politics-rally"]');
+  await page.waitForSelector('[data-testid="politics-rally-feedback"]', { timeout: 8000 });
+  await page.waitForFunction((prev) => document.querySelector('[data-testid="politics-approval"]')?.textContent !== prev, approvalBefore, { timeout: 8000 });
+  check((await page.locator('[data-testid="politics-rally-feedback"]').innerText()).toLowerCase().includes('campaign rally') && (await page.locator('[data-testid="politics-approval"]').innerText()) !== approvalBefore, '4 · campaign rally spends budget, lifts approval and starts its cooldown');
   await shot(page, '04-national-politics');
   await page.click('[data-testid="national-close"]');
   await page.waitForSelector('[data-testid="national-center"]', { state: 'detached' });

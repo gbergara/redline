@@ -355,6 +355,16 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
         facts
             .training_level
             .insert(tag.clone(), i64::from(w.countries.training_level[s]));
+        facts
+            .stability_bps
+            .insert(tag.clone(), i64::from(w.countries.stability[s].0));
+        facts
+            .war_support_bps
+            .insert(tag.clone(), i64::from(w.countries.war_support[s].0));
+        facts.inflation_bps.insert(
+            tag.clone(),
+            i64::from(w.countries.annual_inflation_bps(s).0),
+        );
         if facts.economy.contains_key(&tag) {
             let gdp_musd =
                 dzygar_core::div_round(w.countries.gdp_micro[s].0, 1_000_000_000_000).max(0);

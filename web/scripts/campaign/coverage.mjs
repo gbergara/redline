@@ -103,6 +103,7 @@ lines.push(`| Intelligence agencies & missions | intelligence/agencies.yaml | ${
 lines.push(`| Historical events & decisions | events/ · decisions/ | ${lists.events.length} events · ${lists.decisions.length} decisions | projected (2000 context; country-scoped agenda) |`);
 lines.push('| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |');
 lines.push('| Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |');
+lines.push('| Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |');
 lines.push(`| Playable countries | countries/*.yaml | ${lists.countries.length} | verified borders/government; mixed economic/military statuses |`);
 lines.push('');
 lines.push('## 5 · Explicit gaps and limitations');
@@ -120,7 +121,9 @@ lines.push('  its calibrated 64-bit fixed-point country arena (`World::scenario_
 lines.push('  are bounded gameplay projections rather than exact historical GDP levels.');
 lines.push('- **Politics depth:** the base engine stores a ruling subideology and four party slots per country;');
 lines.push('  the pack names the historical ruling party for the 12 powers, while the full multi-party seat');
-lines.push('  distribution remains a scenario projection and is labelled as such.');
+lines.push('  distribution remains a scenario projection and is labelled as such. Approval drift, campaign');
+lines.push('  rallies and term-end election shocks are projected campaign mechanics; election dates use');
+lines.push('  public 2000 term-end dates and do not reallocate engine party seats.');
 lines.push('- **Economy depth:** taxes, policy rate and spending envelope are interactive authoritative inputs;');
 lines.push('  trade, employment, energy and resource flows are not yet simulated at country/state level.');
 lines.push('- **Military depth:** formations, inventories, designers and readiness are modelled at formation');

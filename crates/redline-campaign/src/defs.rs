@@ -1466,6 +1466,31 @@ fn is_date_or_empty(s: &str) -> bool {
     is_date(s)
 }
 
+/// Tick for an ISO date (`YYYY-MM-DD`) relative to the manifest start date (clamps before
+/// start to tick 0). Returns None when the date is malformed.
+pub fn tick_at_date(defs: &Definitions, date: &str) -> Option<i64> {
+    if !is_date(date) {
+        return None;
+    }
+    let parse = |range: std::ops::Range<usize>| -> i64 { date[range].parse().unwrap_or(0) };
+    let (y, m, d) = (parse(0..4), parse(5..7) as u32, parse(8..10) as u32);
+    let (sy, sm, sd) = defs.start_civil();
+    let start = civil_days(sy, sm, sd);
+    let target = civil_days(y, m, d);
+    Some((target - start).max(0))
+}
+
+/// Days since a fixed proleptic-Gregorian civil epoch (Howard Hinnant's algorithm).
+fn civil_days(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400;
+    let mp = (m as i64 + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
 /// ISO date for `tick` days after the manifest start date (proleptic Gregorian, no clock).
 pub fn date_at(defs: &Definitions, tick: i64) -> String {
     let (mut y, mut m, mut d) = defs.start_civil();

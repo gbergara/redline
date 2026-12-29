@@ -119,6 +119,10 @@ pub fn dispatch_value_with_facts(
             intel::start_research(state, defs, tag, arg_s(args, "tech")?)?;
             Ok(json!({ "ok": true }))
         }
+        "hold_rally" => {
+            let tag = arg_s(args, "tag")?;
+            crate::politics::hold_rally(state, defs, tag, tick)
+        }
         "create_template" => {
             let by = opt_s(args, "byTag");
             let id = force::create_template(
@@ -452,6 +456,7 @@ pub fn step_day(
     crate::plans::step_day(state, tick);
     crate::constructions::step_day(state, tick);
     crate::dispatches::step_day(state, defs, tick);
+    crate::politics::step_politics(state, defs, tick, facts);
     ai_step(state, defs, tick, facts, ai_tags);
 }
 

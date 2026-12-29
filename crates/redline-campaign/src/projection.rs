@@ -252,6 +252,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
         );
         countries.insert(tag.clone(), json!({
             "tag": tag, "budgetCents": ledger.budget_cents, "incomePerDay": ledger.income_per_day,
+            "politics": crate::politics::projection(st, defs, tag),
             "stockpile": ledger.stockpile, "techs": ledger.techs, "designers": ledger.designers,
             "agencyId": ledger.agency_id, "embargoes": ledger.embargoes, "flags": ledger.flags,
             "modifiers": ledger.modifiers.iter().map(|m| json!({ "key": m.key, "value": m.value, "untilTick": m.until_tick })).collect::<Vec<_>>(),

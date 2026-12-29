@@ -202,3 +202,5 @@ sources:
     status: projected
   - ref: "2000 order of battle: public unit designations (estimated); strengths, equipment and readiness are projected scenario values"
     status: estimated
+  - ref: "Approval and elections: public 2000 term-end dates (estimated); approval drift and election outcomes are projected campaign mechanics"
+    status: projected
