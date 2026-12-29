@@ -15,7 +15,7 @@
 //   --out DIR             Output directory (default: web/test/screenshots/after).
 //   --browser NAME        chromium (default) | firefox | webkit.
 //   --only A[,B...]       Capture only the named shots (canonical order is preserved).
-//   --quality Q           low | medium | high (default) | ultra; passed to setQuality().
+//   --quality Q           auto | low | medium | high (default) | ultra; passed to setQuality().
 //   --reduced-motion      Create the browser context with reducedMotion: 'reduce'.
 //   --full / --no-full    Capture the 1600x1000 full-viewport PNG (default: on). The
 //                         map-stage crop <name>.map.png is always captured.
@@ -46,7 +46,7 @@ const DEFAULT_QUALITY = 'high';
 const DEFAULT_OUT = join(webRoot, 'test', 'screenshots', 'after');
 
 const BROWSERS = { chromium, firefox, webkit };
-const QUALITIES = ['low', 'medium', 'high', 'ultra'];
+const QUALITIES = ['auto', 'low', 'medium', 'high', 'ultra'];
 const MODES = ['political', 'bloc', 'debtRatio', 'stability', 'terrain'];
 const ATMOSPHERES = ['day', 'dusk', 'night'];
 
@@ -123,7 +123,7 @@ function printUsage(stream = process.stdout) {
       `  --out DIR            Output directory (default: ${DEFAULT_OUT}).`,
       '  --browser NAME       chromium (default) | firefox | webkit.',
       '  --only A[,B...]      Capture only these shots (comma-separated, canonical order).',
-      `  --quality Q          low | medium | high (default) | ultra.`,
+      `  --quality Q          auto | low | medium | high (default) | ultra.`,
       '  --reduced-motion     Emulate prefers-reduced-motion: reduce.',
       '  --full / --no-full   Capture 1600x1000 full screenshots (default: on).',
       '                       <name>.map.png map-stage crops are always captured.',

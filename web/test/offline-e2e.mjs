@@ -125,6 +125,13 @@ try {
     { timeout: 15000 },
   ).catch(() => {});
   await page.waitForTimeout(600);
+  // Exercise the runtime stale-while-revalidate cache with one lazy portrait (portraits are not
+  // precached) so the versioned runtime cache exists deterministically before going offline.
+  await page.evaluate(async () => {
+    const r = await fetch(new URL('portraits/USA-leader-192.webp', document.baseURI));
+    await r.arrayBuffer();
+  });
+  await page.waitForTimeout(150);
 
   const pwa = await page.evaluate(async () => {
     const keys = await caches.keys();

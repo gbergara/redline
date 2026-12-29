@@ -19,6 +19,7 @@ import type {
   MapEngine,
   MapMode,
   MapPointerInfo,
+  MapTierInfo,
   Quality,
   SemanticLevel,
   WorldCountry,
@@ -49,7 +50,7 @@ const ATMOSPHERES: Array<{ id: Atmosphere; key: string; testId: string; icon: 's
   { id: 'dusk', key: 'map.light.dusk', testId: 'map-light-dusk', icon: 'dusk' },
   { id: 'night', key: 'map.light.night', testId: 'map-light-night', icon: 'moon' },
 ];
-const QUALITIES: Quality[] = ['low', 'medium', 'high', 'ultra'];
+const QUALITIES: Quality[] = ['auto', 'low', 'medium', 'high', 'ultra'];
 
 const TOOLS: Array<{ mode: InteractionMode; key: string; icon: 'command' | 'layers' | 'arrowRight' | 'war' | 'shield' | 'mapPin' | 'factory' }> = [
   { mode: 'default', key: 'map.tool.default', icon: 'command' },
@@ -79,9 +80,9 @@ function usePrefersReducedMotion(): boolean {
 function readStoredQuality(): Quality {
   try {
     const raw = window.localStorage.getItem('redline.map.quality');
-    if (raw === 'low' || raw === 'medium' || raw === 'high' || raw === 'ultra') return raw;
+    if (raw === 'auto' || raw === 'low' || raw === 'medium' || raw === 'high' || raw === 'ultra') return raw;
   } catch { /* storage unavailable */ }
-  return 'high';
+  return 'auto';
 }
 
 function SvgFallback(props: {
@@ -150,6 +151,9 @@ export function MapView(props: {
   const [mapMode, setMapMode] = useState<MapMode>('political');
   const [atmosphere, setAtmosphere] = useState<Atmosphere>('day');
   const [quality, setQuality] = useState<Quality>(readStoredQuality);
+  const [tierInfo, setTierInfo] = useState<MapTierInfo | null>(null);
+  const renderCountRef = useRef(0);
+  renderCountRef.current += 1;
   const [showLabels, setShowLabels] = useState(true);
   const [diagOpen, setDiagOpen] = useState(false);
   const [engine, setEngine] = useState<MapEngine>('loading');
@@ -242,8 +246,11 @@ export function MapView(props: {
         [t('map.diag.zoom'), `${Math.round(d.zoom * 100)}%`],
         [t('map.diag.level'), t(`map.semantic.${d.semantic}`)],
         [t('map.diag.quality'), t(`map.quality.${d.quality}`)],
+        [t('map.diag.tier'), t(`map.tier.${d.tier}`)],
+        [t('map.diag.uniform'), String(d.uniform)],
         [t('map.diag.backend'), d.backend],
         [t('map.diag.labels'), String(d.labels)],
+        [t('map.diag.labelMs'), `${d.labelUpdateMs.toFixed(2)} ms`],
         [t('map.diag.units'), String(d.units)],
         [t('map.diag.resolution'), `${d.resolution.toFixed(2)}×`],
       ];
@@ -665,6 +672,14 @@ export function MapView(props: {
         data-testid="map-stage"
         data-map-engine={engine}
         data-interaction-mode={snap.mode}
+        data-map-interaction-mode={snap.mode}
+        data-map-quality={quality}
+        data-map-tier={tierInfo?.tier ?? 'detecting'}
+        data-map-uniform={tierInfo ? String(tierInfo.uniform) : ''}
+        data-map-resolution={tierInfo ? String(tierInfo.resolution) : ''}
+        data-map-auto={tierInfo ? String(tierInfo.autoDetected) : ''}
+        data-map-gpu={tierInfo?.gpu ?? ''}
+        data-map-renders={String(renderCountRef.current)}
         onPointerMove={moveTooltip}
       >
         {wantPixi && engine !== 'svg' && (
@@ -690,6 +705,7 @@ export function MapView(props: {
                 onFallback={onFallback}
                 onWorld={onWorld}
                 onCamera={(v) => emitCameraRef.current(v)}
+                onTier={setTierInfo}
                 countryName={countryName}
                 hitLabel={hitLabel}
                 onMapClick={onMapClick}

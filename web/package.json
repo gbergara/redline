@@ -32,7 +32,11 @@
     "campaign:equipment": "node scripts/campaign/import-equipment.mjs",
     "campaign:equipment:check": "node scripts/campaign/import-equipment.mjs --check",
     "pwa:icons": "node scripts/pwa-icons.mjs",
-    "e2e:offline": "node test/offline-e2e.mjs"
+    "e2e:offline": "node test/offline-e2e.mjs",
+    "gpu:profile": "node test/gpu-profile.mjs --browsers chromium --modes headless",
+    "shader:audit": "node scripts/shader-audit.mjs",
+    "e2e:gpu": "node test/gpu-profile.mjs --browsers chromium --modes headless",
+    "e2e:gpu:hardware": "node test/gpu-profile.mjs --browsers chromium --modes headed"
   },
   "dependencies": {
     "pixi.js": "^8.24.0",

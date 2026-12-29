@@ -25,7 +25,9 @@ import type {
   MapDiagnostics,
   MapMode,
   MapPointerInfo,
+  MapTierInfo,
   Quality,
+  QualityTier,
   WorldCountry,
   WorldData,
 } from './types';
@@ -66,17 +68,65 @@ export interface PixiMapProps {
   onFallback: (reason: string) => void;
   onWorld: (world: WorldData) => void;
   onCamera: (view: CameraView) => void;
+  onTier?: (info: MapTierInfo) => void;
   countryName: (c: WorldCountry) => string;
   hitLabel: (c: WorldCountry) => string;
 }
 
-function qualitySpec(q: Quality): { dpr: number; uniform: number } {
-  switch (q) {
-    case 'low': return { dpr: 1, uniform: 0 };
-    case 'medium': return { dpr: Math.min(window.devicePixelRatio || 1, 1.25), uniform: 1 };
+function specForTier(tier: QualityTier, deviceDpr: number): { dpr: number; uniform: number } {
+  switch (tier) {
+    case 'softwareLite': return { dpr: 0.34, uniform: 0 };
+    case 'integrated': return { dpr: 0.75, uniform: 1 };
     case 'ultra': return { dpr: 2, uniform: 3 };
-    default: return { dpr: Math.min(window.devicePixelRatio || 1, 2), uniform: 2 };
+    default: return { dpr: Math.min(deviceDpr || 1, 2), uniform: 2 };
   }
+}
+
+function qualitySpec(q: Quality, detectedTier: QualityTier, deviceDpr: number): { dpr: number; uniform: number } {
+  switch (q) {
+    case 'low': return { dpr: Math.max(1, deviceDpr || 1), uniform: 0 };
+    case 'medium': return specForTier('integrated', deviceDpr);
+    case 'high': return specForTier('desktop', deviceDpr);
+    case 'ultra': return specForTier('ultra', deviceDpr);
+    default: return specForTier(detectedTier, deviceDpr);
+  }
+}
+
+function tierFor(q: Quality, detectedTier: QualityTier): QualityTier {
+  switch (q) {
+    case 'low': return 'softwareLite';
+    case 'medium': return 'integrated';
+    case 'high': return 'desktop';
+    case 'ultra': return 'ultra';
+    default: return detectedTier;
+  }
+}
+
+function detectGpu(forceGfx: boolean): { name: string; vendor: string; tier: QualityTier } {
+  let name = 'unknown';
+  let vendor = '';
+  try {
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (gl) {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      name = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      vendor = String(dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
+      (gl.getExtension('WEBGL_lose_context') as { loseContext?: () => void } | null)?.loseContext?.();
+    }
+  } catch { /* probe is best-effort */ }
+  const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  const lowEndIntegrated = /(intel.*\b(hd|uhd|iris)\b|hd graphics|uhd graphics|iris|mali|adreno|powervr|videocore)/i.test(name);
+  const memory = Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8);
+  const cores = Number(navigator.hardwareConcurrency ?? 8);
+  const tier: QualityTier = forceGfx
+    ? 'desktop'
+    : software
+      ? 'softwareLite'
+      : lowEndIntegrated || memory <= 4 || cores <= 2
+        ? 'integrated'
+        : 'desktop';
+  return { name, vendor, tier };
 }
 
 function evenOddContains(rings: number[][], x: number, y: number): boolean {
@@ -164,8 +214,9 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
     getCamera: () => ctrlRef.current?.getCamera() ?? { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2, zoom: 1 },
     focusCountry: (slot: number) => ctrlRef.current?.focus(slot),
     getDiagnostics: () => ctrlRef.current?.diagnostics() ?? {
-      fps: 0, frameMs: 0, frameMsP95: 0, zoom: 1, semantic: 'global', quality: 'high',
-      backend: 'none', labels: 0, units: 0, drawCalls: 0, textures: 0, resolution: 1,
+      fps: 0, frameMs: 0, frameMsP95: 0, zoom: 1, semantic: 'global', quality: 'auto',
+      tier: 'desktop', uniform: 2, autoDetected: true, gpu: 'unknown',
+      backend: 'none', labels: 0, units: 0, drawCalls: 0, textures: 0, resolution: 1, labelUpdateMs: 0,
     },
   }), []);
 
@@ -210,31 +261,33 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
     let hook: (Record<string, unknown> & { ready: boolean }) | null = null;
     const disposers: Array<() => void> = [];
     let localQuality: Quality | null = null;
-    let explicitQuality = false;
-    const effectiveQuality = (): Quality => localQuality ?? propsRef.current.quality;
     const forceGfx = (() => {
       try { return new URLSearchParams(window.location.search).has('gfx'); } catch { return false; }
     })();
-    let softwareLite = false;
-    try {
-      const probe = document.createElement('canvas');
-      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-      if (gl) {
-        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-        const name = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-        softwareLite = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-        (gl.getExtension('WEBGL_lose_context') as { loseContext?: () => void } | null)?.loseContext?.();
-      }
-    } catch { /* probe is best-effort */ }
-    const spec = (q: Quality) => {
-      if (softwareLite && !explicitQuality && !forceGfx) return { dpr: 0.34, uniform: 0 };
-      return qualitySpec(q);
+    const gpuProbe = detectGpu(forceGfx);
+    const detectedTier = gpuProbe.tier;
+    const gpuName = gpuProbe.name;
+    const effectiveQuality = (): Quality => localQuality ?? propsRef.current.quality;
+    const resolvedTier = (q: Quality = effectiveQuality()): QualityTier => tierFor(q, detectedTier);
+    const spec = (q: Quality = effectiveQuality()) => qualitySpec(q, detectedTier, window.devicePixelRatio || 1);
+    let lastTierKey = '';
+    const notifyTier = () => {
+      const q = effectiveQuality();
+      const tier = resolvedTier(q);
+      const sp = spec(q);
+      const key = `${q}:${tier}:${sp.dpr}:${sp.uniform}:${gpuName}`;
+      if (key === lastTierKey) return;
+      lastTierKey = key;
+      propsRef.current.onTier?.({
+        quality: q, tier, uniform: sp.uniform, resolution: sp.dpr,
+        autoDetected: q === 'auto', gpu: gpuName,
+      });
     };
 
     const fail = (reason: string) => {
       if (alive) propsRef.current.onFallback(reason);
     };
-    const liteMode = () => softwareLite && !explicitQuality && !forceGfx;
+    const liteMode = () => effectiveQuality() === 'auto' && detectedTier === 'softwareLite';
 
     // Software-rasteriser (SwiftShader / llvmpipe) render scheduling: draw on demand instead of
     // animating continuously, so the simulation worker and the UI stay responsive.
@@ -599,6 +652,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         let visibleLabels = 0;
         let visibleUnits = 0;
         let lastOverlayKey = '';
+        let labelUpdateMs = 0;
         let atmoOverride: Atmosphere | null = null;
         let lastAtmoProp: Atmosphere = propsRef.current.atmosphere;
         let lastCamCb = '';
@@ -609,7 +663,8 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         const frameSamples: number[] = [];
         let diag: MapDiagnostics = {
           fps: 0, frameMs: 0, frameMsP95: 0, zoom: 1, semantic: 'global', quality: effectiveQuality(),
-          backend: 'webgl', labels: 0, units: 0, drawCalls: 0, textures: 9, resolution: 1,
+          tier: resolvedTier(), uniform: spec().uniform, autoDetected: effectiveQuality() === 'auto', gpu: gpuName,
+          backend: 'webgl', labels: 0, units: 0, drawCalls: 0, textures: 9, resolution: spec().dpr, labelUpdateMs: 0,
         };
         let boxSelecting = false;
         let boxStart = { x: 0, y: 0 };
@@ -1047,8 +1102,11 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             lastOverlayKey = overlayKey;
             forceOverlay = false;
             if (labelLayer) {
+              const labelStart = performance.now();
               visibleLabels = labelLayer.update(view, vp, selectedSlot, hoverId, showLabels);
               labelLayer.updateHitTargets(view, vp, world);
+              const elapsed = performance.now() - labelStart;
+              labelUpdateMs = labelUpdateMs === 0 ? elapsed : labelUpdateMs * 0.9 + elapsed * 0.1;
             }
             drawCityMarkers(view, vp);
             emitCamera();
@@ -1082,12 +1140,17 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
             zoom: Math.round(current.zoom * 1000) / 1000,
             semantic: semanticFor(current.zoom),
             quality: effectiveQuality(),
+            tier: resolvedTier(),
+            uniform: spec(effectiveQuality()).uniform,
+            autoDetected: effectiveQuality() === 'auto',
+            gpu: gpuName,
             backend: 'webgl2',
             labels: visibleLabels,
             units: visibleUnits,
             drawCalls: rendererAny?.info?.render?.drawCalls ?? 0,
             textures: atlas ? 10 : 9,
             resolution: spec(effectiveQuality()).dpr,
+            labelUpdateMs: Math.round(labelUpdateMs * 100) / 100,
           };
 
           if (liteMode()) {
@@ -1155,9 +1218,9 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           if (p.quality !== lastQuality) {
             lastQuality = p.quality;
             localQuality = null;
-            explicitQuality = true;
             app?.renderer.resize(vp.width, vp.height, spec(effectiveQuality()).dpr);
             forceOverlay = true;
+            notifyTier();
           }
           if (p.showLabels !== lastLabels) {
             lastLabels = p.showLabels;
@@ -1200,6 +1263,7 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
         });
 
         // Initial draws
+        notifyTier();
         rebuildBorders(viewRef().scale);
         forceOverlay = true;
         emitCamera(true);
@@ -1218,11 +1282,11 @@ const PixiMap = forwardRef<MapHandle, PixiMapProps>(function PixiMap(props, ref)
           },
           setQuality: (q: Quality) => {
             localQuality = q;
-            explicitQuality = true;
             touch();
             if (app?.ticker) app.ticker.maxFPS = 0;
             app?.renderer.resize(vp.width, vp.height, spec(effectiveQuality()).dpr);
             forceOverlay = true;
+            notifyTier();
           },
           getDiagnostics: () => diag,
           zoomBy: (f: number) => { target = zoomAround(target, vp, vp.width / 2, vp.height / 2, target.zoom * f); },

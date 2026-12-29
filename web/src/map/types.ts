@@ -2,7 +2,8 @@
 
 export type MapMode = 'political' | 'bloc' | 'debtRatio' | 'stability' | 'terrain';
 export type Atmosphere = 'day' | 'dusk' | 'night';
-export type Quality = 'low' | 'medium' | 'high' | 'ultra';
+export type Quality = 'auto' | 'low' | 'medium' | 'high' | 'ultra';
+export type QualityTier = 'softwareLite' | 'integrated' | 'desktop' | 'ultra';
 export type SemanticLevel = 'global' | 'regional' | 'operational' | 'close';
 export type MapEngine = 'loading' | 'pixi' | 'svg';
 
@@ -104,12 +105,26 @@ export interface MapDiagnostics {
   zoom: number;
   semantic: SemanticLevel;
   quality: Quality;
+  tier: QualityTier;
+  uniform: number;
+  autoDetected: boolean;
+  gpu: string;
   backend: string;
   labels: number;
   units: number;
   drawCalls: number;
   textures: number;
   resolution: number;
+  labelUpdateMs: number;
+}
+
+export interface MapTierInfo {
+  quality: Quality;
+  tier: QualityTier;
+  uniform: number;
+  resolution: number;
+  autoDetected: boolean;
+  gpu: string;
 }
 
 export function fitScaleFor(width: number, height: number): number {
