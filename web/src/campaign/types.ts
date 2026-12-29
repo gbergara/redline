@@ -1,6 +1,6 @@
-// Campaign-layer types: characters, armies, operational orders, plans, construction and events.
-// The simulation remains authoritative for economy, politics, diplomacy and front strengths; this
-// layer binds characters and map orders to those authoritative values and persists alongside saves.
+// Campaign view types: characters, projection mirrors for map forces, plans, construction,
+// dispatches and modifiers. Authoritative campaign state lives only in `redline-campaign` (Rust);
+// this module contains no persistence and no authoritative update logic.
 
 import type { Projection } from '../sim/types';
 import type { WorldCountry } from '../map/types';
@@ -163,11 +163,9 @@ export interface CampaignModifiers {
   influenceBonus: number; // percent
 }
 
-export interface CampaignState {
-  version: number;
-  seed: number;
+/** Read-only mirror of `projection.campaign` plus transient UI notice state. */
+export interface CampaignMirror {
   ready: boolean;
-  lastTick: number;
   activeTag: string; // player's selected country tag
   armies: Record<string, Army>;
   units: Record<string, Unit>;
@@ -176,16 +174,14 @@ export interface CampaignState {
   constructions: Record<string, ConstructionProject>;
   events: CampaignEvent[];
   modifiers: CampaignModifiers;
-  /** persistent counter for generated ids */
-  seq: number;
-  /** UI command feedback for order validation / diplomacy prompts */
+  /** UI command feedback for order validation / diplomacy prompts (view state only) */
   notice: { id: number; key: string; tone: 'info' | 'warn' | 'bad' | 'good'; vars?: Record<string, string | number> } | null;
 }
 
 export type InteractionMode = 'default' | 'select' | 'move' | 'attack' | 'frontline' | 'plan' | 'construct' | 'diplomacy';
 
 export interface CampaignSnapshot {
-  state: CampaignState;
+  state: CampaignMirror;
   projection: Projection | null;
   tick: number;
   selectedUnitIds: string[];

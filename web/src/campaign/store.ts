@@ -1,19 +1,17 @@
-// CampaignStore — thin view adapter over the simulation-owned campaign layer.
+// CampaignStore — thin projection adapter over the simulation-owned campaign layer.
 // `redline-campaign` owns armies/units/orders, operational plans, the construction queue,
-// illustrated dispatches, cabinet appointments and modifiers; this store mirrors them from
-// `projection.campaign` and keeps only view state (selection, hover, mode, plan draft, notice).
-// Legacy `redline.campaign.v3.*` localStorage data is imported into Rust once and removed.
+// illustrated dispatches, cabinet appointments and modifiers; this store mirrors read-only
+// `projection.campaign` slices and keeps only view state (selection, hover, mode, plan draft,
+// notice). It never writes campaign data to localStorage; legacy keys are ignored.
 
 import type { Projection } from '../sim/types';
 import type { NewsEntry, MirrorStore } from '../sim/mirror';
 import type { WorldCountry } from '../map/types';
-import { RUS_POL_FRONT_ANCHOR, makeRoute, routeLength } from './geo';
-import { UNIT_AIR, UNIT_NAVAL } from './model';
 import {
-  activeAppointments, activeCountry, areFriendly, armyCommander, hostileFront, unitSpeed,
+  activeAppointments, activeCountry, areFriendly, hostileFront,
 } from './logic';
 import type {
-  Army, CampaignEvent, CampaignSnapshot, CampaignState, ConstructionKind, ConstructionProject, InteractionMode,
+  Army, CampaignEvent, CampaignMirror, CampaignSnapshot, ConstructionKind, ConstructionProject, InteractionMode,
   OperationKind, OperationPlan, Unit,
 } from './types';
 import { getCharacter } from './roster';
@@ -25,15 +23,9 @@ export interface OrderResult {
   noticeKey?: string;
 }
 
-const LEGACY_KEY_PREFIX = 'redline.campaign.v3.';
-const LEGACY_ANY_PREFIX = 'redline.campaign.';
-
-function emptyState(seed: number): CampaignState {
+function emptyMirror(): CampaignMirror {
   return {
-    version: 3,
-    seed,
     ready: true,
-    lastTick: 0,
     activeTag: 'USA',
     armies: {},
     units: {},
@@ -42,134 +34,14 @@ function emptyState(seed: number): CampaignState {
     constructions: {},
     events: [],
     modifiers: { readinessBonus: 0, constructionSpeedBonus: 0, diplomacyBonus: 0, influenceBonus: 0 },
-    seq: 0,
     notice: null,
-  };
-}
-
-function pxToMpx(v: unknown): number {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.round(n * 1000) : 0;
-}
-
-function progressToBps(v: unknown): number {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return 0;
-  return Math.round(Math.max(0, Math.min(1, n)) * 10000);
-}
-
-/** Convert legacy `redline.campaign.v3.*` localStorage state into the Rust `import_legacy`
- * payload (coordinates in milli-pixels, progress in basis points). */
-function legacyPayload(raw: unknown): Record<string, unknown> | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const s = raw as Record<string, unknown>;
-  if (s.version !== 3) return null;
-  const appointments: Record<string, Record<string, string>> = {};
-  for (const [tag, rec] of Object.entries((s.appointments as Record<string, unknown>) ?? {})) {
-    if (!rec || typeof rec !== 'object') continue;
-    const out: Record<string, string> = {};
-    for (const role of ['finance', 'foreign', 'defence', 'general']) {
-      const id = (rec as Record<string, unknown>)[role];
-      if (typeof id === 'string') out[role] = id;
-    }
-    appointments[tag] = out;
-  }
-  const operations: Record<string, unknown> = {};
-  for (const [id, rawOp] of Object.entries((s.operations as Record<string, unknown>) ?? {})) {
-    const o = rawOp as Record<string, unknown>;
-    if (!o || typeof o !== 'object') continue;
-    operations[id] = {
-      id: typeof o.id === 'string' ? o.id : id,
-      tag: typeof o.tag === 'string' ? o.tag : '',
-      nameKey: typeof o.nameKey === 'string' ? o.nameKey : 'operation.offensive',
-      kind: typeof o.kind === 'string' ? o.kind : 'offensive',
-      armyIds: Array.isArray(o.armyIds) ? o.armyIds.filter((x): x is string => typeof x === 'string') : [],
-      points: Array.isArray(o.points) ? o.points.map(pxToMpx) : [],
-      objectiveX: pxToMpx(o.objectiveX),
-      objectiveY: pxToMpx(o.objectiveY),
-      status: typeof o.status === 'string' ? o.status : 'draft',
-      createdTick: Number.isFinite(Number(o.createdTick)) ? Math.trunc(Number(o.createdTick)) : 0,
-      progressBps: progressToBps(o.progress),
-      frontSlot: typeof o.frontSlot === 'number' ? o.frontSlot : null,
-    };
-  }
-  const constructions: Record<string, unknown> = {};
-  for (const [id, rawC] of Object.entries((s.constructions as Record<string, unknown>) ?? {})) {
-    const c = rawC as Record<string, unknown>;
-    if (!c || typeof c !== 'object') continue;
-    constructions[id] = {
-      id: typeof c.id === 'string' ? c.id : id,
-      tag: typeof c.tag === 'string' ? c.tag : '',
-      kind: typeof c.kind === 'string' ? c.kind : 'infrastructure',
-      nameKey: typeof c.nameKey === 'string' ? c.nameKey : 'construction.infrastructure',
-      x: pxToMpx(c.x),
-      y: pxToMpx(c.y),
-      countryId: typeof c.countryId === 'number' ? c.countryId : null,
-      costCents: Number.isFinite(Number(c.costCents)) ? Math.trunc(Number(c.costCents)) : 0,
-      startedTick: Number.isFinite(Number(c.startedTick)) ? Math.trunc(Number(c.startedTick)) : 0,
-      durationTicks: Number.isFinite(Number(c.durationTicks)) ? Math.trunc(Number(c.durationTicks)) : 1,
-      status: typeof c.status === 'string' ? c.status : 'building',
-      progressBps: progressToBps(c.progress),
-    };
-  }
-  const dispatches: Array<Record<string, unknown>> = [];
-  for (const rawEv of Array.isArray(s.events) ? s.events : []) {
-    const e = rawEv as Record<string, unknown>;
-    if (!e || typeof e.id !== 'string') continue;
-    const ev: Record<string, unknown> = {
-      id: e.id,
-      tick: Number.isFinite(Number(e.tick)) ? Math.trunc(Number(e.tick)) : 0,
-      kind: typeof e.kind === 'string' ? e.kind : 'info',
-      titleKey: typeof e.titleKey === 'string' ? e.titleKey : 'event.review.title',
-      bodyKey: typeof e.bodyKey === 'string' ? e.bodyKey : '',
-      choices: Array.isArray(e.choices)
-        ? e.choices.map((rawCh) => {
-            const ch = rawCh as Record<string, unknown>;
-            return {
-              id: typeof ch.id === 'string' ? ch.id : 'acknowledge',
-              labelKey: typeof ch.labelKey === 'string' ? ch.labelKey : 'event.choice.acknowledge',
-              effectKey: typeof ch.effectKey === 'string' ? ch.effectKey : null,
-            };
-          })
-        : [],
-      read: Boolean(e.read),
-    };
-    if (typeof e.tag === 'string') ev.tag = e.tag;
-    if (typeof e.characterId === 'string') ev.characterId = e.characterId;
-    if (typeof e.countryId === 'number') ev.countryId = e.countryId;
-    if (typeof e.x === 'number' && typeof e.y === 'number') {
-      ev.x = pxToMpx(e.x);
-      ev.y = pxToMpx(e.y);
-    }
-    if (typeof e.resolvedChoice === 'string') ev.resolvedChoice = e.resolvedChoice;
-    if (typeof e.source === 'string') ev.source = e.source;
-    if (typeof e.newsKey === 'string') ev.newsKey = e.newsKey;
-    if (typeof e.labelKey === 'string') ev.labelKey = e.labelKey;
-    if (typeof e.countryTag === 'string') ev.countryTag = e.countryTag;
-    if (e.vars && typeof e.vars === 'object') ev.vars = e.vars;
-    dispatches.push(ev);
-  }
-  const m = (s.modifiers as Record<string, unknown>) ?? {};
-  const modifiers = {
-    readinessBonus: Number.isFinite(Number(m.readinessBonus)) ? Math.trunc(Number(m.readinessBonus)) : 0,
-    constructionSpeedBonus: Number.isFinite(Number(m.constructionSpeedBonus)) ? Math.trunc(Number(m.constructionSpeedBonus)) : 0,
-    diplomacyBonus: Number.isFinite(Number(m.diplomacyBonus)) ? Math.trunc(Number(m.diplomacyBonus)) : 0,
-    influenceBonus: Number.isFinite(Number(m.influenceBonus)) ? Math.trunc(Number(m.influenceBonus)) : 0,
-  };
-  const seq = Number.isFinite(Number(s.seq)) ? Math.max(0, Math.trunc(Number(s.seq))) : 0;
-  return {
-    appointments,
-    operations,
-    constructions,
-    dispatches,
-    modifiers,
-    seq,
   };
 }
 
 export class CampaignStore {
   private sim: MirrorStore;
-  private state: CampaignState;
+  private state: CampaignMirror;
+  private seed = 42;
   private projection: Projection | null = null;
   private tick = 0;
   private snap!: CampaignSnapshot;
@@ -183,12 +55,11 @@ export class CampaignStore {
   private planEditId: string | null = null;
   private hoverUnitId: string | null = null;
   private sentNews = new Set<string>();
-  private legacyChecked = new Set<number>();
   private lastSelectedSlot = -1;
 
   constructor(sim: MirrorStore) {
     this.sim = sim;
-    this.state = emptyState(42);
+    this.state = emptyMirror();
     this.rebuildSnap();
   }
 
@@ -238,18 +109,6 @@ export class CampaignStore {
     this.publish();
   }
 
-  resetForSeed(seed: number): void {
-    this.state = emptyState(seed);
-    this.selectedUnitIds = [];
-    this.selectedArmyId = null;
-    this.mode = 'default';
-    this.planDraft = [];
-    this.planKind = null;
-    this.planEditId = null;
-    this.constructionKind = null;
-    this.sentNews = new Set();
-    this.publish();
-  }
 
   /** Send one authoritative campaign command to the worker. Errors surface as a notice. */
   private sendMap(op: string, args: Record<string, unknown>): void {
@@ -271,8 +130,9 @@ export class CampaignStore {
     }
     const projectionChanged = this.projection !== projection;
     let dirty = false;
-    if (seed !== this.state.seed) {
-      this.state = emptyState(seed);
+    if (seed !== this.seed) {
+      this.seed = seed;
+      this.state = emptyMirror();
       this.sentNews = new Set();
       this.selectedUnitIds = [];
       this.selectedArmyId = null;
@@ -305,12 +165,10 @@ export class CampaignStore {
     if (camp && (projectionChanged || dirty || this.state.units !== camp.map?.units)) {
       this.state = {
         ...this.state,
-        version: 3,
         ready: true,
-        lastTick: tick,
         units: (camp.map?.units ?? {}) as unknown as Record<string, Unit>,
         armies: (camp.map?.armies ?? {}) as unknown as Record<string, Army>,
-        appointments: (camp.appointments ?? {}) as CampaignState['appointments'],
+        appointments: (camp.appointments ?? {}) as CampaignMirror['appointments'],
         operations: (camp.operations ?? {}) as unknown as Record<string, OperationPlan>,
         constructions: (camp.constructions ?? {}) as unknown as Record<string, ConstructionProject>,
         events: (camp.dispatches ?? []) as unknown as CampaignEvent[],
@@ -325,10 +183,6 @@ export class CampaignStore {
       dirty = true;
     }
     this.projection = projection;
-    if (!this.legacyChecked.has(seed)) {
-      this.legacyChecked.add(seed);
-      this.importLegacy(seed);
-    }
     this.forwardNews(news);
     if (dirty) this.publish();
     else {
@@ -339,36 +193,6 @@ export class CampaignStore {
     }
   }
 
-  /** One-time import of legacy `redline.campaign.*` localStorage data into Rust, then purge. */
-  private importLegacy(seed: number): void {
-    let payload: Record<string, unknown> | null = null;
-    try {
-      const raw = window.localStorage.getItem(`${LEGACY_KEY_PREFIX}${seed}`);
-      if (raw) {
-        try {
-          payload = legacyPayload(JSON.parse(raw));
-        } catch {
-          payload = null;
-        }
-      }
-      const keys: string[] = [];
-      for (let i = 0; i < window.localStorage.length; i += 1) {
-        const k = window.localStorage.key(i);
-        if (k && k.startsWith(LEGACY_ANY_PREFIX)) keys.push(k);
-      }
-      for (const k of keys) window.localStorage.removeItem(k);
-    } catch {
-      // storage unavailable: nothing to import
-    }
-    if (!payload) return;
-    void this.sim.campaign('import_legacy', payload).then((ack) => {
-      if (!ack.ok) {
-        console.warn('legacy campaign import rejected', ack.code);
-      } else {
-        try { window.dispatchEvent(new Event('redline:legacy-imported')); } catch { /* ignore */ }
-      }
-    });
-  }
 
   /** Forward qualifying simulated-news entries to the Rust dispatch archive (idempotent). */
   private forwardNews(news: NewsEntry[]): void {
@@ -489,12 +313,6 @@ export class CampaignStore {
     return this.selectedUnitIds.map((id) => this.state.units[id]).filter((u): u is Unit => !!u && u.tag === this.state.activeTag);
   }
 
-  /** Display-only ETA estimate for the immediate notice (the order itself carries Rust ETA). */
-  private estimateOrderEta(unit: Unit, x: number, y: number): number {
-    const speed = Math.max(0.4, unitSpeed(this.state, unit));
-    const path = makeRoute(unit.x, unit.y, x, y, 0.10, 16);
-    return Math.max(1, Math.ceil(routeLength(path) / speed));
-  }
 
   issueOrderAt(kind: 'move' | 'attack', x: number, y: number, targetCountry: WorldCountry | null, opts: { queue?: boolean; count?: number } = {}): OrderResult {
     const projection = this.projection;
@@ -511,7 +329,6 @@ export class CampaignStore {
     const tx = Math.round(x * 1000);
     const ty = Math.round(y * 1000);
     const unitIds = units.map((u) => u.id);
-    const eta = this.estimateOrderEta(units[0], x, y);
     if (kind === 'move') {
       const friendly = targetCountry === null || areFriendly(projection, active.slot, targetSlot);
       if (!friendly) {
@@ -519,12 +336,18 @@ export class CampaignStore {
         this.publish();
         return { ok: false, code: 'notFriendly', targetTag };
       }
-      this.sendMap('issue_order', {
+      void this.sim.campaign('issue_order', {
         tag: active.tag, unitIds, kind: 'move', x: tx, y: ty,
         targetTag, targetCountryId: targetCountry?.i ?? null, queue: !!opts.queue,
+      }).then((ack) => {
+        if (!ack.ok) {
+          this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });
+        } else {
+          const eta = Number((ack.result as { eta?: number } | undefined)?.eta ?? 0);
+          this.setNotice('order.moveIssued', 'good', { count: units.length, eta });
+        }
+        this.publish();
       });
-      this.setNotice('order.moveIssued', 'good', { count: units.length, eta });
-      this.publish();
       return { ok: true };
     }
     // Attack: the simulation validates the order and, on acceptance, pushes the real front
@@ -535,12 +358,18 @@ export class CampaignStore {
       this.publish();
       return { ok: false, code: 'notAtWar', targetTag };
     }
-    this.sendMap('issue_order', {
+    void this.sim.campaign('issue_order', {
       tag: active.tag, unitIds, kind: 'attack', x: tx, y: ty,
       targetTag, targetCountryId: targetCountry?.i ?? null, frontSlot: front.slot, queue: !!opts.queue,
+    }).then((ack) => {
+      if (!ack.ok) {
+        this.setNotice('sys.error', 'bad', { code: ack.code ?? 'reject.unknown' });
+      } else {
+        const eta = Number((ack.result as { eta?: number } | undefined)?.eta ?? 0);
+        this.setNotice('order.attackIssued', 'good', { count: units.length, eta, country: targetTag ?? '' });
+      }
+      this.publish();
     });
-    this.setNotice('order.attackIssued', 'good', { count: units.length, eta, country: targetTag ?? '' });
-    this.publish();
     return { ok: true };
   }
 
@@ -851,18 +680,12 @@ export class CampaignStore {
   markEventRead(id: string): void {
     const ev = this.state.events.find((e) => e.id === id);
     if (!ev || ev.read) return;
-    this.state = { ...this.state, events: this.state.events.map((e) => (e.id === id ? { ...e, read: true } : e)) };
     this.sendMap('mark_dispatch_read', { event: id });
-    this.publish();
   }
 
   resolveEvent(id: string, choiceId: string): void {
     const ev = this.state.events.find((e) => e.id === id);
     if (!ev || ev.resolvedChoice) return;
-    this.state = {
-      ...this.state,
-      events: this.state.events.map((e) => (e.id === id ? { ...e, resolvedChoice: choiceId, read: true } : e)),
-    };
     this.sendMap('resolve_dispatch', { event: id, choice: choiceId });
     this.setNotice('event.resolved', 'info');
     this.publish();
@@ -891,24 +714,5 @@ export class CampaignStore {
     return { ok: ack.ok, code: ack.code };
   }
 
-  // Helpers for panels.
-  activeEvents(): CampaignEvent[] {
-    return [...this.state.events].reverse();
-  }
-
-  unitsOfArmy(armyId: string): Unit[] {
-    const army = this.state.armies[armyId];
-    if (!army) return [];
-    return army.unitIds.map((id) => this.state.units[id]).filter(Boolean);
-  }
-
-  activeArmies(tag = this.state.activeTag): Army[] {
-    return Object.values(this.state.armies).filter((a) => a.tag === tag);
-  }
-
-  armyCommanderName(army: Army): string {
-    return armyCommander(this.state, army)?.name ?? '—';
-  }
 }
 
-export { UNIT_AIR, UNIT_NAVAL, RUS_POL_FRONT_ANCHOR };

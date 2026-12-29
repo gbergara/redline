@@ -2,14 +2,14 @@
 // construction pricing, operational supply radius and trait effects.
 
 import type { Projection } from '../sim/types';
-import type { Army, CampaignState, Character, TraitId, Unit, UnitKind } from './types';
+import type { Army, CampaignMirror, Character, TraitId, Unit, UnitKind } from './types';
 import { getCharacter, roleCharacter } from './roster';
 
-export function activeSlotFor(state: CampaignState, projection: Projection): number {
+export function activeSlotFor(state: CampaignMirror, projection: Projection): number {
   return projection.countries.find((c) => c.tag === state.activeTag)?.slot ?? 0;
 }
 
-export function activeCountry(state: CampaignState, projection: Projection) {
+export function activeCountry(state: CampaignMirror, projection: Projection) {
   return projection.countries.find((c) => c.tag === state.activeTag) ?? projection.countries[0];
 }
 
@@ -50,7 +50,7 @@ export function hostileFront(projection: Projection, activeSlot: number, targetS
   return { slot: f.slot, a: f.a, b: f.b, posture: f.posture, status: f.status };
 }
 
-export function activeAppointments(state: CampaignState, tag: string): Record<'finance' | 'foreign' | 'defence' | 'general', Character | null> {
+export function activeAppointments(state: CampaignMirror, tag: string): Record<'finance' | 'foreign' | 'defence' | 'general', Character | null> {
   const a = state.appointments[tag] ?? {};
   return {
     finance: getCharacter(a.finance) ?? roleCharacter(tag, 'finance'),
@@ -64,7 +64,7 @@ export function hasTrait(c: Character | null | undefined, trait: TraitId): boole
   return !!c && c.traits.includes(trait);
 }
 
-export function armyCommander(state: CampaignState, army: Army): Character | null {
+export function armyCommander(state: CampaignMirror, army: Army): Character | null {
   const appt = state.appointments[army.tag] ?? {};
   return getCharacter(army.commanderId) ?? getCharacter(appt.general) ?? roleCharacter(army.tag, 'general');
 }
@@ -90,14 +90,14 @@ export function commanderSpeedMul(commander: Character | null): number {
   return Math.max(0.7, mul);
 }
 
-export function unitSpeed(state: CampaignState, unit: Unit): number {
+export function unitSpeed(state: CampaignMirror, unit: Unit): number {
   const army = state.armies[unit.armyId];
   const commander = army ? armyCommander(state, army) : null;
   return unitKindSpeed(unit.kind) * commanderSpeedMul(commander);
 }
 
 /** Supply 0..100 for display: unit supply blended with nearby completed supply infrastructure. */
-export function unitSupply(state: CampaignState, unit: Unit): number {
+export function unitSupply(state: CampaignMirror, unit: Unit): number {
   let supply = unit.supply;
   for (const p of Object.values(state.constructions)) {
     if (p.tag !== unit.tag || p.status !== 'complete') continue;
@@ -115,11 +115,11 @@ export function unitStatusKey(unit: Unit, supply: number): string {
 
 /** Army readiness is computed authoritatively in Rust (`mapforces::army_readiness`) and
  * projected on the army mirror alongside its commander, units and appointments/modifiers. */
-export function armyReadiness(_state: CampaignState, army: Army): number {
+export function armyReadiness(_state: CampaignMirror, army: Army): number {
   return typeof army.readiness === 'number' ? army.readiness : 0;
 }
 
-export function armyStrength(state: CampaignState, army: Army): { strength: number; organization: number; supply: number; experience: number; count: number } {
+export function armyStrength(state: CampaignMirror, army: Army): { strength: number; organization: number; supply: number; experience: number; count: number } {
   const units = army.unitIds.map((id) => state.units[id]).filter(Boolean);
   if (units.length === 0) return { strength: 0, organization: 0, supply: 0, experience: 0, count: 0 };
   const avg = (fn: (u: Unit) => number) => Math.round(units.reduce((s, u) => s + fn(u), 0) / units.length);
@@ -132,7 +132,7 @@ export function armyStrength(state: CampaignState, army: Army): { strength: numb
   };
 }
 
-export function traitEffectLines(character: Character, state: CampaignState): Array<{ trait: TraitId; value: string; key: string }> {
+export function traitEffectLines(character: Character, state: CampaignMirror): Array<{ trait: TraitId; value: string; key: string }> {
   void state;
   const lines: Array<{ trait: TraitId; value: string; key: string }> = [];
   for (const tr of character.traits) {

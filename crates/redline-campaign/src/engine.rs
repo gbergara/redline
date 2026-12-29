@@ -429,7 +429,7 @@ pub fn dispatch_value_with_facts(
         "rename_army" => mapforces::rename_army(state, args),
         "create_army" => mapforces::create_army(state, defs, args),
         "assign_units_to_army" => mapforces::assign_units_to_army(state, args),
-        // C3b: appointments, operational plans, constructions, dispatches and legacy import.
+        // C3b: appointments, operational plans, constructions and dispatches.
         "appoint_minister" => crate::appointments::appoint(state, defs, args),
         "create_plan" => crate::plans::create_plan(state, args, tick),
         "activate_plan" => crate::plans::activate_plan(state, defs, args, tick),
@@ -446,7 +446,6 @@ pub fn dispatch_value_with_facts(
         "mark_dispatch_read" => crate::dispatches::mark_read(state, args),
         "resolve_dispatch" => crate::dispatches::resolve(state, args),
         "resupply_formation" => force::resupply_formation(state, args),
-        "import_legacy" => crate::legacy::import_legacy(state, args),
         other => Err(CmdError::new("reject.unknown_action", other)),
     }
 }

@@ -5222,70 +5222,14 @@ fn dispatches_generate_resolve_modifiers_and_ingest_news() {
     assert_eq!(newest["choices"][0]["labelKey"], "event.choice.acknowledge");
 }
 
-/// C3b: one-time legacy localStorage import and v2→v3 snapshot migration.
+/// C3b: v2→v3 snapshot migration and deterministic C3b runs. The legacy TypeScript
+/// localStorage import command was retired in issue #21; old `redline.campaign.*` keys are no
+/// longer read or written by the web app.
 #[test]
-fn legacy_import_and_v2_migration() {
+fn v2_snapshot_migration_and_deterministic_c3b() {
     let mut c = new_campaign(42);
-    // Simulate the UI adapter's converted legacy payload (coordinates in milli-pixels).
-    let payload = json!({
-        "appointments": {
-            "USA": { "finance": "USA-leader", "foreign": "USA-foreign", "defence": "USA-defence", "general": "USA-general" }
-        },
-        "operations": {
-            "op-USA-3": {
-                "id": "op-USA-3", "tag": "USA", "nameKey": "operation.offensive", "kind": "offensive",
-                "armyIds": ["army-USA-1"], "points": [630600, 272300, 700000, 280000],
-                "objectiveX": 700000, "objectiveY": 280000, "status": "draft", "createdTick": 4,
-                "progressBps": 0, "frontSlot": null
-            }
-        },
-        "constructions": {
-            "con-USA-2": {
-                "id": "con-USA-2", "tag": "USA", "kind": "infrastructure", "nameKey": "construction.infrastructure",
-                "x": 631000, "y": 272000, "countryId": 0, "costCents": 40000000, "startedTick": 2,
-                "durationTicks": 14, "status": "building", "progressBps": 2500
-            }
-        },
-        "dispatches": [
-            {
-                "id": "evt-campaign-USA-1", "tick": 6, "kind": "decision", "titleKey": "event.review.title",
-                "bodyKey": "event.review.body", "tag": "USA", "characterId": "USA-defence", "countryId": 0,
-                "x": 632600, "y": 271300,
-                "choices": [
-                    { "id": "expand", "labelKey": "event.choice.expandReadiness", "effectKey": "event.effect.expandReadiness" },
-                    { "id": "hold", "labelKey": "event.choice.holdBudget", "effectKey": "event.effect.holdBudget" }
-                ],
-                "resolvedChoice": "expand", "read": true, "source": "campaign"
-            }
-        ],
-        "modifiers": { "readinessBonus": 6, "constructionSpeedBonus": -4, "diplomacyBonus": 2, "influenceBonus": 1 },
-        "seq": 9
-    });
-    dispatch_value(&mut c.state, &c.defs, "import_legacy", &payload, 0).unwrap();
-    assert_eq!(
-        c.state.appointments["USA"].finance.as_deref(),
-        Some("USA-leader")
-    );
-    assert!(c.state.operations.contains_key("op-USA-3"));
-    assert!(!c.state.operations.contains_key("op-rus-west-1"));
-    assert_eq!(c.state.constructions["con-USA-2"].progress_bps, 2_500);
-    assert_eq!(c.state.dispatches.events.len(), 1);
-    assert_eq!(
-        c.state.dispatches.events[0].resolved_choice.as_deref(),
-        Some("expand")
-    );
-    assert_eq!(
-        (
-            c.state.modifiers.readiness_bonus,
-            c.state.modifiers.construction_speed_bonus,
-            c.state.modifiers.diplomacy_bonus,
-            c.state.modifiers.influence_bonus
-        ),
-        (6, -4, 2, 1)
-    );
-    assert_eq!(c.state.seq, 9);
-    // A v2 snapshot (map forces, no C3b fields) migrates to v3 with defaults attached while
-    // keeping its map forces.
+    // A v2 snapshot (map forces, no C3b fields) migrates to the current state version with
+    // defaults attached while keeping its map forces.
     let mut v2: Value = serde_json::from_str(&c.state_json()).unwrap();
     v2["version"] = json!(2);
     for key in [
@@ -5306,6 +5250,12 @@ fn legacy_import_and_v2_migration() {
     assert!(migrated.state.operations.contains_key("op-rus-west-1"));
     assert!(migrated.state.constructions.is_empty());
     assert_eq!(migrated.state.map.armies.len(), 12);
+
+    // The retired import_legacy command is rejected cleanly.
+    let retired =
+        dispatch_value(&mut c.state, &c.defs, "import_legacy", &json!({}), 0).unwrap_err();
+    assert_eq!(retired.code, "reject.unknown_action");
+
     // Determinism across identical C3b runs (appointments, plans, construction, dispatches).
     let run = || {
         let mut x = new_campaign(7);
@@ -5339,12 +5289,6 @@ fn legacy_import_and_v2_migration() {
         x.state_json()
     };
     assert_eq!(run(), run());
-    // The legacy import command is present in the projection shape used by the UI adapter.
-    let p = c.projection_value(None);
-    assert_eq!(p["appointments"]["USA"]["finance"], "USA-leader");
-    assert_eq!(p["constructions"]["con-USA-2"]["progress"], 0.25);
-    assert_eq!(p["modifiers"]["readinessBonus"], 6);
-    assert_eq!(p["operations"]["op-USA-3"]["points"][0], 630.6);
 }
 
 /// WAR.READINESS campaign side: per-country factor is the average formation readiness in bps;

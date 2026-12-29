@@ -22,7 +22,6 @@ pub mod engine;
 pub mod events;
 pub mod force;
 pub mod intel;
-pub mod legacy;
 pub mod mapforces;
 pub mod market;
 pub mod paths;

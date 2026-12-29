@@ -350,11 +350,11 @@ try {
   check(pageErrors.length === 0, `no page errors (${pageErrors.length})`);
   if (pageErrors.length) console.log(pageErrors.slice(0, 5).join('\n'));
 
-  // 16 · No campaign data in localStorage; legacy localStorage is imported into Rust once -----
+  // 16 · No campaign data in localStorage; retired legacy keys are ignored ----------------
   const leftover = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
   check(leftover.length === 0, `16 · campaign state is not written to localStorage (found ${leftover.length} keys)`);
-  // Static grep: no source file may write campaign keys to localStorage.
-  const campaignWrites = [];
+  // Static grep: no source file may read or write campaign keys in localStorage.
+  const campaignRefs = [];
   const walk = async (dir) => {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
@@ -362,13 +362,13 @@ try {
       else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) {
         const text = await readFile(full, 'utf8');
         for (const line of text.split('\n')) {
-          if (line.includes('redline.campaign') && line.includes('setItem')) campaignWrites.push(`${full}: ${line.trim()}`);
+          if (line.includes('redline.campaign') || line.includes('import_legacy')) campaignRefs.push(`${full}: ${line.trim()}`);
         }
       }
     }
   };
   await walk(join(webRoot, 'src'));
-  check(campaignWrites.length === 0, `16 · no redline.campaign localStorage writes remain in web/src (${campaignWrites.length})`);
+  check(campaignRefs.length === 0, `16 · no legacy localStorage campaign code/reads/writes remain in web/src (${campaignRefs.length})`);
 
   const legacyCtx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   const legacyPage = await legacyCtx.newPage();
@@ -406,22 +406,14 @@ try {
   await legacyPage.waitForFunction(() => !document.querySelector('[data-testid="landing-continue"]')?.disabled, null, { timeout: 15000 });
   await legacyPage.click('[data-testid="landing-continue"]');
   await legacyPage.waitForSelector('[data-testid="landing"]', { state: 'detached', timeout: 5000 });
-  await legacyPage.waitForFunction(() => !!window.__redlineCampaign?.snapshot?.()?.operations?.['op-legacy-1'], null, { timeout: 10000 });
-  const legacySnap = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
-  check(legacySnap.appointments.USA.finance === 'USA-leader' && legacySnap.modifiers.readinessBonus === 2, '16 · legacy appointments and modifiers imported into Rust');
-  check(legacySnap.constructions['con-legacy-1']?.progress === 0.25, '16 · legacy construction queue imported into Rust');
-  const legacyKeys = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
-  check(legacyKeys.length === 0, '16 · legacy localStorage campaign keys are removed after one-time import');
-  await legacyPage.waitForTimeout(400);
-  await legacyPage.reload({ waitUntil: 'networkidle' });
-  await legacyPage.waitForFunction(() => window.__redlineMap?.ready === true, null, { timeout: 30000 });
   await legacyPage.waitForFunction(() => document.querySelector('[data-testid="hud"]')?.getAttribute('data-status') === 'ready', null, { timeout: 30000 });
-  await legacyPage.waitForTimeout(500);
-  const afterReload = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
-  const legacyKeysAfter = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
-  check(!!afterReload?.operations?.['op-legacy-1'] && !!afterReload?.constructions?.['con-legacy-1'], '16 · reload auto-restores the imported campaign state');
-  check(legacyKeysAfter.length === 0, '16 · legacy localStorage campaign keys stayed removed after reload (imported once)');
-  check(legacyErrors.length === 0, `16 · legacy import produced no page errors (${legacyErrors.length})`);
+  await legacyPage.waitForTimeout(300);
+  const legacySnap = await legacyPage.evaluate(() => window.__redlineCampaign.snapshot());
+  check(!legacySnap?.operations?.['op-legacy-1'] && !legacySnap?.constructions?.['con-legacy-1'] && legacySnap?.modifiers?.readinessBonus !== 2,
+    '16 · retired redline.campaign.v3 localStorage keys are ignored (not imported into Rust state)');
+  const legacyKeys = await legacyPage.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('redline.campaign')));
+  check(legacyKeys.length === 1, '16 · the app does not write or delete retired legacy localStorage keys');
+  check(legacyErrors.length === 0, `16 · retired legacy key produces no page errors (${legacyErrors.length})`);
   await legacyCtx.close();
 } catch (err) {
   console.error('✗ campaign e2e aborted:', err instanceof Error ? err.message : String(err));

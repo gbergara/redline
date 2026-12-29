@@ -454,16 +454,6 @@ function AppInner() {
     return () => window.clearTimeout(timer);
   }, [bootPhase, state.tickSource, quickSaveNow]);
 
-  // A one-time legacy import mutates campaign state without a tick: persist it promptly.
-  useEffect(() => {
-    const onImported = () => {
-      lastQuickSaveAt.current = 0;
-      window.setTimeout(() => quickSaveNow(), 120);
-    };
-    window.addEventListener('redline:legacy-imported', onImported);
-    return () => window.removeEventListener('redline:legacy-imported', onImported);
-  }, [quickSaveNow]);
-
   // Persist immediately when the tab is hidden/closed; fixups always land within the throttle.
   useEffect(() => {
     const saveOnHide = () => { if (bootPhaseRef.current === 'active') quickSaveNow(); };

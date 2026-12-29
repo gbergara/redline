@@ -1,6 +1,6 @@
 //! Cabinet appointments (role → character id) and their trait effects.
 //!
-//! C3b: the home of the legacy TypeScript appointment map. Defaults come from the roster
+//! C3b: cabinet appointments (formerly the TypeScript campaign appointment map). Defaults come from the roster
 //! carried with the campaign pack (`Definitions.characters`); trait effects drive construction
 //! pricing/duration and army readiness in Rust (`constructions`, `mapforces`).
 

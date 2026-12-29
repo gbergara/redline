@@ -58,3 +58,7 @@ See `docs/architecture-campaign.md` §limits and `docs/research/millennium-dawn.
 Highest priority: readiness→front coupling (C3 migration and parity e2e are complete: the campaign layer is in Rust with one
 persistence surface and browser e2e coverage through projection.campaign), campaign data packs for the remaining 10 playable powers, per-revision
 equipment ids and designer exports.
+
+## Update — issue #21 legacy cleanup
+
+The legacy TypeScript campaign localStorage adapter and the Rust `import_legacy` command were retired. Campaign state has one persistence surface (`RLC1` snapshot in IndexedDB/.redsave); `CampaignStore` is a read-only projection mirror plus view state, and old `redline.campaign.v3.*` keys are ignored. See `docs/architecture-campaign.md` (C3i) and worklog Round 35.
