@@ -2,6 +2,12 @@
 
 What changed in each release of Redline, newest first. Written automatically from the commit messages on each push to `main`. Commit types that cut a release: `feat` → minor, `fix` / `perf` / `revert` → patch, `type!` or `BREAKING CHANGE` → major. `docs`, `ci`, `chore`, `refactor`, `test`, `style` and `build` are hidden here and do not cut a release.
 
+## [1.34.0](https://github.com/gbergara/redline/compare/v1.33.0...v1.34.0) (2026-12-30)
+
+### Features
+
+* **campaign:** add strategic missiles, air defence and recon satellites ([#19](https://github.com/gbergara/redline/issues/19)) ([9a95087](https://github.com/gbergara/redline/commit/9a950876b6acb8feeae306b1d78970975ace0cd3))
+
 ## [1.33.0](https://github.com/gbergara/redline/compare/v1.32.0...v1.33.0) (2026-12-30)
 
 ### Features
