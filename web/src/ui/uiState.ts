@@ -38,7 +38,7 @@ export interface UiState {
   militaryOpen: boolean;
   militarySection: MilSection;
   nationalOpen: boolean;
-  nationalSection: 'economy' | 'politics' | 'regions';
+  nationalSection: 'economy' | 'politics' | 'regions' | 'strategic';
   uiScale: number;
 }
 
@@ -171,9 +171,9 @@ class UiStore {
   openMilitary(section?: MilSection): void { this.set({ militaryOpen: true, militarySection: section ?? this.state.militarySection }); }
   closeMilitary(): void { this.set({ militaryOpen: false }); }
   setMilitarySection(section: MilSection): void { this.set({ militarySection: section }); }
-  openNational(section?: 'economy' | 'politics' | 'regions'): void { this.set({ nationalOpen: true, nationalSection: section ?? this.state.nationalSection }); }
+  openNational(section?: 'economy' | 'politics' | 'regions' | 'strategic'): void { this.set({ nationalOpen: true, nationalSection: section ?? this.state.nationalSection }); }
   closeNational(): void { this.set({ nationalOpen: false }); }
-  setNationalSection(section: 'economy' | 'politics' | 'regions'): void { this.set({ nationalSection: section }); }
+  setNationalSection(section: 'economy' | 'politics' | 'regions' | 'strategic'): void { this.set({ nationalSection: section }); }
   setUiScale(scale: number): void { this.set({ uiScale: Math.max(80, Math.min(150, Math.round(scale))) }, true); }
   focusMap(x: number, y: number, zoom?: number, immediate = false): void {
     this.focusToken += 1;

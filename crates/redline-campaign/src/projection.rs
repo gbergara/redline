@@ -141,6 +141,7 @@ pub fn catalog_json(defs: &Definitions) -> Value {
         "designerCategories": designer_categories, "designers": designers, "unitTypes": unit_types,
         "offers": offers, "missions": missions, "funding": funding, "agencies": agencies,
         "decisions": decisions, "events": events, "paths": crate::paths::catalog_json(defs),
+        "strategic": crate::strategic::catalog_json(defs),
         "countries": countries,
     })
 }
@@ -291,6 +292,7 @@ pub fn campaign_projection(c: &Campaign, _player: Option<&str>) -> Value {
             },
             "decisions": decision_states, "missionPower": mission_power_by_cat,
             "paths": crate::paths::projection(st, defs, tag, st.last_tick),
+            "strategic": crate::strategic::country_json(st, defs, tag),
             "offers": market::offer_view(st, defs, tag),
             "designExports": market::design_offer_listings(st, defs, tag),
         }));

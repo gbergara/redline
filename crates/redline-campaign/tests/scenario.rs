@@ -5895,3 +5895,283 @@ fn historical_start_overlays_gate_later_starts_and_validate() {
         "{errs:?}"
     );
 }
+
+/// Issue #19: conventional missile/air-defence production, launch windows, deterministic
+/// interception, satellite launch projects and the satellite intel confidence/network bonus.
+#[test]
+fn strategic_production_launch_interception_and_satellite_bonus() {
+    use redline_campaign::strategic;
+
+    let mut c = new_campaign(7);
+    let ai = no_ai();
+    // Starting inventories from the strategic pack, satellites start at zero.
+    assert_eq!(c.state.strategic.air_defence["USA"]["ad.patriot"], 4);
+    assert_eq!(c.state.strategic.missiles["USA"]["missile.short_range"], 12);
+    assert_eq!(strategic::satellite_count(&c.state, "USA"), 0);
+    assert_eq!(
+        strategic::interception_chance_bps(&c.state, &c.defs, "USA", "missile.short_range"),
+        8_000,
+        "layered long-range batteries saturate the 80% interception cap"
+    );
+    assert_eq!(
+        strategic::interception_chance_bps(&c.state, &c.defs, "BRA", "missile.short_range"),
+        2_600
+    );
+    assert_eq!(
+        strategic::interception_chance_bps(&c.state, &c.defs, "BRA", "missile.medium_range"),
+        1_100,
+        "medium-range missiles evade 1 500 bps of interception"
+    );
+
+    // Missile production: pay upfront, deliver after build_days × qty, budget never negative.
+    let before = budget(&c, "USA");
+    let order = dispatch_live(
+        &mut c,
+        "order_missile",
+        json!({ "tag": "USA", "missile": "missile.short_range", "qty": 2 }),
+    )
+    .expect("missile order accepted");
+    assert_eq!(order["dueTick"], 4);
+    assert_eq!(budget(&c, "USA"), before - 2 * 250_000_000);
+    tick_day(&mut c, 3, &ai);
+    assert_eq!(c.state.strategic.missiles["USA"]["missile.short_range"], 12);
+    assert_eq!(c.state.strategic.orders.len(), 1);
+    tick_day(&mut c, 1, &ai);
+    assert_eq!(c.state.strategic.missiles["USA"]["missile.short_range"], 14);
+    assert!(c.state.strategic.orders.is_empty());
+
+    // Air-defence production: BRA builds a short battery, completing after its build time.
+    let ad_order = dispatch_live(
+        &mut c,
+        "order_air_defence",
+        json!({ "tag": "BRA", "battery": "ad.cactus", "qty": 1 }),
+    )
+    .expect("air-defence order accepted");
+    assert_eq!(ad_order["dueTick"], 34);
+    tick_day(&mut c, 30, &ai);
+    assert_eq!(c.state.strategic.air_defence["BRA"]["ad.cactus"], 3);
+    assert_eq!(
+        strategic::interception_chance_bps(&c.state, &c.defs, "BRA", "missile.short_range"),
+        3_900
+    );
+
+    // Launch window, deterministic interception, stability shock and inventory spend.
+    let launched = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "USA", "target": "BRA", "missile": "missile.short_range", "qty": 10 }),
+    )
+    .expect("strike accepted");
+    assert_eq!(launched["interceptionBps"], 3_900);
+    assert_eq!(launched["qty"], 10);
+    let intercepted = launched["intercepted"].as_i64().unwrap();
+    let hits = launched["hits"].as_i64().unwrap();
+    assert_eq!(intercepted + hits, 10);
+    assert_eq!(
+        launched["stabilityDeltaBps"].as_i64().unwrap(),
+        -(hits * 300)
+    );
+    assert_eq!(c.state.strategic.missiles["USA"]["missile.short_range"], 4);
+    if hits > 0 {
+        assert!(
+            c.state
+                .pending_world_effects
+                .iter()
+                .any(|e| { e.tag == "BRA" && e.stability_delta_bps == -(hits * 300) })
+        );
+    }
+    let blocked = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "USA", "target": "BRA", "missile": "missile.short_range", "qty": 1 }),
+    )
+    .unwrap_err();
+    assert_eq!(blocked.code, "strategic.launch_window");
+    // Self-target, unknown weapon and insufficient inventory are rejected.
+    let self_err = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "USA", "target": "USA", "missile": "missile.short_range", "qty": 1 }),
+    )
+    .unwrap_err();
+    assert_eq!(self_err.code, "strategic.self_target");
+    let unknown = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "USA", "target": "BRA", "missile": "missile.unknown", "qty": 1 }),
+    )
+    .unwrap_err();
+    assert_eq!(unknown.code, "strategic.unknown_missile");
+    let empty = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "BRA", "target": "USA", "missile": "missile.medium_range", "qty": 1 }),
+    )
+    .unwrap_err();
+    assert_eq!(empty.code, "strategic.insufficient_missiles");
+    // Launch window reopens after its configured days and the strike log projects.
+    tick_day(&mut c, 2, &ai);
+    let again = dispatch_live(
+        &mut c,
+        "launch_missile",
+        json!({ "tag": "USA", "target": "BRA", "missile": "missile.short_range", "qty": 1 }),
+    )
+    .expect("launch window reopened");
+    assert!(again["id"].as_str().unwrap().starts_with("strike."));
+    let p = c.projection_value(None);
+    let usa_strat = &p["countries"]["USA"]["strategic"];
+    assert_eq!(usa_strat["strikes"].as_array().map(Vec::len), Some(2));
+    assert_eq!(
+        p["catalog"]["strategic"]["missiles"]
+            .as_array()
+            .map(Vec::len),
+        Some(2)
+    );
+
+    // Satellite launch project: in-flight rejection, cost, completion and bonuses.
+    let sat_cost = 18_000_000_000;
+    let b = budget(&c, "BRA");
+    dispatch_live(
+        &mut c,
+        "launch_satellite",
+        json!({ "tag": "BRA", "program": "satellite.recon" }),
+    )
+    .expect("satellite launch accepted");
+    assert_eq!(budget(&c, "BRA"), b - sat_cost);
+    let in_flight = dispatch_live(
+        &mut c,
+        "launch_satellite",
+        json!({ "tag": "BRA", "program": "satellite.recon" }),
+    )
+    .unwrap_err();
+    assert_eq!(in_flight.code, "strategic.launch_in_progress");
+    tick_day(&mut c, 44, &ai);
+    assert_eq!(strategic::satellite_count(&c.state, "BRA"), 0);
+    tick_day(&mut c, 1, &ai);
+    assert_eq!(strategic::satellite_count(&c.state, "BRA"), 1);
+    assert_eq!(strategic::recon_bonus_bps(&c.state, &c.defs, "BRA"), 600);
+    assert_eq!(strategic::network_bonus_bps(&c.state, &c.defs, "BRA"), 200);
+    assert_eq!(
+        strategic::visibility_bonus_bps(&c.state, &c.defs, "BRA"),
+        500
+    );
+    let p = c.projection_value(None);
+    let bra_strat = &p["countries"]["BRA"]["strategic"];
+    assert_eq!(bra_strat["satelliteCount"], 1);
+    assert_eq!(bra_strat["reconBonusBps"], 600);
+    assert_eq!(bra_strat["networkBonusBps"], 200);
+    assert_eq!(bra_strat["visibilityBonusBps"], 500);
+    assert!(
+        bra_strat["launches"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["status"] == "done")
+    );
+
+    // Satellite intel bonus: identical passive missions yield +6 confidence with one satellite.
+    fn passive_confidence(with_satellite: bool) -> i64 {
+        let mut c = new_campaign(11);
+        let aid = "agency.usa.cia";
+        c.state.intel.get_mut(aid).unwrap().security = 100;
+        let agent = dispatch_live(&mut c, "recruit_agent", json!({ "tag": "USA" })).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        if with_satellite {
+            dispatch_live(
+                &mut c,
+                "launch_satellite",
+                json!({ "tag": "USA", "program": "satellite.recon" }),
+            )
+            .expect("USA launch accepted");
+        }
+        tick_day(&mut c, 45, &no_ai());
+        assert_eq!(
+            strategic::satellite_count(&c.state, "USA"),
+            i64::from(with_satellite)
+        );
+        let reports_before = c.state.intel[aid].reports.len();
+        for _ in 0..10 {
+            let tick = c.state.last_tick;
+            let start = dispatch_value(
+                &mut c.state,
+                &c.defs,
+                "start_mission",
+                &json!({
+                    "tag": "USA",
+                    "mission": "mission.collection.passive",
+                    "agent": agent,
+                    "target": "RUS"
+                }),
+                tick,
+            )
+            .expect("passive mission starts");
+            let task_id = start["id"].as_str().unwrap().to_string();
+            let end = c.state.intel[aid]
+                .missions
+                .iter()
+                .find(|m| m.id == task_id)
+                .unwrap()
+                .end_tick;
+            let f = facts(&c);
+            let from = c.state.last_tick;
+            advance_days(&mut c.state, &c.defs, from, end, &f, &no_ai());
+            if c.state.intel[aid].reports.len() > reports_before {
+                return c.state.intel[aid].reports.last().unwrap().confidence;
+            }
+        }
+        panic!("passive mission did not produce a report");
+    }
+    let base_conf = passive_confidence(false);
+    let sat_conf = passive_confidence(true);
+    assert_eq!(
+        sat_conf - base_conf,
+        6,
+        "one recon satellite adds 600 bps = +6 confidence to passive reports ({base_conf} -> {sat_conf})"
+    );
+
+    // AI builds layered AD / missile reserves and fires rare packages at active war opponents.
+    let mut ai_campaign = new_campaign(7);
+    let tags = all_tags(&ai_campaign);
+    let mut war_facts = facts(&ai_campaign);
+    war_facts.at_war.push(("RUS".into(), "POL".into()));
+    war_facts.at_war.push(("POL".into(), "RUS".into()));
+    advance_days(
+        &mut ai_campaign.state,
+        &ai_campaign.defs,
+        0,
+        100,
+        &war_facts,
+        &tags,
+    );
+    assert!(
+        ai_campaign.state.strategic.air_defence["USA"]
+            .iter()
+            .filter_map(|(id, q)| ai_campaign
+                .defs
+                .air_defence
+                .get(id)
+                .filter(|a| a.range_km <= 50)
+                .map(|_| *q))
+            .sum::<i64>()
+            >= 1,
+        "AI built a short-range air defence layer for the USA"
+    );
+    assert!(
+        ai_campaign.state.strategic.missiles["BRA"]["missile.short_range"] >= 6,
+        "AI replenished its missile reserve"
+    );
+    assert!(
+        ai_campaign
+            .state
+            .strategic
+            .strikes
+            .iter()
+            .any(|s| s.attacker == "RUS" || s.attacker == "POL"),
+        "AI fires rare strike packages only when at war"
+    );
+    // Strategic state round-trips through the snapshot wrapper.
+    let restored = Campaign::from_snapshot(PACK, &ai_campaign.state_json()).unwrap();
+    assert_eq!(restored.state.strategic, ai_campaign.state.strategic);
+}

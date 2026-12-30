@@ -380,6 +380,71 @@ pub struct CampaignModifiers {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
+pub struct StrategicOrder {
+    pub id: String,
+    pub tag: String,
+    /// `"missile"` or `"air_defence"`.
+    pub kind: String,
+    pub item_id: String,
+    pub qty: i64,
+    pub started_tick: i64,
+    pub due_tick: i64,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SatelliteLaunch {
+    pub id: String,
+    pub tag: String,
+    pub program_id: String,
+    pub started_tick: i64,
+    pub due_tick: i64,
+    /// `"active"` while in orbit transit, `"done"` once the satellite is online.
+    pub status: String,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct StrikeRec {
+    pub id: String,
+    pub tick: i64,
+    pub attacker: String,
+    pub target: String,
+    pub weapon_id: String,
+    pub qty: i64,
+    pub intercepted: i64,
+    pub hits: i64,
+    pub interception_bps: i64,
+    pub damage_bps: i64,
+    pub stability_delta_bps: i64,
+}
+
+/// Simulation-owned strategic layer (issue #19): air-defence batteries, conventional missile
+/// inventory/production orders, recon satellites and recent strikes. All maps are keyed by
+/// country tag and item id; serde defaults keep older `RLC1` saves loadable.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct StrategicState {
+    #[serde(default)]
+    pub air_defence: BTreeMap<String, BTreeMap<String, i64>>,
+    #[serde(default)]
+    pub missiles: BTreeMap<String, BTreeMap<String, i64>>,
+    #[serde(default)]
+    pub satellites: BTreeMap<String, BTreeMap<String, i64>>,
+    #[serde(default)]
+    pub orders: BTreeMap<String, StrategicOrder>,
+    #[serde(default)]
+    pub launches: BTreeMap<String, SatelliteLaunch>,
+    #[serde(default)]
+    pub strikes: Vec<StrikeRec>,
+    #[serde(default)]
+    pub seq: i64,
+    #[serde(default)]
+    pub last_launch_tick: BTreeMap<String, i64>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct CampaignState {
     pub version: u32,
     pub seed: u64,
@@ -429,6 +494,9 @@ pub struct CampaignState {
     /// National path progress keyed by path id (issue #15); additive (old saves load empty).
     #[serde(default)]
     pub paths: BTreeMap<String, PathProgress>,
+    /// Conventional missiles, layered air defence, satellite launches and strikes (issue #19).
+    #[serde(default)]
+    pub strategic: StrategicState,
 }
 
 impl CampaignState {
@@ -440,6 +508,7 @@ impl CampaignState {
             map: crate::mapforces::default_map_forces(defs),
             appointments: crate::appointments::default_appointments(defs),
             operations: crate::plans::default_operations(),
+            strategic: crate::state::StrategicState::from_defs(defs),
             ..Default::default()
         };
         for t in defs.templates.values() {

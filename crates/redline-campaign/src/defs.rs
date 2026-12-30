@@ -30,6 +30,93 @@ pub struct Manifest {
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
+pub struct AirDefenceDef {
+    pub id: String,
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub model: String,
+    #[serde(default)]
+    pub range_km: i64,
+    #[serde(default)]
+    pub interception_bps: i64,
+    #[serde(default)]
+    pub cost_cents: i64,
+    #[serde(default)]
+    pub build_days: i64,
+    #[serde(default)]
+    pub source: SourceRef,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct MissileDef {
+    pub id: String,
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub summary_key: String,
+    #[serde(default)]
+    pub range_km: i64,
+    #[serde(default)]
+    pub damage_bps: i64,
+    #[serde(default)]
+    pub evasion_bps: i64,
+    #[serde(default)]
+    pub cost_cents: i64,
+    #[serde(default)]
+    pub build_days: i64,
+    #[serde(default)]
+    pub launch_window_days: i64,
+    #[serde(default)]
+    pub source: SourceRef,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct SatelliteDef {
+    pub id: String,
+    #[serde(default)]
+    pub name_key: String,
+    #[serde(default)]
+    pub summary_key: String,
+    #[serde(default)]
+    pub launch_cost_cents: i64,
+    #[serde(default)]
+    pub launch_days: i64,
+    #[serde(default)]
+    pub recon_bonus_bps: i64,
+    #[serde(default)]
+    pub network_bonus_bps: i64,
+    #[serde(default)]
+    pub visibility_bonus_bps: i64,
+    #[serde(default)]
+    pub max_active: i64,
+    #[serde(default)]
+    pub source: SourceRef,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct StrategicCountryDef {
+    #[serde(default)]
+    pub air_defence: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub missiles: BTreeMap<String, i64>,
+    #[serde(default)]
+    pub satellites: BTreeMap<String, i64>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct StrategicFile {
+    #[serde(default)]
+    pub air_defence: Vec<AirDefenceDef>,
+    #[serde(default)]
+    pub missiles: Vec<MissileDef>,
+    #[serde(default)]
+    pub satellites: Vec<SatelliteDef>,
+    #[serde(default)]
+    pub countries: BTreeMap<String, StrategicCountryDef>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
 pub struct CategoryDef {
     pub id: String,
     #[serde(default)]
@@ -699,6 +786,10 @@ pub struct Definitions {
     pub events: BTreeMap<String, EventDef>,
     pub decisions: BTreeMap<String, DecisionDef>,
     pub paths: BTreeMap<String, PathDef>,
+    pub air_defence: BTreeMap<String, AirDefenceDef>,
+    pub missiles: BTreeMap<String, MissileDef>,
+    pub satellites: BTreeMap<String, SatelliteDef>,
+    pub strategic_countries: BTreeMap<String, StrategicCountryDef>,
     pub countries: BTreeMap<String, CountryDef>,
     /// Roster characters (not part of the YAML pack files; carried in the pack JSON envelope).
     pub characters: BTreeMap<String, CharacterDef>,
@@ -971,6 +1062,35 @@ fn parse_definitions(
                     }
                 }
                 Err(e) => errors.push(format!("{entry}: bad country: {e}")),
+            },
+            "strategic" => match serde_json::from_value::<StrategicFile>(data) {
+                Ok(sf) => {
+                    for ad in sf.air_defence {
+                        if defs.air_defence.insert(ad.id.clone(), ad).is_some() {
+                            errors.push(format!("{entry}: duplicate air defence id"));
+                        }
+                    }
+                    for m in sf.missiles {
+                        if defs.missiles.insert(m.id.clone(), m).is_some() {
+                            errors.push(format!("{entry}: duplicate missile id"));
+                        }
+                    }
+                    for sat in sf.satellites {
+                        if defs.satellites.insert(sat.id.clone(), sat).is_some() {
+                            errors.push(format!("{entry}: duplicate satellite id"));
+                        }
+                    }
+                    for (tag, force) in sf.countries {
+                        if defs
+                            .strategic_countries
+                            .insert(tag.clone(), force)
+                            .is_some()
+                        {
+                            errors.push(format!("{entry}: duplicate strategic country {tag}"));
+                        }
+                    }
+                }
+                Err(e) => errors.push(format!("{entry}: bad strategic file: {e}")),
             },
             other => errors.push(format!("{entry}: unknown kind \"{other}\"")),
         }
@@ -1662,6 +1782,116 @@ impl Definitions {
                 .any(|st| path_step_cycle(p, &st.id, &mut visiting, &mut done))
             {
                 errors.push(format!("{}: path steps contain a cycle", p.id));
+            }
+        }
+        for ad in self.air_defence.values() {
+            if ad.name_key.is_empty() {
+                errors.push(format!("{}: missing name_key", ad.id));
+            }
+            match self.models.get(&ad.model) {
+                None => errors.push(format!(
+                    "{}: model references unknown equipment {}",
+                    ad.id, ad.model
+                )),
+                Some(m) if m.category != "equipment.sam" => errors.push(format!(
+                    "{}: model {} must be an equipment.sam battery",
+                    ad.id, ad.model
+                )),
+                _ => {}
+            }
+            if ad.range_km <= 0
+                || !(0..=10_000).contains(&ad.interception_bps)
+                || ad.cost_cents < 0
+                || !(1..=365).contains(&ad.build_days)
+            {
+                errors.push(format!("{}: invalid air defence values", ad.id));
+            }
+            if !matches!(
+                ad.source.status.as_str(),
+                "verified" | "estimated" | "disputed" | "projected" | "example"
+            ) {
+                errors.push(format!("{}: invalid source status", ad.id));
+            }
+        }
+        for m in self.missiles.values() {
+            if m.name_key.is_empty() {
+                errors.push(format!("{}: missing name_key", m.id));
+            }
+            if m.range_km <= 0
+                || !(0..=10_000).contains(&m.damage_bps)
+                || !(0..=10_000).contains(&m.evasion_bps)
+                || m.cost_cents < 0
+                || !(1..=365).contains(&m.build_days)
+                || !(1..=365).contains(&m.launch_window_days)
+            {
+                errors.push(format!("{}: invalid missile values", m.id));
+            }
+            if !matches!(
+                m.source.status.as_str(),
+                "verified" | "estimated" | "disputed" | "projected" | "example"
+            ) {
+                errors.push(format!("{}: invalid source status", m.id));
+            }
+        }
+        for sat in self.satellites.values() {
+            if sat.name_key.is_empty() {
+                errors.push(format!("{}: missing name_key", sat.id));
+            }
+            if sat.launch_cost_cents < 0
+                || !(1..=365).contains(&sat.launch_days)
+                || !(0..=10_000).contains(&sat.recon_bonus_bps)
+                || !(0..=10_000).contains(&sat.network_bonus_bps)
+                || !(0..=10_000).contains(&sat.visibility_bonus_bps)
+                || !(1..=10).contains(&sat.max_active)
+            {
+                errors.push(format!("{}: invalid satellite values", sat.id));
+            }
+            if !matches!(
+                sat.source.status.as_str(),
+                "verified" | "estimated" | "disputed" | "projected" | "example"
+            ) {
+                errors.push(format!("{}: invalid source status", sat.id));
+            }
+        }
+        for (tag, force) in &self.strategic_countries {
+            if !tags.contains(tag) {
+                errors.push(format!("strategic: country \"{tag}\" has no country file"));
+            }
+            for (id, qty) in &force.air_defence {
+                if !self.air_defence.contains_key(id) {
+                    errors.push(format!(
+                        "strategic {tag}: air_defence references unknown battery {id}"
+                    ));
+                }
+                if *qty < 0 {
+                    errors.push(format!(
+                        "strategic {tag}: negative air_defence quantity for {id}"
+                    ));
+                }
+            }
+            for (id, qty) in &force.missiles {
+                if !self.missiles.contains_key(id) {
+                    errors.push(format!(
+                        "strategic {tag}: missiles references unknown missile {id}"
+                    ));
+                }
+                if *qty < 0 {
+                    errors.push(format!(
+                        "strategic {tag}: negative missile quantity for {id}"
+                    ));
+                }
+            }
+            for (id, qty) in &force.satellites {
+                if !self.satellites.contains_key(id) {
+                    errors.push(format!(
+                        "strategic {tag}: satellites references unknown satellite {id}"
+                    ));
+                }
+                if *qty < 0 {
+                    errors.push(format!(
+                        "strategic {tag}: negative satellite quantity for {id}"
+                    ));
+                }
             }
         }
         for c in self.countries.values() {

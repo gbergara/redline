@@ -732,6 +732,8 @@ fn resolve_mission(
         return;
     };
     let agent = agency.agents[agent_index].clone();
+    let recon_bonus = crate::strategic::recon_bonus_bps(state, defs, &agency.tag);
+    let network_bonus = crate::strategic::network_bonus_bps(state, defs, &agency.tag);
     let seed = state.seed as i64;
     let task_num: i64 = task_id.trim_start_matches("task.").parse().unwrap_or(0);
     let funding_bonus = defs
@@ -771,6 +773,7 @@ fn resolve_mission(
             + upgrade_bonus_bps(agency.upgrade_level)
             + double_bonus
             + network / 4
+            + recon_bonus
             - target_security / 3
             + agency.security,
         500,
@@ -797,6 +800,11 @@ fn resolve_mission(
         match mission.domain.as_str() {
             "network" => {
                 let gain = 8 + agent.skill * 2 + (success_roll % 5);
+                let gain = if network_bonus > 0 {
+                    apply_bps(gain, 10_000 + network_bonus)
+                } else {
+                    gain
+                };
                 if let Some(a) = state.intel.get_mut(agency_id) {
                     let cur = a.networks.get(&task.target_tag).copied().unwrap_or(0);
                     a.networks
@@ -807,6 +815,11 @@ fn resolve_mission(
                 // Persistent network boost plus a placed mole (capped per target). Moles add
                 // +5 effective network on that target and can be swept by counterintelligence.
                 let gain = INFILTRATION_BASE_NETWORK + agent.skill * 3 + (success_roll % 5);
+                let gain = if network_bonus > 0 {
+                    apply_bps(gain, 10_000 + network_bonus)
+                } else {
+                    gain
+                };
                 if let Some(a) = state.intel.get_mut(agency_id) {
                     let cur = a.networks.get(&task.target_tag).copied().unwrap_or(0);
                     a.networks
@@ -940,8 +953,9 @@ fn resolve_mission(
                             agent.skill,
                             agency.funding_level,
                             agency.security,
-                        ) - PASSIVE_CONFIDENCE_PENALTY)
-                            .max(10);
+                        ) + recon_bonus / 100
+                            - PASSIVE_CONFIDENCE_PENALTY)
+                            .clamp(10, 95);
                         let (low, high) = estimate_band(truth, confidence);
                         let seq = state.seq + 1;
                         state.seq = seq;
@@ -976,8 +990,13 @@ fn resolve_mission(
             _ => {
                 // Gather: build a time-stamped estimate band from the true value (never stored).
                 if let Some(truth) = facts.value(&task.target_tag, &mission.domain) {
-                    let confidence =
-                        confidence_for(network, agent.skill, agency.funding_level, agency.security);
+                    let confidence = (confidence_for(
+                        network,
+                        agent.skill,
+                        agency.funding_level,
+                        agency.security,
+                    ) + recon_bonus / 100)
+                        .min(95);
                     let (low, high) = estimate_band(truth, confidence);
                     let seq = state.seq + 1;
                     state.seq = seq;

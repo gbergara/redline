@@ -1,0 +1,151 @@
+# Strategic layer (issue #19): conventional short/medium-range missile inventory and
+# production, layered SAM air-defence batteries linked to existing equipment models, and
+# recon-satellite launch projects. Values are projected gameplay estimates, not historical
+# claims; nuclear deterrence stays owned by the engine (redline-rules::nuclear).
+schema_version: 1
+kind: strategic
+
+air_defence:
+  - id: ad.s125
+    name_key: equipment.s125
+    model: equipment.s125
+    range_km: 25
+    interception_bps: 1200
+    cost_cents: 300000000
+    build_days: 30
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.cactus
+    name_key: equipment.cactus
+    model: equipment.cactus
+    range_km: 20
+    interception_bps: 1300
+    cost_cents: 320000000
+    build_days: 30
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.rapier
+    name_key: equipment.rapier
+    model: equipment.rapier
+    range_km: 25
+    interception_bps: 1500
+    cost_cents: 380000000
+    build_days: 32
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.crotale
+    name_key: equipment.crotale
+    model: equipment.crotale
+    range_km: 15
+    interception_bps: 1600
+    cost_cents: 420000000
+    build_days: 34
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.newa
+    name_key: equipment.newa
+    model: equipment.newa
+    range_km: 25
+    interception_bps: 1300
+    cost_cents: 300000000
+    build_days: 32
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.akash
+    name_key: equipment.akash
+    model: equipment.akash
+    range_km: 30
+    interception_bps: 1900
+    cost_cents: 520000000
+    build_days: 40
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.patriot
+    name_key: equipment.patriot
+    model: equipment.patriot
+    range_km: 160
+    interception_bps: 2800
+    cost_cents: 1100000000
+    build_days: 70
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.s300
+    name_key: equipment.s300
+    model: equipment.s300
+    range_km: 195
+    interception_bps: 3000
+    cost_cents: 800000000
+    build_days: 60
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: ad.hq9
+    name_key: equipment.hq9
+    model: equipment.hq9
+    range_km: 200
+    interception_bps: 3000
+    cost_cents: 900000000
+    build_days: 65
+    source: { ref: "strategic-estimated", status: estimated }
+
+missiles:
+  - id: missile.short_range
+    name_key: strategic.missile.short_range
+    range_km: 150
+    damage_bps: 300
+    evasion_bps: 0
+    cost_cents: 250000000
+    build_days: 2
+    launch_window_days: 2
+    source: { ref: "strategic-estimated", status: estimated }
+  - id: missile.medium_range
+    name_key: strategic.missile.medium_range
+    range_km: 600
+    damage_bps: 550
+    evasion_bps: 1500
+    cost_cents: 600000000
+    build_days: 4
+    launch_window_days: 3
+    source: { ref: "strategic-estimated", status: estimated }
+
+satellites:
+  - id: satellite.recon
+    name_key: strategic.satellite.recon
+    launch_cost_cents: 18000000000
+    launch_days: 45
+    recon_bonus_bps: 600
+    network_bonus_bps: 200
+    visibility_bonus_bps: 500
+    max_active: 4
+    source: { ref: "strategic-estimated", status: estimated }
+
+# Starting strategic inventories. Missiles are conventional only; satellites start at zero and
+# enter service through launch projects. AI builds layered air defence and rare strike packages.
+countries:
+  USA:
+    air_defence: { ad.patriot: 4 }
+    missiles: { missile.short_range: 12, missile.medium_range: 6 }
+  RUS:
+    air_defence: { ad.s300: 4, ad.s125: 2 }
+    missiles: { missile.short_range: 14, missile.medium_range: 8 }
+  CHN:
+    air_defence: { ad.hq9: 4, ad.s125: 2 }
+    missiles: { missile.short_range: 12, missile.medium_range: 6 }
+  DEU:
+    air_defence: { ad.patriot: 3, ad.crotale: 2 }
+    missiles: { missile.short_range: 6, missile.medium_range: 2 }
+  JPN:
+    air_defence: { ad.patriot: 4 }
+    missiles: { missile.short_range: 6, missile.medium_range: 2 }
+  GBR:
+    air_defence: { ad.patriot: 2, ad.rapier: 2 }
+    missiles: { missile.short_range: 6, missile.medium_range: 2 }
+  FRA:
+    air_defence: { ad.crotale: 2, ad.rapier: 2 }
+    missiles: { missile.short_range: 6, missile.medium_range: 2 }
+  IND:
+    air_defence: { ad.s125: 2, ad.akash: 2 }
+    missiles: { missile.short_range: 8, missile.medium_range: 2 }
+  BRA:
+    air_defence: { ad.cactus: 2 }
+    missiles: { missile.short_range: 4 }
+  TUR:
+    air_defence: { ad.rapier: 2 }
+    missiles: { missile.short_range: 4 }
+  POL:
+    air_defence: { ad.newa: 2 }
+    missiles: { missile.short_range: 4 }
+  ZAF:
+    air_defence: { ad.cactus: 2 }
+    missiles: { missile.short_range: 3 }

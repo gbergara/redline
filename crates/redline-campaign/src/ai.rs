@@ -57,6 +57,7 @@ pub fn ai_step(
         ai_procurement(state, defs, tag, tick);
         ai_buy_design_exports(state, defs, tag, tick, facts);
         ai_production(state, defs, tag, tick);
+        ai_strategic(state, defs, tag, tick, facts);
         ai_sell_design_exports(state, defs, tag, tick);
         ai_decisions(state, defs, tag, tick);
     }
@@ -860,6 +861,167 @@ fn ai_decisions(state: &mut CampaignState, defs: &Definitions, tag: &str, tick: 
                 tick,
             );
             return;
+        }
+    }
+}
+
+/// Strategic AI (issue #19): maintain layered short/long-range air defence, keep a small
+/// conventional missile reserve, launch a rare recon satellite project and fire rare
+/// short-range strike packages only against active war opponents.
+fn ai_strategic(
+    state: &mut CampaignState,
+    defs: &Definitions,
+    tag: &str,
+    tick: i64,
+    facts: &WorldFacts,
+) {
+    if defs.air_defence.is_empty() && defs.missiles.is_empty() && defs.satellites.is_empty() {
+        return;
+    }
+    let Some((budget, income)) = state
+        .ledger
+        .get(tag)
+        .map(|l| (l.budget_cents, l.income_per_day.max(1)))
+    else {
+        return;
+    };
+    let reserve = income.saturating_mul(30);
+    // Rare satellite launch: at most yearly, capped by each program's max_active.
+    if tick >= 360 && tick % 360 == 0 {
+        if let Some(program) = defs.satellites.values().next() {
+            let active = state
+                .strategic
+                .launches
+                .values()
+                .any(|l| l.tag == tag && l.program_id == program.id && l.status == "active");
+            let owned = crate::strategic::satellite_count(state, tag);
+            if !active
+                && owned < program.max_active
+                && budget > program.launch_cost_cents.saturating_add(reserve)
+            {
+                let _ = js(
+                    state,
+                    defs,
+                    "launch_satellite",
+                    &json!({ "tag": tag, "program": program.id }),
+                    tick,
+                );
+            }
+        }
+    }
+    // Layered air defence: keep at least two short-range and two long-range batteries.
+    let owned: BTreeMap<String, i64> = state
+        .strategic
+        .air_defence
+        .get(tag)
+        .cloned()
+        .unwrap_or_default();
+    let count_range = |min: i64, max: i64| -> i64 {
+        owned
+            .iter()
+            .filter_map(|(id, qty)| {
+                defs.air_defence
+                    .get(id)
+                    .filter(|a| a.range_km >= min && a.range_km <= max)
+                    .map(|_| (*qty).max(0))
+            })
+            .sum()
+    };
+    let short = count_range(0, 50);
+    let long = count_range(100, i64::MAX);
+    if tick >= 30 && tick % 30 == 0 {
+        let want = if short < 2 {
+            defs.air_defence
+                .values()
+                .filter(|a| a.range_km <= 50)
+                .min_by_key(|a| (a.cost_cents, a.id.clone()))
+        } else if long < 2 {
+            defs.air_defence
+                .values()
+                .filter(|a| a.range_km >= 100)
+                .min_by_key(|a| (a.cost_cents, a.id.clone()))
+        } else {
+            None
+        };
+        if let Some(ad) = want {
+            if budget > ad.cost_cents.saturating_add(reserve) {
+                let _ = js(
+                    state,
+                    defs,
+                    "order_air_defence",
+                    &json!({ "tag": tag, "battery": ad.id, "qty": 1 }),
+                    tick,
+                );
+            }
+        }
+    }
+    // Conventional missile reserve: keep a small short/medium stockpile.
+    let missiles: BTreeMap<String, i64> = state
+        .strategic
+        .missiles
+        .get(tag)
+        .cloned()
+        .unwrap_or_default();
+    let short_missiles = missiles.get("missile.short_range").copied().unwrap_or(0);
+    let medium_missiles = missiles.get("missile.medium_range").copied().unwrap_or(0);
+    if tick >= 45 && tick % 45 == 0 && short_missiles < 6 {
+        if let Some(m) = defs.missiles.get("missile.short_range") {
+            let cost = m.cost_cents.saturating_mul(2);
+            if budget > cost.saturating_add(reserve) {
+                let _ = js(
+                    state,
+                    defs,
+                    "order_missile",
+                    &json!({ "tag": tag, "missile": m.id, "qty": 2 }),
+                    tick,
+                );
+            }
+        }
+    }
+    if tick >= 90 && tick % 90 == 0 && medium_missiles < 2 {
+        if let Some(m) = defs.missiles.get("missile.medium_range") {
+            if budget > m.cost_cents.saturating_add(reserve) {
+                let _ = js(
+                    state,
+                    defs,
+                    "order_missile",
+                    &json!({ "tag": tag, "missile": m.id, "qty": 1 }),
+                    tick,
+                );
+            }
+        }
+    }
+    // Rare strike package against an active war opponent when a small reserve is available.
+    if tick >= 45 && tick % 90 == 7 && short_missiles >= 2 {
+        let mut targets: Vec<String> = facts
+            .at_war
+            .iter()
+            .filter_map(|(a, b)| {
+                if a == tag && b != tag {
+                    Some(b.clone())
+                } else if b == tag && a != tag {
+                    Some(a.clone())
+                } else {
+                    None
+                }
+            })
+            .filter(|t| state.ledger.contains_key(t))
+            .collect();
+        targets.sort();
+        targets.dedup();
+        if let Some(target) = targets.first() {
+            let _ = js(
+                state,
+                defs,
+                "launch_missile",
+                &json!({
+                    "tag": tag,
+                    "target": target,
+                    "missile": "missile.short_range",
+                    "qty": 2
+                }),
+                tick,
+            );
         }
     }
 }

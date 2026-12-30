@@ -26,6 +26,7 @@ export const GUIDE_CHAPTERS: Chapter[] = [
   { id: 'exercise', titleKey: 'guide.ch.exercise', bodyKeys: ['guide.exercise.p1'] },
   { id: 'intel', titleKey: 'guide.ch.intel', bodyKeys: ['guide.intel.p1', 'guide.intel.p2', 'guide.intel.p3'], links: [{ section: 'intelligence', key: 'left.intelligence' }] },
   { id: 'research', titleKey: 'guide.ch.research', bodyKeys: ['guide.research.p1', 'guide.research.p2'], links: [{ section: 'force', key: 'left.force' }] },
+  { id: 'strategic', titleKey: 'guide.ch.strategic', bodyKeys: ['guide.strategic.p1', 'guide.strategic.p2'] },
   { id: 'glossary', titleKey: 'guide.ch.glossary', bodyKeys: ['guide.glossary.intro'] },
 ];
 

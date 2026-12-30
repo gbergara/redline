@@ -8,14 +8,16 @@ import { sound } from '../audio/sound';
 import { EconomyPanel } from './EconomyPanel';
 import { PoliticsPanel } from './PoliticsPanel';
 import { RegionsPanel } from './RegionsPanel';
+import { StrategicPanel } from './StrategicPanel';
 import { BrandMark } from './brandMark';
 import { Icon, type IconName } from './icons';
 import { uiStore, useUi } from './uiState';
 
-const SECTIONS: Array<{ id: 'economy' | 'politics' | 'regions'; key: string; icon: IconName; testId: string }> = [
+const SECTIONS: Array<{ id: 'economy' | 'politics' | 'regions' | 'strategic'; key: string; icon: IconName; testId: string }> = [
   { id: 'economy', key: 'national.section.economy', icon: 'treasury', testId: 'national-nav-economy' },
   { id: 'politics', key: 'national.section.politics', icon: 'politics', testId: 'national-nav-politics' },
   { id: 'regions', key: 'national.section.regions', icon: 'globe', testId: 'national-nav-regions' },
+  { id: 'strategic', key: 'national.section.strategic', icon: 'radar', testId: 'national-nav-strategic' },
 ];
 
 export function NationalCommandCenter(props: { state: MirrorState; store: MirrorStore }) {
@@ -78,7 +80,9 @@ export function NationalCommandCenter(props: { state: MirrorState; store: Mirror
             ? <EconomyPanel wide />
             : ui.nationalSection === 'regions'
               ? <RegionsPanel onSelectSlot={(slot) => store.setSelected(slot)} />
-              : <PoliticsPanel state={state} store={store} wide />}
+              : ui.nationalSection === 'strategic'
+                ? <StrategicPanel />
+                : <PoliticsPanel state={state} store={store} wide />}
         </div>
       </div>
     </div>

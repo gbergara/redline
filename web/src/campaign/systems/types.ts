@@ -157,6 +157,7 @@ export interface CampaignCatalog {
   decisions: Array<{ id: string; nameKey: string; descriptionKey: string; countries?: string[]; availableFrom: string; costCents: number; cooldownDays: number }>;
   events: Array<{ id: string; nameKey: string; bodyKey: string; kind: string; dateFrom: string; dateTo: string; choices: Array<{ id: string; labelKey: string }> }>;
   paths: PathCatalogView[];
+  strategic?: StrategicCatalogView;
   countries: Array<{ tag: string; nameKey: string; startDate: string; start: { population: number; gdpMusd: number }; government: { leader: string; partyKey?: string; ideologyKey?: string; termEnd: string | null }; researchSlots?: number; indicators?: Record<string, number>; parties?: Array<{ nameKey: string; ideologyKey: string; role: string }>; regions?: Array<{ nameKey: string; typeKey: string; population: number; gdpShareBps: number; industry: string[]; energy: string[]; resources: string[]; agriculture: string[]; ports: number; airports: number; railKm: number; supplyHubs: number; armyBases: number; airBases: number; navalBases: number }>; dataStatus: Record<string, string>; sources?: Array<{ ref: string; status: string }> }>;
 }
 
@@ -283,6 +284,51 @@ export interface PoliticsView {
   rallyCooldownRemaining: number; rallyApprovalBps: number; elections: ElectionView[];
 }
 
+export interface StrategicAirDefenceView {
+  id: string; nameKey: string; model: string; rangeKm: number; interceptionBps: number;
+  costCents: number; buildDays: number; source: { ref: string; status: string };
+}
+export interface StrategicMissileView {
+  id: string; nameKey: string; summaryKey: string; rangeKm: number; damageBps: number;
+  evasionBps: number; costCents: number; buildDays: number; launchWindowDays: number;
+  source: { ref: string; status: string };
+}
+export interface StrategicSatelliteView {
+  id: string; nameKey: string; summaryKey: string; launchCostCents: number; launchDays: number;
+  reconBonusBps: number; networkBonusBps: number; visibilityBonusBps: number; maxActive: number;
+  source: { ref: string; status: string };
+}
+export interface StrategicCatalogView {
+  airDefence: StrategicAirDefenceView[];
+  missiles: StrategicMissileView[];
+  satellites: StrategicSatelliteView[];
+}
+export interface StrategicOrderView {
+  id: string; kind: string; itemId: string; qty: number; startedTick: number; dueTick: number;
+}
+export interface StrategicLaunchView {
+  id: string; programId: string; startedTick: number; dueTick: number; status: string;
+}
+export interface StrategicStrikeView {
+  id: string; tick: number; attacker: string; target: string; weaponId: string; qty: number;
+  intercepted: number; hits: number; interceptionBps: number; damageBps: number; stabilityDeltaBps: number;
+}
+export interface StrategicCountryView {
+  airDefence: Record<string, number>;
+  missiles: Record<string, number>;
+  satellites: Record<string, number>;
+  orders: StrategicOrderView[];
+  launches: StrategicLaunchView[];
+  strikes: StrategicStrikeView[];
+  interception: Array<{ missile: string; chanceBps: number }>;
+  reconBonusBps: number;
+  networkBonusBps: number;
+  visibilityBonusBps: number;
+  satelliteCount: number;
+  lastLaunchTick: number | null;
+  launchWindowDays: Record<string, number>;
+}
+
 export interface CountrySystemsView {
   tag: string; budgetCents: number; incomePerDay: number;
   politics: PoliticsView;
@@ -297,6 +343,7 @@ export interface CountrySystemsView {
   contracts: ContractView[];
   decisions: Array<{ id: string; costCents: number; cooldownDays: number; lastUsedTick: number | null; blocked: string | null }>;
   paths: PathView[];
+  strategic?: StrategicCountryView;
   missionPower: Record<string, number>;
   offers: OfferView[];
   designExports: DesignExportView[];

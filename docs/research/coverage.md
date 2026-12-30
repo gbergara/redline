@@ -14,6 +14,8 @@ Generated from the pack itself with `npm run campaign:validate --workspace web -
 the same numbers are asserted by the validator. Base latest supported historical date in this pack:
 **2000-06-30** (`manifest.latest_historical_date`). Values after that date — and every gameplay
 value labelled `projected` or `estimated` — are **scenario projections**, not historical claims.
+The strategic layer pack (`strategic/strategic.yaml`) adds nine projected SAM battery definitions linked to existing `equipment.sam` models, two conventional missile types (short/medium range) and one recon-satellite program, with starting inventories for all 12 powers; values, costs, build/launch times, interception and intelligence bonuses are projected gameplay estimates (issue #19).
+
 Dated start overlays extend the modelled start dates: **2004-01-01** (latest historical date
 2004-12-31) and **2008-01-01** (latest historical date 2008-12-31) live in `overlays/`, update
 leaders/ruling parties, start macro values, start techs, selected formations/offers/inventory and

@@ -127,6 +127,38 @@ pub fn dispatch_value_with_facts(
             let tag = arg_s(args, "tag")?;
             intel::set_research_funding(state, defs, tag, arg_i(args, "level")?)
         }
+        "order_missile" => crate::strategic::order_missile(
+            state,
+            defs,
+            arg_s(args, "tag")?,
+            arg_s(args, "missile")?,
+            arg_i(args, "qty")?,
+            tick,
+        ),
+        "order_air_defence" => crate::strategic::order_air_defence(
+            state,
+            defs,
+            arg_s(args, "tag")?,
+            arg_s(args, "battery")?,
+            arg_i(args, "qty")?,
+            tick,
+        ),
+        "launch_satellite" => crate::strategic::launch_satellite(
+            state,
+            defs,
+            arg_s(args, "tag")?,
+            arg_s(args, "program")?,
+            tick,
+        ),
+        "launch_missile" => crate::strategic::launch_missile(
+            state,
+            defs,
+            arg_s(args, "tag")?,
+            arg_s(args, "target")?,
+            arg_s(args, "missile")?,
+            arg_i(args, "qty")?,
+            tick,
+        ),
         "create_template" => {
             let by = opt_s(args, "byTag");
             let id = force::create_template(
@@ -475,6 +507,7 @@ pub fn step_day(
     crate::dispatches::step_day(state, defs, tick);
     crate::politics::step_politics(state, defs, tick, facts);
     crate::paths::step_paths(state, defs, tick);
+    crate::strategic::step_strategic(state, defs, tick);
     ai_step(state, defs, tick, facts, ai_tags);
 }
 

@@ -26,6 +26,7 @@ load_order:
   - markets/offers.yaml
   - intelligence/agencies.yaml
   - paths/paths.yaml
+  - strategic/strategic.yaml
   - events/2000.yaml
   - events/historical-2000.yaml
   - decisions/2000.yaml

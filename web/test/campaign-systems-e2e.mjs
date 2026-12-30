@@ -617,6 +617,68 @@ try {
   if (errors4.length) console.log(errors4.slice(0, 5).join('\n'));
   await shot(page4, '11-historical-start-2004');
   await ctx4.close();
+
+  // ---- 12 · Strategic layer panel: missiles, layered air defence and satellites ----------------
+  const ctx5 = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  const page5 = await ctx5.newPage();
+  const errors5 = [];
+  page5.on('pageerror', (e) => errors5.push(String(e)));
+  page5.on('console', (m) => { if (m.type() === 'error') errors5.push(m.text()); });
+  await page5.goto(`${url}${SUBPATH}`, { waitUntil: 'networkidle' });
+  await waitReady(page5);
+  await dismissLanding(page5);
+  await page5.click('[data-testid="open-national-center"]');
+  await page5.waitForSelector('[data-testid="national-center"]');
+  await page5.click('[data-testid="national-nav-strategic"]');
+  await page5.waitForSelector('[data-testid="strategic-panel"]');
+  const adCountText = await page5.locator('[data-testid="strategic-ad-count-ad.patriot"]').innerText();
+  const missileCountText = await page5.locator('[data-testid="strategic-missile-count-missile.short_range"]').innerText();
+  const satCountText = await page5.locator('[data-testid="strategic-satellite-count-satellite.recon"]').innerText();
+  check(adCountText.includes('4') && missileCountText.includes('12') && satCountText.includes('0/4'), `12 · strategic panel shows starting AD, missile and satellite inventories (${adCountText} / ${missileCountText} / ${satCountText})`);
+  const preStrat = await snapOf(page5);
+  const preBudget = preStrat.countries.USA.budgetCents;
+
+  // Order one missile and one air-defence battery.
+  await page5.click('[data-testid="strategic-missile-order-missile.short_range"]');
+  await waitSnap(page5, (s) => (s.countries?.USA?.strategic?.orders ?? []).some((o) => o.kind === 'missile' && o.itemId === 'missile.short_range' && o.qty === 1));
+  await page5.click('[data-testid="strategic-ad-order-ad.s125"]');
+  await waitSnap(page5, (s) => (s.countries?.USA?.strategic?.orders ?? []).some((o) => o.kind === 'air_defence' && o.itemId === 'ad.s125'));
+  const orderedSnap = await snapOf(page5);
+  check(orderedSnap.countries.USA.strategic.orders.length === 2 && orderedSnap.countries.USA.budgetCents === preBudget - 250000000 - 300000000, '12 · ordering missile and AD battery queues production and deducts budget');
+  await page5.waitForSelector('[data-testid="strategic-orders"] li');
+
+  // Launch a satellite project and verify in-flight state + feedback.
+  await page5.click('[data-testid="strategic-satellite-launch-satellite.recon"]');
+  await waitSnap(page5, (s) => (s.countries?.USA?.strategic?.launches ?? []).some((l) => l.programId === 'satellite.recon' && l.status === 'active'));
+  await page5.waitForSelector('[data-testid="strategic-launch-active"]');
+  const launchSnap = await snapOf(page5);
+  check(launchSnap.countries.USA.strategic.launches[0].dueTick === (launchSnap.tick ?? 0) + 45, '12 · satellite launch project starts with its 45-day arrival');
+
+  // Fire a strike at the default target (BRA, 2 Cactus batteries = 26% interception).
+  const chanceText = await page5.locator('[data-testid="strategic-strike-chance"]').innerText();
+  check(chanceText.includes('BRA') && chanceText.includes('26%'), `12 · strike form previews deterministic interception chance (${chanceText})`);
+  await page5.click('[data-testid="strategic-strike-launch"]');
+  await waitSnap(page5, (s) => (s.countries?.USA?.strategic?.strikes ?? []).length >= 1);
+  await page5.waitForSelector('[data-testid="strategic-strikes"] li');
+  const strikeSnap = await snapOf(page5);
+  const strike = strikeSnap.countries.USA.strategic.strikes[0];
+  check(strike.attacker === 'USA' && strike.target === 'BRA' && strike.qty === 2 && strike.intercepted + strike.hits === 2 && strike.interceptionBps === 2600, `12 · strike spends inventory and resolves deterministic interception (${strike.intercepted} intercepted / ${strike.hits} hits)`);
+  check(strikeSnap.countries.USA.strategic.missiles['missile.short_range'] === 10, '12 · strike deducted two short-range missiles from inventory');
+  check(strikeSnap.countries.USA.strategic.launchWindowDays['missile.short_range'] === 2, '12 · projection exposes launch-window cooldown');
+  await page5.waitForFunction(() => document.querySelector('[data-testid="strategic-feedback"]')?.textContent?.length > 0, null, { timeout: 5000 });
+  await shot(page5, '12-strategic-panel');
+
+  // Guide chapter + glossary entries are reachable.
+  await page5.click('[data-testid="national-close"]');
+  await page5.click('[data-testid="guide-open"]');
+  await page5.waitForSelector('[data-testid="guide-modal"]');
+  await page5.click('[data-testid="guide-chapter-strategic"]');
+  await page5.waitForSelector('[data-testid="guide-article-strategic"]');
+  const guideText = await page5.locator('[data-testid="guide-article-strategic"]').innerText();
+  check(guideText.toLowerCase().includes('conventional') && guideText.toLowerCase().includes('satellite'), '12 · Field Manual has a strategic systems chapter');
+  check(errors5.length === 0, `12 · no page errors in strategic panel flow (${errors5.length})`);
+  if (errors5.length) console.log(errors5.slice(0, 5).join('\n'));
+  await ctx5.close();
 } catch (err) {
   console.error('✗ systems e2e aborted:', err instanceof Error ? err.message : String(err));
   failed = 1;

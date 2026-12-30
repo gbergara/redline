@@ -75,7 +75,7 @@ export async function loadPack(root = DEFAULT_ROOT) {
   }
   // Warn about YAML files on disk that the manifest never loads.
   const loaded = new Set(manifest.load_order);
-  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'paths', 'events', 'decisions', 'countries', 'research', 'overlays']) {
+  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'paths', 'events', 'decisions', 'countries', 'research', 'strategic', 'overlays']) {
     const full = join(root, dir);
     if (!existsSync(full)) continue;
     for (const f of await readdir(full)) {
@@ -109,6 +109,7 @@ async function validateFiles(files, manifest, rel, opts = {}) {
   const lists = {
     categories: [], models: [], techs: [], modules: [], designers: [], platforms: [], unitTypes: [], templates: [],
     offers: [], agencies: [], missions: [], events: [], decisions: [], paths: [], countries: [], formations: [], funding: [], designerFiles: [],
+    airDefence: [], missiles: [], satellites: [], strategicCountries: [],
   };
   for (const { entry, data } of files) {
     switch (data.kind) {
@@ -155,6 +156,12 @@ async function validateFiles(files, manifest, rel, opts = {}) {
       case 'country':
         if (claim(entry, data.id, 'country')) lists.countries.push({ entry, ...data });
         for (const f of data.formations ?? []) { if (claim(entry, f.id, 'formation')) lists.formations.push({ entry, ...f, _tag: data.tag }); }
+        break;
+      case 'strategic':
+        for (const ad of data.air_defence ?? []) { if (claim(entry, ad.id, 'air_defence')) lists.airDefence.push({ entry, ...ad }); }
+        for (const m of data.missiles ?? []) { if (claim(entry, m.id, 'missile')) lists.missiles.push({ entry, ...m }); }
+        for (const sat of data.satellites ?? []) { if (claim(entry, sat.id, 'satellite')) lists.satellites.push({ entry, ...sat }); }
+        for (const [tag, force] of Object.entries(data.countries ?? {})) lists.strategicCountries.push({ entry, tag, force });
         break;
       default:
         report(entry, `unknown kind "${data.kind}"`);
@@ -531,6 +538,55 @@ async function validateFiles(files, manifest, rel, opts = {}) {
     }
     // seller stock must cover offer quantities? checked below once countries loaded
   }
+  // Strategic layer (issue #19): SAM battery definitions link existing equipment.sam models;
+  // missile/satellite definitions and per-country starting inventories validate by reference.
+  for (const ad of lists.airDefence) {
+    if (!ad.name_key) report(ad.entry, `${ad.id}: missing name_key`);
+    if (requireRef(ad.entry, ad.id, 'model', ad.model, 'equipment')) {
+      const model = lists.models.find((m) => m.id === ad.model);
+      if (model && model.category !== 'equipment.sam') report(ad.entry, `${ad.id}: model ${ad.model} must be an equipment.sam battery (got ${model.category})`);
+    }
+    if (!isInt(ad.range_km) || ad.range_km <= 0) report(ad.entry, `${ad.id}: range_km must be a positive integer`);
+    if (!isInt(ad.interception_bps) || ad.interception_bps < 0 || ad.interception_bps > 10000) report(ad.entry, `${ad.id}: interception_bps must be 0..10000`);
+    if (!isInt(ad.cost_cents) || ad.cost_cents < 0) report(ad.entry, `${ad.id}: cost_cents must be a non-negative integer`);
+    if (!isInt(ad.build_days) || ad.build_days < 1 || ad.build_days > 365) report(ad.entry, `${ad.id}: build_days must be 1..365`);
+    if (!ad.source || !STATUSES.has(ad.source.status)) report(ad.entry, `${ad.id}: source.status must be one of ${[...STATUSES].join(', ')}`);
+  }
+  for (const m of lists.missiles) {
+    if (!m.name_key) report(m.entry, `${m.id}: name_key is required`);
+    if (!isInt(m.range_km) || m.range_km <= 0) report(m.entry, `${m.id}: range_km must be a positive integer`);
+    if (!isInt(m.damage_bps) || m.damage_bps < 0 || m.damage_bps > 10000) report(m.entry, `${m.id}: damage_bps must be 0..10000`);
+    if (!isInt(m.evasion_bps) || m.evasion_bps < 0 || m.evasion_bps > 10000) report(m.entry, `${m.id}: evasion_bps must be 0..10000`);
+    if (!isInt(m.cost_cents) || m.cost_cents < 0) report(m.entry, `${m.id}: cost_cents must be a non-negative integer`);
+    if (!isInt(m.build_days) || m.build_days < 1 || m.build_days > 365) report(m.entry, `${m.id}: build_days must be 1..365`);
+    if (!isInt(m.launch_window_days) || m.launch_window_days < 1 || m.launch_window_days > 365) report(m.entry, `${m.id}: launch_window_days must be 1..365`);
+    if (!m.source || !STATUSES.has(m.source.status)) report(m.entry, `${m.id}: source.status must be one of ${[...STATUSES].join(', ')}`);
+  }
+  for (const sat of lists.satellites) {
+    if (!sat.name_key) report(sat.entry, `${sat.id}: name_key is required`);
+    if (!isInt(sat.launch_cost_cents) || sat.launch_cost_cents < 0) report(sat.entry, `${sat.id}: launch_cost_cents must be a non-negative integer`);
+    if (!isInt(sat.launch_days) || sat.launch_days < 1 || sat.launch_days > 365) report(sat.entry, `${sat.id}: launch_days must be 1..365`);
+    for (const k of ['recon_bonus_bps', 'network_bonus_bps', 'visibility_bonus_bps']) {
+      if (!isInt(sat[k]) || sat[k] < 0 || sat[k] > 10000) report(sat.entry, `${sat.id}: ${k} must be 0..10000`);
+    }
+    if (!isInt(sat.max_active) || sat.max_active < 1 || sat.max_active > 10) report(sat.entry, `${sat.id}: max_active must be 1..10`);
+    if (!sat.source || !STATUSES.has(sat.source.status)) report(sat.entry, `${sat.id}: source.status must be one of ${[...STATUSES].join(', ')}`);
+  }
+  for (const { entry, tag, force } of lists.strategicCountries) {
+    if (!tags.has(tag)) report(entry, `strategic country "${tag}" is not covered by any countries/*.yaml file`);
+    for (const [field, type, list] of [
+      ['air_defence', 'air_defence', lists.airDefence],
+      ['missiles', 'missile', lists.missiles],
+      ['satellites', 'satellite', lists.satellites],
+    ]) {
+      const map = force[field] ?? {};
+      if (typeof map !== 'object' || Array.isArray(map)) { report(entry, `strategic ${tag}: ${field} must map ids to quantities`); continue; }
+      for (const [id, qty] of Object.entries(map)) {
+        if (!list.some((x) => x.id === id)) report(entry, `strategic ${tag}: ${field} references unknown ${type} "${id}"`);
+        if (!isInt(qty) || qty < 0) report(entry, `strategic ${tag}: ${field}.${id} must be a non-negative integer`);
+      }
+    }
+  }
   for (const o of lists.offers) {
     const seller = lists.countries.find((c) => c.tag === o.seller);
     if (seller) {
@@ -542,7 +598,7 @@ async function validateFiles(files, manifest, rel, opts = {}) {
   }
 
   const coverage = opts.coverage ? buildCoverage({ lists, manifest, categories: lists.categories }) : null;
-  const counts = Object.fromEntries(['categories', 'models', 'techs', 'modules', 'designers', 'platforms', 'unitTypes', 'templates', 'offers', 'agencies', 'missions', 'events', 'decisions', 'paths', 'countries', 'formations'].map((k) => [k, lists[k].length]));
+  const counts = Object.fromEntries(['categories', 'models', 'techs', 'modules', 'designers', 'platforms', 'unitTypes', 'templates', 'offers', 'agencies', 'missions', 'events', 'decisions', 'paths', 'countries', 'formations', 'airDefence', 'missiles', 'satellites'].map((k) => [k, lists[k].length]));
   return { errors, coverage, counts, lists, manifest };
 }
 
@@ -808,6 +864,16 @@ async function selftest() {
       const src = await readFile(p, 'utf8');
       await writeFile(p, src.replace('    model: equipment.bradley\n', '    model: equipment.unknown\n'));
     }, 'model references unknown equipment', 'overlays/2004.yaml'],
+    ['strategic non-SAM model', async (d) => {
+      const p = join(d, 'strategic', 'strategic.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('model: equipment.patriot', 'model: equipment.m1a2'));
+    }, 'must be an equipment.sam battery', 'strategic/strategic.yaml'],
+    ['strategic unknown missile ref', async (d) => {
+      const p = join(d, 'strategic', 'strategic.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('missile.short_range: 12', 'missile.unknown: 12'));
+    }, 'unknown missile "missile.unknown"', 'strategic/strategic.yaml'],
   ];
   let ok = true;
   for (const [name, mutate, expectText, expectFile] of cases) {

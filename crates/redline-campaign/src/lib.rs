@@ -29,6 +29,7 @@ pub mod plans;
 pub mod politics;
 pub mod projection;
 pub mod state;
+pub mod strategic;
 
 use defs::Definitions;
 use state::CampaignState;
@@ -114,6 +115,9 @@ impl Campaign {
             crate::force::migrate_v4(&mut state);
             state.version = state::STATE_VERSION;
         }
+        // Migration for pre-#19 saves: initialise the strategic baseline when the additive
+        // strategic slice is absent (new saves always carry at least the per-country maps).
+        crate::state::StrategicState::ensure_started(&mut state, &defs);
         Ok(Campaign {
             defs,
             state,

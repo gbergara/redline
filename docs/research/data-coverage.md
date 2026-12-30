@@ -8,7 +8,7 @@ or roster and regenerate. Narrative coverage notes live in `docs/research/covera
 - Base scenario start: **2000-01-01** · base latest supported historical date: **2000-06-30**
 - Selectable historical starts: **2000-01-01** (latest supported 2000-06-30) · **2004-01-01** (latest supported 2004-12-31) · **2008-01-01** (latest supported 2008-12-31)
 - Projection policy: `scenario`
-- Base counts: categories=13 · models=90 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=27 · decisions=15 · paths=24 · countries=12 · formations=34
+- Base counts: categories=13 · models=90 · techs=8 · modules=46 · designers=19 · platforms=19 · unitTypes=13 · templates=6 · offers=8 · agencies=12 · missions=8 · events=27 · decisions=15 · paths=24 · countries=12 · formations=34 · airDefence=9 · missiles=2 · satellites=1
 
 ## 1 · Status matrix by playable power (base start)
 
@@ -335,6 +335,7 @@ Party names/roles are historical identities; seat shares, coalitions and invitat
 | Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |
 | Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |
 | Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |
+| Strategic forces | strategic/strategic.yaml | 9 air-defence batteries · 2 missiles · 1 satellite program · 12 powers | estimated / projected | layered SAM batteries linked to existing equipment.sam models, conventional missiles with production/launch windows/interception, recon satellite launch projects and intel/visibility bonuses |
 | Playable countries | countries/*.yaml | 12 | verified borders/government; mixed economic/military statuses |
 | Dated start overlays | overlays/*.yaml | 2 overlays · 3 selectable starts | leadership/party facts for the start date (public record); macro/military values estimated/projected; see §1b |
 

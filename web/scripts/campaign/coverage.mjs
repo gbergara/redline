@@ -149,6 +149,7 @@ lines.push(`| National paths | paths/*.yaml | ${lists.paths.length} paths | proj
 lines.push('| Formation designations | `sources/formations-2000.json` · countries/*.yaml | 34 formations | estimated 2000 designations; projected strengths/equipment/readiness |');
 lines.push('| Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |');
 lines.push('| Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |');
+lines.push(`| Strategic forces | strategic/strategic.yaml | ${lists.airDefence.length} air-defence batteries · ${lists.missiles.length} missiles · ${lists.satellites.length} satellite program · 12 powers | estimated / projected | layered SAM batteries linked to existing equipment.sam models, conventional missiles with production/launch windows/interception, recon satellite launch projects and intel/visibility bonuses |`);
 lines.push(`| Playable countries | countries/*.yaml | ${lists.countries.length} | verified borders/government; mixed economic/military statuses |`);
 lines.push(`| Dated start overlays | overlays/*.yaml | ${overlays?.length ?? 0} overlays · ${starts.length} selectable starts | leadership/party facts for the start date (public record); macro/military values estimated/projected; see §1b |`);
 lines.push('');
