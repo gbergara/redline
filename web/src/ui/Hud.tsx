@@ -2,7 +2,7 @@ import { useI18n } from '../i18n';
 import { Icon } from './icons';
 import { Flag } from './Flag';
 import { Portrait } from './Portrait';
-import { roleCharacter } from '../campaign/roster';
+import { leaderFor } from '../campaign/roster';
 import { uiStore } from './uiState';
 import type { MirrorState } from '../sim/mirror';
 
@@ -11,7 +11,8 @@ export function Hud({ state }: { state: MirrorState }) {
   const lastBytes = num(state.lastDeltaBytes);
   const projection = state.projection;
   const country = projection?.countries.find((c) => c.slot === state.selected) ?? null;
-  const leader = country ? roleCharacter(country.tag, 'leader') : null;
+  const meta = country ? projection?.campaign?.catalog?.countries?.find((c) => c.tag === country.tag) : null;
+  const leader = country ? leaderFor(country.tag, meta) : null;
 
   return (
     <section

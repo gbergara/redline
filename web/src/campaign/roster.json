@@ -2375,6 +2375,354 @@
       "appearance": "Grey hair combed back, pale blue eyes, lean weathered face, ruddy fair skin, neat grey moustache.",
       "personality": "Pugnacious and shrewd, a veteran parliamentarian who loves a procedural fight.",
       "clothing": "Light grey suit, pale blue shirt, navy tie."
+    },
+    {
+      "id": "USA-leader-2004",
+      "tag": "USA",
+      "slot": 0,
+      "role": "leader",
+      "name": "George W. Bush",
+      "title": "President",
+      "age": 57,
+      "sex": "m",
+      "country": "United States",
+      "demonym": "American",
+      "traits": [
+        "orator",
+        "hardliner",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 6,
+        "mil": 8,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "hist-USA-leader-2004",
+      "appearance": "Short grey hair, light skin, blue eyes, confident smile, often in a dark navy suit with a blue tie.",
+      "personality": "Direct and conviction-driven, a wartime president who prizes loyalty and clear public messaging.",
+      "clothing": "Dark navy suit, white shirt, blue tie."
+    },
+    {
+      "id": "RUS-leader-2004",
+      "tag": "RUS",
+      "slot": 1,
+      "role": "leader",
+      "name": "Vladimir Putin",
+      "title": "President",
+      "age": 51,
+      "sex": "m",
+      "country": "Russia",
+      "demonym": "Russian",
+      "traits": [
+        "hardliner",
+        "administrator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 8,
+        "intel": 9,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "hist-RUS-leader-2004",
+      "appearance": "Short light-brown hair, pale skin, sharp blue-grey eyes, composed expression, dark suit and tie.",
+      "personality": "Disciplined and calculating, a security-service veteran who centralises authority and values order.",
+      "clothing": "Dark charcoal suit, white shirt, burgundy tie."
+    },
+    {
+      "id": "CHN-leader-2004",
+      "tag": "CHN",
+      "slot": 2,
+      "role": "leader",
+      "name": "Hu Jintao",
+      "title": "President",
+      "age": 60,
+      "sex": "m",
+      "country": "China",
+      "demonym": "Chinese",
+      "traits": [
+        "technocrat",
+        "administrator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 8,
+        "mil": 7,
+        "intel": 7,
+        "admin": 9
+      },
+      "key": true,
+      "portrait": "hist-CHN-leader-2004",
+      "appearance": "Neat black hair with grey at the temples, dark eyes, round rimless glasses, dark suit.",
+      "personality": "Measured and consensus-minded, an engineer-administrator focused on balanced growth and stability.",
+      "clothing": "Dark suit, white shirt, red tie."
+    },
+    {
+      "id": "JPN-leader-2004",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "leader",
+      "name": "Junichirō Koizumi",
+      "title": "Prime Minister",
+      "age": 62,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "reformer",
+        "orator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 7,
+        "mil": 5,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "hist-JPN-leader-2004",
+      "appearance": "Grey hair swept back, tanned skin, expressive eyes, grey suit with a bright tie.",
+      "personality": "Charismatic and reform-minded, a populist campaigner who pushes structural reform against party resistance.",
+      "clothing": "Grey suit, white shirt, colourful tie."
+    },
+    {
+      "id": "BRA-leader-2004",
+      "tag": "BRA",
+      "slot": 8,
+      "role": "leader",
+      "name": "Luiz Inácio Lula da Silva",
+      "title": "President",
+      "age": 58,
+      "sex": "m",
+      "country": "Brazil",
+      "demonym": "Brazilian",
+      "traits": [
+        "orator",
+        "reformer",
+        "organizer"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 4,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "hist-BRA-leader-2004",
+      "appearance": "Short grey hair and full grey beard, warm brown skin, broad smile, dark suit with open collar or tie.",
+      "personality": "Persuasive and pragmatic, a former union leader who balances social reform with market credibility.",
+      "clothing": "Dark suit, pale shirt, red tie."
+    },
+    {
+      "id": "TUR-leader-2004",
+      "tag": "TUR",
+      "slot": 9,
+      "role": "leader",
+      "name": "Recep Tayyip Erdoğan",
+      "title": "Prime Minister",
+      "age": 49,
+      "sex": "m",
+      "country": "Turkey",
+      "demonym": "Turkish",
+      "traits": [
+        "reformer",
+        "orator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 7,
+        "mil": 6,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "hist-TUR-leader-2004",
+      "appearance": "Short dark hair, olive skin, dark eyes, trimmed moustache, dark suit and tie.",
+      "personality": "Ambitious and disciplined, a mayor turned national leader who combines economic modernisation with assertive diplomacy.",
+      "clothing": "Dark suit, white shirt, red or blue tie."
+    },
+    {
+      "id": "DEU-leader-2008",
+      "tag": "DEU",
+      "slot": 3,
+      "role": "leader",
+      "name": "Angela Merkel",
+      "title": "Chancellor",
+      "age": 53,
+      "sex": "f",
+      "country": "Germany",
+      "demonym": "German",
+      "traits": [
+        "technocrat",
+        "pragmatic",
+        "diplomat"
+      ],
+      "stats": {
+        "econ": 8,
+        "diplo": 8,
+        "mil": 5,
+        "intel": 7,
+        "admin": 9
+      },
+      "key": true,
+      "portrait": "hist-DEU-leader-2008",
+      "appearance": "Short blonde bob, fair skin, blue eyes, restrained expression, tailored blazer and trousers.",
+      "personality": "Analytical and patient, a physicist-turned-politician who negotiates from preparation and caution.",
+      "clothing": "Dark navy blazer, white blouse, dark trousers."
+    },
+    {
+      "id": "JPN-leader-2008",
+      "tag": "JPN",
+      "slot": 4,
+      "role": "leader",
+      "name": "Yasuo Fukuda",
+      "title": "Prime Minister",
+      "age": 71,
+      "sex": "m",
+      "country": "Japan",
+      "demonym": "Japanese",
+      "traits": [
+        "pragmatic",
+        "diplomat",
+        "administrator"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 5,
+        "intel": 6,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "hist-JPN-leader-2008",
+      "appearance": "Grey hair, glasses, calm expression, dark suit and tie.",
+      "personality": "Steady and consensus-oriented, a party veteran focused on continuity and alliance management.",
+      "clothing": "Dark suit, white shirt, muted tie."
+    },
+    {
+      "id": "GBR-leader-2008",
+      "tag": "GBR",
+      "slot": 5,
+      "role": "leader",
+      "name": "Gordon Brown",
+      "title": "Prime Minister",
+      "age": 56,
+      "sex": "m",
+      "country": "United Kingdom",
+      "demonym": "British",
+      "traits": [
+        "technocrat",
+        "administrator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 6,
+        "mil": 6,
+        "intel": 6,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "hist-GBR-leader-2008",
+      "appearance": "Grey-brown hair, fair skin, serious expression, dark suit and tie.",
+      "personality": "Detail-driven and experienced, a long-serving finance minister who emphasises prudence and public investment.",
+      "clothing": "Dark suit, white shirt, dark tie."
+    },
+    {
+      "id": "FRA-leader-2008",
+      "tag": "FRA",
+      "slot": 6,
+      "role": "leader",
+      "name": "Nicolas Sarkozy",
+      "title": "President",
+      "age": 52,
+      "sex": "m",
+      "country": "France",
+      "demonym": "French",
+      "traits": [
+        "reformer",
+        "hardliner",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 7,
+        "diplo": 8,
+        "mil": 7,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "hist-FRA-leader-2008",
+      "appearance": "Dark receding hair, olive skin, dark eyes, energetic expression, dark suit.",
+      "personality": "Restless and decisive, a security-minded reformer who prefers visible action and direct engagement.",
+      "clothing": "Dark suit, white shirt, dark tie."
+    },
+    {
+      "id": "IND-leader-2008",
+      "tag": "IND",
+      "slot": 7,
+      "role": "leader",
+      "name": "Manmohan Singh",
+      "title": "Prime Minister",
+      "age": 75,
+      "sex": "m",
+      "country": "India",
+      "demonym": "Indian",
+      "traits": [
+        "technocrat",
+        "diplomat",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 9,
+        "diplo": 8,
+        "mil": 5,
+        "intel": 7,
+        "admin": 8
+      },
+      "key": true,
+      "portrait": "hist-IND-leader-2008",
+      "appearance": "White hair, white beard, pale blue turban, glasses, quiet expression, white kurta and dark waistcoat.",
+      "personality": "Soft-spoken and scholarly, an economist known for liberalisation and coalition management.",
+      "clothing": "White kurta, dark waistcoat, pale blue turban."
+    },
+    {
+      "id": "POL-leader-2008",
+      "tag": "POL",
+      "slot": 10,
+      "role": "leader",
+      "name": "Lech Kaczyński",
+      "title": "President",
+      "age": 58,
+      "sex": "m",
+      "country": "Poland",
+      "demonym": "Polish",
+      "traits": [
+        "hardliner",
+        "orator",
+        "pragmatic"
+      ],
+      "stats": {
+        "econ": 6,
+        "diplo": 7,
+        "mil": 7,
+        "intel": 7,
+        "admin": 7
+      },
+      "key": true,
+      "portrait": "hist-POL-leader-2008",
+      "appearance": "Short grey hair, light skin, dark eyes, firm expression, dark suit.",
+      "personality": "Principled and combative, a lawyer and former mayor who emphasises national sovereignty and memory.",
+      "clothing": "Dark suit, white shirt, dark tie."
     }
   ]
 }

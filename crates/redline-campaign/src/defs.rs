@@ -7,7 +7,7 @@
 //! an invalid pack at load time so an invalid definition can never enter authoritative state.
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const PACK_SCHEMA_VERSION: u32 = 1;
@@ -66,7 +66,7 @@ pub struct EquipmentDef {
     pub source: SourceRef,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct SourceRef {
     #[serde(default)]
     pub r#ref: String,
@@ -646,10 +646,44 @@ pub struct CharacterDef {
     pub traits: Vec<String>,
 }
 
+/// One selectable scenario start (base start or a dated overlay effective date).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct StartInfo {
+    pub date: String,
+    pub latest_historical_date: String,
+}
+
+/// Dated overlay file: applied only when selected as the latest overlay <= the requested start.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct OverlayDef {
+    #[serde(default)]
+    pub effective_from: String,
+    #[serde(default)]
+    pub latest_historical_date: String,
+    #[serde(default)]
+    pub sources: Vec<SourceRef>,
+    #[serde(default)]
+    pub countries: BTreeMap<String, Value>,
+    #[serde(default)]
+    pub offers: Vec<Value>,
+    #[serde(default)]
+    pub events: Vec<Value>,
+    #[serde(default)]
+    pub decisions: Vec<Value>,
+    #[serde(default)]
+    pub techs: Vec<Value>,
+}
+
 /// Complete, validated campaign pack.
 #[derive(Clone, Debug, Default)]
 pub struct Definitions {
     pub manifest: Manifest,
+    /// Effective scenario start date (base manifest date or requested overlay date).
+    pub start_date: String,
+    /// Effective latest sourced historical date for the selected start.
+    pub latest_historical_date: String,
+    /// All selectable historical starts declared by the pack (base + overlays).
+    pub supported_starts: Vec<StartInfo>,
     pub categories: BTreeMap<String, CategoryDef>,
     pub models: BTreeMap<String, EquipmentDef>,
     pub techs: BTreeMap<String, TechDef>,
@@ -670,6 +704,286 @@ pub struct Definitions {
     pub characters: BTreeMap<String, CharacterDef>,
 }
 
+fn parse_definitions(
+    files: &[Value],
+    manifest: &Manifest,
+    characters: &BTreeMap<String, CharacterDef>,
+) -> Result<Definitions, Vec<String>> {
+    let mut defs = Definitions {
+        manifest: manifest.clone(),
+        characters: characters.clone(),
+        ..Default::default()
+    };
+    let mut errors = Vec::new();
+    if defs.manifest.schema_version != PACK_SCHEMA_VERSION {
+        errors.push(format!(
+            "manifest: schema_version must be {PACK_SCHEMA_VERSION}"
+        ));
+    }
+    if !is_date(&defs.manifest.start_date) {
+        errors.push("manifest: start_date must be YYYY-MM-DD".into());
+    }
+    // Pass 1: collect
+    for f in files {
+        let entry = f
+            .get("entry")
+            .and_then(Value::as_str)
+            .unwrap_or("?")
+            .to_string();
+        let data = f.get("data").cloned().unwrap_or(Value::Null);
+        let kind = data.get("kind").and_then(Value::as_str).unwrap_or("");
+        let parse_to = |errors: &mut Vec<String>, what: &str, v: Value| -> Option<Value> {
+            if v.is_null() {
+                errors.push(format!("{entry}: missing {what}"));
+                None
+            } else {
+                Some(v)
+            }
+        };
+        match kind {
+            "equipment_categories" => {
+                if let Some(arr) = parse_to(
+                    &mut errors,
+                    "categories",
+                    data.get("categories").cloned().unwrap_or(Value::Null),
+                ) {
+                    for item in arr.as_array().cloned().unwrap_or_default() {
+                        match serde_json::from_value::<CategoryDef>(item) {
+                            Ok(c) => {
+                                if defs.categories.contains_key(&c.id) {
+                                    errors.push(format!("{entry}: duplicate id \"{}\"", c.id));
+                                } else {
+                                    defs.categories.insert(c.id.clone(), c);
+                                }
+                            }
+                            Err(e) => errors.push(format!("{entry}: bad category: {e}")),
+                        }
+                    }
+                }
+            }
+            "equipment_models" => {
+                if let Some(arr) = parse_to(
+                    &mut errors,
+                    "models",
+                    data.get("models").cloned().unwrap_or(Value::Null),
+                ) {
+                    for item in arr.as_array().cloned().unwrap_or_default() {
+                        match serde_json::from_value::<EquipmentDef>(item) {
+                            Ok(m) => {
+                                if defs.models.insert(m.id.clone(), m).is_some() {
+                                    errors.push(format!("{entry}: duplicate id in models"));
+                                }
+                            }
+                            Err(e) => errors.push(format!("{entry}: bad equipment model: {e}")),
+                        }
+                    }
+                }
+            }
+            "techs" => {
+                for item in data
+                    .get("techs")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<TechDef>(item) {
+                        Ok(t) => {
+                            if defs.techs.insert(t.id.clone(), t).is_some() {
+                                errors.push(format!("{entry}: duplicate tech id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad tech: {e}")),
+                    }
+                }
+            }
+            "designer_category" => match serde_json::from_value::<DesignerCategoryDef>(data) {
+                Ok(dc) => {
+                    let category = dc.category.clone();
+                    for mut m in dc.modules {
+                        m.category = category.clone();
+                        if defs.modules.insert(m.id.clone(), m).is_some() {
+                            errors.push(format!("{entry}: duplicate module id"));
+                        }
+                    }
+                    for mut d in dc.designers {
+                        d.category = category.clone();
+                        for mut p in d.platforms.drain(..) {
+                            p.designer_id = d.id.clone();
+                            p.category = category.clone();
+                            if defs.platforms.insert(p.id.clone(), p).is_some() {
+                                errors.push(format!("{entry}: duplicate platform id"));
+                            }
+                        }
+                        if defs.designers.insert(d.id.clone(), d).is_some() {
+                            errors.push(format!("{entry}: duplicate designer id"));
+                        }
+                    }
+                }
+                Err(e) => errors.push(format!("{entry}: bad designer category: {e}")),
+            },
+            "unit_types" => {
+                for item in data
+                    .get("unit_types")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<UnitTypeDef>(item) {
+                        Ok(u) => {
+                            if defs.unit_types.insert(u.id.clone(), u).is_some() {
+                                errors.push(format!("{entry}: duplicate unit type id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad unit type: {e}")),
+                    }
+                }
+            }
+            "templates" => {
+                for item in data
+                    .get("templates")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<TemplateDef>(item) {
+                        Ok(t) => {
+                            if defs.templates.insert(t.id.clone(), t).is_some() {
+                                errors.push(format!("{entry}: duplicate template id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad template: {e}")),
+                    }
+                }
+            }
+            "market" => {
+                for item in data
+                    .get("offers")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<OfferDef>(item) {
+                        Ok(o) => {
+                            if defs.offers.insert(o.id.clone(), o).is_some() {
+                                errors.push(format!("{entry}: duplicate offer id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad offer: {e}")),
+                    }
+                }
+            }
+            "intelligence" => {
+                match serde_json::from_value::<Vec<FundingLevelDef>>(
+                    data.get("funding_levels").cloned().unwrap_or(Value::Null),
+                ) {
+                    Ok(mut fl) => {
+                        fl.sort_by_key(|f| f.level);
+                        defs.funding = fl;
+                    }
+                    Err(e) => errors.push(format!("{entry}: bad funding_levels: {e}")),
+                }
+                for item in data
+                    .get("missions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<MissionDef>(item) {
+                        Ok(m) => {
+                            if defs.missions.insert(m.id.clone(), m).is_some() {
+                                errors.push(format!("{entry}: duplicate mission id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad mission: {e}")),
+                    }
+                }
+                for item in data
+                    .get("agencies")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<AgencyDef>(item) {
+                        Ok(a) => {
+                            if defs.agencies.insert(a.id.clone(), a).is_some() {
+                                errors.push(format!("{entry}: duplicate agency id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad agency: {e}")),
+                    }
+                }
+            }
+            "events" => {
+                for item in data
+                    .get("events")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<EventDef>(item) {
+                        Ok(e) => {
+                            if defs.events.insert(e.id.clone(), e).is_some() {
+                                errors.push(format!("{entry}: duplicate event id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad event: {e}")),
+                    }
+                }
+            }
+            "decisions" => {
+                for item in data
+                    .get("decisions")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<DecisionDef>(item) {
+                        Ok(d) => {
+                            if defs.decisions.insert(d.id.clone(), d).is_some() {
+                                errors.push(format!("{entry}: duplicate decision id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad decision: {e}")),
+                    }
+                }
+            }
+            "paths" => {
+                for item in data
+                    .get("paths")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    match serde_json::from_value::<PathDef>(item) {
+                        Ok(p) => {
+                            if defs.paths.insert(p.id.clone(), p).is_some() {
+                                errors.push(format!("{entry}: duplicate path id"));
+                            }
+                        }
+                        Err(e) => errors.push(format!("{entry}: bad path: {e}")),
+                    }
+                }
+            }
+            "country" => match serde_json::from_value::<CountryDef>(data) {
+                Ok(c) => {
+                    if defs.countries.insert(c.tag.clone(), c).is_some() {
+                        errors.push(format!("{entry}: duplicate country tag"));
+                    }
+                }
+                Err(e) => errors.push(format!("{entry}: bad country: {e}")),
+            },
+            other => errors.push(format!("{entry}: unknown kind \"{other}\"")),
+        }
+    }
+    // Pass 2: validate references, dates and quantities
+    defs.validate(&mut errors);
+    if errors.is_empty() {
+        Ok(defs)
+    } else {
+        Err(errors)
+    }
+}
+
 impl Definitions {
     /// Parse the pack JSON produced by the worker's YAML loader:
     /// `{ "manifest": {...}, "files": [ { "entry": "equipment/ground.yaml", "data": {...} }, ... ] }`.
@@ -679,35 +993,51 @@ impl Definitions {
         let manifest: Manifest =
             serde_json::from_value(root.get("manifest").cloned().unwrap_or(Value::Null))
                 .map_err(|e| vec![format!("manifest: {e}")])?;
-        let files = root
+        let raw_files = root
             .get("files")
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default();
-        let mut defs = Definitions {
-            manifest,
-            ..Default::default()
-        };
+        let base_start = manifest.start_date.clone();
+        let base_latest = manifest.latest_historical_date.clone();
+        let selected_start = root
+            .get("start_date")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| base_start.clone());
+        let mut characters: BTreeMap<String, CharacterDef> = BTreeMap::new();
         if let Some(arr) = root.get("characters").and_then(Value::as_array) {
             for item in arr {
                 if let Ok(c) = serde_json::from_value::<CharacterDef>(item.clone()) {
                     if !c.id.is_empty() {
-                        defs.characters.insert(c.id.clone(), c);
+                        characters.insert(c.id.clone(), c);
                     }
                 }
             }
         }
         let mut errors = Vec::new();
-        if defs.manifest.schema_version != PACK_SCHEMA_VERSION {
+        if manifest.schema_version != PACK_SCHEMA_VERSION {
             errors.push(format!(
                 "manifest: schema_version must be {PACK_SCHEMA_VERSION}"
             ));
         }
-        if !is_date(&defs.manifest.start_date) {
+        if !is_date(&base_start) {
             errors.push("manifest: start_date must be YYYY-MM-DD".into());
         }
-        // Pass 1: collect
-        for f in &files {
+        if !is_date(&base_latest) {
+            errors.push("manifest: latest_historical_date must be YYYY-MM-DD".into());
+        }
+        if !is_date(&selected_start) {
+            errors.push("pack start_date must be YYYY-MM-DD".into());
+        } else if is_date(&base_start) && selected_start.as_str() < base_start.as_str() {
+            errors.push(format!(
+                "pack start_date {selected_start} is before the base start_date {base_start}"
+            ));
+        }
+        let mut files: Vec<Value> = Vec::new();
+        let mut overlays: Vec<(String, OverlayDef)> = Vec::new();
+        for f in raw_files {
             let entry = f
                 .get("entry")
                 .and_then(Value::as_str)
@@ -715,256 +1045,137 @@ impl Definitions {
                 .to_string();
             let data = f.get("data").cloned().unwrap_or(Value::Null);
             let kind = data.get("kind").and_then(Value::as_str).unwrap_or("");
-            let parse_to = |errors: &mut Vec<String>, what: &str, v: Value| -> Option<Value> {
-                if v.is_null() {
-                    errors.push(format!("{entry}: missing {what}"));
-                    None
-                } else {
-                    Some(v)
+            if kind == "overlay" {
+                match serde_json::from_value::<OverlayDef>(data) {
+                    Ok(o) => overlays.push((entry, o)),
+                    Err(e) => errors.push(format!("{entry}: bad overlay: {e}")),
                 }
-            };
-            match kind {
-                "equipment_categories" => {
-                    if let Some(arr) = parse_to(
-                        &mut errors,
-                        "categories",
-                        data.get("categories").cloned().unwrap_or(Value::Null),
-                    ) {
-                        for item in arr.as_array().cloned().unwrap_or_default() {
-                            match serde_json::from_value::<CategoryDef>(item) {
-                                Ok(c) => {
-                                    if defs.categories.contains_key(&c.id) {
-                                        errors.push(format!("{entry}: duplicate id \"{}\"", c.id));
-                                    } else {
-                                        defs.categories.insert(c.id.clone(), c);
-                                    }
-                                }
-                                Err(e) => errors.push(format!("{entry}: bad category: {e}")),
-                            }
-                        }
-                    }
-                }
-                "equipment_models" => {
-                    if let Some(arr) = parse_to(
-                        &mut errors,
-                        "models",
-                        data.get("models").cloned().unwrap_or(Value::Null),
-                    ) {
-                        for item in arr.as_array().cloned().unwrap_or_default() {
-                            match serde_json::from_value::<EquipmentDef>(item) {
-                                Ok(m) => {
-                                    if defs.models.insert(m.id.clone(), m).is_some() {
-                                        errors.push(format!("{entry}: duplicate id in models"));
-                                    }
-                                }
-                                Err(e) => errors.push(format!("{entry}: bad equipment model: {e}")),
-                            }
-                        }
-                    }
-                }
-                "techs" => {
-                    for item in data
-                        .get("techs")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<TechDef>(item) {
-                            Ok(t) => {
-                                if defs.techs.insert(t.id.clone(), t).is_some() {
-                                    errors.push(format!("{entry}: duplicate tech id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad tech: {e}")),
-                        }
-                    }
-                }
-                "designer_category" => match serde_json::from_value::<DesignerCategoryDef>(data) {
-                    Ok(dc) => {
-                        let category = dc.category.clone();
-                        for mut m in dc.modules {
-                            m.category = category.clone();
-                            if defs.modules.insert(m.id.clone(), m).is_some() {
-                                errors.push(format!("{entry}: duplicate module id"));
-                            }
-                        }
-                        for mut d in dc.designers {
-                            d.category = category.clone();
-                            for mut p in d.platforms.drain(..) {
-                                p.designer_id = d.id.clone();
-                                p.category = category.clone();
-                                if defs.platforms.insert(p.id.clone(), p).is_some() {
-                                    errors.push(format!("{entry}: duplicate platform id"));
-                                }
-                            }
-                            if defs.designers.insert(d.id.clone(), d).is_some() {
-                                errors.push(format!("{entry}: duplicate designer id"));
-                            }
-                        }
-                    }
-                    Err(e) => errors.push(format!("{entry}: bad designer category: {e}")),
-                },
-                "unit_types" => {
-                    for item in data
-                        .get("unit_types")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<UnitTypeDef>(item) {
-                            Ok(u) => {
-                                if defs.unit_types.insert(u.id.clone(), u).is_some() {
-                                    errors.push(format!("{entry}: duplicate unit type id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad unit type: {e}")),
-                        }
-                    }
-                }
-                "templates" => {
-                    for item in data
-                        .get("templates")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<TemplateDef>(item) {
-                            Ok(t) => {
-                                if defs.templates.insert(t.id.clone(), t).is_some() {
-                                    errors.push(format!("{entry}: duplicate template id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad template: {e}")),
-                        }
-                    }
-                }
-                "market" => {
-                    for item in data
-                        .get("offers")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<OfferDef>(item) {
-                            Ok(o) => {
-                                if defs.offers.insert(o.id.clone(), o).is_some() {
-                                    errors.push(format!("{entry}: duplicate offer id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad offer: {e}")),
-                        }
-                    }
-                }
-                "intelligence" => {
-                    match serde_json::from_value::<Vec<FundingLevelDef>>(
-                        data.get("funding_levels").cloned().unwrap_or(Value::Null),
-                    ) {
-                        Ok(mut fl) => {
-                            fl.sort_by_key(|f| f.level);
-                            defs.funding = fl;
-                        }
-                        Err(e) => errors.push(format!("{entry}: bad funding_levels: {e}")),
-                    }
-                    for item in data
-                        .get("missions")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<MissionDef>(item) {
-                            Ok(m) => {
-                                if defs.missions.insert(m.id.clone(), m).is_some() {
-                                    errors.push(format!("{entry}: duplicate mission id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad mission: {e}")),
-                        }
-                    }
-                    for item in data
-                        .get("agencies")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<AgencyDef>(item) {
-                            Ok(a) => {
-                                if defs.agencies.insert(a.id.clone(), a).is_some() {
-                                    errors.push(format!("{entry}: duplicate agency id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad agency: {e}")),
-                        }
-                    }
-                }
-                "events" => {
-                    for item in data
-                        .get("events")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<EventDef>(item) {
-                            Ok(e) => {
-                                if defs.events.insert(e.id.clone(), e).is_some() {
-                                    errors.push(format!("{entry}: duplicate event id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad event: {e}")),
-                        }
-                    }
-                }
-                "decisions" => {
-                    for item in data
-                        .get("decisions")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<DecisionDef>(item) {
-                            Ok(d) => {
-                                if defs.decisions.insert(d.id.clone(), d).is_some() {
-                                    errors.push(format!("{entry}: duplicate decision id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad decision: {e}")),
-                        }
-                    }
-                }
-                "paths" => {
-                    for item in data
-                        .get("paths")
-                        .and_then(Value::as_array)
-                        .cloned()
-                        .unwrap_or_default()
-                    {
-                        match serde_json::from_value::<PathDef>(item) {
-                            Ok(p) => {
-                                if defs.paths.insert(p.id.clone(), p).is_some() {
-                                    errors.push(format!("{entry}: duplicate path id"));
-                                }
-                            }
-                            Err(e) => errors.push(format!("{entry}: bad path: {e}")),
-                        }
-                    }
-                }
-                "country" => match serde_json::from_value::<CountryDef>(data) {
-                    Ok(c) => {
-                        if defs.countries.insert(c.tag.clone(), c).is_some() {
-                            errors.push(format!("{entry}: duplicate country tag"));
-                        }
-                    }
-                    Err(e) => errors.push(format!("{entry}: bad country: {e}")),
-                },
-                other => errors.push(format!("{entry}: unknown kind \"{other}\"")),
+            } else {
+                files.push(f);
             }
         }
-        // Pass 2: validate references, dates and quantities
-        defs.validate(&mut errors);
-        if errors.is_empty() {
-            Ok(defs)
-        } else {
-            Err(errors)
+        let mut overlay_dates = BTreeSet::new();
+        for (entry, o) in &overlays {
+            if !is_date(&o.effective_from) {
+                errors.push(format!("{entry}: effective_from must be YYYY-MM-DD"));
+            } else if is_date(&base_start) && o.effective_from.as_str() < base_start.as_str() {
+                errors.push(format!(
+                    "{entry}: effective_from {} is before the base start_date {base_start}",
+                    o.effective_from
+                ));
+            }
+            if !overlay_dates.insert(o.effective_from.clone()) {
+                errors.push(format!(
+                    "{entry}: duplicate overlay effective_from {}",
+                    o.effective_from
+                ));
+            }
+            if !is_date(&o.latest_historical_date) {
+                errors.push(format!(
+                    "{entry}: latest_historical_date must be YYYY-MM-DD"
+                ));
+            } else if is_date(&o.effective_from)
+                && o.latest_historical_date.as_str() < o.effective_from.as_str()
+            {
+                errors.push(format!(
+                    "{entry}: latest_historical_date {} is before effective_from {}",
+                    o.latest_historical_date, o.effective_from
+                ));
+            }
         }
+        let mut supported: Vec<StartInfo> = vec![StartInfo {
+            date: base_start.clone(),
+            latest_historical_date: base_latest.clone(),
+        }];
+        for (_, o) in &overlays {
+            if is_date(&o.effective_from) {
+                supported.push(StartInfo {
+                    date: o.effective_from.clone(),
+                    latest_historical_date: o.latest_historical_date.clone(),
+                });
+            }
+        }
+        supported.sort_by(|a, b| a.date.cmp(&b.date));
+        supported.dedup_by(|a, b| a.date == b.date);
+        let selected_overlay_entry = if is_date(&selected_start)
+            && is_date(&base_start)
+            && selected_start.as_str() >= base_start.as_str()
+        {
+            overlays
+                .iter()
+                .filter(|(_, o)| {
+                    is_date(&o.effective_from)
+                        && o.effective_from.as_str() <= selected_start.as_str()
+                })
+                .max_by(|a, b| a.1.effective_from.cmp(&b.1.effective_from))
+                .map(|(entry, _)| entry.clone())
+        } else {
+            None
+        };
+
+        // Parse the base pack once, then validate/apply every overlay against it so an invalid
+        // unselected overlay is rejected too (matching the JS validator).
+        let base_result = parse_definitions(&files, &manifest, &characters);
+        if let Err(e) = &base_result {
+            errors.extend(e.clone());
+        }
+        let mut selected_defs: Option<Definitions> = None;
+        for (entry, o) in &overlays {
+            let mut merged_files = files.clone();
+            let mut merge_errors = Vec::new();
+            apply_overlay(&mut merged_files, entry, o, &mut merge_errors);
+            for f in &mut merged_files {
+                if let Some(data) = f.get_mut("data") {
+                    if data.get("kind").and_then(Value::as_str) == Some("country") {
+                        if let Some(obj) = data.as_object_mut() {
+                            obj.insert(
+                                "start_date".into(),
+                                Value::String(o.effective_from.clone()),
+                            );
+                        }
+                    }
+                }
+            }
+            let mut errs = merge_errors;
+            match parse_definitions(&merged_files, &manifest, &characters) {
+                Ok(mut d) => {
+                    if selected_overlay_entry.as_deref() == Some(entry.as_str()) {
+                        d.start_date = selected_start.clone();
+                        d.latest_historical_date = o.latest_historical_date.clone();
+                        d.supported_starts = supported.clone();
+                        for c in d.countries.values_mut() {
+                            c.start_date = selected_start.clone();
+                        }
+                        selected_defs = Some(d);
+                    }
+                }
+                Err(e) => {
+                    for err in e {
+                        errs.push(if err.starts_with(entry.as_str()) {
+                            err
+                        } else {
+                            format!("{entry}: {err}")
+                        });
+                    }
+                }
+            }
+            errors.extend(errs);
+        }
+        if errors.is_empty() {
+            if let Some(d) = selected_defs {
+                return Ok(d);
+            }
+            if let Ok(mut d) = base_result {
+                d.start_date = selected_start.clone();
+                d.latest_historical_date = base_latest;
+                d.supported_starts = supported;
+                for c in d.countries.values_mut() {
+                    c.start_date = selected_start.clone();
+                }
+                return Ok(d);
+            }
+        }
+        Err(errors)
     }
 
     fn validate(&self, errors: &mut Vec<String>) {
@@ -1635,6 +1846,222 @@ impl Definitions {
     pub fn total_offer_quantity(&self, offer_id: &str) -> i64 {
         self.offers.get(offer_id).map(|o| o.quantity).unwrap_or(0)
     }
+}
+
+fn deep_merge(base: &mut Value, patch: Value) {
+    match (base, patch) {
+        (Value::Object(b), Value::Object(p)) => {
+            for (k, v) in p {
+                match b.get_mut(&k) {
+                    Some(existing) => deep_merge(existing, v),
+                    None => {
+                        b.insert(k, v);
+                    }
+                }
+            }
+        }
+        (b, p) => *b = p,
+    }
+}
+
+fn merge_formations(data: &mut Map<String, Value>, patch: &Value) {
+    let Some(items) = patch.as_array() else {
+        data.insert("formations".into(), patch.clone());
+        return;
+    };
+    let entry = data
+        .entry("formations".to_string())
+        .or_insert_with(|| Value::Array(Vec::new()));
+    let Some(arr) = entry.as_array_mut() else {
+        *entry = patch.clone();
+        return;
+    };
+    for item in items {
+        if let Some(id) = item.get("id").and_then(Value::as_str) {
+            if let Some(existing) = arr
+                .iter_mut()
+                .find(|e| e.get("id").and_then(Value::as_str) == Some(id))
+            {
+                deep_merge(existing, item.clone());
+                continue;
+            }
+        }
+        arr.push(item.clone());
+    }
+}
+
+fn apply_country_patch(data: &mut Value, patch: &Value) {
+    let (Some(dobj), Some(pobj)) = (data.as_object_mut(), patch.as_object()) else {
+        return;
+    };
+    for (k, v) in pobj {
+        if matches!(k.as_str(), "id" | "tag" | "start_date") {
+            continue;
+        }
+        if k == "formations" {
+            merge_formations(dobj, v);
+        } else {
+            match dobj.get_mut(k) {
+                Some(existing) => deep_merge(existing, v.clone()),
+                None => {
+                    dobj.insert(k.clone(), v.clone());
+                }
+            }
+        }
+    }
+}
+
+fn merge_kind_entries(
+    files: &mut [Value],
+    overlay_entry: &str,
+    kind: &str,
+    field: &str,
+    items: &[Value],
+    errors: &mut Vec<String>,
+) {
+    if items.is_empty() {
+        return;
+    }
+    let Some(file) = files.iter_mut().find(|f| {
+        f.get("data")
+            .and_then(|d| d.get("kind"))
+            .and_then(Value::as_str)
+            == Some(kind)
+    }) else {
+        errors.push(format!(
+            "{overlay_entry}: overlay {kind} entries need a base {kind} file"
+        ));
+        return;
+    };
+    let Some(data) = file.get_mut("data").and_then(Value::as_object_mut) else {
+        errors.push(format!(
+            "{overlay_entry}: base {kind} file is not an object"
+        ));
+        return;
+    };
+    let entry = data
+        .entry(field.to_string())
+        .or_insert_with(|| Value::Array(Vec::new()));
+    let Some(arr) = entry.as_array_mut() else {
+        errors.push(format!(
+            "{overlay_entry}: base {kind}.{field} is not a list"
+        ));
+        return;
+    };
+    for item in items {
+        let Some(id) = item.get("id").and_then(Value::as_str) else {
+            errors.push(format!(
+                "{overlay_entry}: every overlay {kind} entry needs an id"
+            ));
+            continue;
+        };
+        if let Some(pos) = arr
+            .iter()
+            .position(|e| e.get("id").and_then(Value::as_str) == Some(id))
+        {
+            arr[pos] = item.clone();
+        } else {
+            arr.push(item.clone());
+        }
+    }
+}
+
+fn apply_overlay(
+    files: &mut [Value],
+    overlay_entry: &str,
+    overlay: &OverlayDef,
+    errors: &mut Vec<String>,
+) {
+    let mut country_indices: BTreeMap<String, usize> = BTreeMap::new();
+    for (idx, f) in files.iter().enumerate() {
+        let Some(data) = f.get("data") else { continue };
+        if data.get("kind").and_then(Value::as_str) == Some("country") {
+            if let Some(tag) = data.get("tag").and_then(Value::as_str) {
+                country_indices.insert(tag.to_string(), idx);
+            }
+        }
+    }
+    for (tag, patch) in &overlay.countries {
+        let Some(idx) = country_indices.get(tag).copied() else {
+            errors.push(format!(
+                "{overlay_entry}: country \"{tag}\" is not defined in the base pack"
+            ));
+            continue;
+        };
+        if !patch.is_object() {
+            errors.push(format!(
+                "{overlay_entry}: country patch {tag} must be a mapping"
+            ));
+            continue;
+        }
+        if let Some(patched_tag) = patch.get("tag").and_then(Value::as_str) {
+            if patched_tag != tag {
+                errors.push(format!(
+                    "{overlay_entry}: country patch {tag} cannot change tag to {patched_tag}"
+                ));
+            }
+        }
+        if let Some(data) = files[idx].get_mut("data") {
+            if let (Some(original_id), Some(patched_id)) = (
+                data.get("id").and_then(Value::as_str),
+                patch.get("id").and_then(Value::as_str),
+            ) {
+                if original_id != patched_id {
+                    errors.push(format!(
+                        "{overlay_entry}: country patch {tag} cannot change id {original_id} to {patched_id}"
+                    ));
+                }
+            }
+            apply_country_patch(data, patch);
+            if !overlay.sources.is_empty() {
+                if let Some(obj) = data.as_object_mut() {
+                    let sources = obj
+                        .entry("sources".to_string())
+                        .or_insert_with(|| Value::Array(Vec::new()));
+                    if let Some(arr) = sources.as_array_mut() {
+                        for s in &overlay.sources {
+                            arr.push(serde_json::json!({
+                                "ref": s.r#ref,
+                                "status": s.status,
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    merge_kind_entries(
+        files,
+        overlay_entry,
+        "market",
+        "offers",
+        &overlay.offers,
+        errors,
+    );
+    merge_kind_entries(
+        files,
+        overlay_entry,
+        "events",
+        "events",
+        &overlay.events,
+        errors,
+    );
+    merge_kind_entries(
+        files,
+        overlay_entry,
+        "decisions",
+        "decisions",
+        &overlay.decisions,
+        errors,
+    );
+    merge_kind_entries(
+        files,
+        overlay_entry,
+        "techs",
+        "techs",
+        &overlay.techs,
+        errors,
+    );
 }
 
 fn path_step_cycle(

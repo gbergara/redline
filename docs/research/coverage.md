@@ -11,9 +11,16 @@
 > are bounded 64-bit game projections while campaign systems consume pack baselines).
 
 Generated from the pack itself with `npm run campaign:validate --workspace web -- --coverage`;
-the same numbers are asserted by the validator. Latest supported historical date in this pack:
+the same numbers are asserted by the validator. Base latest supported historical date in this pack:
 **2000-06-30** (`manifest.latest_historical_date`). Values after that date — and every gameplay
 value labelled `projected` or `estimated` — are **scenario projections**, not historical claims.
+Dated start overlays extend the modelled start dates: **2004-01-01** (latest historical date
+2004-12-31) and **2008-01-01** (latest historical date 2008-12-31) live in `overlays/`, update
+leaders/ruling parties, start macro values, start techs, selected formations/offers/inventory and
+add dated events. Categories not replaced by an overlay (base indicators, regions, equipment stats,
+designers, intelligence, borders) intentionally keep their 2000 date and are listed per start in
+`docs/research/data-coverage.md` §1b. Intermediate years without an authored overlay are not
+selectable.
 
 ## 1 · Coverage by country and category
 

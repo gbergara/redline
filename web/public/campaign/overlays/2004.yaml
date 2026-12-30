@@ -1,0 +1,525 @@
+# Redline campaign overlay — 2004-01-01 historical start.
+# Applied by the loader only when the scenario start date selects this overlay; base 2000 data is untouched.
+# Effective from 2004-01-01; latest sourced historical date 2004-12-31. Leadership/party facts are public record;
+# economic, military and gameplay values are rounded estimates or scenario projections (see data_status/sources).
+schema_version: 1
+kind: overlay
+effective_from: 2004-01-01
+latest_historical_date: 2004-12-31
+sources:
+  - ref: "2004 historical overlay: heads of state/government and ruling parties as of 2004-01-01 (public record); economic, military and gameplay values estimated/projected for scenario use"
+    status: estimated
+techs:
+  - id: tech.network_warfare
+    name_key: tech.network_warfare
+    summary_key: tech.network_warfare.summary
+    year: 2004
+    days: 32
+    prerequisites: []
+    effects:
+      unlocks:
+        - module.fighter.radar.aesa_early
+events:
+  - id: event.2004.eu_enlargement
+    name_key: events.2004.eu_enlargement.title
+    body_key: events.2004.eu_enlargement.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: 2004-05-01
+      date_to: 2004-12-31
+      countries:
+        - DEU
+        - FRA
+        - GBR
+        - POL
+      flags_absent:
+        - eu_enlargement_2004_done
+    choices:
+      - id: fund
+        label_key: events.2004.eu_enlargement.fund
+        effects:
+          - type: budget_cents
+            value: -1500000000
+          - type: modifier
+            key: construction_pct
+            value: 4
+            days: 90
+          - type: flag
+            value: eu_enlargement_2004_done
+      - id: decline
+        label_key: events.2004.eu_enlargement.decline
+        effects:
+          - type: flag
+            value: eu_enlargement_2004_done
+  - id: event.2004.india_election
+    name_key: events.2004.india_election.title
+    body_key: events.2004.india_election.body
+    kind: national
+    once: true
+    trigger:
+      date_from: 2004-04-20
+      date_to: 2004-06-30
+      countries:
+        - IND
+      flags_absent:
+        - india_election_2004_done
+    choices:
+      - id: fund
+        label_key: events.2004.india_election.fund
+        effects:
+          - type: budget_cents
+            value: -1200000000
+          - type: modifier
+            key: readiness_bonus
+            value: 3
+            days: 60
+          - type: flag
+            value: india_election_2004_done
+      - id: decline
+        label_key: events.2004.india_election.decline
+        effects:
+          - type: flag
+            value: india_election_2004_done
+offers:
+  - id: offer.usa.bradley_surplus
+    name_key: offer.usa.bradley_surplus
+    seller: USA
+    model: equipment.bradley
+    quantity: 12
+    condition: new
+    unit_price_cents: 355000000
+    currency: USD
+    available_from: 2004-01-01
+    export:
+      embargoed_to:
+        - RUS
+    lead_days: 4
+    lot_size: 5
+    lot_interval_days: 2
+    source:
+      ref: gameplay-estimated
+      status: estimated
+  - id: offer.chn.type96_export_2004
+    name_key: offer.chn.type96_export_2004
+    seller: CHN
+    model: equipment.type96
+    quantity: 2
+    condition: new
+    unit_price_cents: 500000000
+    currency: USD
+    available_from: 2004-01-01
+    export:
+      embargoed_to:
+        - USA
+    lead_days: 6
+    lot_size: 1
+    lot_interval_days: 3
+    source:
+      ref: gameplay-estimated
+      status: estimated
+countries:
+  USA:
+    start:
+      population: 293045985
+      gdp_musd: 12217180
+      budget_cents: 715100000000
+      budget_income_cents_per_day: 5363000000
+    government:
+      leader: USA-leader-2004
+      party_key: party.usa.republican
+      ideology_key: ideology.one_nation
+      term_end: 2005-01-20
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.usa.republican
+        ideology_key: ideology.one_nation
+        role: ruling
+      - name_key: party.usa.democratic
+        ideology_key: ideology.progressive_centre
+        role: opposition
+      - name_key: party.usa.reform
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.usa.green
+        ideology_key: ideology.green_social
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+    formations:
+      - id: formation.usa.4th_mech
+        equipment:
+          equipment.rifle:
+            equipment.m4_carbine: 1720
+          equipment.ifv:
+            equipment.bradley: 96
+        training: 100
+        supply: 100
+        fuel: 100
+    inventory:
+      stockpile:
+        equipment.bradley: 18
+  RUS:
+    start:
+      population: 144168205
+      gdp_musd: 591017
+      budget_cents: 409600000000
+      budget_income_cents_per_day: 2048000000
+    government:
+      leader: RUS-leader-2004
+      party_key: party.rus.unity
+      ideology_key: ideology.one_nation
+      term_end: 2008-05-07
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+    formations:
+      - id: formation.rus.27th_motor_rifle
+        equipment:
+          equipment.truck:
+            equipment.kamaz: 196
+          equipment.spg:
+            equipment.2s19_msta: 20
+    inventory:
+      stockpile:
+        equipment.ak74m: 2200
+  CHN:
+    start:
+      population: 1296075000
+      gdp_musd: 1955344
+      budget_cents: 639100000000
+      budget_income_cents_per_day: 3515000000
+    government:
+      leader: CHN-leader-2004
+      party_key: party.chn.communist
+      ideology_key: ideology.state_socialism
+      term_end: 2008-03-15
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+    formations:
+      - id: formation.chn.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.type96: 96
+    inventory:
+      stockpile:
+        equipment.type96: 10
+  DEU:
+    start:
+      population: 82516000
+      gdp_musd: 2905372
+      budget_cents: 517000000000
+      budget_income_cents_per_day: 2806000000
+    government:
+      leader: DEU-leader
+      party_key: party.deu.spd
+      ideology_key: ideology.social_democracy
+      term_end: 2005-11-22
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.network_warfare
+    formations:
+      - id: formation.deu.1st_panzer
+        equipment:
+          equipment.mbt:
+            equipment.leopard2a5: 96
+  JPN:
+    start:
+      population: 127761000
+      gdp_musd: 4815141
+      budget_cents: 401100000000
+      budget_income_cents_per_day: 2196000000
+    government:
+      leader: JPN-leader-2004
+      party_key: party.jpn.ldp
+      ideology_key: ideology.one_nation
+      term_end: 2006-09-26
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+  GBR:
+    start:
+      population: 59836000
+      gdp_musd: 2420327
+      budget_cents: 552400000000
+      budget_income_cents_per_day: 3053000000
+    government:
+      leader: GBR-leader
+      party_key: party.gbr.labour
+      ideology_key: ideology.progressive_centre
+      term_end: 2007-06-27
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.heli_modern
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+    formations:
+      - id: formation.gbr.1st_armoured
+        equipment:
+          equipment.mbt:
+            equipment.challenger2: 96
+  FRA:
+    start:
+      population: 62251000
+      gdp_musd: 2117334
+      budget_cents: 529000000000
+      budget_income_cents_per_day: 2956000000
+    government:
+      leader: FRA-leader
+      party_key: party.fra.rpr
+      ideology_key: ideology.one_nation
+      term_end: 2007-05-16
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+    formations:
+      - id: formation.fra.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.leclerc: 96
+  IND:
+    start:
+      population: 1079560000
+      gdp_musd: 709157
+      budget_cents: 287700000000
+      budget_income_cents_per_day: 1590000000
+    government:
+      leader: IND-leader
+      party_key: party.ind.bjp
+      ideology_key: ideology.national_conservatism
+      term_end: 2004-05-22
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+  BRA:
+    start:
+      population: 183873000
+      gdp_musd: 663780
+      budget_cents: 151900000000
+      budget_income_cents_per_day: 830000000
+    government:
+      leader: BRA-leader-2004
+      party_key: party.bra.pt
+      ideology_key: ideology.workers_front
+      term_end: 2006-12-31
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.bra.pt
+        ideology_key: ideology.workers_front
+        role: ruling
+      - name_key: party.bra.psdb
+        ideology_key: ideology.social_democracy
+        role: opposition
+      - name_key: party.bra.pfl
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.bra.pmdb
+        ideology_key: ideology.one_nation
+        role: opposition
+    military:
+      techs:
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+  TUR:
+    start:
+      population: 65518000
+      gdp_musd: 392166
+      budget_cents: 171300000000
+      budget_income_cents_per_day: 942000000
+    government:
+      leader: TUR-leader-2004
+      party_key: party.tur.akp
+      ideology_key: ideology.national_conservatism
+      term_end: 2007-07-22
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.tur.akp
+        ideology_key: ideology.national_conservatism
+        role: ruling
+      - name_key: party.tur.mhp
+        ideology_key: ideology.national_conservatism
+        role: opposition
+      - name_key: party.tur.anap
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.tur.dyp
+        ideology_key: ideology.agrarian_conservative
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+  POL:
+    start:
+      population: 38180000
+      gdp_musd: 255139
+      budget_cents: 140100000000
+      budget_income_cents_per_day: 767000000
+    government:
+      leader: POL-leader
+      party_key: party.pol.sld
+      ideology_key: ideology.social_democracy
+      term_end: 2005-12-23
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+  ZAF:
+    start:
+      population: 45519000
+      gdp_musd: 219443
+      budget_cents: 115700000000
+      budget_income_cents_per_day: 636000000
+    government:
+      leader: ZAF-leader
+      party_key: party.zaf.anc
+      ideology_key: ideology.social_democracy
+      term_end: 2004-04-27
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen

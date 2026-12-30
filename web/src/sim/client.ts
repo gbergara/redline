@@ -11,7 +11,7 @@ import type {
   TickReport,
   TickResult,
 } from './types';
-import { loadCampaignPack } from './campaignPack';
+import { loadCampaignPack, startTickFor } from './campaignPack';
 
 interface ReadyPayload {
   header: Header;
@@ -173,7 +173,7 @@ export class SimClient {
     }
   }
 
-  private async loadPackWithStages(baseProgress: number): Promise<string> {
+  private async loadPackWithStages(baseProgress: number, startDate?: string): Promise<string> {
     this.onStage?.('pack', baseProgress);
     return loadCampaignPack((p) => {
       if (p.phase === 'manifest') this.onStage?.('pack', baseProgress + 2);
@@ -183,14 +183,14 @@ export class SimClient {
       } else {
         this.onStage?.('pack', baseProgress + 24);
       }
-    });
+    }, startDate);
   }
 
-  async init(seed: number): Promise<ReadyPayload> {
-    const pack = await this.loadPackWithStages(6);
+  async init(seed: number, startDate?: string): Promise<ReadyPayload> {
+    const pack = await this.loadPackWithStages(6, startDate);
     return new Promise((resolve, reject) => {
       this.readyWaiters.push({ resolve, reject });
-      this.worker.postMessage({ t: 'init', seed, pack });
+      this.worker.postMessage({ t: 'init', seed, pack, startTick: startTickFor(startDate) });
     });
   }
 

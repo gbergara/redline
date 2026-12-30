@@ -11,6 +11,8 @@ export interface CampaignProjection {
   packId?: string;
   startDate?: string;
   latestHistoricalDate?: string;
+  baseStartDate?: string;
+  supportedStarts?: Array<{ date: string; latestHistoricalDate: string }>;
   catalog?: CampaignCatalog;
   countries?: Record<string, CountrySystemsView>;
   templates?: Record<string, TemplateView>;

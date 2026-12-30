@@ -5638,3 +5638,260 @@ fn formation_dynamics_training_supply_fuel_and_resupply() {
     assert_eq!(form_view["fuel"], 100);
     assert_eq!(form_view["resupplyCostCents"], 0);
 }
+
+/// Issue #12: dated overlays give later historical starts while 2000 starts never see future-only
+/// leaders, techs, offers or events; validators reject impossible overlay dates and unknown ids.
+#[test]
+fn historical_start_overlays_gate_later_starts_and_validate() {
+    fn pack_at(start: &str) -> String {
+        let mut v: Value = serde_json::from_str(PACK).unwrap();
+        v["start_date"] = Value::String(start.to_string());
+        v.to_string()
+    }
+
+    let defs2000 = Definitions::from_pack_json(PACK).expect("base pack");
+    assert_eq!(defs2000.start_date, "2000-01-01");
+    assert_eq!(defs2000.latest_historical_date, "2000-06-30");
+    assert_eq!(defs2000.manifest.start_date, "2000-01-01");
+    let starts: Vec<&str> = defs2000
+        .supported_starts
+        .iter()
+        .map(|s| s.date.as_str())
+        .collect();
+    assert_eq!(starts, ["2000-01-01", "2004-01-01", "2008-01-01"]);
+    assert_eq!(
+        defs2000.supported_starts[1].latest_historical_date,
+        "2004-12-31"
+    );
+    assert_eq!(
+        defs2000.supported_starts[2].latest_historical_date,
+        "2008-12-31"
+    );
+
+    // 2000 start cannot see 2004/2008-only entries.
+    assert!(!defs2000.techs.contains_key("tech.network_warfare"));
+    assert!(!defs2000.techs.contains_key("tech.precision_strike"));
+    assert!(!defs2000.events.contains_key("event.2004.eu_enlargement"));
+    assert!(!defs2000.events.contains_key("event.2008.financial_crisis"));
+    assert!(!defs2000.offers.contains_key("offer.chn.type96_export_2004"));
+    assert!(
+        !defs2000
+            .offers
+            .contains_key("offer.deu.leopard_export_2008")
+    );
+    assert_eq!(defs2000.countries["USA"].government.leader, "USA-leader");
+    assert_eq!(defs2000.offers["offer.usa.bradley_surplus"].quantity, 15);
+    assert!(
+        !defs2000.countries["USA"]
+            .military
+            .techs
+            .iter()
+            .any(|t| t == "tech.network_warfare")
+    );
+
+    // 2004 overlay applies exactly the 2004 state and metadata.
+    let p2004 = pack_at("2004-01-01");
+    let defs2004 = Definitions::from_pack_json(&p2004).expect("2004 pack");
+    assert_eq!(defs2004.start_date, "2004-01-01");
+    assert_eq!(defs2004.latest_historical_date, "2004-12-31");
+    assert_eq!(defs2004.manifest.start_date, "2000-01-01");
+    assert!(defs2004.techs.contains_key("tech.network_warfare"));
+    assert!(!defs2004.techs.contains_key("tech.precision_strike"));
+    assert!(defs2004.events.contains_key("event.2004.eu_enlargement"));
+    assert!(!defs2004.events.contains_key("event.2008.financial_crisis"));
+    assert!(defs2004.offers.contains_key("offer.chn.type96_export_2004"));
+    assert!(
+        !defs2004
+            .offers
+            .contains_key("offer.deu.leopard_export_2008")
+    );
+    let usa2004 = &defs2004.countries["USA"];
+    assert_eq!(usa2004.start_date, "2004-01-01");
+    assert_eq!(usa2004.government.leader, "USA-leader-2004");
+    assert_eq!(
+        usa2004.government.party_key.as_deref(),
+        Some("party.usa.republican")
+    );
+    assert_eq!(usa2004.parties[0].name_key, "party.usa.republican");
+    assert_eq!(usa2004.start.population, 293045985);
+    assert!(usa2004.start.budget_cents > defs2000.countries["USA"].start.budget_cents);
+    assert!(
+        usa2004
+            .military
+            .techs
+            .iter()
+            .any(|t| t == "tech.network_warfare")
+    );
+    assert_eq!(defs2004.offers["offer.usa.bradley_surplus"].quantity, 12);
+    assert_eq!(defs2004.offers["offer.chn.type96_export_2004"].quantity, 2);
+    assert!(
+        usa2004
+            .sources
+            .iter()
+            .any(|s| s.r#ref.contains("2004 historical overlay"))
+    );
+    // The base pack object is untouched by later-start parsing.
+    assert_eq!(defs2000.countries["USA"].government.leader, "USA-leader");
+
+    let mut c2000 = Campaign::from_pack_json(PACK, 7, 0).expect("2000 campaign");
+    let mut c2004 = Campaign::from_pack_json(&p2004, 7, 1461).expect("2004 campaign");
+    let p2004v = c2004.projection_value(None);
+    assert_eq!(p2004v["today"], "2004-01-01");
+    assert_eq!(p2004v["startDate"], "2004-01-01");
+    assert_eq!(p2004v["latestHistoricalDate"], "2004-12-31");
+    assert_eq!(p2004v["baseStartDate"], "2000-01-01");
+    assert_eq!(p2004v["supportedStarts"].as_array().map(Vec::len), Some(3));
+    let fourth = &c2004.state.ledger["USA"].formations["formation.usa.4th_mech"];
+    assert_eq!(fourth.training, 100);
+    assert_eq!(fourth.supply, 100);
+    assert_eq!(fourth.fuel, 100);
+    assert_eq!(fourth.equipment["equipment.ifv"]["equipment.bradley"], 96);
+    // 2004 start does not re-fire past 2000 events and cannot resolve them.
+    let eligible_usa =
+        redline_campaign::events::eligible_events(&c2004.state, &c2004.defs, "USA", 1461);
+    assert!(!eligible_usa.iter().any(|e| e == "event.2000.budget_review"));
+    let err = redline_campaign::events::resolve_event(
+        &mut c2004.state,
+        &c2004.defs,
+        "USA",
+        "event.2000.budget_review",
+        "defer",
+        1461,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "event.not_eligible");
+    // 2004-dated event opens on its historical date and resolves once.
+    assert_eq!(
+        redline_campaign::defs::date_at(&c2004.defs, 1461 + 121),
+        "2004-05-01"
+    );
+    let eligible_pol =
+        redline_campaign::events::eligible_events(&c2004.state, &c2004.defs, "POL", 1461 + 121);
+    assert!(
+        eligible_pol
+            .iter()
+            .any(|e| e == "event.2004.eu_enlargement")
+    );
+    redline_campaign::events::resolve_event(
+        &mut c2004.state,
+        &c2004.defs,
+        "POL",
+        "event.2004.eu_enlargement",
+        "fund",
+        1461 + 121,
+    )
+    .expect("2004 event resolves in its window");
+    assert!(
+        c2004
+            .state
+            .events_resolved
+            .contains_key("event.2004.eu_enlargement")
+    );
+    // Research sees 2004 techs only on a 2004 start; 2000 start gets unknown tech.
+    let err = redline_campaign::intel::start_research(
+        &mut c2000.state,
+        &c2000.defs,
+        "USA",
+        "tech.network_warfare",
+        0,
+    )
+    .unwrap_err();
+    assert_eq!(err.code, "research.unknown_tech");
+    redline_campaign::intel::start_research(
+        &mut c2004.state,
+        &c2004.defs,
+        "ZAF",
+        "tech.network_warfare",
+        1461,
+    )
+    .expect("2004 start can research a 2004-gated tech it does not already hold");
+
+    // 2008 overlay is self-contained relative to the 2000 base.
+    let p2008 = pack_at("2008-01-01");
+    let defs2008 = Definitions::from_pack_json(&p2008).expect("2008 pack");
+    assert_eq!(defs2008.start_date, "2008-01-01");
+    assert_eq!(defs2008.latest_historical_date, "2008-12-31");
+    assert!(defs2008.techs.contains_key("tech.network_warfare"));
+    assert!(defs2008.techs.contains_key("tech.precision_strike"));
+    assert!(defs2008.events.contains_key("event.2008.financial_crisis"));
+    assert!(defs2008.events.contains_key("event.2008.beijing_olympics"));
+    assert!(!defs2008.events.contains_key("event.2004.eu_enlargement"));
+    assert!(
+        defs2008
+            .offers
+            .contains_key("offer.deu.leopard_export_2008")
+    );
+    assert!(!defs2008.offers.contains_key("offer.chn.type96_export_2004"));
+    assert_eq!(
+        defs2008.countries["DEU"].government.leader,
+        "DEU-leader-2008"
+    );
+    assert_eq!(
+        defs2008.countries["DEU"].parties[0].name_key,
+        "party.deu.cdu"
+    );
+    assert_eq!(
+        defs2008.countries["USA"].government.leader,
+        "USA-leader-2004"
+    );
+    assert_eq!(
+        defs2008.countries["POL"].government.leader,
+        "POL-leader-2008"
+    );
+    assert!(
+        defs2008.countries["USA"]
+            .military
+            .techs
+            .iter()
+            .any(|t| t == "tech.precision_strike")
+    );
+    let c2008 = Campaign::from_pack_json(&p2008, 7, 2922).expect("2008 campaign");
+    let p2008v = c2008.projection_value(None);
+    assert_eq!(p2008v["today"], "2008-01-01");
+    assert_eq!(p2008v["latestHistoricalDate"], "2008-12-31");
+    let eligible_pol08 =
+        redline_campaign::events::eligible_events(&c2008.state, &c2008.defs, "POL", 2922);
+    assert!(
+        eligible_pol08
+            .iter()
+            .all(|e| !e.starts_with("event.2000.") && !e.starts_with("event.2004."))
+    );
+
+    // Validation rejects overlays dated before the base and referencing unknown ids.
+    let mut bad_date: Value = serde_json::from_str(PACK).unwrap();
+    for f in bad_date["files"].as_array_mut().unwrap() {
+        if f["entry"] == "overlays/2004.yaml" {
+            f["data"]["effective_from"] = Value::String("1999-01-01".into());
+        }
+    }
+    let errs = Definitions::from_pack_json(&bad_date.to_string()).unwrap_err();
+    assert!(
+        errs.iter()
+            .any(|e| e.contains("overlays/2004.yaml") && e.contains("before the base start_date")),
+        "{errs:?}"
+    );
+    let mut bad_country: Value = serde_json::from_str(PACK).unwrap();
+    for f in bad_country["files"].as_array_mut().unwrap() {
+        if f["entry"] == "overlays/2004.yaml" {
+            f["data"]["countries"]["XXX"] = json!({"start": {"population": 1}});
+        }
+    }
+    let errs = Definitions::from_pack_json(&bad_country.to_string()).unwrap_err();
+    assert!(
+        errs.iter()
+            .any(|e| e.contains("overlays/2004.yaml") && e.contains("country \"XXX\"")),
+        "{errs:?}"
+    );
+    let mut bad_ref: Value = serde_json::from_str(PACK).unwrap();
+    for f in bad_ref["files"].as_array_mut().unwrap() {
+        if f["entry"] == "overlays/2004.yaml" {
+            f["data"]["offers"][0]["model"] = Value::String("equipment.unknown".into());
+        }
+    }
+    let errs = Definitions::from_pack_json(&bad_ref.to_string()).unwrap_err();
+    assert!(
+        errs.iter()
+            .any(|e| e.contains("overlays/2004.yaml") && e.contains("unknown equipment")),
+        "{errs:?}"
+    );
+}

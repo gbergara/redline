@@ -18,7 +18,7 @@ import { Icon, type IconName } from '../icons';
 import { HelpButton } from '../HelpButton';
 import { Flag } from '../Flag';
 import { Portrait } from '../Portrait';
-import { roleCharacter, charactersOf } from '../../campaign/roster';
+import { leaderFor, roleCharacter, charactersOf } from '../../campaign/roster';
 import { armyCommander } from '../../campaign/logic';
 import { UNIT_AIR, UNIT_LABEL_KEYS, UNIT_NAVAL } from '../../campaign/model';
 import type { Unit } from '../../campaign/types';
@@ -590,7 +590,7 @@ function OrderOfBattle({ env, onClose }: { env: MilEnv; onClose: () => void }) {
   const [dragOver, setDragOver] = useState<string>('');
   const [dragUnit, setDragUnit] = useState<string>('');
   const [notice, setNotice] = useState('');
-  const leader = roleCharacter(env.tag, 'leader');
+  const leader = leaderFor(env.tag, env.cat.countries?.find((c) => c.tag === env.tag));
   const allNodes = useMemo(() => {
     const nodes: Record<string, OobNode> = {};
     const rootId = `root-${env.tag}`;
@@ -758,7 +758,7 @@ function OrderOfBattle({ env, onClose }: { env: MilEnv; onClose: () => void }) {
               {selected.kind === 'army' && selected.armyId && (
                 <label className="field inline small mil-oob-commander-pick"><span>{t('military.assignCommander')}</span>
                   <select data-testid="mil-oob-commander-select" value={selected.commanderId ?? ''} onChange={(e) => { if (e.target.value) env.store.assignCommander(selected.armyId!, e.target.value); }}>
-                    {charactersOf(env.tag).filter((c) => ['general', 'defence', 'leader', 'deputy'].includes(c.role)).map((c) => <option key={c.id} value={c.id}>{c.name} · {t(`role.${c.role}`)}</option>)}
+                    {charactersOf(env.tag).filter((c) => (c.role !== 'leader' || c.id === leader?.id) && ['general', 'defence', 'leader', 'deputy'].includes(c.role)).map((c) => <option key={c.id} value={c.id}>{c.name} · {t(`role.${c.role}`)}</option>)}
                   </select>
                 </label>
               )}
@@ -831,7 +831,7 @@ export default function MilitaryCommandCenter({ open }: { open: boolean }) {
     : <DoctrineSection env={env} />;
   const branchClass = section === 'army' || section === 'templates' || section === 'logistics' || section === 'production' ? 'mil-branch-army'
     : section === 'navy' ? 'mil-branch-navy' : section === 'air' ? 'mil-branch-air' : 'mil-branch-command';
-  const leader = roleCharacter(env.tag, 'leader');
+  const leader = leaderFor(env.tag, env.cat.countries?.find((c) => c.tag === env.tag));
   return (
     <div className={`military-center-overlay ${open ? 'open' : 'hidden'} ${branchClass}`} data-testid="military-center" role="dialog" aria-modal="true" aria-label={t('mil.center')}>
       <div className="military-center-shell">

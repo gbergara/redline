@@ -29,6 +29,15 @@ export function roleCharacter(tag: string, role: Portfolio): Character | null {
   return byTag.get(tag)?.find((c) => c.role === role) ?? null;
 }
 
+/** Leader for a country at the active historical start: the pack's government.leader id once
+ * available, falling back to the base roster leader. */
+export function leaderFor(
+  tag: string,
+  catalogCountry?: { government?: { leader?: string | null } } | null,
+): Character | null {
+  return getCharacter(catalogCountry?.government?.leader) ?? roleCharacter(tag, 'leader');
+}
+
 export function roleTitleKey(role: Portfolio): string {
   return `role.${role}`;
 }

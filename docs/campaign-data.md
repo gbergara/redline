@@ -2,7 +2,8 @@
 
 The 2000 campaign baseline lives in **versioned YAML files** under `web/public/campaign/`.
 The simulation worker fetches and parses them at startup and hands the Rust engine a JSON pack
-(`{ manifest, files: [{ entry, data }], characters: [{ id, tag, role, traits }] }`). The
+(`{ manifest, start_date, files: [{ entry, data }], characters: [{ id, tag, role, traits }] }`);
+`start_date` selects a dated historical start overlay (default: the base manifest date). The
 `characters` array is not a YAML file: the loader derives it from the portrait roster
 (`web/src/campaign/roster.json` + `world-leaders.json`) so the engine can apply roster traits
 deterministically (commander movement speed in C3a; appointments in C3b). Editing YAML changes
@@ -23,6 +24,8 @@ web/public/campaign/
   decisions/2000.yaml
   decisions/historical-2000.yaml
   countries/*.yaml          twelve playable powers (USA, RUS, CHN, DEU, JPN, GBR, FRA, IND, BRA, TUR, POL, ZAF)
+  overlays/2004.yaml        dated start overlay (effective_from 2004-01-01)
+  overlays/2008.yaml        dated start overlay (effective_from 2008-01-01)
 ```
 
 ## Commands
@@ -46,6 +49,7 @@ node web/scripts/campaign/import-equipment.mjs --check    # verify equipment bas
 
 # convert the YAML pack to the JSON payload consumed by the engine (used by tests/tooling)
 node web/scripts/campaign/pack-json.mjs --out crates/redline-campaign/tests/fixtures/pack.json
+node web/scripts/campaign/pack-json.mjs --start 2004-01-01 --out /tmp/pack-2004.json
 
 # engine tests (includes validating the fixture and the acceptance scenario)
 cargo test -p redline-campaign -p redline-wasm
@@ -69,6 +73,13 @@ the Node one also checks files on disk against `load_order` and the character ro
 4. The pack is identified by `pack_id`; the id and state version are stored in snapshots so a
    save remembers which data it was played with. Changing pack data does **not** rewrite an
    existing save: campaign state is persisted separately from definitions.
+5. **Dated start overlays** (`kind: overlay`) are listed in `load_order` and validated against the
+   base pack. A start date selects the latest overlay whose `effective_from` is on or before the
+   requested start (`2000-01-01` when none applies; selectable starts are the manifest base date
+   plus every overlay `effective_from`). The loader applies exactly that overlay to the base
+   definitions; base files and other overlays are never mutated. An overlay dated before the base,
+   duplicate `effective_from`, unknown country tag/id, or broken reference is rejected by both
+   validators, even when a different start date is loaded.
 
 ## Schema (schema_version 1)
 
@@ -80,7 +91,8 @@ unit types, templates and offers (`verified|estimated|disputed|projected|example
 
 | File kind | Key fields |
 |---|---|
-| `manifest` | `schema_version`, `pack_id`, `title_key`, `start_date`, `latest_historical_date`, `projection_policy`, `load_order` |
+| `manifest` | `schema_version`, `pack_id`, `title_key`, `start_date` (base calendar start, tick 0 = 2000-01-01), `latest_historical_date`, `projection_policy`, `load_order` |
+| `overlay` | `effective_from`, `latest_historical_date`, optional `sources[{ref,status}]`, `countries{tag: partial country patch}`, optional `offers[]`, `events[]`, `decisions[]`, `techs[]` (full entries replace an existing id or append a new id) |
 | `equipment_categories` | `categories[]: { id, name_key, branch }` |
 | `equipment_models` | `models[]: { id, name_key, category, origin, introduced, requires_tech?, cost_cents, build_days, upkeep_cents_per_day, fuel_litres_per_day, crew, stats{}, source }` |
 | `techs` | `techs[]: { id, name_key, summary_key, year, days, prerequisites[], effects.unlocks[] }` (unlocks designers, modules, unit types or equipment models) |
@@ -105,6 +117,41 @@ unit types, templates and offers (`verified|estimated|disputed|projected|example
 | `intel_security` | `value` | Add agency security (0..100) |
 | `research_progress` | `value` days | Advance the first active research project |
 
+### Historical start overlays
+
+The base pack is the 1 January 2000 baseline. Later available starts live in `overlays/<year>.yaml`
+with `kind: overlay` and `effective_from: "YYYY-MM-DD"`. Supported starts are derived from the base
+`manifest.start_date` plus every overlay `effective_from`; the pack JSON root `start_date` (sent by
+the UI/worker or `pack-json --start`) selects one. The engine applies the latest overlay with
+`effective_from <= start_date`, sets every country's effective `start_date`, updates
+`latest_historical_date` from that overlay, and starts the DWP world calendar at the matching tick
+(`2004-01-01` = tick 1461, `2008-01-01` = tick 2922, relative to 2000-01-01) without replaying
+past days. Saves store the selected pack JSON (including root `start_date`), so an `RLC1` snapshot
+restores the same start, overlay leader/tech/offer state and world tick.
+
+Overlay patch semantics (mirrored by the Node validator and Rust engine):
+
+- `countries.<TAG>` is a partial patch deep-merged into the base country file: objects merge
+  recursively (`start`, `government`, `military`, `inventory.stockpile`, `data_status`, `indicators`),
+  arrays/scalars replace (`parties`, `military.techs`, `regions`), and `formations[]` entries are
+  upserted by `id` (only changed fields need to be listed; a new `id` must carry full fields).
+  `id`, `tag` and `start_date` cannot be overridden by a patch. Overlay `sources` are appended to
+  the patched country source lists. All map to existing external ids (country tag, roster leader,
+  techs, designers, agency, templates, models, categories); unknown ids are validation errors.
+- `offers[]`, `events[]`, `decisions[]` and `techs[]` entries must carry an `id`. An entry with the
+  same id replaces the base entry; a new id is appended. Existing validators then check all
+  references, dates, quantities, effects, seller stock and character-roster leaders on the merged
+  pack.
+- Date gating stays in force: 2000 starts never load 2004/2008-only leaders, techs, offers or
+  events; later starts carry their own current leaders/techs/offers and past-dated event windows
+  never re-fire (`event.not_eligible`). Research year gates still reject future-year projects.
+- Provenance: overlay `latest_historical_date` updates the effective historical date; patched
+  countries set `data_status` for the values they replace (e.g. `government: verified`,
+  `population/gdp_musd: estimated`, `budget: projected`), and the overlay `sources` line records
+  that leadership/party facts are public record while economic/military/gameplay values are
+  estimates or projected. `docs/research/data-coverage.md` §1b lists the latest dated coverage per
+  category and start, the leaders across starts, and each overlay's source line.
+
 ### Rejection examples (from `--selftest`)
 
 ```
@@ -114,6 +161,10 @@ countries/USA.yaml: country.usa: government.term_end is not a valid date
 countries/RUS.yaml: country.rus: inventory.stockpile.equipment.bmp3 must be a non-negative integer (got -4)
 designers/armor.yaml: platform.m1a2: incompatible module "module.fighter.fuel.drop_tanks" (equipment.fighter) for equipment.mbt platform
 markets/offers.yaml: offer.rus.bmp3_surplus: seller RUS holds 15 × equipment.bmp3 in stockpile, but the offer promises 99
+overlays/2004.yaml: effective_from 1999-01-01 is before base start_date 2000-01-01
+overlays/2004.yaml: country "XXX" is not defined in countries/*.yaml
+overlays/2004.yaml: countries/USA.yaml: country.usa: government.leader "USA-leader-missing" is not in the character roster
+overlays/2004.yaml: markets/offers.yaml: offer.usa.bradley_surplus: model references unknown equipment "equipment.unknown"
 ```
 
 ## Modding guide — add a country or a system in five steps
@@ -138,8 +189,14 @@ personnel in the UI and in the engine projection with no code change.
 
 ## Change process & migrations
 
-- **Additive** changes (new optional definitions, new events, new countries) need no state
-  migration.
+- **Additive** changes (new optional definitions, new events, new countries, new dated overlays)
+  need no state migration; existing 2000 saves stay byte-compatible because overlays only apply
+  when the selected start date requests them.
+- **Later starts** use a new `overlays/<year>.yaml` file plus its manifest `load_order` entry and
+  localisation keys for any new `name_key`/`summary_key`/`description_key`/`label_key`. Add the
+  overlay to `pack-json` fixture regeneration, run the JS validator selftest/coverage and the native
+  `historical_start_overlays_*` test, and keep 2000 baseline values untouched so replay hashes and
+  existing saves are unchanged.
 - **Breaking** schema changes bump `manifest.schema_version` and `STATE_VERSION` in
   `crates/redline-campaign/src/state.rs`; `Campaign::from_snapshot` rejects unknown state
   versions with a typed snapshot error instead of silently misreading a save. A migration

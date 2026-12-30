@@ -7,7 +7,8 @@ import { useI18n } from '../i18n';
 import type { MirrorState, MirrorStore } from '../sim/mirror';
 import type { SaveManifest } from '../saves/db';
 import { useWorldData } from '../map/useWorld';
-import { roleCharacter } from '../campaign/roster';
+import { leaderFor } from '../campaign/roster';
+import { dayOffsetFromEpoch } from '../campaign/dates';
 import { sound } from '../audio/sound';
 import { uiStore } from './uiState';
 import { BrandMark } from './brandMark';
@@ -41,13 +42,14 @@ export function LandingScreen(props: {
   busy: 'new' | 'continue' | null;
   error: string | null;
   onSelectSlot: (slot: number) => void;
-  onStartNew: (slot: number, seed: number) => Promise<void>;
+  onStartNew: (slot: number, seed: number, startDate?: string) => Promise<void>;
   onContinue: () => Promise<void>;
 }) {
   const { state, saves, busy, error, onSelectSlot, onStartNew, onContinue } = props;
   const { t, date, money, pct, num } = useI18n();
   const world = useWorldData();
   const [seed, setSeed] = useState(String(state.header?.seed ?? 42));
+  const [startDate, setStartDate] = useState('2000-01-01');
   const [query, setQuery] = useState('');
   const [showSources, setShowSources] = useState(false);
 
@@ -58,7 +60,11 @@ export function LandingScreen(props: {
   const tag = selected?.tag ?? 'USA';
   const meta = proj?.campaign?.catalog?.countries?.find((c) => c.tag === tag);
   const systems = proj?.campaign?.countries?.[tag];
-  const leader = roleCharacter(tag, 'leader');
+  const leader = leaderFor(tag, meta);
+  const startOptions = proj?.campaign?.supportedStarts?.length
+    ? proj.campaign.supportedStarts
+    : [{ date: proj?.campaign?.startDate ?? '2000-01-01', latestHistoricalDate: proj?.campaign?.latestHistoricalDate ?? '' }];
+  const selectedStart = startOptions.find((o) => o.date === startDate) ?? startOptions[0];
   const formations = systems?.formations ?? [];
   const avgReadiness = formations.length > 0
     ? Math.round(formations.reduce((sum, f) => sum + f.readiness.readiness, 0) / formations.length)
@@ -91,7 +97,7 @@ export function LandingScreen(props: {
   })();
 
   const busyNow = busy !== null;
-  const startNew = () => { if (!busyNow && ready && selected) void onStartNew(selected.slot, parsedSeed); };
+  const startNew = () => { if (!busyNow && ready && selected) void onStartNew(selected.slot, parsedSeed, selectedStart.date); };
   const continueGame = () => { if (!busyNow && ready) void onContinue(); };
 
   return (
@@ -110,7 +116,7 @@ export function LandingScreen(props: {
             <span className="landing-scenario-badge">{t('landing.scenarioBadge')}</span>
             <div>
               <strong>{t('landing.scenarioTitle')}</strong>
-              <small>{t('landing.scenarioSub', { date: date(0) })}</small>
+              <small>{t('landing.scenarioSub', { date: date(dayOffsetFromEpoch(selectedStart.date)) })}</small>
             </div>
           </div>
         </header>
@@ -152,6 +158,18 @@ export function LandingScreen(props: {
             <section className="landing-card">
               <span className="landing-card-label">{t('landing.newLabel')}</span>
               <div className="landing-new-row">
+                <label className="field landing-start-date">
+                  <span>{t('landing.startDate')}</span>
+                  <select
+                    data-testid="landing-start-date"
+                    value={selectedStart.date}
+                    onChange={(e) => setStartDate(e.target.value)}
+                  >
+                    {startOptions.map((o) => (
+                      <option key={o.date} value={o.date}>{date(dayOffsetFromEpoch(o.date))}</option>
+                    ))}
+                  </select>
+                </label>
                 <label className="field landing-seed">
                   <span>{t('controls.seed')}</span>
                   <input
@@ -174,6 +192,7 @@ export function LandingScreen(props: {
                 </button>
               </div>
               <p className="landing-hint">{t('landing.seedHint', { seed: parsedSeed })}</p>
+              <p className="landing-hint" data-testid="landing-start-date-hint">{t('landing.startDateHint')}</p>
             </section>
 
             <section className="landing-card landing-help-card">
@@ -198,7 +217,7 @@ export function LandingScreen(props: {
               <p className="landing-foot muted small" data-testid="landing-pack-foot">
                 {t('landing.packFoot', {
                   pack: proj.campaign.packId ?? '—',
-                  latest: proj.campaign.latestHistoricalDate ?? '—',
+                  latest: selectedStart.latestHistoricalDate || (proj.campaign.latestHistoricalDate ?? '—'),
                 })}
               </p>
             )}

@@ -75,7 +75,7 @@ export async function loadPack(root = DEFAULT_ROOT) {
   }
   // Warn about YAML files on disk that the manifest never loads.
   const loaded = new Set(manifest.load_order);
-  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'paths', 'events', 'decisions', 'countries', 'research']) {
+  for (const dir of ['equipment', 'designers', 'templates', 'markets', 'intelligence', 'paths', 'events', 'decisions', 'countries', 'research', 'overlays']) {
     const full = join(root, dir);
     if (!existsSync(full)) continue;
     for (const f of await readdir(full)) {
@@ -87,11 +87,8 @@ export async function loadPack(root = DEFAULT_ROOT) {
   return { errors, manifest, files, rel };
 }
 
-export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
-  const loaded = await loadPack(root);
-  const errors = [...(loaded.errors ?? [])];
-  if (!loaded.files) return { errors, coverage: null, counts: {} };
-  const { manifest, files, rel } = loaded;
+async function validateFiles(files, manifest, rel, opts = {}) {
+  const errors = [];
 
   // ---- Pass 1: collect ids by kind ---------------------------------------------------------
   const ids = new Map(); // id -> { type, file }
@@ -549,11 +546,182 @@ export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
   return { errors, coverage, counts, lists, manifest };
 }
 
+const COVERAGE_CATEGORIES = ['borders', 'government', 'population', 'gdp', 'indicators', 'regions', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function deepMerge(base, patch) {
+  if (patch && typeof patch === 'object' && !Array.isArray(patch) && base && typeof base === 'object' && !Array.isArray(base)) {
+    for (const [k, v] of Object.entries(patch)) {
+      if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) deepMerge(base[k], v);
+      else base[k] = cloneJson(v);
+    }
+  }
+  return base;
+}
+
+/** Apply one dated overlay to a copy of the base files (same rules as Rust `apply_overlay`). */
+export function applyOverlay(baseFiles, overlay, entry) {
+  const errors = [];
+  const files = baseFiles.map(({ entry: e, data }) => ({ entry: e, data: cloneJson(data) }));
+  const countryFiles = files.filter((f) => f.data.kind === 'country');
+  const byTag = new Map(countryFiles.map((f) => [f.data.tag, f]));
+  const sources = Array.isArray(overlay.sources) ? overlay.sources : [];
+  for (const [tag, patch] of Object.entries(overlay.countries ?? {})) {
+    const file = byTag.get(tag);
+    if (!file) {
+      errors.push(`${entry}: country "${tag}" is not defined in countries/*.yaml`);
+      continue;
+    }
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      errors.push(`${entry}: country patch ${tag} must be a mapping`);
+      continue;
+    }
+    if (patch.id && patch.id !== file.data.id) errors.push(`${entry}: country patch ${tag} cannot change id ${file.data.id} to ${patch.id}`);
+    if (patch.tag && patch.tag !== tag) errors.push(`${entry}: country patch ${tag} cannot change tag to ${patch.tag}`);
+    const { formations, id: _id, tag: _tag, start_date: _sd, ...rest } = patch;
+    deepMerge(file.data, rest);
+    if (formations !== undefined) {
+      if (!Array.isArray(formations)) errors.push(`${entry}: ${tag}.formations must be a list of formation patches`);
+      else {
+        if (!Array.isArray(file.data.formations)) file.data.formations = [];
+        for (const fp of formations) {
+          if (!fp || typeof fp !== 'object' || typeof fp.id !== 'string') {
+            errors.push(`${entry}: ${tag}.formations entries need an id`);
+            continue;
+          }
+          const idx = file.data.formations.findIndex((x) => x.id === fp.id);
+          if (idx >= 0) deepMerge(file.data.formations[idx], fp);
+          else file.data.formations.push(cloneJson(fp));
+        }
+      }
+    }
+    file.data.sources = [...(file.data.sources ?? []), ...sources];
+  }
+  for (const file of countryFiles) file.data.start_date = overlay.effective_from;
+  const mergeEntries = (kind, field, entries) => {
+    if (!Array.isArray(entries) || entries.length === 0) return;
+    const file = files.find((f) => f.data.kind === kind);
+    if (!file) {
+      errors.push(`${entry}: overlay ${kind} entries need a base ${kind} file`);
+      return;
+    }
+    if (!Array.isArray(file.data[field])) file.data[field] = [];
+    for (const item of entries) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string') {
+        errors.push(`${entry}: every overlay ${kind} entry needs an id`);
+        continue;
+      }
+      const idx = file.data[field].findIndex((x) => x.id === item.id);
+      if (idx >= 0) file.data[field][idx] = cloneJson(item);
+      else file.data[field].push(cloneJson(item));
+    }
+  };
+  mergeEntries('market', 'offers', overlay.offers);
+  mergeEntries('events', 'events', overlay.events);
+  mergeEntries('decisions', 'decisions', overlay.decisions);
+  mergeEntries('techs', 'techs', overlay.techs);
+  return { files, errors };
+}
+
+function overlayPatchedCategories(overlay) {
+  const patched = new Set();
+  for (const patch of Object.values(overlay.countries ?? {})) {
+    if (!patch || typeof patch !== 'object') continue;
+    if (patch.start) {
+      if ('population' in patch.start) patched.add('population');
+      if ('gdp_musd' in patch.start) patched.add('gdp');
+      if ('budget_cents' in patch.start || 'budget_income_cents_per_day' in patch.start) patched.add('budget');
+    }
+    if (patch.government || patch.parties) patched.add('government');
+    if (patch.indicators) patched.add('indicators');
+    if (patch.regions) patched.add('regions');
+    if (patch.designers) patched.add('designers');
+    if (patch.military || patch.research) patched.add('research');
+    if (patch.inventory) patched.add('inventory');
+    if (patch.formations) patched.add('formations');
+    if (patch.agency) patched.add('intelligence');
+    if (patch.borders) patched.add('borders');
+  }
+  return [...patched];
+}
+
+export async function validateCampaignDir(root = DEFAULT_ROOT, opts = {}) {
+  const loaded = await loadPack(root);
+  const errors = [...(loaded.errors ?? [])];
+  if (!loaded.files) return { errors, coverage: null, counts: {}, starts: [] };
+  const { manifest, files, rel } = loaded;
+  const overlayFiles = files.filter((f) => f.data.kind === 'overlay');
+  const baseFiles = files.filter((f) => f.data.kind !== 'overlay');
+  const seenDates = new Map();
+  for (const { entry, data } of overlayFiles) {
+    if (!isValidDate(data.effective_from)) errors.push(`${entry}: effective_from must be a valid YYYY-MM-DD date`);
+    else if (isValidDate(manifest.start_date) && data.effective_from < manifest.start_date) {
+      errors.push(`${entry}: effective_from ${data.effective_from} is before base start_date ${manifest.start_date}`);
+    }
+    if (!isValidDate(data.latest_historical_date)) errors.push(`${entry}: latest_historical_date must be a valid YYYY-MM-DD date`);
+    else if (isValidDate(data.effective_from) && data.latest_historical_date < data.effective_from) {
+      errors.push(`${entry}: latest_historical_date ${data.latest_historical_date} is before effective_from ${data.effective_from}`);
+    }
+    if (typeof data.effective_from === 'string') {
+      if (seenDates.has(data.effective_from)) errors.push(`${entry}: duplicate overlay effective_from ${data.effective_from} (also ${seenDates.get(data.effective_from)})`);
+      else seenDates.set(data.effective_from, entry);
+    }
+    if (data.countries !== undefined && (!data.countries || typeof data.countries !== 'object' || Array.isArray(data.countries))) {
+      errors.push(`${entry}: countries must be a mapping of country tags to patches`);
+    }
+    if (data.sources !== undefined && (!Array.isArray(data.sources) || data.sources.some((s) => !s || typeof s.ref !== 'string' || !STATUSES.has(s.status)))) {
+      errors.push(`${entry}: sources must be a list of {ref, status}`);
+    }
+    for (const field of ['offers', 'events', 'decisions', 'techs']) {
+      if (data[field] !== undefined && !Array.isArray(data[field])) errors.push(`${entry}: ${field} must be a list`);
+    }
+  }
+  const base = await validateFiles(baseFiles, manifest, rel, { ...opts, startDate: manifest.start_date });
+  errors.push(...base.errors);
+  const prevLatest = new Map(COVERAGE_CATEGORIES.map((c) => [c, manifest.latest_historical_date]));
+  const starts = [{
+    date: manifest.start_date,
+    latest_historical_date: manifest.latest_historical_date,
+    counts: base.counts,
+    coverage: base.coverage,
+    lists: base.lists,
+    errors: base.errors.length,
+    patched_categories: [...COVERAGE_CATEGORIES],
+    category_dates: Object.fromEntries(COVERAGE_CATEGORIES.map((c) => [c, manifest.latest_historical_date])),
+  }];
+  const sortedOverlays = [...overlayFiles].sort((a, b) => String(a.data.effective_from).localeCompare(String(b.data.effective_from)));
+  for (const { entry, data } of sortedOverlays) {
+    const merged = applyOverlay(baseFiles, data, entry);
+    errors.push(...merged.errors);
+    const res = await validateFiles(merged.files, manifest, rel, { ...opts, startDate: data.effective_from });
+    errors.push(...res.errors.map((e) => (e.startsWith(entry) ? e : `${entry}: ${e}`)));
+    const patched = overlayPatchedCategories(data);
+    if (isValidDate(data.latest_historical_date)) for (const c of patched) prevLatest.set(c, data.latest_historical_date);
+    starts.push({
+      date: data.effective_from,
+      latest_historical_date: data.latest_historical_date,
+      counts: res.counts,
+      coverage: res.coverage,
+      lists: res.lists,
+      errors: merged.errors.length + res.errors.length,
+      patched_categories: patched,
+      category_dates: Object.fromEntries(COVERAGE_CATEGORIES.map((c) => [c, prevLatest.get(c) ?? manifest.latest_historical_date])),
+    });
+  }
+  const overlays = overlayFiles
+    .map(({ entry, data }) => ({ entry, effective_from: data.effective_from, latest_historical_date: data.latest_historical_date, sources: data.sources ?? [] }))
+    .sort((a, b) => String(a.effective_from).localeCompare(String(b.effective_from)));
+  return { errors, coverage: base.coverage, counts: base.counts, lists: base.lists, manifest, starts, overlays };
+}
+
 export function buildCoverage({ lists }) {
   // Coverage matrix: latest support per country & category, statuses counted from explicit data_status
   // and per-definition source.status values. Missing items are reported where a category has no
   // covered model for that country.
-  const cats = ['borders', 'government', 'population', 'gdp', 'indicators', 'regions', 'budget', 'inventory', 'formations', 'equipment_stats', 'designers', 'research', 'intelligence'];
+  const cats = COVERAGE_CATEGORIES;
   const rows = lists.countries.map((c) => {
     const ds = c.data_status ?? {};
     const models = lists.models.filter((m) => m.origin === c.tag).length;
@@ -620,6 +788,26 @@ async function selftest() {
       const src = await readFile(p, 'utf8');
       await writeFile(p, src.replace('quantity: 15\n    condition: new\n    unit_price_cents: 265000000', 'quantity: 99\n    condition: new\n    unit_price_cents: 265000000'));
     }, 'the offer promises 99', 'markets/offers.yaml'],
+    ['overlay before base', async (d) => {
+      const p = join(d, 'overlays', '2004.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('effective_from: 2004-01-01', 'effective_from: 1999-01-01'));
+    }, 'is before base start_date', 'overlays/2004.yaml'],
+    ['overlay unknown country', async (d) => {
+      const p = join(d, 'overlays', '2004.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('  USA:\n    start:', '  XXX:\n    start:'));
+    }, 'country "XXX" is not defined', 'overlays/2004.yaml'],
+    ['overlay unknown leader', async (d) => {
+      const p = join(d, 'overlays', '2004.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('leader: USA-leader-2004', 'leader: USA-leader-missing'));
+    }, 'is not in the character roster', 'overlays/2004.yaml'],
+    ['overlay unknown equipment', async (d) => {
+      const p = join(d, 'overlays', '2004.yaml');
+      const src = await readFile(p, 'utf8');
+      await writeFile(p, src.replace('    model: equipment.bradley\n', '    model: equipment.unknown\n'));
+    }, 'model references unknown equipment', 'overlays/2004.yaml'],
   ];
   let ok = true;
   for (const [name, mutate, expectText, expectFile] of cases) {

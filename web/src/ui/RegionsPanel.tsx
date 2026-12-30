@@ -7,7 +7,7 @@ import { useCampaign } from '../campaign/CampaignContext';
 import { activeCountry } from '../campaign/logic';
 import { Flag } from './Flag';
 import { Icon } from './icons';
-import { roleCharacter } from '../campaign/roster';
+import { leaderFor } from '../campaign/roster';
 import { sound } from '../audio/sound';
 
 const COMPARE_INDICATORS = [
@@ -189,7 +189,7 @@ export function RegionsPanel(props: { onSelectSlot?: (slot: number) => void } = 
               const entries = proj.countries.map((c) => {
                 const im = proj.campaign?.catalog?.countries?.find((m) => m.tag === c.tag);
                 const val = im?.indicators?.[indicator] ?? 0;
-                return { c, im, val, leader: roleCharacter(c.tag, 'leader') };
+                return { c, im, val, leader: leaderFor(c.tag, im) };
               }).sort((a, b) => b.val - a.val);
               const maxAbs = Math.max(1, ...entries.map((e) => Math.abs(e.val)));
               const fmtVal = (key: string, val: number) => {

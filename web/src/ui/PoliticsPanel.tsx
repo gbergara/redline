@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import type { MirrorStore, MirrorState } from '../sim/mirror';
 import type { LawDef, LawStateProjection } from '../sim/types';
 import { RejectionBanner } from './RejectionBanner';
-import { getCharacter, roleCharacter } from '../campaign/roster';
+import { getCharacter, leaderFor } from '../campaign/roster';
 import { Flag } from './Flag';
 import { Portrait } from './Portrait';
 import { Icon } from './icons';
@@ -109,7 +109,7 @@ export function PoliticsPanel({ state, store, wide = false }: { state: MirrorSta
   const constants = projection.constants;
   const factionDefs = projection.catalogs.factions;
   const meta = projection.campaign?.catalog?.countries?.find((c) => c.tag === country.tag);
-  const leader = roleCharacter(country.tag, 'leader');
+  const leader = leaderFor(country.tag, meta);
   const partyKey = meta?.government?.partyKey;
   const rulingPartyLabel = partyKey ? t(partyKey) : t(`politics.sub.${country.subideologyKey}`);
   const appointments = projection.campaign?.appointments?.[country.tag] ?? {};

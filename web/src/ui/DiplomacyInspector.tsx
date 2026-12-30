@@ -7,7 +7,7 @@ import { useCampaign } from '../campaign/CampaignContext';
 import { useUi, uiStore } from './uiState';
 import { useWorldData } from '../map/useWorld';
 import { activeCountry, activeSlotFor, hostileFront } from '../campaign/logic';
-import { roleCharacter } from '../campaign/roster';
+import { leaderFor } from '../campaign/roster';
 import { Portrait } from './Portrait';
 import { Flag } from './Flag';
 import { Icon } from './icons';
@@ -30,7 +30,8 @@ export function DiplomacyInspector() {
   const isSelf = targetTag === snap.state.activeTag;
   const activeSlot = activeSlotFor(snap.state, proj);
   const targetSlot = target?.slot ?? null;
-  const leader = roleCharacter(targetTag, 'leader');
+  const targetMeta = proj.campaign?.catalog?.countries?.find((c) => c.tag === targetTag);
+  const leader = leaderFor(targetTag, targetMeta);
   // Foreign nations show the shared front with the active power; inspecting your own nation
   // surfaces any live front it is fighting so its war status is never hidden.
   const ownFront = targetSlot !== null && targetSlot === activeSlot

@@ -488,13 +488,13 @@ function AppInner() {
     sound.play('select');
   }, [store]);
 
-  const handleStartNew = useCallback(async (slot: number, seed: number) => {
+  const handleStartNew = useCallback(async (slot: number, seed: number, startDate?: string) => {
     if (landingBusy) return;
     setLandingError(null);
     setLandingBusy('new');
     setBootPhase('booting');
     try {
-      await store.init(seed, slot);
+      await store.init(seed, slot, startDate);
       if (store.getSnapshot().status !== 'ready') {
         throw new Error(store.getSnapshot().errorCode ?? 'sim.error');
       }

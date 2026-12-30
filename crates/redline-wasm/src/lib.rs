@@ -438,14 +438,12 @@ fn world_facts(inner: &Session<RedlineRules>, camp: &CampaignSystems) -> WorldFa
     facts
 }
 
-#[wasm_bindgen]
 impl GameSession {
-    #[wasm_bindgen(constructor)]
-    pub fn new(seed: u64) -> GameSession {
+    fn with_start(seed: u64, start_tick: u64) -> GameSession {
         let world = World::scenario_s12();
         let cfg = synthetic_config(seed);
         Self {
-            inner: Session::new(world, cfg, SOLO_WASM_HASH, 0),
+            inner: Session::new(world, cfg, SOLO_WASM_HASH, start_tick),
             last_delta: Vec::new(),
             last_delta_bytes: 0,
             campaign: None,
@@ -453,6 +451,22 @@ impl GameSession {
             queued_seq: 0,
             readiness_sent: std::collections::BTreeMap::new(),
         }
+    }
+}
+
+#[wasm_bindgen]
+impl GameSession {
+    #[wasm_bindgen(constructor)]
+    pub fn new(seed: u64) -> GameSession {
+        Self::with_start(seed, 0)
+    }
+
+    /// Create a session whose world calendar starts at `start_tick` (days since 2000-01-01).
+    /// Used by later-year historical starts (2004-01-01 = 1461, 2008-01-01 = 2922) so the
+    /// engine world and the campaign overlay share the same date without replaying past ticks.
+    #[wasm_bindgen(js_name = newAt)]
+    pub fn new_at(seed: u64, start_tick: u64) -> GameSession {
+        Self::with_start(seed, start_tick)
     }
 
     /// Load the campaign definitions pack (JSON produced from the editable YAML pack).
@@ -1969,5 +1983,49 @@ mod game_tests {
             .find(|c| c["tag"] == "USA")
             .unwrap();
         assert_eq!(usa2["taxCorpBps"], 2400);
+    }
+
+    #[test]
+    fn game_session_later_year_start_aligns_world_calendar_and_snapshot() {
+        let mut pack: serde_json::Value = serde_json::from_str(PACK_JSON).unwrap();
+        pack["start_date"] = serde_json::Value::String("2004-01-01".into());
+        let pack2004 = pack.to_string();
+        let mut g = GameSession::new_at(42, 1461);
+        let loaded = g.load_campaign_defs(&pack2004);
+        assert!(loaded.contains("\"ok\":true"), "{loaded}");
+        let p0 = parse(&g.projection());
+        assert_eq!(p0["tick"], 1461);
+        assert_eq!(p0["campaign"]["today"], "2004-01-01");
+        assert_eq!(p0["campaign"]["startDate"], "2004-01-01");
+        assert_eq!(p0["campaign"]["latestHistoricalDate"], "2004-12-31");
+        let usa = p0["campaign"]["catalog"]["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap();
+        assert_eq!(usa["government"]["leader"], "USA-leader-2004");
+        assert_eq!(usa["startDate"], "2004-01-01");
+        let summary = parse(&g.advance(1).unwrap());
+        assert_eq!(summary["tickAfter"], 1462);
+        let p1 = parse(&g.projection());
+        assert_eq!(p1["campaign"]["today"], "2004-01-02");
+        let bytes = g.snapshot().unwrap();
+        let restored = GameSession::restore(&bytes).unwrap();
+        let pr = parse(&restored.projection());
+        assert_eq!(pr["tick"], 1462);
+        assert_eq!(pr["campaign"]["today"], "2004-01-02");
+        assert_eq!(pr["campaign"]["startDate"], "2004-01-01");
+        assert_eq!(pr["campaign"]["latestHistoricalDate"], "2004-12-31");
+        let usa_r = pr["campaign"]["catalog"]["countries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["tag"] == "USA")
+            .unwrap();
+        assert_eq!(usa_r["government"]["leader"], "USA-leader-2004");
+        // Default constructor stays on the 2000 baseline.
+        let old = GameSession::new(42);
+        assert_eq!(parse(&old.projection())["tick"], 0);
     }
 }

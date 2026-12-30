@@ -2450,8 +2450,11 @@ body { overflow: hidden; overscroll-behavior: none; }
 .landing-save-meta small { color: var(--muted); }
 .landing-continue-btn { width: 100%; justify-content: center; min-height: 38px; }
 .landing-hint { margin: 0; font-family: var(--font-mono); font-size: 8px; line-height: 1.5; color: var(--muted); }
-.landing-new-row { display: flex; align-items: flex-end; gap: 6px; }
-.landing-new-row .landing-seed { flex: 0 0 84px; }
+.landing-new-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px; }
+.landing-new-row .landing-start-date { flex: 1 1 116px; min-width: 104px; }
+.landing-new-row .landing-start-date select { min-height: 34px; padding: 3px 6px; width: 100%; }
+.landing-new-row .landing-start-date span { font-size: 8px; }
+.landing-new-row .landing-seed { flex: 0 0 74px; }
 .landing-new-row .landing-seed input { min-height: 34px; padding: 3px 6px; }
 .landing-new-row .landing-btn { flex: 1 1 auto; min-height: 34px; justify-content: center; padding: 5px 8px; font-size: 11.5px; }
 .landing-help-actions { display: flex; flex-wrap: wrap; gap: 5px; }

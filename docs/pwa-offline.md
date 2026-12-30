@@ -39,7 +39,7 @@ one successful online load it is installable and fully playable offline.
 
 - `npm run build --workspace web` runs Vite and then `scripts/pwa.mjs`; the script fails if any
   required asset is missing or if precache gzip bytes exceed the 5,120 KiB first-load budget.
-  Recorded baseline at v1.31.0: **108 files · 2,638.9 KiB gz** (budget 5,120 KiB); full dist
+  Current build baseline: **110 files · ~2,645.8 KiB gz** (budget 5,120 KiB; includes the 2004/2008 campaign overlays); full dist
   budgets remain inside shell 295.1/300 KiB gz, WASM 495.4/1536 KiB gz, total 4302.3/5120 KiB gz.
 - `npm run e2e:offline --workspace web` (Playwright Chromium, served under `/redline/latest/`):
   loads online, waits for the service worker and checks the versioned cache contains shell, WASM,

@@ -1,0 +1,623 @@
+# Redline campaign overlay — 2008-01-01 historical start.
+# Applied by the loader only when the scenario start date selects this overlay; base 2000 data is untouched.
+# Effective from 2008-01-01; latest sourced historical date 2008-12-31. Leadership/party facts are public record;
+# economic, military and gameplay values are rounded estimates or scenario projections (see data_status/sources).
+schema_version: 1
+kind: overlay
+effective_from: 2008-01-01
+latest_historical_date: 2008-12-31
+sources:
+  - ref: "2008 historical overlay: heads of state/government and ruling parties as of 2008-01-01 (public record); economic, military and gameplay values estimated/projected for scenario use"
+    status: estimated
+techs:
+  - id: tech.network_warfare
+    name_key: tech.network_warfare
+    summary_key: tech.network_warfare.summary
+    year: 2004
+    days: 32
+    prerequisites: []
+    effects:
+      unlocks:
+        - module.fighter.radar.aesa_early
+  - id: tech.precision_strike
+    name_key: tech.precision_strike
+    summary_key: tech.precision_strike.summary
+    year: 2008
+    days: 40
+    prerequisites:
+      - tech.network_warfare
+    effects:
+      unlocks:
+        - module.fighter.payload.bvr_heavy
+events:
+  - id: event.2008.financial_crisis
+    name_key: events.2008.financial_crisis.title
+    body_key: events.2008.financial_crisis.body
+    kind: economic
+    once: true
+    trigger:
+      date_from: 2008-09-15
+      date_to: 2008-12-31
+      countries:
+        - USA
+        - GBR
+        - DEU
+        - FRA
+        - JPN
+      flags_absent:
+        - financial_crisis_2008_done
+    choices:
+      - id: coordinate
+        label_key: events.2008.financial_crisis.coordinate
+        effects:
+          - type: budget_cents
+            value: -3000000000
+          - type: modifier
+            key: research_pct
+            value: 3
+            days: 120
+          - type: flag
+            value: financial_crisis_2008_done
+      - id: decline
+        label_key: events.2008.financial_crisis.decline
+        effects:
+          - type: flag
+            value: financial_crisis_2008_done
+  - id: event.2008.beijing_olympics
+    name_key: events.2008.beijing_olympics.title
+    body_key: events.2008.beijing_olympics.body
+    kind: diplomatic
+    once: true
+    trigger:
+      date_from: 2008-08-08
+      date_to: 2008-10-31
+      countries:
+        - CHN
+      flags_absent:
+        - beijing_olympics_2008_done
+    choices:
+      - id: fund
+        label_key: events.2008.beijing_olympics.fund
+        effects:
+          - type: budget_cents
+            value: -2000000000
+          - type: modifier
+            key: construction_pct
+            value: 4
+            days: 90
+          - type: flag
+            value: beijing_olympics_2008_done
+      - id: decline
+        label_key: events.2008.beijing_olympics.decline
+        effects:
+          - type: flag
+            value: beijing_olympics_2008_done
+offers:
+  - id: offer.usa.bradley_surplus
+    name_key: offer.usa.bradley_surplus
+    seller: USA
+    model: equipment.bradley
+    quantity: 10
+    condition: new
+    unit_price_cents: 365000000
+    currency: USD
+    available_from: 2008-01-01
+    export:
+      embargoed_to:
+        - RUS
+    lead_days: 4
+    lot_size: 5
+    lot_interval_days: 2
+    source:
+      ref: gameplay-estimated
+      status: estimated
+  - id: offer.deu.leopard2_surplus
+    name_key: offer.deu.leopard2_surplus
+    seller: DEU
+    model: equipment.leopard2a5
+    quantity: 5
+    condition: new
+    unit_price_cents: 640000000
+    currency: USD
+    available_from: 2008-01-01
+    export:
+      embargoed_to:
+        - RUS
+    lead_days: 5
+    lot_size: 2
+    lot_interval_days: 3
+    source:
+      ref: gameplay-estimated
+      status: estimated
+  - id: offer.deu.leopard_export_2008
+    name_key: offer.deu.leopard_export_2008
+    seller: DEU
+    model: equipment.leopard2a5
+    quantity: 6
+    condition: new
+    unit_price_cents: 660000000
+    currency: USD
+    available_from: 2008-01-01
+    export:
+      embargoed_to:
+        - RUS
+    lead_days: 5
+    lot_size: 2
+    lot_interval_days: 3
+    source:
+      ref: gameplay-estimated
+      status: estimated
+countries:
+  USA:
+    start:
+      population: 304093966
+      gdp_musd: 14769874
+      budget_cents: 864500000000
+      budget_income_cents_per_day: 6484000000
+    government:
+      leader: USA-leader-2004
+      party_key: party.usa.republican
+      ideology_key: ideology.one_nation
+      term_end: 2009-01-20
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.usa.republican
+        ideology_key: ideology.one_nation
+        role: ruling
+      - name_key: party.usa.democratic
+        ideology_key: ideology.progressive_centre
+        role: opposition
+      - name_key: party.usa.reform
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.usa.green
+        ideology_key: ideology.green_social
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.usa.1st_armored
+        equipment:
+          equipment.rifle:
+            equipment.m4_carbine: 500
+          equipment.mbt:
+            equipment.m1a2: 96
+    inventory:
+      stockpile:
+        equipment.bradley: 20
+  RUS:
+    start:
+      population: 142742350
+      gdp_musd: 1660846
+      budget_cents: 1151100000000
+      budget_income_cents_per_day: 5756000000
+    government:
+      leader: RUS-leader-2004
+      party_key: party.rus.unity
+      ideology_key: ideology.one_nation
+      term_end: 2008-05-07
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.rus.2nd_guards
+        equipment:
+          equipment.mbt:
+            equipment.t90: 96
+    inventory:
+      stockpile:
+        equipment.ak74m: 2400
+  CHN:
+    start:
+      population: 1328027000
+      gdp_musd: 4594306
+      budget_cents: 1501700000000
+      budget_income_cents_per_day: 8259000000
+    government:
+      leader: CHN-leader-2004
+      party_key: party.chn.communist
+      ideology_key: ideology.state_socialism
+      term_end: 2008-03-15
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.chn.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.type96: 98
+    inventory:
+      stockpile:
+        equipment.type96: 12
+  DEU:
+    start:
+      population: 82264243
+      gdp_musd: 3752369
+      budget_cents: 667700000000
+      budget_income_cents_per_day: 3625000000
+    government:
+      leader: DEU-leader-2008
+      party_key: party.deu.cdu
+      ideology_key: ideology.christian_democratic
+      term_end: 2009-10-28
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.deu.cdu
+        ideology_key: ideology.christian_democratic
+        role: ruling
+      - name_key: party.deu.spd
+        ideology_key: ideology.social_democracy
+        role: coalition
+      - name_key: party.deu.greens
+        ideology_key: ideology.green_social
+        role: opposition
+      - name_key: party.deu.fdp
+        ideology_key: ideology.classical_liberal
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.deu.1st_panzer
+        equipment:
+          equipment.mbt:
+            equipment.leopard2a5: 98
+    inventory:
+      stockpile:
+        equipment.leopard2a5: 12
+  JPN:
+    start:
+      population: 128063000
+      gdp_musd: 5037933
+      budget_cents: 419600000000
+      budget_income_cents_per_day: 2298000000
+    government:
+      leader: JPN-leader-2008
+      party_key: party.jpn.ldp
+      ideology_key: ideology.one_nation
+      term_end: 2008-09-24
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.jpn.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.type90: 96
+  GBR:
+    start:
+      population: 61557000
+      gdp_musd: 2933826
+      budget_cents: 669600000000
+      budget_income_cents_per_day: 3700000000
+    government:
+      leader: GBR-leader-2008
+      party_key: party.gbr.labour
+      ideology_key: ideology.progressive_centre
+      term_end: 2010-05-06
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.heli_modern
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.gbr.1st_armoured
+        equipment:
+          equipment.mbt:
+            equipment.challenger2: 98
+  FRA:
+    start:
+      population: 64371000
+      gdp_musd: 2918384
+      budget_cents: 729100000000
+      budget_income_cents_per_day: 4074000000
+    government:
+      leader: FRA-leader-2008
+      party_key: party.fra.ump
+      ideology_key: ideology.one_nation
+      term_end: 2012-05-15
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.fra.ump
+        ideology_key: ideology.one_nation
+        role: ruling
+      - name_key: party.fra.ps
+        ideology_key: ideology.social_democracy
+        role: opposition
+      - name_key: party.fra.udf
+        ideology_key: ideology.christian_democratic
+        role: opposition
+      - name_key: party.fra.greens
+        ideology_key: ideology.green_social
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.fighter_4gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.naval_stealth
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.fra.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.leclerc: 98
+  IND:
+    start:
+      population: 1147996000
+      gdp_musd: 1198899
+      budget_cents: 486300000000
+      budget_income_cents_per_day: 2688000000
+    government:
+      leader: IND-leader-2008
+      party_key: party.ind.inc
+      ideology_key: ideology.progressive_centre
+      term_end: 2009-05-22
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.ind.inc
+        ideology_key: ideology.progressive_centre
+        role: ruling
+      - name_key: party.ind.bjp
+        ideology_key: ideology.national_conservatism
+        role: opposition
+      - name_key: party.ind.cpim
+        ideology_key: ideology.marxist_left
+        role: opposition
+      - name_key: party.ind.sp
+        ideology_key: ideology.social_democracy
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+        - tech.network_warfare
+        - tech.precision_strike
+    formations:
+      - id: formation.ind.1st_armored
+        equipment:
+          equipment.mbt:
+            equipment.t72m1: 96
+  BRA:
+    start:
+      population: 190756000
+      gdp_musd: 1694586
+      budget_cents: 387800000000
+      budget_income_cents_per_day: 2120000000
+    government:
+      leader: BRA-leader-2004
+      party_key: party.bra.pt
+      ideology_key: ideology.workers_front
+      term_end: 2011-01-01
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.bra.pt
+        ideology_key: ideology.workers_front
+        role: ruling
+      - name_key: party.bra.psdb
+        ideology_key: ideology.social_democracy
+        role: opposition
+      - name_key: party.bra.pfl
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.bra.pmdb
+        ideology_key: ideology.one_nation
+        role: opposition
+    military:
+      techs:
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+  TUR:
+    start:
+      population: 71080000
+      gdp_musd: 764313
+      budget_cents: 333800000000
+      budget_income_cents_per_day: 1836000000
+    government:
+      leader: TUR-leader-2004
+      party_key: party.tur.akp
+      ideology_key: ideology.national_conservatism
+      term_end: 2011-06-12
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.tur.akp
+        ideology_key: ideology.national_conservatism
+        role: ruling
+      - name_key: party.tur.mhp
+        ideology_key: ideology.national_conservatism
+        role: opposition
+      - name_key: party.tur.anap
+        ideology_key: ideology.one_nation
+        role: opposition
+      - name_key: party.tur.dyp
+        ideology_key: ideology.agrarian_conservative
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen
+  POL:
+    start:
+      population: 38136000
+      gdp_musd: 533609
+      budget_cents: 293100000000
+      budget_income_cents_per_day: 1604000000
+    government:
+      leader: POL-leader-2008
+      party_key: party.pol.pis
+      ideology_key: ideology.national_conservatism
+      term_end: 2010-04-10
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    parties:
+      - name_key: party.pol.pis
+        ideology_key: ideology.national_conservatism
+        role: ruling
+      - name_key: party.pol.sld
+        ideology_key: ideology.social_democracy
+        role: opposition
+      - name_key: party.pol.psl
+        ideology_key: ideology.agrarian_conservative
+        role: opposition
+      - name_key: party.pol.uw
+        ideology_key: ideology.classical_liberal
+        role: opposition
+    military:
+      techs:
+        - tech.fighter_3gen
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.armor_era
+        - tech.naval_3gen
+  ZAF:
+    start:
+      population: 48800000
+      gdp_musd: 286902
+      budget_cents: 151200000000
+      budget_income_cents_per_day: 832000000
+    government:
+      leader: ZAF-leader
+      party_key: party.zaf.anc
+      ideology_key: ideology.social_democracy
+      term_end: 2009-05-09
+    data_status:
+      population: estimated
+      gdp_musd: estimated
+      government: verified
+      budget: projected
+      inventory: estimated
+      formations: estimated
+      research: estimated
+    military:
+      techs:
+        - tech.heli_attack
+        - tech.armor_3gen
+        - tech.naval_3gen

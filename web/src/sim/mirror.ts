@@ -262,7 +262,7 @@ export class MirrorStore {
     if (this.state.selected !== slot) this.set({ selected: slot });
   }
 
-  async init(seed: number, selectedSlot = 0): Promise<void> {
+  async init(seed: number, selectedSlot = 0, startDate?: string): Promise<void> {
     this.transportError = null;
     this.set({
       status: 'loading',
@@ -275,7 +275,7 @@ export class MirrorStore {
       bootProgress: 0,
     });
     try {
-      const ready = await this.client.init(seed);
+      const ready = await this.client.init(seed, startDate);
       this.seq = 0;
       const news: NewsEntry[] = [
         {

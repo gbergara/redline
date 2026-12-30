@@ -63,7 +63,8 @@ self.onmessage = async (event) => {
       case 'init': {
         post({ t: 'stage', stage: 'engine', progress: 35 });
         const seed = BigInt(msg.seed ?? 42);
-        session = new GameSession(seed);
+        const startTick = Number(msg.startTick ?? 0);
+        session = startTick > 0 ? GameSession.newAt(seed, BigInt(startTick)) : new GameSession(seed);
         post({ t: 'stage', stage: 'world', progress: 58 });
         attachCampaign(session, msg.pack);
         post({ t: 'stage', stage: 'pack', progress: 82 });

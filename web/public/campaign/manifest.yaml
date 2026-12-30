@@ -42,3 +42,8 @@ load_order:
   - countries/TUR.yaml
   - countries/POL.yaml
   - countries/ZAF.yaml
+  # Dated start overlays: the loader applies the latest overlay whose effective_from is <= the
+  # requested scenario start date (2000 baseline when none applies). Each overlay is validated
+  # against the base pack; 2000 starts never see 2004/2008-only leaders, techs, events or offers.
+  - overlays/2004.yaml
+  - overlays/2008.yaml

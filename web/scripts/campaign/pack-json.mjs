@@ -14,7 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, '..', '..');
 export const DEFAULT_ROOT = join(webRoot, 'public', 'campaign');
 
-export async function packJson(root = DEFAULT_ROOT) {
+export async function packJson(root = DEFAULT_ROOT, startDate = null) {
   const manifest = parse(await readFile(join(root, 'manifest.yaml'), 'utf8'));
   const files = [];
   for (const entry of manifest.load_order ?? []) {
@@ -28,7 +28,7 @@ export async function packJson(root = DEFAULT_ROOT) {
   const characters = [...(roster.characters ?? []), ...(leaders.characters ?? [])].map((c) => ({
     id: c.id, tag: c.tag, role: c.role, traits: c.traits ?? [],
   }));
-  return { manifest, files, characters };
+  return { manifest, start_date: startDate ?? manifest.start_date, files, characters };
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -37,7 +37,9 @@ if (isMain) {
   const ri = args.indexOf('--root');
   const root = ri >= 0 ? resolve(args[ri + 1]) : DEFAULT_ROOT;
   const oi = args.indexOf('--out');
-  const json = JSON.stringify(await packJson(root));
+  const si = args.indexOf('--start');
+  const startDate = si >= 0 ? args[si + 1] : null;
+  const json = JSON.stringify(await packJson(root, startDate));
   if (oi >= 0) {
     await writeFile(resolve(args[oi + 1]), json);
     console.error(`wrote ${args[oi + 1]} (${json.length} bytes)`);

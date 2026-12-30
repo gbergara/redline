@@ -578,6 +578,45 @@ try {
   if (errors3.length) console.log(errors3.slice(0, 5).join('\n'));
   await shot(page3, '10-country-packs');
   await ctx3.close();
+
+  // ---- 11 · Later-year historical starts: 2004 overlay data, dates, leader, persistence ----
+  const ctx4 = await browser.newContext({ viewport: { width: 1500, height: 950 } });
+  const page4 = await ctx4.newPage();
+  const errors4 = [];
+  page4.on('pageerror', (e) => errors4.push(String(e)));
+  page4.on('console', (m) => { if (m.type() === 'error') errors4.push(m.text()); });
+  await page4.goto(`${url}${SUBPATH}`, { waitUntil: 'networkidle' });
+  await waitReady(page4);
+  await page4.waitForSelector('[data-testid="landing-start-date"]', { timeout: 20000 });
+  const startOptions = await page4.locator('[data-testid="landing-start-date"] option').evaluateAll((els) => els.map((e) => e.value));
+  check(JSON.stringify(startOptions) === JSON.stringify(['2000-01-01', '2004-01-01', '2008-01-01']), `11 · landing offers the three dated starts (${startOptions.join(', ')})`);
+  await page4.selectOption('[data-testid="landing-start-date"]', '2004-01-01');
+  await page4.click('[data-testid="landing-start-campaign"]');
+  await waitReady(page4);
+  await page4.waitForFunction(() => !document.querySelector('[data-testid="landing"]'), null, { timeout: 10000 });
+  const snap04 = await snapOf(page4);
+  check(snap04.today === '2004-01-01' && snap04.startDate === '2004-01-01' && snap04.latestHistoricalDate === '2004-12-31', `11 · 2004 start initialises on 2004-01-01 with updated latest historical date (${snap04.today} / ${snap04.latestHistoricalDate})`);
+  const meta04 = snap04.catalog.countries.find((c) => c.tag === 'USA');
+  check(meta04.government.leader === 'USA-leader-2004' && meta04.start.population === 293045985, '11 · 2004 overlay replaces the US leader and start population');
+  check(snap04.countries.USA.techs.includes('tech.network_warfare') && snap04.countries.USA.formations.find((f) => f.id === 'formation.usa.4th_mech')?.training === 100, '11 · 2004 overlay updates start techs and formation readiness');
+  check(!!snap04.countries.USA.offers?.find((o) => o.id === 'offer.usa.bradley_surplus' && o.quantity === 12), '11 · 2004 overlay replaces the Bradley market offer quantity');
+  check(!!snap04.catalog.events.find((e) => e.id === 'event.2004.eu_enlargement') && !snap04.catalog.events.find((e) => e.id === 'event.2008.financial_crisis'), '11 · 2004 catalog includes 2004 events and not 2008-only events');
+  const eligibleAtStart = snap04.events?.eligible?.USA ?? [];
+  check(!eligibleAtStart.some((id) => id.startsWith('event.2000.')), '11 · 2004 start does not re-fire past 2000 events');
+  const hudDate04 = await page4.locator('[data-testid="hud-date"]').innerText();
+  const leaderLine04 = await page4.locator('.hud-leader-name').innerText();
+  check(hudDate04.includes('2004') && leaderLine04.includes('George W. Bush'), `11 · HUD shows 2004 date and the 2004 leader (${hudDate04} · ${leaderLine04})`);
+  check((await tickOf(page4)) === 1461, '11 · 2004 start aligns the engine tick with the overlay date (tick 1461)');
+  await page4.reload({ waitUntil: 'networkidle' });
+  await waitReady(page4);
+  await dismissLanding(page4);
+  const snap04b = await snapOf(page4);
+  const leader04b = await page4.locator('.hud-leader-name').innerText();
+  check(snap04b.today === '2004-01-01' && leader04b.includes('George W. Bush'), '11 · saved 2004 campaign restores its overlay start, date and leader');
+  check(errors4.length === 0, `11 · no page errors during 2004 overlay campaign (${errors4.length})`);
+  if (errors4.length) console.log(errors4.slice(0, 5).join('\n'));
+  await shot(page4, '11-historical-start-2004');
+  await ctx4.close();
 } catch (err) {
   console.error('✗ systems e2e aborted:', err instanceof Error ? err.message : String(err));
   failed = 1;

@@ -22,12 +22,14 @@ if (res.errors.length > 0) {
   for (const e of res.errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-const { coverage, counts, manifest, lists } = res;
+const { coverage, counts, manifest, lists, starts, overlays } = res;
 const roster = JSON.parse(await readFile(join(webRoot, 'src', 'campaign', 'roster.json'), 'utf8'));
 const availPath = join(webRoot, 'public', 'portraits', 'available.json');
 const available = existsSync(availPath) ? JSON.parse(await readFile(availPath, 'utf8')) : { ids: [] };
 const availIds = new Set(available.ids ?? []);
-const leaders = new Map((roster.characters ?? []).filter((c) => c.role === 'leader').map((c) => [c.tag, c]));
+const leaderList = (roster.characters ?? []).filter((c) => c.role === 'leader');
+const leaders = new Map(leaderList.map((c) => [c.tag, c]));
+const leaderById = new Map(leaderList.map((c) => [c.id, c]));
 
 const lines = [];
 lines.push('# Campaign data coverage matrix (generated)');
@@ -37,11 +39,12 @@ lines.push('`web/public/campaign/` and the character roster. Do not hand-edit th
 lines.push('or roster and regenerate. Narrative coverage notes live in `docs/research/coverage.md`.');
 lines.push('');
 lines.push(`- Pack: \`${manifest.pack_id}\` · schema ${manifest.schema_version}`);
-lines.push(`- Scenario start: **${manifest.start_date}** · latest supported historical date: **${manifest.latest_historical_date}**`);
+lines.push(`- Base scenario start: **${manifest.start_date}** · base latest supported historical date: **${manifest.latest_historical_date}**`);
+lines.push(`- Selectable historical starts: ${starts.map((s) => `**${s.date}** (latest supported ${s.latest_historical_date})`).join(' · ')}`);
 lines.push(`- Projection policy: \`${manifest.projection_policy}\``);
-lines.push(`- Counts: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
+lines.push(`- Base counts: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(' · ')}`);
 lines.push('');
-lines.push('## 1 · Status matrix by playable power');
+lines.push('## 1 · Status matrix by playable power (base start)');
 lines.push('');
 lines.push('Statuses: `verified` (checked against a cited public source) · `estimated` (rounded public-data');
 lines.push('estimate) · `projected` (gameplay value chosen for balance) · `missing` (not modelled).');
@@ -50,21 +53,51 @@ lines.push(`| Country | ${coverage.categories.join(' | ')} |`);
 lines.push(`|---|${coverage.categories.map(() => '---').join('|')}|`);
 for (const row of coverage.rows) lines.push(`| **${row.tag}** | ${coverage.categories.map((c) => row.data[c]).join(' | ')} |`);
 lines.push('');
-lines.push('## 2 · Historical leaders on the scenario start date');
+lines.push('## 1b · Supported historical starts and latest dated coverage');
+lines.push('');
+lines.push('A start date selects the latest overlay whose `effective_from` is on or before that date (or the base pack when none applies). Values added or replaced by an overlay carry its `latest_historical_date`; untouched categories keep the earlier date and are listed below by category.');
+lines.push('');
+lines.push(`| Start | Latest historical date | ${['techs', 'events', 'offers', 'decisions', 'paths', 'formations'].join(' | ')} |`);
+lines.push(`|---|---|${Array(6).fill('---').join('|')}|`);
+for (const st of starts) {
+  lines.push(`| **${st.date}** | ${st.latest_historical_date} | ${['techs', 'events', 'offers', 'decisions', 'paths', 'formations'].map((k) => st.counts?.[k] ?? '—').join(' | ')} |`);
+}
+lines.push('');
+lines.push(`| Category | ${starts.map((s) => s.date).join(' | ')} |`);
+lines.push(`|---|${starts.map(() => '---').join('|')}|`);
+for (const cat of coverage.categories) {
+  lines.push(`| ${cat} | ${starts.map((s) => s.category_dates?.[cat] ?? '—').join(' | ')} |`);
+}
+lines.push('');
+lines.push('## 2 · Historical leaders on the base scenario start date');
 lines.push('');
 lines.push('| Tag | Leader | Office | Age (start) | Party (pack key) | Term end | Portrait asset |');
 lines.push('|---|---|---|---|---|---|---|');
 for (const c of lists.countries) {
-  const l = leaders.get(c.tag);
+  const l = leaderById.get(c.government?.leader) ?? leaders.get(c.tag);
   const portraitOk = l && availIds.has(l.portrait || l.id);
   lines.push(`| ${c.tag} | ${l?.name ?? '—'} | ${l?.title ?? '—'} | ${l?.age ?? '—'} | ${c.government?.party_key ?? '—'} | ${c.government?.term_end ?? '—'} | ${portraitOk ? 'illustrated asset' : 'illustrative fallback bust (no historical likeness bundled)'} |`);
 }
 lines.push('');
 lines.push('Leader names, titles and parties are public-record facts for the scenario start date. The');
 lines.push('gameplay traits/stats attached to roster entries are scenario abstractions, not historical');
-lines.push('claims. The 12 playable leaders do not bundle photographic likenesses; the UI uses an');
-lines.push('illustrative fallback bust for them. Other roster characters (ministers, generals) remain');
-lines.push('original Redline fiction unless noted by the separate world-leader portrait set.');
+lines.push('claims. The playable leaders across supported starts do not bundle photographic likenesses; the');
+lines.push('UI uses an illustrative fallback bust for them. Other roster characters (ministers, generals)');
+lines.push('remain original Redline fiction unless noted by the separate world-leader portrait set.');
+lines.push('');
+lines.push('## 2a · Leaders across supported historical starts');
+lines.push('');
+lines.push(`| Tag | ${starts.map((s) => s.date).join(' | ')} |`);
+lines.push(`|---|${starts.map(() => '---').join('|')}|`);
+for (const tag of lists.countries.map((c) => c.tag)) {
+  const cells = starts.map((st) => {
+    const c = st.lists?.countries?.find((x) => x.tag === tag);
+    if (!c) return '—';
+    const l = leaderById.get(c.government?.leader) ?? leaders.get(tag);
+    return `${l?.name ?? c.government?.leader ?? '—'} (${c.government?.party_key ?? '—'}; to ${c.government?.term_end ?? '—'})`;
+  });
+  lines.push(`| ${tag} | ${cells.join(' | ')} |`);
+}
 lines.push('');
 lines.push('## 2b · Historical party identities (1 January 2000 public record)');
 lines.push('');
@@ -90,6 +123,16 @@ for (const c of lists.countries) {
   for (const s of c.sources ?? []) lines.push(`  - [${s.status}] ${s.ref}`);
   lines.push('');
 }
+if (overlays?.length) {
+  lines.push('## 3b · Dated overlay sources');
+  lines.push('');
+  for (const ov of overlays) {
+    lines.push(`### ${ov.effective_from} — latest supported ${ov.latest_historical_date} (${ov.entry})`);
+    lines.push('');
+    for (const s of ov.sources ?? []) lines.push(`- [${s.status}] ${s.ref}`);
+    lines.push('');
+  }
+}
 lines.push('## 4 · Coverage by domain');
 lines.push('');
 lines.push('| Domain | Files | Entries | Status |');
@@ -107,9 +150,17 @@ lines.push('| Formation designations | `sources/formations-2000.json` · countri
 lines.push('| Equipment & reserve baseline | `sources/equipment-2000.json` · countries/*.yaml | 34 formations · 12 powers | estimated 2000 in-service models; quantities/stats projected |');
 lines.push('| Approval & elections | countries/*.yaml term_end · campaign politics | 12 powers | public term-end dates (estimated); approval drift, rallies and election outcomes projected |');
 lines.push(`| Playable countries | countries/*.yaml | ${lists.countries.length} | verified borders/government; mixed economic/military statuses |`);
+lines.push(`| Dated start overlays | overlays/*.yaml | ${overlays?.length ?? 0} overlays · ${starts.length} selectable starts | leadership/party facts for the start date (public record); macro/military values estimated/projected; see §1b |`);
 lines.push('');
 lines.push('## 5 · Explicit gaps and limitations');
 lines.push('');
+lines.push('- **Historical start overlays:** selectable starts are 1 January 2000, 2004 and 2008. Each later');
+lines.push('  start applies one dated overlay to the base 2000 pack (leaders, ruling parties, budgets, start');
+lines.push('  techs, selected formations/offers and dated events). Only those modelled values change; categories');
+lines.push('  whose latest dated coverage remains in 2000 (indicators, regions, base equipment stats, designers,');
+lines.push('  intelligence, borders) keep the base source and date rather than claiming later verification.');
+lines.push('  2000 starts never load 2004/2008-only entries; past-dated events from earlier starts are not');
+lines.push('  re-fired by later starts. Intermediate years without an authored overlay are not selectable in UI.');
 lines.push('- **Playable scope:** 12 powers have authored campaign baselines. The other 181 polities in the');
 lines.push('  Natural Earth world map are cartographic context only until they receive country packs.');
 lines.push('- **Subnational geography:** each playable power now carries five selected major regions with');
